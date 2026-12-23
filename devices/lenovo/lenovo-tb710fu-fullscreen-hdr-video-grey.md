@@ -10,6 +10,7 @@ status: observed
 
 - **Symptom:** while an HDR video plays in an app that fills the screen at 60 Hz, the screen looks grey, or
   its left half is bright and its right half grey. The grey is a tint: the video stays visible through it.
+  When the whole screen is grey, the black bars around the video are grey too, and highlights don't get brighter.
   Screenshots look right.
 - **Cause:** not established. It appears when the display hardware, not the GPU, shows the app's
   extended-range layer.
@@ -57,12 +58,18 @@ extended-range colour space.
 right. So the display hardware or its driver probably mishandles this kind of layer. That is an inference:
 nobody has looked inside that path.
 
-**Why half the screen (unconfirmed).** The edge down the middle would fit a "dual pipe" display: two hardware
-pipelines side by side, one for each half of a wide screen, each with its own colour processing. If only one
-handled the layer wrongly, only its half would look wrong. Linux's open driver for this chip family
-[uses two mixers](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c)
-for many wide screens. This tablet runs Qualcomm's own driver, and its setup wasn't checked. The idea would
-explain where the edge falls, not why the colours are wrong.
+**Why it can stop at the middle.** The display hardware splits this screen into two halves of 1600 pixels
+("dual pipe"). Two mixers build the picture, and two hardware pipes feed each one, so four pipes each draw a
+strip of 800 pixels. A fault in one half's pipes or mixer would stop exactly at the middle. That is still an
+inference: the split was recorded while the whole screen was grey, not while only half was.
+
+In that capture:
+
+- All four pipes had the same format, colour space and range, so the listed settings don't show a difference
+  between the halves.
+- The layer was FP16 with BT.709 colours, a gamma 2.2 curve and extended range.
+- Android had raised the screen to 368 nits, with ordinary white at 139 nits. So it did ask for the extra
+  brightness that wasn't visible.
 
 Two ideas are untested: showing the video as a layer of its own in a 10-bit video format, and describing
 the layer as SDR.
@@ -72,6 +79,8 @@ the layer as SDR.
 
 ## Tested on
 
+- The state of the display hardware was read on 23 December 2026 with `dumpsys SurfaceFlinger`, while the whole
+  screen was grey. What decides between the two forms of the fault isn't known.
 - Chrome for Linux in xp, which shows Linux windows as Android layers, in October 2026. The
   grey was judged by eye. The record says which hardware showed the layer in a window and at 144 Hz, and only
   implies that the picture was right there.

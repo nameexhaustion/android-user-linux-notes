@@ -211,7 +211,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Android restarts after a two-finger touch while a monitor is connected](<../devices/lenovo/lenovo-tb522fu-two-finger-touch-restarts-android.md>) · TB522FU · observed · 2026-11-25
 - [The screen goes away and the system interface restarts when an app shows a BGRA buffer](<../devices/lenovo/lenovo-tb710fu-bgra-buffer-restarts-system-ui.md>) · TB710FU · observed · 2026-09-29
 - [An ordinary page gets darker and flashes when menus open in an HDR-capable app on the Lenovo TB710FU](<../devices/lenovo/lenovo-tb710fu-dims-hdr-capable-windows.md>) · TB710FU · workaround-tested · 2026-10-01
-- [Full-screen HDR video turns the screen grey, or half bright and half grey, on the Lenovo TB710FU](<../devices/lenovo/lenovo-tb710fu-fullscreen-hdr-video-grey.md>) · TB710FU · observed · 2026-10-02
+- [Full-screen HDR video turns the screen grey, or half bright and half grey, on the Lenovo TB710FU](<../devices/lenovo/lenovo-tb710fu-fullscreen-hdr-video-grey.md>) · TB710FU · observed · 2026-12-23
 - [Lenovo's ZUI won't start a stopped app when another app asks for its data](<../devices/lenovo/lenovo-zui-blocks-background-start-of-stopped-app.md>) · TB522FU, TB710FU · workaround-tested · 2026-12-13
 - [The status bar and taskbar stay on top of a full-screen overlay in Lenovo's Desk mode](<../devices/lenovo/lenovo-zui-desk-bars-stay-over-full-screen-overlay.md>) · TB522FU · observed · 2026-12-04
 - [Closing an app's last window on one screen ends the whole app in ZUI's Desk mode](<../devices/lenovo/lenovo-zui-desk-mode-closing-last-window-ends-app.md>) · TB522FU · workaround-tested · 2026-12-12
