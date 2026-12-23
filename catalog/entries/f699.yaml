@@ -1,0 +1,6 @@
+path: hardware/displays/mirrored-screen-one-change-behind.md
+summary: "A mirror that requests less than the panel's rate can miss the last change until something else changes. Request the panel's highest rate."
+topics: [android, display, screen-capture, refresh-rate]
+aliases: ["setRequestedRefreshRate", "VirtualDisplayConfig", "max-fps-to-encoder", "repeat-previous-frame-after", "remote view stuck", "one key behind", "stale frame", "144 Hz", "SurfaceFlinger"]
+evidence_date: "2026-11-12"
+gallery: illustration

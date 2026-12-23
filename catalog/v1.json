@@ -8443,6 +8443,14 @@
       ],
       "links": [
         {
+          "title": "one change behind",
+          "url": "hardware/displays/mirrored-screen-one-change-behind.md"
+        },
+        {
+          "title": "stay one key press behind",
+          "url": "hardware/displays/mirrored-screen-one-change-behind.md"
+        },
+        {
           "title": "pull request 7013",
           "url": "https://github.com/Genymobile/scrcpy/pull/7013"
         },
@@ -8451,7 +8459,7 @@
           "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/display/VirtualDisplayAdapter.java"
         }
       ],
-      "search_text": "A mirrored Android screen runs at 60 Hz on a 90, 120 or 144 Hz panel # A mirrored Android screen runs at 60 Hz on a 90, 120 or 144 Hz panel ▤ Lenovo TB336FU · Android 15 · MediaTek MT6835 · 90 Hz panel ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · 144 Hz panel - Symptom: a remote view of the screen updates at most 60 times a second, however fast the panel is. - Cause: Android draws a virtual display at 60 Hz unless its creator asks for another rate. - Fix: in the mirroring tool: on Android 14 or later, set the requested refresh rate to the panel's highest rate. Asking for less can leave the last change unseen. ## What to do Build the display from a VirtualDisplayConfig with setRequestedRefreshRate(rate). The older createVirtualDisplay calls have no such setting. A tool that runs as the shell user and mirrors through the hidden static DisplayManager.createVirtualDisplay has to build the config itself and pass it to the display service. Ask for the panel's rate, not the stream's. To send 60 fps from a 144 Hz panel, ask for 144 and let the encoder drop frames with max-fps-to-encoder. That limit can drop the last frame of a change, so also set repeat-previous-frame-after to two frame times (33 ms at 60 fps). ## How to check Drag something quickly on the device and count the frames that arrive in the busiest second. Around 60 on a faster panel is this limit. If a typed letter shows up only after the next key press, the display asks for less than the panel's rate. ## Details - On the TB336FU, asking for the panel's rate gave 91 frames in the busiest second of a drag. A still screen sent almost nothing. - On the TB710FU, a display that asked for 60 Hz on the 144 Hz panel could stay one key behind for seconds. Android draws such a display only on some of the panel's refreshes. A change that arrives on another one waits until something else changes. No stall was seen after asking for 144 Hz. ## Tested on - xp's remote screen, which uses the same kind of display as scrcpy. scrcpy itself wasn't measured here. - The value for repeat-previous-frame-after comes from reading the code and wasn't measured. ## References - scrcpy: pull request 7013, closed without merging, reports the same 60 Hz limit on a 120 Hz Honor phone and the same fix. - AOSP: VirtualDisplayAdapter uses 60 Hz when no rate is requested. Android draws a mirroring virtual display at 60 Hz unless the tool requests the panel's rate. f254 hardware workaround-tested unknown Android virtual displays that mirror a screen none setRequestedRefreshRate VirtualDisplayConfig createVirtualDisplay scrcpy max-fps-to-encoder repeat-previous-frame-after android display screen-capture refresh-rate TB336FU TB710FU"
+      "search_text": "A mirrored Android screen runs at 60 Hz on a 90, 120 or 144 Hz panel # A mirrored Android screen runs at 60 Hz on a 90, 120 or 144 Hz panel ▤ Lenovo TB336FU · Android 15 · MediaTek MT6835 · 90 Hz panel ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · 144 Hz panel - Symptom: a remote view of the screen updates at most 60 times a second, however fast the panel is. - Cause: Android draws a virtual display at 60 Hz unless its creator asks for another rate. - Fix: in the mirroring tool: on Android 14 or later, set the requested refresh rate to the panel's highest rate. Asking for less can leave the view one change behind. ## What to do Build the display from a VirtualDisplayConfig with setRequestedRefreshRate(rate). The older createVirtualDisplay calls have no such setting. A tool that runs as the shell user and mirrors through the hidden static DisplayManager.createVirtualDisplay has to build the config itself and pass it to the display service. Ask for the panel's rate, not the stream's. To send 60 fps from a 144 Hz panel, ask for 144 and let the encoder drop frames with max-fps-to-encoder. That limit can drop the last frame of a change, so also set repeat-previous-frame-after to two frame times (33 ms at 60 fps). ## How to check Drag something quickly on the device and count the frames that arrive in the busiest second. Around 60 on a faster panel is this limit. ## Details - On the TB336FU, asking for the panel's rate gave 91 frames in the busiest second of a drag. A still screen sent almost nothing. - On the TB710FU's 144 Hz panel, a display that asked for 60 Hz could stay one key press behind. ## Tested on - xp's remote screen, which uses the same kind of display as scrcpy. scrcpy itself wasn't measured here. - The value for repeat-previous-frame-after comes from reading the code and wasn't measured. ## References - scrcpy: pull request 7013, closed without merging, reports the same 60 Hz limit on a 120 Hz Honor phone and the same fix. - AOSP: VirtualDisplayAdapter uses 60 Hz when no rate is requested. Android draws a mirroring virtual display at 60 Hz unless the tool requests the panel's rate. f254 hardware workaround-tested unknown Android virtual displays that mirror a screen none setRequestedRefreshRate VirtualDisplayConfig createVirtualDisplay scrcpy max-fps-to-encoder repeat-previous-frame-after android display screen-capture refresh-rate TB336FU TB710FU"
     },
     {
       "summary": "A layer placed with a destination frame is filtered at 1:1 when its buffer is larger than the visible part. Use a position and a crop.",
@@ -23743,6 +23751,67 @@
         }
       ],
       "search_text": "On Ubuntu, mount -o ro=recursive leaves the mounts inside a folder writable # On Ubuntu, mount -o ro=recursive leaves the mounts inside a folder writable Not device-specific · Ubuntu 26.04 · util-linux 2.41.3 - Symptom: mount -o remount,bind,ro=recursive on a folder reports success. The folder becomes read-only, but a drive or other file system mounted inside it stays writable. - Cause: the option needs a newer kernel call, mount_setattr. Ubuntu builds mount without support for it, because it broke deployments with MAAS, Ubuntu's tool for installing servers. mount then uses the old call, which can't include the mounts inside, and doesn't say so. - Fix: in a program that sets up folders: call mount_setattr with AT_RECURSIVE directly. - Workarounds for users: make each mount inside the folder read-only by itself, as below. ## What to do This makes a mounted folder and every mount inside it read-only, one at a time. As root: /folder must itself be a mount. If it isn't, run mount --rbind /folder /folder first. Names with spaces need more care, because findmnt -r prints a space as \\x20. A mount added inside the folder later is writable again, unless you make it read-only too. ## How to check mount --version lists the features it was built with. If fd-based-mount is missing, ro=recursive has this problem. To see what is really read-only, look for ro on every line: ## Details | Command, as root | Exit status | Folder | Mount inside it | |---|---|---|---| | mount -o remount,ro=recursive | 0 | read-only | writable | | mount -o remount,bind,ro=recursive | 0 | read-only | writable | | mount -o rbind,ro=recursive | 0 | read-only | writable | | mount_setattr with AT_RECURSIVE, called directly | – | read-only | read-only | In a user namespace, the two bind forms did the same. The first form failed there with exit status 32 and changed nothing. strace shows a single mount call and no mount_setattr. Ubuntu's package turns the support off with --disable-libmount-mountfd-support. In util-linux's own code, the option does reach mount_setattr when the support is built in. That was only read, not run. ## Tested on - Ubuntu 26.04 with util-linux 2.41.3-3ubuntu2.4 and Linux 7.0, on an x86-64 virtual machine. Each command was run once, with one tmpfs mounted inside another. The workaround was run in a user namespace. - Debian and other Ubuntu releases weren't checked. ## References - Ubuntu: bug 2037417, the MAAS problem named in the package's changelog. - Linux manual: mount_setattr(2). On Ubuntu, mount -o ro=recursive makes only the top folder read-only and reports success. Mounts inside it stay writable; make each one read-only by itself. f698 linux workaround-tested unknown mount (util-linux) as built by Ubuntu, option ro=recursive none util-linux rro submount mount_setattr AT_RECURSIVE remount,bind,ro fd-based-mount findmnt read-only bind mount linux filesystems containers"
+    },
+    {
+      "summary": "A mirror that requests less than the panel's rate can miss the last change until something else changes. Request the panel's highest rate.",
+      "topics": [
+        "android",
+        "display",
+        "screen-capture",
+        "refresh-rate"
+      ],
+      "aliases": [
+        "setRequestedRefreshRate",
+        "VirtualDisplayConfig",
+        "max-fps-to-encoder",
+        "repeat-previous-frame-after",
+        "remote view stuck",
+        "one key behind",
+        "stale frame",
+        "144 Hz",
+        "SurfaceFlinger"
+      ],
+      "evidence_date": "2026-11-12",
+      "gallery": "illustration",
+      "id": "f699",
+      "devices": [
+        "TB710FU"
+      ],
+      "component": "Android virtual displays that mirror a screen",
+      "status": "workaround-tested",
+      "area": "hardware",
+      "upstream_fix": "unknown",
+      "path": "hardware/displays/mirrored-screen-one-change-behind.md",
+      "title": "A remote view stays one key press behind on a fast panel",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "Typing \"cat\" into a terminal in four numbered steps. With a 60 Hz mirror the viewer still shows only \"c\" after \"a\" is typed, and seconds later too; it catches up when \"t\" is typed. With a 144 Hz mirror it always matches the tablet.",
+          "url": "hardware/displays/assets/mirror-one-key-behind.svg"
+        },
+        {
+          "title": "A mirrored screen runs at 60 Hz",
+          "url": "hardware/displays/mirrored-screen-stuck-at-60-hz.md"
+        }
+      ],
+      "search_text": "A remote view stays one key press behind on a fast panel # A remote view stays one key press behind on a fast panel ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · 144 Hz panel - Symptom: you type a letter and the device shows it at once, but the remote view doesn't. It can stay on the old picture for seconds, or until the next key press shows both letters. - Cause: the mirroring tool asked for fewer frames than the panel shows. Android then updates the mirror only on some of the panel's refreshes, and a change that lands on another one waits until something else changes. - Fix: in the mirroring tool, on Android 14 or later: request the panel's highest refresh rate and let the encoder drop the extra frames. !Typing \"cat\" into a terminal in four numbered steps. With a 60 Hz mirror the viewer still shows only \"c\" after \"a\" is typed, and seconds later too; it catches up when \"t\" is typed. With a 144 Hz mirror it always matches the tablet. Illustration. The typed word is invented. Not every key press got stuck. ## What to do Build the mirror from a VirtualDisplayConfig with setRequestedRefreshRate(rate), where rate is the panel's highest rate, not the stream's. A mirrored screen runs at 60 Hz explains how a tool that runs as the shell user does this. To send 60 fps from a 144 Hz panel, limit the encoder with max-fps-to-encoder. That limit can also drop the last frame of a change, so set repeat-previous-frame-after to two frame times (33 ms at 60 fps). Before Android 14 a tool can't ask for a rate, so the mirror runs at 60 Hz and may still get stuck on a faster panel. ## How to check Type slowly into a terminal on the device and watch the remote view. While it is stuck, the encoder produces no frames, and the network has lost none. ## Details - Ruled out: lost data and a frame held back in the viewer's decoder. Removing max-fps-to-encoder alone didn't help either. - A burst of changes that ends on a skipped refresh, such as a letter and its caret, never reaches the encoder. SurfaceFlinger, Android's compositor, doesn't come back for it. - The TB336FU never showed this. Its mirror already asked for its panel's full 90 Hz. ## Tested on - xp's remote screen on the TB710FU, viewed from a YLE-W09, 12 November 2026. The mirror asked for 60 Hz before the change and 144 Hz after it. No stall was seen after the change. - The value for repeat-previous-frame-after comes from reading the code and wasn't measured. A mirror that requests less than the panel's rate can miss the last change until something else changes. Request the panel's highest rate. f699 hardware workaround-tested unknown Android virtual displays that mirror a screen illustration setRequestedRefreshRate VirtualDisplayConfig max-fps-to-encoder repeat-previous-frame-after remote view stuck one key behind stale frame 144 Hz SurfaceFlinger android display screen-capture refresh-rate TB710FU"
     }
   ]
 }

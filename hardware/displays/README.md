@@ -10,6 +10,7 @@ Panels that run slower than they can, and monitors that turn off.
 | [The panel stays at 30 Hz while you type](idle-windows-hold-panel-at-30-hz.md) | TB522FU | In the app: clear an idle window's low rate (not measured) |
 | [A monitor goes black whenever an app starts or stops drawing](monitor-goes-black-when-app-sets-display-mode.md) | Not recorded | In the app: set a display mode only on the built-in screen (no test recorded). **Workarounds for users:** move the window to the tablet |
 | [A mirrored screen runs at 60 Hz on a faster panel](mirrored-screen-stuck-at-60-hz.md) | TB336FU, TB710FU | In the mirroring tool: request the panel's highest rate |
+| [A remote view stays one key press behind on a fast panel](mirrored-screen-one-change-behind.md) | TB710FU | In the mirroring tool: request the panel's highest rate |
 | [A 60 fps video gets stuck at 30 fps](video-locks-panel-at-30-hz.md) | TB710FU | In the app: take the video's rate from the decoder |
 | [One window's 60 Hz request drops the whole app to 48 fps](frame-rate-request-slows-whole-app.md) | TB710FU | In the app: use `preferredDisplayModeId` instead |
 | [Gboard's floating toolbar is jerky while you drag it](gboard-floating-toolbar-drags-at-30-fps.md) | TB522FU | Partial. In the app: drop low rate requests (not checked) |

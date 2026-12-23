@@ -50,6 +50,7 @@ Worst first.
 | [Every window of an app drops to 48 fps](../../hardware/displays/frame-rate-request-slows-whole-app.md) | In the app: remove the frame rate request |
 | [A 60 fps video gets stuck at 30 fps](../../hardware/displays/video-locks-panel-at-30-hz.md) | In the app: take the rate from the decoder |
 | [A mirrored screen stays at 60 Hz](../../hardware/displays/mirrored-screen-stuck-at-60-hz.md) | In the mirroring tool, on Android 14 or later: ask for the panel's highest rate |
+| [A remote view stays one key press behind](../../hardware/displays/mirrored-screen-one-change-behind.md) | In the mirroring tool, on Android 14 or later: ask for the panel's highest rate |
 | [A shared screen looks orange](../../android/display-and-capture/screen-share-tinted-by-night-light.md) | Turn Night Light off while you share |
 | [Chrome's text is blurry on an external monitor](../../android/display-and-capture/blurry-window-surfacecontrol-destination-frame.md) | In the app: use a position and a crop, not a destination frame |
 | [A screen share goes blank when the same app starts a second one](../../android/display-and-capture/second-screen-share-freezes-first-one.md) | In the app: end the first share yourself (not tested for this case). **Workarounds for users:** stop sharing, then share again |

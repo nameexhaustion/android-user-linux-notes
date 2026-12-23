@@ -361,6 +361,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [One window's 60 Hz request drops the whole app to 48 fps on a 144 Hz panel](<../hardware/displays/frame-rate-request-slows-whole-app.md>) · TB710FU · workaround-tested · 2026-10-02
 - [Gboard's floating toolbar becomes jerky while you drag it over another app](<../hardware/displays/gboard-floating-toolbar-drags-at-30-fps.md>) · TB522FU · observed · 2026-12-11
 - [Panel stays at 30 Hz while typing because an app's idle windows outvote the active one](<../hardware/displays/idle-windows-hold-panel-at-30-hz.md>) · TB522FU · observed · 2026-11-25
+- [A remote view stays one key press behind on a fast panel](<../hardware/displays/mirrored-screen-one-change-behind.md>) · TB710FU · workaround-tested · 2026-11-12
 - [A mirrored Android screen runs at 60 Hz on a 90, 120 or 144 Hz panel](<../hardware/displays/mirrored-screen-stuck-at-60-hz.md>) · TB336FU, TB710FU · workaround-tested · 2026-11-12
 - [A monitor goes black for a moment whenever an app starts or stops drawing](<../hardware/displays/monitor-goes-black-when-app-sets-display-mode.md>) · no device recorded · observed · 2026-10-19
 - [External monitor turns off when an Android tablet gets hot and stays off after it cools](<../hardware/displays/monitor-stays-off-after-heat.md>) · YLE-W09 · reproduced · 2026-11-13

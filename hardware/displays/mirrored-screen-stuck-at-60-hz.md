@@ -12,7 +12,7 @@ status: workaround-tested
 - **Symptom:** a remote view of the screen updates at most 60 times a second, however fast the panel is.
 - **Cause:** Android draws a virtual display at 60 Hz unless its creator asks for another rate.
 - **Fix:** in the mirroring tool: on Android 14 or later, set the requested refresh rate to the panel's
-  highest rate. Asking for less can leave the last change unseen.
+  highest rate. Asking for less can leave the view [one change behind](mirrored-screen-one-change-behind.md).
 
 ## What to do
 
@@ -30,15 +30,12 @@ also set `repeat-previous-frame-after` to two frame times (33 ms at 60 fps).
 Drag something quickly on the device and count the frames that arrive in the busiest second. Around 60
 on a faster panel is this limit.
 
-If a typed letter shows up only after the next key press, the display asks for less than the panel's rate.
-
 ## Details
 
 - On the TB336FU, asking for the panel's rate gave 91 frames in the busiest second of a drag. A still
   screen sent almost nothing.
-- On the TB710FU, a display that asked for 60 Hz on the 144 Hz panel could stay one key behind for
-  seconds. Android draws such a display only on some of the panel's refreshes. A change that arrives on
-  another one waits until something else changes. No stall was seen after asking for 144 Hz.
+- On the TB710FU's 144 Hz panel, a display that asked for 60 Hz could
+  [stay one key press behind](mirrored-screen-one-change-behind.md).
 
 ## Tested on
 
