@@ -1,6 +1,6 @@
 path: devices/lenovo/lenovo-tb710fu-fullscreen-hdr-video-grey.md
 summary: "Full-screen HDR video at 60 Hz turns the Lenovo TB710FU's screen grey, or half bright and half grey, while screenshots look right. It is correct in a window or at 144 Hz."
 topics: [android, zui, display, hdr, surfaceflinger, video]
-aliases: ["HDR grey screen", "gray screen", "half grey", "right half grey", "FP16", "extended range", "RGBA_FP16", "UBWC", "Chrome HDR"]
+aliases: ["dual pipe", "layer mixer", "HDR grey screen", "gray screen", "half grey", "right half grey", "FP16", "extended range", "RGBA_FP16", "UBWC", "Chrome HDR"]
 evidence_date: "2026-10-02"
 gallery: illustration

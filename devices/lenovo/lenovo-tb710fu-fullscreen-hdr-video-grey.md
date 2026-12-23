@@ -57,6 +57,13 @@ extended-range colour space.
 right. So the display hardware or its driver probably mishandles this kind of layer. That is an inference:
 nobody has looked inside that path.
 
+**Why half the screen (unconfirmed).** The edge down the middle would fit a "dual pipe" display: two hardware
+pipelines side by side, one for each half of a wide screen, each with its own colour processing. If only one
+handled the layer wrongly, only its half would look wrong. Linux's open driver for this chip family
+[uses two mixers](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c)
+for many wide screens. This tablet runs Qualcomm's own driver, and its setup wasn't checked. The idea would
+explain where the edge falls, not why the colours are wrong.
+
 Two ideas are untested: showing the video as a layer of its own in a 10-bit video format, and describing
 the layer as SDR.
 
