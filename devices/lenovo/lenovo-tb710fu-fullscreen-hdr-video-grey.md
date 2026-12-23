@@ -53,10 +53,13 @@ extended-range colour space.
 |---|---|
 | Full range instead of extended range in the layer's data space | The grey is gone, but the picture is boosted too much |
 | Qualcomm's compressed buffer layout (UBWC) instead of a linear one | The same grey |
+| BT.2020 colours with the PQ curve instead of BT.709 with extended range | Still grey, and stronger: pale colours, light grey black bars |
+| Always offering Chrome the screen's extra brightness | The same grey |
 
 **What this suggests.** The fault follows the hardware path, and screenshots, which don't use it, are
 right. So the display hardware or its driver probably mishandles this kind of layer. That is an inference:
-nobody has looked inside that path.
+nobody has looked inside that path. A second tablet that mirrored this screen showed dark black bars and full
+colours at the same moment, which also points to a fault after the picture is made.
 
 **Why it can stop at the middle.** The display hardware splits this screen into two halves of 1600 pixels
 ("dual pipe"). Two mixers build the picture, and two hardware pipes feed each one, so four pipes each draw a
@@ -71,6 +74,9 @@ In that capture:
 - Android had raised the screen to 368 nits, with ordinary white at 139 nits. So it did ask for the extra
   brightness that wasn't visible.
 
+The display software disagreed with itself in that capture: one part said HDR and another SDR. That isn't the
+cause, because with PQ both said HDR and the grey was stronger.
+
 Two ideas are untested: showing the video as a layer of its own in a 10-bit video format, and describing
 the layer as SDR.
 
@@ -80,7 +86,9 @@ the layer as SDR.
 ## Tested on
 
 - The state of the display hardware was read on 23 December 2026 with `dumpsys SurfaceFlinger`, while the whole
-  screen was grey. What decides between the two forms of the fault isn't known.
+  screen was grey. The PQ and extra
+  brightness rows come from photos of the panel on the same day; the whole screen was grey in each. What
+  decides between the two forms of the fault isn't known.
 - Chrome for Linux in xp, which shows Linux windows as Android layers, in October 2026. The
   grey was judged by eye. The record says which hardware showed the layer in a window and at 144 Hz, and only
   implies that the picture was right there.
