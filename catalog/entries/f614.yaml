@@ -1,0 +1,6 @@
+path: android/app-sandbox/opencl-library-not-accessible-for-namespace.md
+summary: "A native program can't dlopen the vendor's libOpenCL.so. android_load_sphal_library loads it; tested on six Adreno and Mali devices."
+topics: [android, sandbox, gpu, adreno, mali]
+aliases: ["OpenCL Android", "OpenCL", "libOpenCL.so", "not accessible for the namespace", "android_load_sphal_library", "libvndksupport.so", "uses-native-library", "clGetPlatformIDs", "Termux"]
+evidence_date: "2026-11-04"
+gallery: none

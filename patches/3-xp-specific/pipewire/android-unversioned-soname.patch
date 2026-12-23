@@ -1,0 +1,39 @@
+build: don't version the libpipewire library name on Android
+
+Android unpacks only files named lib*.so from an app package. A library called
+libpipewire-0.3.so.0 is left out, and the modules that were linked against that
+name then fail to load.
+
+On Android, build the library without a version, so that its file name and
+SONAME are both libpipewire-0.3.so. Other systems keep the versioned name.
+
+Limits: only useful when PipeWire is shipped inside an Android app. The name no
+longer tells apart incompatible versions, so ship the library and its modules
+from one build.
+
+Tested: in an Android arm64 build, the library's SONAME and the PulseAudio
+module's dependency on it were both libpipewire-0.3.so.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/pipewire/meson.build b/src/pipewire/meson.build
+--- a/src/pipewire/meson.build
++++ b/src/pipewire/meson.build
+@@ -103,9 +103,15 @@ if host_machine.system() != 'freebsd' and host_machine.system() != 'midnightbsd'
+   ]
+ endif
+ 
++# Android extracts only lib*.so from an APK, so the library can't carry a
++# version suffix: DT_NEEDED must name the file itself.
++libpipewire_kwargs = host_machine.system() == 'android' ? {} : {
++  'version' : libversion,
++  'soversion' : soversion,
++}
++
+ libpipewire = shared_library(pipewire_name, pipewire_sources,
+-  version : libversion,
+-  soversion : soversion,
++  kwargs : libpipewire_kwargs,
+   c_args : libpipewire_c_args,
+   include_directories : [pipewire_inc, configinc, includes_inc],
+   install : true,

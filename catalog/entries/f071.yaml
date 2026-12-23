@@ -1,0 +1,6 @@
+path: graphics/mesa/luminance4-alpha4-swapped.md
+summary: "Arm's and Samsung's drivers read Zink's packed luminance-alpha format with the two halves swapped."
+topics: [mesa, zink, opengl, mali, xclipse, piglit]
+aliases: ["GL_LUMINANCE4_ALPHA4", "L4A4", "broken_l4a4", "texwrap", "R4G4"]
+evidence_date: "2026-11-26"
+gallery: reconstruction

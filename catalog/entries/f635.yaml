@@ -1,0 +1,6 @@
+path: linux/system/flatpak-pipewire-apps-start-25-seconds-late-rtkit.md
+summary: "RealtimeKit never answers in an Android app, so the desktop portal and sound programs wait 25 seconds for D-Bus to give up."
+topics: [linux, android, flatpak, pipewire, portal]
+aliases: ["rtkit-daemon", "org.freedesktop.RealtimeKit1", "25 seconds", "slow start", "canary thread"]
+evidence_date: "2026-10-15"
+gallery: none

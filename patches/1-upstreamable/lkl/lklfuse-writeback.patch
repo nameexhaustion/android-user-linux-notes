@@ -1,0 +1,67 @@
+mm: write dirty data back sooner on LKL
+
+With the little memory that the Linux Kernel Library (LKL) often gets, work
+on many files can stop for good at full CPU load. On NTFS, "chown -R" over
+300,000 files did so with 32 MiB and with 256 MiB.
+
+Dirty data is normally written after 30 seconds. By then, dirty inodes and
+the buffers of their records fill the memory. They can't be dropped before
+they are written, and writing them needs memory as well.
+
+On LKL, let the flusher run every 100 ms and write what has been dirty for
+10 ms. Also turn off the watermark boost. It makes the kernel free 4 MiB
+more after some allocations, which is an eighth of 32 MiB.
+
+The values were chosen for 32 MiB and not tuned further. Data that is
+changed again and again is written more often.
+
+Tested with lklfuse and 32 MiB on an arm64 Ubuntu VM: creating 300,000
+files on a 200 GB volume, "chown -R" twice, writing 2 GiB and deleting
+everything passed twice on NTFS and on btrfs. An idle mount still used no
+CPU time.
+
+--- a/mm/page-writeback.c
++++ b/mm/page-writeback.c
+@@ -99,14 +99,27 @@ static unsigned long vm_dirty_bytes;
+ /*
+  * The interval between `kupdate'-style writebacks
+  */
++#ifdef CONFIG_LKL
++/*
++ * LKL often has only tens of MiB. If data stays dirty for 30 seconds, dirty inodes and
++ * their buffers can fill that. They can't be freed before they are written, and writing
++ * needs memory too. So run the flusher every 100 ms and write after 10 ms.
++ */
++unsigned int dirty_writeback_interval = 10; /* centiseconds */
++#else
+ unsigned int dirty_writeback_interval = 5 * 100; /* centiseconds */
++#endif
+ 
+ EXPORT_SYMBOL_GPL(dirty_writeback_interval);
+ 
+ /*
+  * The longest time for which data is allowed to remain dirty
+  */
++#ifdef CONFIG_LKL
++unsigned int dirty_expire_interval = 1; /* centiseconds */
++#else
+ unsigned int dirty_expire_interval = 30 * 100; /* centiseconds */
++#endif
+ 
+ /*
+  * Flag that puts the machine in "laptop mode". Doubles as a timeout in jiffies:
+--- a/mm/page_alloc.c
++++ b/mm/page_alloc.c
+@@ -271,7 +271,12 @@ const char * const migratetype_names[MIG
+ 
+ int min_free_kbytes = 1024;
+ int user_min_free_kbytes = -1;
++#ifdef CONFIG_LKL
++/* No boost on LKL: 4 MiB is an eighth of a memory of 32 MiB. */
++static int watermark_boost_factor __read_mostly;
++#else
+ static int watermark_boost_factor __read_mostly = 15000;
++#endif
+ static int watermark_scale_factor = 10;
+ 
+ /* movable_zone is the "real" zone pages in ZONE_MOVABLE are taken from */

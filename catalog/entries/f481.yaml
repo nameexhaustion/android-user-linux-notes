@@ -1,0 +1,6 @@
+path: android/video/remote-screen-lags-seconds-on-slow-wifi.md
+summary: "A remote screen lags by seconds on slow Wi-Fi because frames queue on the sender. A small buffer and a live bitrate fix it."
+topics: [android, video, screen-sharing, performance]
+aliases: ["SO_SNDBUF", "video-bitrate", "latency", "rate control", "UDP"]
+evidence_date: "2026-10-29"
+gallery: none

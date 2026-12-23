@@ -1,0 +1,6 @@
+path: android/app-sandbox/programs-started-over-adb-die-with-wireless-debugging.md
+summary: "Programs started with adb shell stay in adbd's cgroup, so turning off Wireless debugging kills them, detached or not."
+topics: [android, adb, lifecycle]
+aliases: ["adb shell", "adbd", "setsid", "nohup", "Wireless debugging", "cgroup", "shell helper"]
+evidence_date: "2026-10-31"
+gallery: none

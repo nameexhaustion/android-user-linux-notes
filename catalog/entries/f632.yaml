@@ -1,0 +1,6 @@
+path: linux/system/gtk-apps-abort-glycin-bwrap-loader-exited-early.md
+summary: "GTK apps abort at their first icon when bwrap fails with an error that glycin doesn't recognize. A stand-in for bwrap gets them running."
+topics: [linux, android, gtk, sandbox]
+aliases: ["Loader process exited early with status '1'", "ensure_surface_for_gicon", "Glycin running without sandbox", "GLYCIN_DISABLE_SANDBOX", "Failed to make / slave", "gtkiconhelper.c", "glycin"]
+evidence_date: "2026-09-29"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/windows-and-input/focus-highlight-greys-whole-pane.md
+summary: "Android draws its default focus highlight over a whole focused view after a key press, so a text pane or menu turns grey, even outside rounded corners. Turn the highlight off on that view."
+topics: [android, input, keyboard, windows]
+aliases: ["setDefaultFocusHighlightEnabled", "colorControlHighlight", "ScrollView", "grey overlay", "touch mode", "#E0E0E0", "dimmed"]
+evidence_date: "2026-12-13"
+gallery: illustration

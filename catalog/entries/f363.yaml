@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-opening-app-closes-its-monitor-windows.md
+summary: "In ZUI's Desk mode, opening an app on one screen can close its windows on the other as duplicates. Apps can prevent it with the launchedFromDesktop extra."
+topics: [android, zui, windows, display]
+aliases: ["closeDuplicateTaskOnDisplay", "close-duplicate-on-display", "launchedFromDesktop", "OVDesktopController", "HDMI", "Desk mode", "PendingIntent", "overlay", "windows disappear"]
+evidence_date: "2026-11-27"
+gallery: none

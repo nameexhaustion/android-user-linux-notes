@@ -1,0 +1,6 @@
+path: android/app-sandbox/chrome-webrtc-no-ice-candidates-netlink-refused.md
+summary: "Android 11 and later hides the interface list from apps' netlink sockets, so getifaddrs, ip link and Chrome's WebRTC find no network interfaces."
+topics: [android, selinux, network, chrome]
+aliases: ["getifaddrs", "if_nameindex", "ip link", "RTM_GETLINK", "NETLINK_ROUTE", "ICE candidates", "WebRTC", "Could not bind NETLINK socket: Permission denied", "AddressTrackerLinux"]
+evidence_date: "2026-10-01"
+gallery: none

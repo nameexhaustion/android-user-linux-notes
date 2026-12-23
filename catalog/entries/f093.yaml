@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-split-screen-opens-on-same-side.md
+summary: "On a Lenovo tablet with an extended monitor, an app chosen for the other half of a split covers the first one. Minimize every window on the monitor."
+topics: [android, windows, zui, display]
+aliases: ["launchAdjacent", "FLAG_ACTIVITY_LAUNCH_ADJACENT", "split screen", "set launch adjacent flag root enabled=false", "ShellTaskOrganizer", "ZUXOS", "extended desktop"]
+evidence_date: "2026-12-13"
+gallery: illustration

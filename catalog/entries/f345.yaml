@@ -1,0 +1,7 @@
+path: android/windows-and-input/remote-mouse-clicks-go-to-monitor.md
+summary: "A virtual mouse without a display goes to Android's default mouse display, which is the monitor in DeX. Tie it to a display, or inject clicks by display number."
+topics: [android, input, mouse, remote-control, dex, external-display]
+aliases: ["uinput", "Default mouse displayId", "PointerChoreographer", "associated display", "input port", "no cursor", "missing pointer", "Canceling pointers", "scrcpy", "DeX", "Galaxy S25 FE"]
+evidence_date: "2026-12-10"
+gallery: none
+controls: [CPH2343]

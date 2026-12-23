@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/x11-apps-cannot-open-display-0-on-android.md
+summary: "X11 apps in a Linux environment on Android can't open display :0 when another app's X server holds the shared socket name. Use another display number."
+topics: [android, linux, x11]
+aliases: ["cannot open display", "EACCES", "abstract socket", ".X11-unix/X0", "libxcb", "Xwayland", "Termux", "chroot"]
+evidence_date: "2026-12-20"
+gallery: none

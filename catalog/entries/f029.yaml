@@ -1,0 +1,7 @@
+path: android/display-and-capture/screen-share-tinted-by-night-light.md
+summary: "On the Lenovo TB710FU, Night Light's colour matrix also applies to MediaProjection, so shared screens look orange. Turn it off, or measure the tint and apply its inverse."
+topics: [android, colour, screen-sharing, display, surfaceflinger]
+controls: [CPH2343]
+aliases: [Night Light, MediaProjection, screen capture, Eye comfort, orange screen share, auto_color_temperature]
+evidence_date: "2026-10-05"
+gallery: reconstruction

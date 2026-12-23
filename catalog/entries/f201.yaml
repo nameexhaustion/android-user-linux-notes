@@ -1,0 +1,6 @@
+path: android/app-sandbox/app-killed-when-content-provider-crashes.md
+summary: "Android kills an app that is calling another app's ContentProvider when that provider's process dies. An unstable client avoids the dependency."
+topics: [android, lifecycle, contentprovider]
+aliases: ["DEPENDENCY DIED", "REASON_DEPENDENCY_DIED", "reason=12", "exit-info", "ContentResolver.call", "acquireUnstableContentProviderClient", "DeadObjectException"]
+evidence_date: "2026-11-18"
+gallery: none

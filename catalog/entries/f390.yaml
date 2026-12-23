@@ -1,0 +1,6 @@
+path: linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md
+summary: "Linux's ntfs3 driver can lose or corrupt files on NTFS drives, mostly compressed or sparse files and full drives. Reproduced on 6.12.0; most faults remain in the code of 6.12.123, 6.18.70 and 7.4. Mount read-only."
+topics: [linux, filesystems, ntfs, usb]
+aliases: ["ntfs3", "NTFS corruption", "data loss", "zeros after remount", "compressed files", "sparse files", "ntfs-3g", "chkdsk", "run_unpack", "attr_allocate_frame", "ntfs_compress_write", "a82fbf481513", "576248a34b92", "f223ebffa185"]
+evidence_date: "2026-12-22"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-apps-missing-egl-pipewire-alsa-packages.md
+summary: "x86 apps under FEX quit, lose screen sharing or have no sound when the x86 root filesystem lacks EGL, PipeWire or ALSA packages. Install them there."
+topics: [linux, fex, emulation, electron, discord, pipewire]
+aliases: ["GPU process isn't usable", "Could not dlopen native EGL", "libEGL.so.1", "can't load config client.conf", "snd_pcm_open", "error -6", "libegl1", "pipewire-alsa", "pipewire-bin", "Parsec"]
+evidence_date: "2026-10-19"
+gallery: none

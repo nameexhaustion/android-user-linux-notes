@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-bundled-vulkan-loader-finds-no-driver.md
+summary: "Under FEX, apps that bundle libvulkan.so.1 find no Vulkan driver, because FEX forwards the library only at certain paths."
+topics: [linux, fex, emulation, vulkan, electron]
+aliases: ["VK_ERROR_INCOMPATIBLE_DRIVER", "libvulkan.so.1", "thunk", "ThunksDB.json", "Discord"]
+evidence_date: "2026-10-15"
+gallery: none

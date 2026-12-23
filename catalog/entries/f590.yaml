@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/blinking-view-animation-keeps-cpu-core-busy.md
+summary: "An endless ObjectAnimator on each blinking dot makes the whole page draw at every refresh and uses most of a CPU core. Change all dots from one 10 Hz timer."
+topics: [android, performance, cpu, power]
+aliases: ["ObjectAnimator", "ValueAnimator.INFINITE", "setRepeatCount", "pulsing dot", "blinking", "jank", "stutter", "high CPU", "battery drain"]
+evidence_date: "2026-12-02"
+gallery: none

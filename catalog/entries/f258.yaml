@@ -1,0 +1,5 @@
+path: android/windows-and-input/gboard-types-7-instead-of-ampersand.md
+summary: "Gboard's key events carry real scan codes in fields without a text type, so apps that forward scan codes type 7 for &."
+topics: [android, input, keyboard]
+aliases: ["Gboard", "FLAG_SOFT_KEYBOARD", "getScanCode", "TYPE_NULL", "KEY_7", "ampersand", "lowercase"]
+evidence_date: "2026-11-02"

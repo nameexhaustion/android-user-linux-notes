@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/firefox-crashes-dragging-tab-invalid-finish.md
+summary: "Firefox has two Wayland data devices. A compositor that sends a drag to both can answer its finish request with a fatal invalid_finish error. Send the drag to the newest only."
+topics: [linux, wayland, firefox, windows]
+aliases: ["wl_data_device", "wl_data_offer.finish", "invalid_finish", "drag and drop", "tab drag", "unknown object (0xff000004)"]
+evidence_date: "2026-10-12"
+gallery: none

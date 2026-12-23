@@ -1,0 +1,38 @@
+zink: don't use the GENERAL layout for everything on Qualcomm's driver
+
+Firefox shows parts of an older frame. Its compositor, WebRender, draws the
+page into tiles and then samples them, and on Qualcomm's proprietary driver
+the sampled tiles can hold an earlier frame's content.
+
+On that driver Zink keeps every image in VK_IMAGE_LAYOUT_GENERAL
+(driver_workarounds.general_layout) and orders a colour write before a
+later sampling with a global memory barrier alone. Driver 512.762 doesn't
+make the writes visible that way. Widening each barrier to all stages and
+all memory access doesn't help. Image barriers with layout transitions do.
+
+Turn the GENERAL mode off for this driver. XP_ZINK_QCOM_GENERAL=1 in the
+environment turns it back on.
+
+Tested with Mesa 26.0.8 on an Adreno 750 (driver 512.762, Android 16): with
+layout transitions, all 220 frames of a recorded Firefox session match
+Turnip's.
+
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -3135,9 +3135,15 @@
+    case VK_DRIVER_ID_MESA_NVK:
+    case VK_DRIVER_ID_NVIDIA_PROPRIETARY:
+    case VK_DRIVER_ID_MESA_TURNIP:
+-   case VK_DRIVER_ID_QUALCOMM_PROPRIETARY:
+       screen->driver_workarounds.general_layout = true;
+       break;
++   case VK_DRIVER_ID_QUALCOMM_PROPRIETARY:
++      /* Qualcomm's 512.762 (Android 16, Adreno 750) doesn't make a color attachment's writes
++       * visible to a later sampling through global memory barriers alone: with every image in
++       * GENERAL, Firefox's composited picture-cache tiles come out stale. Layout transitions work.
++       * XP_ZINK_QCOM_GENERAL=1 restores Mesa's choice. */
++      screen->driver_workarounds.general_layout = debug_get_bool_option("XP_ZINK_QCOM_GENERAL", false);
++      break;
+    default:
+       screen->driver_workarounds.general_layout = screen->info.have_KHR_unified_image_layouts;
+       break;

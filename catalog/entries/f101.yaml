@@ -1,0 +1,6 @@
+path: graphics/adreno/firefox-flatpak-black-window-sandbox-recvmsg.md
+summary: "Flatpak Firefox opens a black window on Qualcomm's driver when a sandbox stops the driver from receiving a graphics buffer over a socket. Allow recvmsg there, or use Turnip."
+topics: [graphics, firefox, flatpak, adreno, qualcomm]
+aliases: ["recvmsg", "AHardwareBuffer_recvHandleFromUnixSocket", "SO_PASSCRED", "seccomp", "dma-buf", "AHB", "about:support", "black window"]
+evidence_date: "2026-11-22"
+gallery: illustration

@@ -1,0 +1,6 @@
+path: graphics/mali/tessellation-draws-nothing-zink.md
+summary: "On Arm's Mali driver through Zink, tessellated shapes aren't drawn when the evaluation shader reads per-vertex outputs. Cause unknown, no fix."
+topics: [graphics, mali, zink, mesa, opengl]
+aliases: ["tessellation", "arb_tessellation_shader", "tess control shader", "tess evaluation shader", "missing geometry", "1in-1out", "tcs-abs-float", "Piglit", "r44p1", "r54p1", "GL_PATCHES"]
+evidence_date: "2026-10-24"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/storage-and-usb/fileobserver-receives-no-events.md
+summary: "FileObserver fails without an error when inotify runs out, when two observers watch one folder, or when the folder is replaced."
+topics: [android, storage]
+aliases: ["FileObserver", "inotify", "max_user_instances", "startWatching", "IN_IGNORED", "DELETE_SELF", "no events"]
+evidence_date: "2026-12-10"
+gallery: none

@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-freezes-running-app.md
+summary: "MagicOS can freeze every thread of an app that is in use or installing something, even while Android reports it as running. Allow unrestricted battery use; open the app to resume a stalled install."
+topics: [android, magicos, cgroups, coloros]
+aliases: [hwpged, iAware, frozen 1, cgroup.events, isFrozen, installer stuck, stalled install, app not responding, Magic8 Pro Air, MagicPad 4]
+evidence_date: "2026-12-19"
+gallery: none

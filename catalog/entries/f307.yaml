@@ -1,0 +1,6 @@
+path: graphics/adreno/chrome-scrambled-ahardwarebuffer-opaque-fd.md
+summary: "Qualcomm's Vulkan driver scrambles an image on the screen when it is created for OPAQUE_FD beside an AHardwareBuffer. Name the AHardwareBuffer handle type alone."
+topics: [adreno, vulkan, zink, chrome]
+aliases: ["OPAQUE_FD", "VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT", "AHardwareBuffer", "dma-buf", "UBWC", "garbled", "row pitch", "VkExternalMemoryImageCreateInfo"]
+evidence_date: "2026-10-03"
+gallery: illustration

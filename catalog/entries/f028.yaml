@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/cpu-limits-while-thermal-status-none.md
+summary: "Qualcomm's thermal-engine halved the CPU clock limits while Android's thermal status stayed at 0 (none)."
+topics: [android, cpu, thermal, zui, cpufreq]
+aliases: ["thermal-engine-v2", "scaling_max_freq", "thermalservice", "THERMAL_STATUS_NONE", "throttling", "CPU throttled", "slow CPU", "PMIC", "trip_point"]
+evidence_date: "2026-12-09"
+gallery: none

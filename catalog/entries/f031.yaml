@@ -1,0 +1,7 @@
+path: android/windows-and-input/transparent-caption-turns-black.md
+summary: "A transparent window caption turns black on Lenovo's ZUI and in Samsung DeX. On ZUI, colour the window from its top edge. In DeX, leave the caption to the system."
+topics: [android, windows, zui, dex, one-ui]
+aliases: ["APPEARANCE_TRANSPARENT_CAPTION_BAR_BACKGROUND", "FLAG_EXTERNAL_DEX_HOSTING", "caption bar", "getBoundingRects", "setDecorFitsSystemWindows", "DecorView", "edge to edge", "black title bar"]
+evidence_date: "2026-12-04"
+gallery: illustration
+controls: [TB336FU]

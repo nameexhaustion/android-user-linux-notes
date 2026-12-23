@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/x11-apps-oversized.md
+summary: "Three causes of oversized X11 apps: GDK_SCALE scaling Electron twice, GTK losing its settings subscription, and a stale density at launch."
+topics: [linux, display, scaling, xwayland, electron]
+aliases: ["HDMI", "ChatGPT", "Parsec", "dpi", "X11", "GDK_SCALE", "XSETTINGS", "Xft.dpi", "7.5", "GTK"]
+evidence_date: "2026-12-22"
+gallery: illustration

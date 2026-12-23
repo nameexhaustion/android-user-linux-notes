@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/ln-permission-denied-data-local-tmp.md
+summary: "The adb shell user can't create hard links in /data/local/tmp. Use mkdir for a lock."
+topics: [android, adb, selinux]
+aliases: ["ln", "hard link", "/data/local/tmp", "Permission denied", "mv -n", "mkdir", "lock file"]
+evidence_date: "2026-12-04"
+gallery: none

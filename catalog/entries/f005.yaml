@@ -1,0 +1,6 @@
+path: graphics/mali/hdr-video-browser-flicker.md
+summary: "Arm's driver keeps writing the old pixel format when a new image view reuses a destroyed view's address, so Chrome flashes when HDR starts."
+topics: [android, vulkan, mali, hdr, chrome]
+aliases: ["FP16", "VkImageView", "VK_COMMAND_POOL_RESET_RELEASE_RESOURCES_BIT", "3786926", "r44p1", "flicker"]
+evidence_date: "2026-10-05"
+gallery: reconstruction

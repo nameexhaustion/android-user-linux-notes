@@ -1,0 +1,6 @@
+path: graphics/video-codecs/qualcomm-decoder-holds-frames-decode-order.md
+summary: "Qualcomm's decoder returns frames in display order and holds some back. low-latency and a vendor key give each frame right after its data."
+topics: [android, linux, video, adreno, mediacodec, firefox]
+aliases: ["low-latency", "KEY_LOW_LATENCY", "vendor.qti-ext-dec-picture-order.enable", "c2.qti", "decode order", "reorder", "B-frames", "DEC_DISPLAY_DELAY"]
+evidence_date: "2026-09-30"
+gallery: none

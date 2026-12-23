@@ -1,0 +1,44 @@
+zink: skip the wait before a present when the Vulkan layer synchronizes it
+
+Specific to xp, an Android app that runs Linux programs. It needs that
+app's Vulkan library and does nothing with any other.
+
+On many proprietary drivers Zink assumes that the window system needs
+implicit synchronization (driver_workarounds.implicit_sync). Before each
+present it submits an empty batch and waits for it on the CPU, on the app's
+render thread. That thread can't work on the next frame meanwhile.
+
+That library doesn't need this. On Wayland it hands the compositor a fence
+for the frame, or waits itself if it can't export one. On X11 it waits
+before it presents. The library adds "xp_vk" to the driver information that
+Vulkan reports. Turn the wait off when that text is there. The check uses
+the Vulkan API alone, so that it also works for x86 programs that reach the
+library through an emulator.
+
+Mesa 26.2 already skips the wait on Qualcomm's driver. This still matters
+on Arm's and Samsung's. XP_ZINK_IMPLICIT_SYNC=1 in the environment keeps
+the wait.
+
+Tested with Mesa 26.0.8 on a Mali-G68 (Samsung SM-X610, Linux 5.15):
+Firefox in a floating window scrolled at 35-40 fps before and at 57-58 fps
+after.
+
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -2944,6 +2944,16 @@
+    default:
+       break;
+    }
++   /* kopper_present's implicit-sync wait (an empty submit on the present's wait semaphores,
++    * then vkWaitForFences on the app's render thread) isn't needed with a Vulkan layer whose
++    * present hands the compositor an acquire fence covering those semaphores, or waits itself.
++    * That layer has "xp_vk" in its driverInfo, which x86 programs under an emulator see too.
++    * XP_ZINK_IMPLICIT_SYNC=1 keeps the wait.
++    * kopper_present is the flag's only use. */
++   if (screen->driver_workarounds.implicit_sync &&
++       strstr(screen->info.driver_props.driverInfo, "xp_vk") &&
++       !debug_get_bool_option("XP_ZINK_IMPLICIT_SYNC", false))
++      screen->driver_workarounds.implicit_sync = false;
+    /* TODO: maybe compile multiple variants for different set counts for compact mode? */
+    if (screen->info.props.limits.maxBoundDescriptorSets < ZINK_DESCRIPTOR_ALL_TYPES ||
+        zink_debug & (ZINK_DEBUG_COMPACT | ZINK_DEBUG_NOSHOBJ))

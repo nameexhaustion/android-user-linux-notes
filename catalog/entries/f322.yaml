@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-tiny-dialog-on-monitor.md
+summary: "MagicOS lays out floating windows at the tablet's 400 dpi and shrinks them on a monitor. Apps that also adapt to the monitor come out 2.4 times too small."
+topics: [android, magicos, windows, display, scaling]
+aliases: ["tiny window", "small text", "file picker", "GTK", "GDK_SCALE", "densityDpi", "DisplayMetrics", "freeform", "mFreeformScale", "bounds larger than screen", "PC mode", "MagicPad 4"]
+evidence_date: "2026-10-23"
+gallery: illustration

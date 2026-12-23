@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-parks-prime-cores.md
+summary: "The Honor MagicPad 4 parks its two fastest cores and lowers clock limits until it sees input. In Balanced mode a tap to a nonexistent display every two seconds keeps them available."
+topics: [android, scheduling, cpu, magicos, power]
+aliases: [CPU frequency, prime cores, core_ctl, max_cpus, scaling_max_freq, SmartModeStatus, Honor MagicPad 4, core parking, slow benchmark, Geekbench]
+evidence_date: "2026-12-05"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/mesa/arm64-llvmpipe-stack.md
+summary: "One LLVM 22 function needs about 503 KB of stack on ARM64, which crashes llvmpipe on small threads. Fixed in LLVM 22.1.5."
+topics: [arm64, ubuntu, mesa, llvmpipe, llvm, firefox]
+aliases: ["SIGSEGV", "eglCreateContext", "stack overflow", "libLLVM.so.22.1", "emitEndOfAsmFile"]
+evidence_date: "2026-12-17"
+verified: "Software rendering with LLVM 22.1.8"

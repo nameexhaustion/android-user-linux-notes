@@ -1,0 +1,13 @@
+{
+  "base": "Ubuntu's mesa 26.2.4-1ubuntu1~26.04.1, after its own debian/patches, and the mesa series",
+  "source_sha256": "bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9",
+  "strip": 1,
+  "patches": [
+    {
+      "file": "3-xp-specific/mesa/egl-drm-gbm-device-is-foreign-in-the-guest.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "88ed46e71efd5c0be94cd7afd2670afa4549610e589aee46ff71a28548f4ad69"
+    }
+  ]
+}

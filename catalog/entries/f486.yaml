@@ -1,0 +1,6 @@
+path: android/video/camera-picture-dark-fixed-frame-rate-range.md
+summary: "The camera picture is dark in a dim room because a fixed 30 fps range limits the exposure to 33 ms."
+topics: [android, camera, video]
+aliases: ["CONTROL_AE_TARGET_FPS_RANGE", "dark preview", "exposure", "Camera2"]
+evidence_date: "2026-10-19"
+gallery: illustration

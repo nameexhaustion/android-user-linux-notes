@@ -1,0 +1,30 @@
+thread: set the CPU affinity on Android
+
+Android's C library has no pthread_setaffinity_np, so thread.c doesn't compile
+there. Use sched_setaffinity() with the thread's ID instead, which does the same.
+
+Tested: built with the Android NDK for API 33 (arm64). Setting an affinity
+(property thread.affinity) wasn't tested on a device.
+
+Upstream: aa4ae0614403d6f03b2bb40e7f3f98bc35c88ace (2026-11-18, after 1.6.12),
+"pipewire: thread: check for the pthread name and affinity functions" by Brad
+Smith, builds without the function but then refuses to set an affinity
+(-ENOTSUP). Termux's PipeWire package makes the same sched_setaffinity() call as
+this patch, in packages/pipewire/pthread_cancel.patch.
+
+diff --git a/src/pipewire/thread.c b/src/pipewire/thread.c
+--- a/src/pipewire/thread.c
++++ b/src/pipewire/thread.c
+@@ -82,7 +82,12 @@ static int thread_setaffinity(pthread_t thread, const char *affinity)
+ {
+ 	cpu_set_t set;
+ 	parse_affinity(affinity, &set);
++#ifdef __ANDROID__
++	/* bionic has no pthread_setaffinity_np */
++	return sched_setaffinity(pthread_gettid_np(thread), sizeof(set), &set) < 0 ? -errno : 0;
++#else
+ 	return -pthread_setaffinity_np(thread, sizeof(set), &set);
++#endif
+ }
+ 
+ static struct spa_thread *impl_create(void *object,

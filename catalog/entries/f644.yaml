@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/wine-wayland-cannot-create-window-libxkbregistry.md
+summary: "Wine's Wayland driver doesn't load without libxkbregistry, and then no window opens."
+topics: [linux, wine, wayland, packages]
+aliases: ["Cannot create a window in which to draw!", "nodrv_CreateWindow", "load_builtin_unixlib failed to load", "winewayland.so", "libxkbregistry.so.0"]
+evidence_date: "2026-11-06"
+gallery: none

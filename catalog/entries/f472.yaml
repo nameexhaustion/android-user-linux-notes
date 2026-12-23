@@ -1,0 +1,6 @@
+path: android/display-and-capture/overlay-layer-stays-after-shell-tool-was-killed.md
+summary: "A tint or overlay made by an adb shell tool stays on the screen after the tool is killed."
+topics: [android, surfaceflinger, adb, colour]
+aliases: ["app_process", "SurfaceControl", "mirrorSurface", "night light stuck", "setLayerStack"]
+evidence_date: "2026-10-28"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/file-systems/btrfs-truncated-file-returns-to-old-size-after-power-cut.md
+summary: "On btrfs, a file truncated to zero and synced can return to its old size after a power cut if a hard link was made and its folder synced. Fixed in Linux 7.0, 6.18.24 and 6.12.114."
+topics: [linux, filesystems, data-loss, storage]
+aliases: ["truncate", "fsync", "hard link", "log replay", "i_size", "tree-log"]
+evidence_date: "2026-12-22"
+gallery: none

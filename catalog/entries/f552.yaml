@@ -1,0 +1,6 @@
+path: linux/apps/chrome-stuck-loading-hidden-keyring-dialog.md
+summary: "A new Chrome profile loads no page while a keyring password dialog waits unseen behind the browser window. Answer or cancel the dialog."
+topics: [linux, chrome, windows]
+aliases: ["os_crypt", "gnome-keyring", "keyring", "Loading…", "libsecret", "gcr-prompter", "password dialog", "blank tab"]
+evidence_date: "2026-10-05"
+gallery: illustration

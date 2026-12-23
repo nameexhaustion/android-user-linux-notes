@@ -1,0 +1,354 @@
+zink: support drivers without VK_KHR_maintenance5
+
+Since Mesa 26.2 Zink doesn't start on a Vulkan driver without
+VK_KHR_maintenance5. Samsung's Xclipse 940 and Arm's Mali drivers r38p1 and
+r44p1 lack it.
+
+Make it optional again. When it is missing, bring back what Zink did
+before:
+
+- write a default point size;
+- emulate the alpha-only format;
+- avoid shader objects where they relied on the feature;
+- create a second buffer for texel views. Without maintenance5 a view takes
+  the usage of its buffer, so a format that works only as a uniform texel
+  buffer needs a buffer without storage usage. Both share the same memory.
+  Sparse buffers do so only if the driver supports aliasing.
+
+Drivers with the feature, from the extension or from Vulkan 1.4, keep the
+new code.
+
+Depends on the patch that matches memory types when importing a video plane
+on Samsung's driver, whose check it moves ahead of the choice of memory.
+
+Mesa made this feature mandatory on purpose (merge requests !41444 and
+!41729), so this isn't a change to send upstream.
+
+Tested with Mesa 26.2.4 on an Xclipse 940 (Samsung SM-S731B) with texel
+buffer, storage image and point drawing, and on a Mali-G57 (Lenovo TB336FU,
+driver r38p1).
+
+diff --git a/src/gallium/drivers/zink/zink_bo.c b/src/gallium/drivers/zink/zink_bo.c
+--- a/src/gallium/drivers/zink/zink_bo.c
++++ b/src/gallium/drivers/zink/zink_bo.c
+@@ -768,24 +768,23 @@ buffer_commit_single(struct zink_context *ctx, struct zink_resource *res, struct
+    VkBindSparseInfo sparse = {0};
+    sparse.sType = VK_STRUCTURE_TYPE_BIND_SPARSE_INFO;
+    sparse.pNext = &timeline;
+-   sparse.bufferBindCount = 1;
++   sparse.bufferBindCount = res->obj->storage_buffer ? 2 : 1;
+    sparse.waitSemaphoreCount = !!wait;
+    sparse.pWaitSemaphores = &wait;
+    sparse.signalSemaphoreCount = 1;
+    sparse.pSignalSemaphores = &sem;
+ 
+-   VkSparseBufferMemoryBindInfo sparse_bind;
+-   sparse_bind.buffer = res->obj->buffer;
+-   sparse_bind.bindCount = 1;
+-   sparse.pBufferBinds = &sparse_bind;
+-
+    VkSparseMemoryBind mem_bind;
+    mem_bind.resourceOffset = offset;
+    mem_bind.size = MIN2(res->base.b.width0 - offset, size);
+    mem_bind.memory = commit ? (bo->mem ? bo->mem : bo->u.slab.real->mem) : VK_NULL_HANDLE;
+    mem_bind.memoryOffset = bo_offset * ZINK_SPARSE_BUFFER_PAGE_SIZE + (commit ? (bo->mem ? 0 : bo->offset) : 0);
+    mem_bind.flags = 0;
+-   sparse_bind.pBinds = &mem_bind;
++   VkSparseBufferMemoryBindInfo sparse_bind[] = {
++      {res->obj->buffer, 1, &mem_bind},
++      {res->obj->storage_buffer, 1, &mem_bind},
++   };
++   sparse.pBufferBinds = sparse_bind;
+ 
+    VkResult ret = VKSCR(QueueBindSparse)(screen->queue_sparse, 1, &sparse, VK_NULL_HANDLE);
+    if (zink_screen_handle_vkresult(screen, ret))
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -3631,7 +3631,8 @@ zink_compiler_assign_io(struct zink_screen *screen, nir_shader *producer, nir_sh
+       bool can_remove = false;
+       if (!nir_find_variable_with_location(consumer, nir_var_shader_in, VARYING_SLOT_PSIZ)) {
+          /* maintenance5 guarantees "A default size of 1.0 is used if PointSize is not written" */
+-         if (!var->data.explicit_xfb_buffer && delete_psiz_store(producer, true))
++         if (screen->info.maint5_feats.maintenance5 &&
++             !var->data.explicit_xfb_buffer && delete_psiz_store(producer, true))
+             can_remove = !(producer->info.outputs_written & VARYING_BIT_PSIZ);
+          else if (consumer->info.stage != MESA_SHADER_FRAGMENT)
+             can_remove = !var->data.explicit_location;
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -1137,9 +1137,14 @@ get_buffer_view(struct zink_context *ctx, struct zink_resource *res, enum pipe_f
+          NULL,
+          VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT
+       };
+-      bvci.pNext = &usage;
+-      if (zink_get_format_props(screen, format)->bufferFeatures & VK_FORMAT_FEATURE_STORAGE_TEXEL_BUFFER_BIT)
+-         usage.usage |= VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT;
++      bool storage = zink_get_format_props(screen, format)->bufferFeatures & VK_FORMAT_FEATURE_STORAGE_TEXEL_BUFFER_BIT;
++      if (screen->info.maint5_feats.maintenance5) {
++         bvci.pNext = &usage;
++         if (storage)
++            usage.usage |= VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT;
++      } else if (storage && res->obj->storage_buffer) {
++         bvci.buffer = res->obj->storage_buffer;
++      }
+ 
+       VkResult result = VKSCR(CreateBufferView)(screen->dev, &bvci, NULL, &view);
+       if (result != VK_SUCCESS) {
+diff --git a/src/gallium/drivers/zink/zink_device_info.py b/src/gallium/drivers/zink/zink_device_info.py
+--- a/src/gallium/drivers/zink/zink_device_info.py
++++ b/src/gallium/drivers/zink/zink_device_info.py
+@@ -69,7 +69,7 @@ EXTENSIONS = [
+     Extension("VK_KHR_maintenance5",
+               alias="maint5",
+               features=True, properties=True,
+-              required=True),
++              conditions=["$feats.maintenance5"]),
+     Extension("VK_KHR_maintenance6",
+               alias="maint6",
+               features=True, properties=True),
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -231,6 +231,8 @@ zink_destroy_resource_object(struct zink_screen *screen, struct zink_resource_ob
+    for (unsigned i = 0; i < ARRAY_SIZE(obj->copies); i++)
+       util_dynarray_fini(&obj->copies[i]);
+    if (obj->is_buffer) {
++      if (obj->storage_buffer)
++         VKSCR(DestroyBuffer)(screen->dev, obj->storage_buffer, NULL);
+       VKSCR(DestroyBuffer)(screen->dev, obj->buffer, NULL);
+    } else if (obj->dt) {
+       zink_kopper_displaytarget_destroy(screen, obj->dt);
+@@ -328,7 +330,8 @@ create_bci(struct zink_screen *screen, const struct pipe_resource *templ, unsign
+    if (screen->info.have_KHR_buffer_device_address)
+       bci.usage |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+ 
+-   bci.usage |= VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT;
++   if (screen->info.maint5_feats.maintenance5 || zink_descriptor_mode == ZINK_DESCRIPTOR_MODE_DB)
++      bci.usage |= VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT;
+ 
+    if (bind & PIPE_BIND_QUERY_BUFFER)
+       bci.usage |= VK_BUFFER_USAGE_CONDITIONAL_RENDERING_BIT_EXT;
+@@ -1085,6 +1088,39 @@ allocate_bo(struct zink_screen *screen, const struct pipe_resource *templ,
+       obj->exportable_dmabuf = !!(alloc_info->export_types & VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT);
+    }
+ 
++#if defined(ZINK_USE_DMABUF) && !defined(_WIN32)
++   const bool samsung_video_plane = alloc_info->whandle && alloc_info->whandle->type == WINSYS_HANDLE_TYPE_FD &&
++      alloc_info->external == VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT &&
++      alloc_info->whandle->modifier == DRM_FORMAT_MOD_LINEAR &&
++      screen->info.driver_props.driverID == VK_DRIVER_ID_SAMSUNG_PROPRIETARY &&
++      (templ->format == PIPE_FORMAT_R8_UNORM || templ->format == PIPE_FORMAT_R8G8_UNORM);
++   if (samsung_video_plane) {
++      /* The image and the imported file can support different memory types. */
++      VkMemoryFdPropertiesKHR props = { .sType = VK_STRUCTURE_TYPE_MEMORY_FD_PROPERTIES_KHR };
++      VkResult r = VKSCR(GetMemoryFdPropertiesKHR)(screen->dev, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,
++                                                   alloc_info->whandle->handle, &props);
++      if (r != VK_SUCCESS || !(reqs->memoryTypeBits & props.memoryTypeBits))
++         return roc_fail_and_cleanup_object;
++      reqs->memoryTypeBits &= props.memoryTypeBits;
++   }
++#endif
++
++   if (zink_mem_type_idx_from_types(screen, heap, reqs->memoryTypeBits) == UINT32_MAX) {
++      /* not valid based on reqs; demote to more compatible type */
++      switch (heap) {
++      case ZINK_HEAP_DEVICE_LOCAL_VISIBLE:
++         heap = ZINK_HEAP_DEVICE_LOCAL;
++         break;
++      case ZINK_HEAP_HOST_VISIBLE_COHERENT_CACHED:
++         heap = ZINK_HEAP_HOST_VISIBLE_COHERENT;
++         break;
++      default:
++         break;
++      }
++      if (zink_mem_type_idx_from_types(screen, heap, reqs->memoryTypeBits) == UINT32_MAX)
++         return roc_fail_and_cleanup_object;
++   }
++
+ #ifdef ZINK_USE_DMABUF
+ 
+ #if !defined(_WIN32)
+@@ -1093,21 +1129,7 @@ allocate_bo(struct zink_screen *screen, const struct pipe_resource *templ,
+       NULL,
+    };
+ 
+-   const bool samsung_video_plane = alloc_info->whandle && alloc_info->whandle->type == WINSYS_HANDLE_TYPE_FD &&
+-      alloc_info->external == VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT &&
+-      alloc_info->whandle->modifier == DRM_FORMAT_MOD_LINEAR &&
+-      screen->info.driver_props.driverID == VK_DRIVER_ID_SAMSUNG_PROPRIETARY &&
+-      (templ->format == PIPE_FORMAT_R8_UNORM || templ->format == PIPE_FORMAT_R8G8_UNORM);
+    if (alloc_info->whandle) {
+-      if (samsung_video_plane) {
+-         /* The image and the imported file can support different memory types. */
+-         VkMemoryFdPropertiesKHR props = { .sType = VK_STRUCTURE_TYPE_MEMORY_FD_PROPERTIES_KHR };
+-         VkResult r = VKSCR(GetMemoryFdPropertiesKHR)(screen->dev, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,
+-                                                      alloc_info->whandle->handle, &props);
+-         if (r != VK_SUCCESS || !(reqs->memoryTypeBits & props.memoryTypeBits))
+-            return roc_fail_and_cleanup_object;
+-         reqs->memoryTypeBits &= props.memoryTypeBits;
+-      }
+       imfi.pNext = NULL;
+       imfi.handleType = alloc_info->external;
+       imfi.fd = os_dupfd_cloexec(alloc_info->whandle->handle);
+@@ -1163,21 +1185,6 @@ allocate_bo(struct zink_screen *screen, const struct pipe_resource *templ,
+       alignment = MAX2(alignment, screen->info.props.limits.minMemoryMapAlignment);
+    obj->alignment = alignment;
+ 
+-   if (zink_mem_type_idx_from_types(screen, heap, reqs->memoryTypeBits) == UINT32_MAX) {
+-      /* not valid based on reqs; demote to more compatible type */
+-      switch (heap) {
+-      case ZINK_HEAP_DEVICE_LOCAL_VISIBLE:
+-         heap = ZINK_HEAP_DEVICE_LOCAL;
+-         break;
+-      case ZINK_HEAP_HOST_VISIBLE_COHERENT_CACHED:
+-         heap = ZINK_HEAP_HOST_VISIBLE_COHERENT;
+-         break;
+-      default:
+-         break;
+-      }
+-      assert(zink_mem_type_idx_from_types(screen, heap, reqs->memoryTypeBits) != UINT32_MAX);
+-   }
+-
+    while (1) {
+       /* iterate over all available memory types to reduce chance of oom */
+       for (unsigned i = 0; !obj->bo && i < screen->heap_count[heap]; i++) {
+@@ -1311,6 +1318,18 @@ create_buffer(struct zink_screen *screen, struct zink_resource_object *obj,
+    VkBufferCreateInfo bci = create_bci(screen, templ, templ->bind);
+    VkExternalMemoryBufferCreateInfo embci;
+    VkMemoryRequirements reqs = {0};
++   /* Pure transfer buffers cannot be bound as texel buffers. Descriptor
++    * buffers use addresses directly and do not need VkBufferViews. */
++   bool transfer_only = templ->bind == PIPE_BIND_LINEAR &&
++                        (templ->usage == PIPE_USAGE_STAGING || templ->usage == PIPE_USAGE_STREAM);
++   bool separate_storage = !(bci.usage & VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT) &&
++                           !(templ->bind & ZINK_BIND_DESCRIPTOR) && !transfer_only;
++
++   if (separate_storage && (templ->flags & PIPE_RESOURCE_FLAG_SPARSE)) {
++      if (!screen->info.feats.features.sparseResidencyAliased)
++         return roc_fail_and_free_object;
++      bci.flags |= VK_BUFFER_CREATE_SPARSE_ALIASED_BIT;
++   }
+ 
+    embci.sType = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_BUFFER_CREATE_INFO;
+    if (alloc_info->external) {
+@@ -1326,6 +1345,32 @@ create_buffer(struct zink_screen *screen, struct zink_resource_object *obj,
+ 
+    assert(!modifiers_count);
+    VKSCR(GetBufferMemoryRequirements)(screen->dev, obj->buffer, &reqs);
++   if (separate_storage) {
++      /* Before maintenance5, a texel view inherits the buffer's usage. A
++       * uniform-only format therefore needs a buffer without storage usage.
++       * The storage-capable buffer aliases the same allocation. */
++      VkBufferCreateInfo storage_bci = bci;
++      storage_bci.usage |= VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT;
++      VkBuffer storage;
++      if (VKSCR(CreateBuffer)(screen->dev, &storage_bci, NULL, &storage) != VK_SUCCESS) {
++         mesa_loge("ZINK: vkCreateBuffer failed for storage texel buffer");
++         return roc_fail_and_cleanup_object;
++      }
++      obj->storage_buffer = storage;
++
++      VkMemoryRequirements storage_reqs;
++      VKSCR(GetBufferMemoryRequirements)(screen->dev, storage, &storage_reqs);
++      reqs.size = MAX2(reqs.size, storage_reqs.size);
++      reqs.alignment = MAX2(reqs.alignment, storage_reqs.alignment);
++      reqs.memoryTypeBits &= storage_reqs.memoryTypeBits;
++      if (templ->flags & PIPE_RESOURCE_FLAG_SPARSE) {
++         /* sparse_backing_alloc uses the first device-local heap type. */
++         if (ZINK_SPARSE_BUFFER_PAGE_SIZE % reqs.alignment ||
++             !screen->heap_count[ZINK_HEAP_DEVICE_LOCAL] ||
++             !(reqs.memoryTypeBits & BITFIELD_BIT(screen->heap_map[ZINK_HEAP_DEVICE_LOCAL][0])))
++            return roc_fail_and_cleanup_object;
++      }
++   }
+ 
+    if (templ->usage == PIPE_USAGE_STAGING)
+       alloc_info->flags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+@@ -1341,15 +1386,17 @@ create_buffer(struct zink_screen *screen, struct zink_resource_object *obj,
+    obj->vkflags = bci.flags;
+    obj->vkusage = bci.usage;
+ 
+-   enum resource_object_create_result retval = allocate_bo_and_update_obj(screen, templ, &reqs, obj,  alloc_info);
++   enum resource_object_create_result retval = allocate_bo_and_update_obj(screen, templ, &reqs, obj, alloc_info);
+    assert(retval != roc_success_early_return);
+    if (retval != roc_success)
+-      return retval;
++      return retval == roc_fail_and_free_object ? roc_fail_and_cleanup_object : retval;
+ 
+    if (!(templ->flags & PIPE_RESOURCE_FLAG_SPARSE)) {
+-      if (VKSCR(BindBufferMemory)(screen->dev, obj->buffer, zink_bo_get_mem(obj->bo), obj->offset) != VK_SUCCESS) {
++      if (VKSCR(BindBufferMemory)(screen->dev, obj->buffer, zink_bo_get_mem(obj->bo), obj->offset) != VK_SUCCESS ||
++          (obj->storage_buffer &&
++           VKSCR(BindBufferMemory)(screen->dev, obj->storage_buffer, zink_bo_get_mem(obj->bo), obj->offset) != VK_SUCCESS)) {
+          mesa_loge("ZINK: vkBindBufferMemory failed");
+-         return roc_fail_and_cleanup_all ;
++         return roc_fail_and_cleanup_all;
+       }
+    }
+    _mesa_set_init(&obj->surface_cache, NULL, NULL, equals_bufferview_key);
+@@ -1813,6 +1860,8 @@ resource_object_create(struct zink_screen *screen, const struct pipe_resource *t
+       FALLTHROUGH;
+    case roc_fail_and_cleanup_object:
+       if (templ->target == PIPE_BUFFER) {
++         if (obj->storage_buffer)
++            VKSCR(DestroyBuffer)(screen->dev, obj->storage_buffer, NULL);
+          VKSCR(DestroyBuffer)(screen->dev, obj->buffer, NULL);
+       } else
+          VKSCR(DestroyImage)(screen->dev, obj->image, NULL);
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -1108,8 +1108,12 @@ zink_init_screen_caps(struct zink_screen *screen)
+                          (screen->info.feats.features.geometryShader &&
+                           !debug_get_bool_option("XP_ZINK_NO_CULL_EMUL", false));
+ 
++   /* Legacy texel views can use two VkBuffers backed by the same pages. */
+    caps->sparse_buffer_page_size =
+-      screen->info.feats.features.sparseResidencyBuffer ? ZINK_SPARSE_BUFFER_PAGE_SIZE : 0;
++      screen->info.feats.features.sparseResidencyBuffer &&
++      (screen->info.maint5_feats.maintenance5 || zink_descriptor_mode == ZINK_DESCRIPTOR_MODE_DB ||
++       screen->info.feats.features.sparseResidencyAliased) ?
++      ZINK_SPARSE_BUFFER_PAGE_SIZE : 0;
+ 
+    /* Sparse texture */
+    caps->max_sparse_texture_size =
+@@ -1155,7 +1159,8 @@ zink_init_screen_caps(struct zink_screen *screen)
+ 
+    caps->viewport_transform_lowered = true;
+ 
+-   caps->point_size_fixed = PIPE_POINT_SIZE_LOWER_USER_ONLY;
++   caps->point_size_fixed = screen->info.maint5_feats.maintenance5 ?
++                            PIPE_POINT_SIZE_LOWER_USER_ONLY : PIPE_POINT_SIZE_LOWER_ALWAYS;
+    caps->flatshade = false;
+    caps->alpha_test = false;
+    caps->clip_planes = 0;
+@@ -3054,6 +3059,8 @@ init_driver_workarounds(struct zink_screen *screen)
+       /* performance */
+       screen->info.border_color_feats.customBorderColorWithoutFormat = VK_FALSE;
+    }
++   if (!screen->info.maint5_feats.maintenance5)
++      screen->driver_workarounds.missing_a8_unorm = true;
+ 
+    if ((!screen->info.have_EXT_line_rasterization ||
+         !screen->info.line_rast_feats.stippledBresenhamLines) &&
+@@ -3383,6 +3390,7 @@ init_optimal_keys(struct zink_screen *screen)
+       screen->info.have_EXT_graphics_pipeline_library = false;
+ 
+    if (!screen->optimal_keys ||
++       !screen->info.maint5_feats.maintenance5 ||
+       /* EXT_shader_object needs either dynamic feedback loop or per-app enablement */
+        (!screen->driconf.zink_shader_object_enable && !screen->info.have_EXT_attachment_feedback_loop_dynamic_state))
+       screen->info.have_EXT_shader_object = false;
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -1235,6 +1235,7 @@ struct zink_resource_object {
+    struct u_rwlock copy_lock;
+    struct util_dynarray copies[16]; //regions being copied to; for barrier omission
+ 
++   VkBuffer storage_buffer; /* alternate texel-buffer usage before maintenance5 */
+    union {
+       VkBuffer buffer;
+       VkImage image;

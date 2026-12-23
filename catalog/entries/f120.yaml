@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-first-captured-frames-tinted.md
+summary: "On MagicOS, a new mirror of a tinted screen shows wrong colours for its first 140 to 200 ms, even with the tint corrected. Wait 200 ms after its first frame before sending."
+topics: [android, colour, screen-sharing, display, magicos]
+aliases: [Night Light, remote screen, green, first frame, cold start, MagicPad 4]
+evidence_date: "2026-12-02"
+gallery: reconstruction

@@ -1,0 +1,6 @@
+path: android/display-and-capture/second-screen-share-freezes-first-one.md
+summary: "A screen share goes blank without a callback when the same app starts a second one."
+topics: [android, screen-sharing, screen-capture]
+aliases: ["MediaProjection", "VirtualDisplay", "onStop not called", "share goes blank"]
+evidence_date: "2026-10-12"
+gallery: none

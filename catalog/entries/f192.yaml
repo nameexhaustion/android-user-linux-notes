@@ -1,0 +1,6 @@
+path: android/app-sandbox/wine-noexec-filesystem-mprotect-eacces.md
+summary: "Wine stops with \"noexec filesystem?\" because Android refuses to make a changed private file mapping executable. Anonymous memory avoids it."
+topics: [android, selinux, wine]
+aliases: ["noexec filesystem?", "map_image_into_view", "failed to set 60000020 protection", "execmod", "mprotect EACCES", "ntdll.dll", "wineboot", "PROT_EXEC"]
+evidence_date: "2026-11-30"
+gallery: none

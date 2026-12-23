@@ -1,0 +1,231 @@
+gallium/tc: renderpass info fixes from upstream
+
+A backport to Mesa 26.2.4 of all ten commits of Mesa merge request !45852,
+by Mike Blumenkrantz. Mesa 26.2.7 and 26.3.0 have them: drop this patch
+from there on.
+
+The threaded context records what each render pass does, and the driver
+reads that record while it executes the pass. The two sides must move to
+the next record at the same calls. After an upload, copy or blit that
+touches a bound attachment, the driver could stay one record behind. A
+render pass could then load, store or attach the wrong things, and draws
+came out wrong with Zink's render-pass tracking.
+
+The commits:
+
+  a7754e6cf17 util/tc: don't full_copy an rp info that has ended
+  7adb6c6c013 util/tc: only set end_call for a blit that ends the info
+  c901b964a73 util/tc: advance the driver rp info before the first draw or clear
+  01f5bd5d1c7 util/tc: advance the driver rp info for indirect and vstate draws
+  941404c6035 util/tc: move the driver rp info advance call list into a helper
+  d2a56c6bca3 util/tc: write the resolve geometry before enqueueing the resolve
+  4104830703b util/tc: don't merge a resolve into a different target
+  6243b56474d util/tc: parse the rp info for mesh draws
+  543a8fbb88b util/tc: don't end the rp info without an end_call
+  2a8ee7ba4a8 util/tc: reset the new rp info fence before linking it
+
+Tested with Mesa 26.0.8 on an Adreno GPU, with a program that reads an
+attachment and then draws with a stencil test: 199 of 200 frames were wrong
+before. None are with this patch and the one that makes Zink read the
+renderpass info again after a copy or blit from an attachment. Both are
+needed.
+
+diff --git a/src/gallium/auxiliary/util/u_threaded_context.c b/src/gallium/auxiliary/util/u_threaded_context.c
+--- a/src/gallium/auxiliary/util/u_threaded_context.c
++++ b/src/gallium/auxiliary/util/u_threaded_context.c
+@@ -288,6 +288,10 @@ tc_batch_increment_renderpass_info(struct threaded_context *tc, unsigned batch_i
+    batch->renderpass_info_idx++;
+    tc_batch_renderpass_infos_resize(tc, batch);
+    tc_info = batch->renderpass_infos.data;
++   /* the driver can reach this info through the previous one as soon as that
++    * is signaled: it has to wait on this one by then
++    */
++   util_queue_fence_reset(&tc_info[batch->renderpass_info_idx].ready);
+ 
+    if (full_copy) {
+       /* this should only be called when changing batches */
+@@ -323,7 +327,6 @@ tc_batch_increment_renderpass_info(struct threaded_context *tc, unsigned batch_i
+    assert(!full_copy || !tc->renderpass_info_recording || tc_batch_rp_info(tc->renderpass_info_recording)->next);
+    /* signal existing info since it will not be used anymore */
+    tc_signal_renderpass_info_ready(tc);
+-   util_queue_fence_reset(&tc_info[batch->renderpass_info_idx].ready);
+    /* guard against deadlock scenario */
+    assert(tc->renderpass_info_recording != &tc_info[batch->renderpass_info_idx].info);
+    tc_info[batch->renderpass_info_idx].end_call = NULL;
+@@ -362,6 +365,28 @@ tc_check_fb_access(struct threaded_context *tc, struct pipe_resource *src, struc
+    return false;
+ }
+ 
++/* calls that continue the recording info through tc_parse_draw or a clear:
++ * the driver must advance its info before executing the first one after an
++ * end_call, keep this in sync with their callers
++ */
++static ALWAYS_INLINE bool
++tc_call_may_advance_rp_info(enum tc_call_id id)
++{
++   switch (id) {
++   case TC_CALL_clear:
++   case TC_CALL_draw_single:
++   case TC_CALL_draw_multi:
++   case TC_CALL_draw_single_drawid:
++   case TC_CALL_draw_indirect:
++   case TC_CALL_draw_vstate_single:
++   case TC_CALL_draw_vstate_multi:
++   case TC_CALL_draw_mesh_tasks:
++      return true;
++   default:
++      return false;
++   }
++}
++
+ /* update metadata at draw time */
+ static void
+ tc_parse_draw(struct threaded_context *tc)
+@@ -594,6 +619,10 @@ tc_batch_flush(struct threaded_context *tc, bool full_copy)
+     * renderpass info can only be accessed by its owner batch during execution
+     */
+    if (tc->renderpass_info_recording) {
++      /* an rp ended by an end_call is not continued: the driver advances after
++       * the end_call, so a copy would leave it one info behind
++       */
++      full_copy &= !tc_batch_rp_info(tc->renderpass_info_recording)->end_call;
+       tc_batch_increment_renderpass_info(tc, next_id, full_copy);
+    }
+ 
+@@ -2886,7 +2915,9 @@ tc_texture_map(struct pipe_context *_pipe,
+    bool is_internal_unsynchronized = usage & PIPE_MAP_UNSYNCHRONIZED &&
+                                      resource->flags & PIPE_RESOURCE_FLAG_MAP_UNSYNCHRONIZED;
+ 
+-   if (tc->options.parse_renderpass_info && TC_RENDERPASS_INFO_HAS_WORK(tc->renderpass_info_recording->data32[0]))
++   /* an unsynchronized map enqueues no call that could be the end_call */
++   if (tc->options.parse_renderpass_info && !is_internal_unsynchronized &&
++       TC_RENDERPASS_INFO_HAS_WORK(tc->renderpass_info_recording->data32[0]))
+       tc_check_fb_access(tc, NULL, resource);
+ 
+    /* this can only be hit for internal use */
+@@ -3337,7 +3368,8 @@ tc_texture_subdata(struct pipe_context *_pipe,
+       struct pipe_context *pipe = tc->pipe;
+       struct threaded_resource *tres = threaded_resource(resource);
+       unsigned unsync_usage = TC_TRANSFER_MAP_THREADED_UNSYNC | PIPE_MAP_UNSYNCHRONIZED | PIPE_MAP_WRITE;
+-      bool can_unsync = !tc_resource_batch_usage_test_busy(tc, resource) &&
++      /* if the info ended here, sync so that tc_sync resets it */
++      bool can_unsync = !ended && !tc_resource_batch_usage_test_busy(tc, resource) &&
+                         tc->options.is_resource_busy &&
+                         !tc->options.is_resource_busy(tc->pipe->screen, tres->latest, usage | unsync_usage);
+ 
+@@ -3682,10 +3714,13 @@ tc_flush(struct pipe_context *_pipe, struct pipe_fence_handle **fence,
+    bool async = flags & (PIPE_FLUSH_DEFERRED | PIPE_FLUSH_ASYNC);
+    bool deferred = (flags & PIPE_FLUSH_DEFERRED) > 0;
+ 
++   bool ended_here = false;
+    if (!deferred || !fence) {
+       tc->in_renderpass = false;
+-      if (tc->renderpass_info_recording)
++      if (tc->renderpass_info_recording) {
++         ended_here = !tc->renderpass_info_recording->ended;
+          tc->renderpass_info_recording->ended = true;
++      }
+    }
+ 
+    if (async && tc->options.create_fence) {
+@@ -3711,6 +3746,9 @@ tc_flush(struct pipe_context *_pipe, struct pipe_fence_handle **fence,
+       if (deferred) {
+          /* these have identical fields */
+          p = (struct tc_flush_call *)tc_add_call(tc, TC_CALL_flush_deferred, tc_flush_deferred_call);
++         /* the driver has no other call to advance after */
++         if (ended_here)
++            tc_batch_rp_info(tc->renderpass_info_recording)->end_call = p;
+       } else {
+          p = tc_add_call(tc, TC_CALL_flush, tc_flush_call);
+          p->tc = tc;
+@@ -4691,12 +4729,15 @@ tc_blit(struct pipe_context *_pipe, const struct pipe_blit_info *info)
+       tc->renderpass_info_recording->has_resolve = true;
+       tc->renderpass_info_recording->ended = true;
+       is_resolve = true;
+-   } else if (src == info->src.resource) {
++   } else if (src == info->src.resource && (is_depth || !tc->fb_resolve) &&
++              (!tc->renderpass_info_recording->resolve[is_depth] ||
++               tc->renderpass_info_recording->resolve[is_depth] == info->dst.resource)) {
+ #if TC_DEBUG >= 3
+       tc_printf("RESOLVE MERGE");
+ #endif
+-      /* only optimizing out one depth and one color resolve */
+-      assert(!tc->renderpass_info_recording->resolve[is_depth] || tc->renderpass_info_recording->resolve[is_depth] == info->dst.resource);
++      /* only optimizing out one depth and one color resolve: a resolve into
++       * any other target is a normal blit
++       */
+       pipe_resource_reference(&tc->renderpass_info_recording->resolve[is_depth], info->dst.resource);
+       tc_set_resource_batch_usage(tc, info->dst.resource);
+       if (tc->renderpass_info_recording->has_resolve) {
+@@ -4710,9 +4751,9 @@ tc_blit(struct pipe_context *_pipe, const struct pipe_blit_info *info)
+    } else if (tc->in_renderpass) {
+       tc_check_fb_access(tc, info->src.resource, info->dst.resource);
+    }
+-   struct tc_blit_call *blit = tc_blit_enqueue(tc, info);
+-   if (ended != tc->renderpass_info_recording->ended)
+-      tc_batch_rp_info(tc->renderpass_info_recording)->end_call = blit;
++   /* write the geometry before the enqueue, which can flush the batch and
++    * change the recording info
++    */
+    if (is_resolve) {
+       tc->renderpass_info_recording->resolve_geometry.x = info->src.box.x;
+       tc->renderpass_info_recording->resolve_geometry.y = info->src.box.y;
+@@ -4720,8 +4761,13 @@ tc_blit(struct pipe_context *_pipe, const struct pipe_blit_info *info)
+       tc->renderpass_info_recording->resolve_geometry.width = info->src.box.width;
+       tc->renderpass_info_recording->resolve_geometry.height = info->src.box.height;
+       tc->renderpass_info_recording->resolve_geometry.depth = info->src.box.depth;
+-      blit->base.call_id = TC_CALL_resolve;
+    }
++
++   struct tc_blit_call *blit = tc_blit_enqueue(tc, info);
++   if (!ended && tc->renderpass_info_recording->ended)
++      tc_batch_rp_info(tc->renderpass_info_recording)->end_call = blit;
++   if (is_resolve)
++      blit->base.call_id = TC_CALL_resolve;
+ }
+ 
+ struct tc_generate_mipmap {
+@@ -5274,6 +5320,9 @@ tc_draw_mesh_tasks(struct pipe_context *_pipe,
+                    const struct pipe_grid_info *info)
+ {
+    struct threaded_context *tc = threaded_context(_pipe);
++   if (tc->options.parse_renderpass_info)
++      tc_parse_draw(tc);
++
+    struct tc_draw_mesh_tasks *p = tc_add_call(tc, TC_CALL_draw_mesh_tasks,
+                                               tc_draw_mesh_tasks);
+ 
+@@ -5352,6 +5401,13 @@ batch_execute(struct tc_batch *batch, struct pipe_context *pipe, bool parsing)
+ #endif
+       TC_TRACE_SCOPE(call->call_id);
+ 
++      /* iterate before executing the first draw or clear after an rp end */
++      if (parsing && increment_rp_info_on_draw_clear &&
++          tc_call_may_advance_rp_info(call->call_id)) {
++         batch->tc->renderpass_info = incr_rp_info(batch->tc->renderpass_info);
++         increment_rp_info_on_draw_clear = false;
++      }
++
+       /* This executes the call using a switch. */
+       switch (call->call_id) {
+ #define CALL(name) \
+@@ -5380,19 +5436,6 @@ batch_execute(struct tc_batch *batch, struct pipe_context *pipe, bool parsing)
+             increment_rp_info_on_draw_clear = false;
+          } else if (call == tc_batch_rp_info(batch->tc->renderpass_info)->end_call) {
+             increment_rp_info_on_draw_clear = true;
+-         } else if (increment_rp_info_on_draw_clear) {
+-            switch (call->call_id) {
+-            case TC_CALL_clear:
+-            case TC_CALL_draw_single:
+-            case TC_CALL_draw_multi:
+-            case TC_CALL_draw_single_drawid:
+-            case TC_CALL_draw_vstate_multi:
+-               batch->tc->renderpass_info = incr_rp_info(batch->tc->renderpass_info);
+-               increment_rp_info_on_draw_clear = false;
+-               break;
+-            default:
+-               break;
+-            }
+          }
+       }
+    }

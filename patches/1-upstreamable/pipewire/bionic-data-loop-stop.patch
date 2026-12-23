@@ -1,0 +1,36 @@
+data-loop: stop the loop without pthread_cancel on Android
+
+Android's C library has no pthread_cancel, so data-loop.c doesn't compile there.
+PipeWire uses it only for loops with the property loop.cancel set. For the
+others, it asks the loop to stop and waits for its thread.
+
+On Android, always stop the loop in that second way.
+
+Limits: loop.cancel has no effect on Android. If a callback in the loop never
+returns, stopping waits forever, where pthread_cancel might have ended it. For
+upstream, a build check for the function would be better than a check for Android.
+
+Tested: built with the Android NDK for API 33 (arm64), and a server with this
+change runs inside an Android app on a Lenovo TB710FU. A loop with a stuck
+callback wasn't tested.
+
+Upstream: master still called pthread_cancel on 2026-12-22.
+
+diff --git a/src/pipewire/data-loop.c b/src/pipewire/data-loop.c
+--- a/src/pipewire/data-loop.c
++++ b/src/pipewire/data-loop.c
+@@ -284,10 +284,13 @@ int pw_data_loop_stop(struct pw_data_loop *loop)
+ 	pw_log_debug("%p stopping", loop);
+ 	if (loop->running) {
+ 		struct spa_thread_utils *utils;
++#ifndef __ANDROID__	/* bionic has no pthread_cancel */
+ 		if (loop->cancel) {
+ 			pw_log_debug("%p cancel", loop);
+ 			pthread_cancel(loop->thread);
+-		} else {
++		} else
++#endif
++		{
+ 			pw_log_debug("%p signal", loop);
+ 			/* lock here to ensure we don't race with enter() */
+ 			pw_loop_lock(loop->loop);

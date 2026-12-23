@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/android-gradle-aapt2-on-arm64-linux.md
+summary: "Before version 9.5, the Android Gradle Plugin downloads an x86-64 aapt2 that ARM64 Linux can't run. Update, or point it at Google's ARM64 build."
+topics: [arm64, linux, gradle, toolchains]
+aliases: ["android.aapt2FromMavenOverride", "AGP", "linux_arm64", "sdkmanager"]
+evidence_date: "2026-10-14"
+gallery: none

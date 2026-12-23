@@ -1,0 +1,6 @@
+path: linux/system/virtual-camera-not-found-without-sysfs-udev.md
+summary: "A virtual or passed-through V4L2 camera works in Chrome, Firefox and FFmpeg but not in v4l2-ctl, GStreamer's device list or PipeWire, because the container has no sysfs and udev entries for it."
+topics: [linux, camera, v4l2, containers, pipewire]
+aliases: ["Unable to detect what device /dev/video0 is, exiting", "v4l2-ctl", "/sys/dev/char/81:0/uevent", "gst-device-monitor-1.0", "libudev", "sizeimage", "bytesperline"]
+evidence_date: "2026-10-05"
+gallery: none

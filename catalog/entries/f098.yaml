@@ -1,0 +1,7 @@
+path: devices/oppo/oppo-coloros-13-restored-window-is-invisible.md
+summary: "On ColorOS 13, an app that asks for a floating window gets one that Android calls visible but the screen never shows. Check for the freeform feature first."
+topics: [android, windows, coloros]
+aliases: ["freeform", "android.software.freeform_window_management", "enable_freeform_support", "FlexibleTaskController", "would transfer to compact", "window disappears", "isInMultiWindowMode"]
+evidence_date: "2026-12-14"
+gallery: illustration
+controls: [PKM110]

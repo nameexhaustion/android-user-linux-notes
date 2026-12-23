@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/chrome-wayland-page-fullscreen-does-nothing.md
+summary: "Chrome for Linux ignores a page's fullscreen request if the Wayland compositor doesn't list fullscreen in xdg_toplevel.wm_capabilities. Add it to the list."
+topics: [linux, wayland, chrome, windows]
+aliases: ["requestFullscreen", "xdg_toplevel.wm_capabilities", "set_fullscreen", "IsFullscreen", "YouTube fullscreen", "desktop_window_tree_host_platform.cc"]
+evidence_date: "2026-12-14"
+gallery: none

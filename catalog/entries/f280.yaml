@@ -1,0 +1,6 @@
+path: devices/samsung/samsung-dex-window-darkens-on-maximize.md
+summary: "In DeX, a window that is replaced on maximize or restore goes dark while DeX fades it in. A picture of the old window fixes restore; maximize is still open."
+topics: [android, windows, dex, one-ui]
+aliases: ["flicker", "flash", "black flash", "DesktopTasksTransitionHandler", "makeCustomAnimation", "overrideActivityTransition", "unmaximize", "cross-fade", "Galaxy S25 FE"]
+evidence_date: "2026-12-11"
+gallery: illustration

@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/electron-blurry-black-strips-scale-below-one.md
+summary: "Chromium and Electron draw blurry with black strips if a Wayland compositor sends a fractional scale below 1. Never send a preferred_scale below 120."
+topics: [linux, wayland, electron, chromium, scaling, external-monitor]
+aliases: ["wp_fractional_scale_v1", "preferred_scale", "wp_viewport", "wm density 155", "VSCode blurry", "Discord blurry", "set_destination"]
+evidence_date: "2026-10-16"
+gallery: illustration

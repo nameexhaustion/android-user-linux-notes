@@ -1,0 +1,6 @@
+path: linux/file-systems/udf-loses-data-written-after-growing-file.md
+summary: "On UDF, data written after a reopened file was extended with ftruncate can be wrong after the next mount. Linux 6.12.122 still has the fault; a tested patch isn't upstream yet."
+topics: [linux, filesystems, data-loss, storage]
+aliases: ["udf_extend_file", "udf_delete_aext", "ftruncate", "indirect extent", "allocation extent descriptor"]
+evidence_date: "2026-12-22"
+gallery: none

@@ -1,0 +1,6 @@
+path: devices/honor/honor-5-ghz-hotspot-takes-a-minute-to-appear.md
+summary: "A phone's 5 GHz hotspot can stay invisible for 60 seconds while it listens for radar. Turning it off earlier means it never appears."
+topics: [android, network, wifi, magicos]
+aliases: ["DFS", "radar", "SoftAp", "hotspot not visible", "5 GHz", "channel 100", "channel 149", "tethering", "6 GHz"]
+evidence_date: "2026-10-23"
+gallery: none

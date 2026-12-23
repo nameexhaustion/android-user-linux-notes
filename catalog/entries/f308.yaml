@@ -1,0 +1,6 @@
+path: devices/oppo/oppo-android-13-black-status-bar-native-layer.md
+summary: "On an OPPO CPH2343 with Android 13, ASurfaceControl_createFromWindow returns null, so a strip drawn as a native layer is missing and the status bar is black under dark icons."
+topics: [android, coloros, windows, surfaceflinger]
+aliases: ["ASurfaceControl_createFromWindow", "createWithSurfaceParent error Invalid argument", "takeSurface", "black status bar", "dark icons", "SurfaceControl", "buildReparentTransaction"]
+evidence_date: "2026-12-14"
+gallery: illustration

@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-windows-opened-during-desk-mode-switch-misplaced.md
+summary: "Windows an app opens while ZUI's Desk mode starts, or a monitor is plugged in, lose their launch bounds and come to the front. Wait, check the place and replace them."
+topics: [android, windows, zui, external-display]
+aliases: ["FreeformFallbackTransitionObserver", "launched outside a desk", "setLaunchBounds", "zui_ov_desktop_mode", "moveTaskToBack", "ENTER_PC_MODE", "desktop mode", "ZUXOS"]
+evidence_date: "2026-11-28"
+gallery: none

@@ -1,0 +1,363 @@
+pipewire: let an Android app pass its folders without environment variables
+
+PipeWire takes its plugin, module and socket folders from environment variables.
+An Android app that runs the server in its own process can't set them safely:
+Java code may read the environment at the same time, and the process can crash.
+
+Add pw_xp_init(), which takes the three folders, copies them and then starts
+PipeWire. The library, the modules and both socket servers use these folders if
+they were given. Three small functions let the modules read them and check that
+PipeWire is ready. Without a call to pw_xp_init(), everything works as before.
+
+This is for one embedder, not for upstream. The functions are named after xp, an
+Android app that runs Linux programs. Such an app has to:
+- call pw_xp_init() before anything calls pw_init(). A later call returns -EBUSY,
+  and a second call with other folders returns -EINVAL;
+- keep the runtime folders in place for as long as it runs. That app holds
+  them open and passes /proc/self/fd paths.
+
+Limits: Android only. The configuration lasts until the process ends, plugins
+are never unloaded, and the notification descriptors from the environment are
+ignored.
+
+Needs the patch that replaces gettext on Android, whose lines it builds on.
+
+Tested on a Lenovo TB336FU with PipeWire 1.6.11: in three cold starts the server
+came up, created its sockets and answered pw-dump. The original crash was rare,
+so this doesn't prove that it is gone.
+
+diff --git a/src/modules/module-protocol-native.c b/src/modules/module-protocol-native.c
+--- a/src/modules/module-protocol-native.c
++++ b/src/modules/module-protocol-native.c
+@@ -719,7 +719,10 @@ get_runtime_dir(void)
+ {
+ 	const char *runtime_dir;
+ 
+-	runtime_dir = getenv("PIPEWIRE_RUNTIME_DIR");
++#ifdef __ANDROID__
++	if ((runtime_dir = pw_xp_runtime_dir(false)) == NULL)
++#endif
++		runtime_dir = getenv("PIPEWIRE_RUNTIME_DIR");
+ 	if (runtime_dir == NULL)
+ 		runtime_dir = getenv("XDG_RUNTIME_DIR");
+ 	if (runtime_dir == NULL)
+@@ -844,7 +847,13 @@ static int write_socket_address(struct server *s)
+ 	long v;
+ 	int fd, res = 0;
+ 	char *endptr;
+-	const char *env = getenv("PIPEWIRE_NOTIFICATION_FD");
++	const char *env;
++
++#ifdef __ANDROID__
++	if (pw_xp_library_dir() != NULL)
++		return 0;
++#endif
++	env = getenv("PIPEWIRE_NOTIFICATION_FD");
+ 
+ 	if (env == NULL || env[0] == '\0')
+ 		return 0;
+diff --git a/src/modules/module-protocol-native/local-socket.c b/src/modules/module-protocol-native/local-socket.c
+--- a/src/modules/module-protocol-native/local-socket.c
++++ b/src/modules/module-protocol-native/local-socket.c
+@@ -46,7 +46,10 @@ get_runtime_dir(void)
+ {
+ 	const char *runtime_dir;
+ 
+-	runtime_dir = getenv("PIPEWIRE_RUNTIME_DIR");
++#ifdef __ANDROID__
++	if ((runtime_dir = pw_xp_runtime_dir(false)) == NULL)
++#endif
++		runtime_dir = getenv("PIPEWIRE_RUNTIME_DIR");
+ 	if (runtime_dir == NULL)
+ 		runtime_dir = getenv("XDG_RUNTIME_DIR");
+ 	if (runtime_dir == NULL)
+diff --git a/src/modules/module-protocol-pulse/utils.c b/src/modules/module-protocol-pulse/utils.c
+--- a/src/modules/module-protocol-pulse/utils.c
++++ b/src/modules/module-protocol-pulse/utils.c
+@@ -26,6 +26,9 @@
+ #include <pipewire/context.h>
+ #include <pipewire/log.h>
+ #include <pipewire/keys.h>
++#ifdef __ANDROID__
++#include <pipewire/pipewire.h>
++#endif
+ 
+ #include "log.h"
+ #include "utils.h"
+@@ -36,7 +39,10 @@ int get_runtime_dir(char *buf, size_t buflen)
+ 	struct stat stat_buf;
+ 	int res, size;
+ 
+-	runtime_dir = getenv("PULSE_RUNTIME_PATH");
++#ifdef __ANDROID__
++	if ((runtime_dir = pw_xp_runtime_dir(true)) == NULL)
++#endif
++		runtime_dir = getenv("PULSE_RUNTIME_PATH");
+ 	if (runtime_dir == NULL) {
+ 		runtime_dir = getenv("XDG_RUNTIME_DIR");
+ 		dir = "pulse";
+@@ -194,7 +200,13 @@ int notify_startup(void)
+ 	long v;
+ 	int fd, res = 0;
+ 	char *endptr;
+-	const char *env = getenv("PIPEWIRE_PULSE_NOTIFICATION_FD");
++	const char *env;
++
++#ifdef __ANDROID__
++	if (pw_xp_library_dir() != NULL)
++		return 0;
++#endif
++	env = getenv("PIPEWIRE_PULSE_NOTIFICATION_FD");
+ 
+ 	if (env == NULL || env[0] == '\0')
+ 		return 0;
+diff --git a/src/pipewire/impl-module.c b/src/pipewire/impl-module.c
+--- a/src/pipewire/impl-module.c
++++ b/src/pipewire/impl-module.c
+@@ -159,13 +159,16 @@ pw_context_load_module(struct pw_context *context,
+ 
+ 	pw_log_info("%p: name:%s args:%s", context, name, args);
+ 
+-	module_dir = getenv("PIPEWIRE_MODULE_DIR");
++#ifdef __ANDROID__
++	if ((module_dir = pw_xp_library_dir()) == NULL)
++#endif
++		module_dir = getenv("PIPEWIRE_MODULE_DIR");
+ 	if (module_dir == NULL) {
+ 		module_dir = MODULEDIR;
+ 		pw_log_debug("moduledir set to: %s", module_dir);
+ 	}
+ 	else {
+-		pw_log_debug("PIPEWIRE_MODULE_DIR set to: %s", module_dir);
++		pw_log_debug("using module directory: %s", module_dir);
+ 	}
+ 
+ 	while ((p = pw_split_walk(module_dir, ":", &len, &state))) {
+diff --git a/src/pipewire/pipewire.c b/src/pipewire/pipewire.c
+--- a/src/pipewire/pipewire.c
++++ b/src/pipewire/pipewire.c
+@@ -17,6 +17,7 @@
+ 
+ #include <locale.h>
+ #ifdef __ANDROID__
++#include <stdatomic.h>
+ /* bionic has no gettext: messages stay untranslated */
+ #define dgettext(d, m) ((const char *)(m))
+ #define dngettext(d, m, mp, n) ((const char *)((n) == 1 ? (m) : (mp)))
+@@ -89,6 +90,42 @@ static pthread_mutex_t init_lock = PTHREAD_MUTEX_INITIALIZER;
+ static pthread_mutex_t support_lock = PTHREAD_MUTEX_INITIALIZER;
+ static struct support global_support;
+ 
++#ifdef __ANDROID__
++struct xp_config {
++	char *library_dir;
++	char *runtime_dir;
++	char *pulse_dir;
++};
++
++/* The app holds the runtime directories open and names them via /proc/self/fd.
++ * Keep the published strings immutable because the support registry retains them. */
++static _Atomic(struct xp_config *) xp_config;
++static atomic_bool xp_ready;
++static bool xp_unconfigured_init; /* Protected by init_lock. */
++
++SPA_EXPORT
++bool pw_xp_is_ready(void)
++{
++	return atomic_load_explicit(&xp_ready, memory_order_acquire);
++}
++
++SPA_EXPORT
++const char *pw_xp_library_dir(void)
++{
++	const struct xp_config *config = atomic_load_explicit(&xp_config, memory_order_acquire);
++	return config == NULL ? NULL : config->library_dir;
++}
++
++SPA_EXPORT
++const char *pw_xp_runtime_dir(bool pulse)
++{
++	const struct xp_config *config = atomic_load_explicit(&xp_config, memory_order_acquire);
++	if (config == NULL)
++		return NULL;
++	return pulse ? config->pulse_dir : config->runtime_dir;
++}
++#endif
++
+ static struct plugin *
+ find_plugin(struct registry *registry, const char *filename)
+ {
+@@ -492,18 +529,7 @@ static struct spa_log *load_journal_logger(struct support *support,
+ }
+ #endif
+ 
+-/** Initialize PipeWire
+- *
+- * \param argc pointer to argc
+- * \param argv pointer to argv
+- *
+- * Initialize the PipeWire system, parse and modify any parameters given
+- * by \a argc and \a argv and set up debugging.
+- *
+- * This function can be called multiple times.
+- */
+-SPA_EXPORT
+-void pw_init(int *argc, char **argv[])
++static void init_locked(void)
+ {
+ 	const char *str;
+ 	struct spa_dict_item items[6];
+@@ -513,7 +539,6 @@ void pw_init(int *argc, char **argv[])
+ 	struct spa_log *log;
+ 	char level[32];
+ 
+-	pthread_mutex_lock(&init_lock);
+ 	if (support->init_count > 0)
+ 		goto done;
+ 
+@@ -522,9 +547,17 @@ void pw_init(int *argc, char **argv[])
+ 	pthread_mutex_lock(&support_lock);
+ 	support->in_valgrind = RUNNING_ON_VALGRIND;
+ 
+-	support->do_dlclose = true;
+-	if ((str = getenv("PIPEWIRE_DLCLOSE")) != NULL)
+-		support->do_dlclose = pw_properties_parse_bool(str);
++#ifdef __ANDROID__
++	const char *xp_library = pw_xp_library_dir();
++	if (xp_library != NULL) {
++		support->do_dlclose = false;
++	} else
++#endif
++	{
++		support->do_dlclose = true;
++		if ((str = getenv("PIPEWIRE_DLCLOSE")) != NULL)
++			support->do_dlclose = pw_properties_parse_bool(str);
++	}
+ 
+ 	if (getenv("NO_COLOR") != NULL)
+ 		support->no_color = true;
+@@ -534,13 +567,21 @@ void pw_init(int *argc, char **argv[])
+ 
+ 	init_i18n(support);
+ 
+-	if ((str = getenv("SPA_PLUGIN_DIR")) == NULL)
+-		str = PLUGINDIR;
+-	support->plugin_dir = str;
++#ifdef __ANDROID__
++	if (xp_library != NULL) {
++		support->plugin_dir = xp_library;
++		support->support_lib = "libspa-support";
++	} else
++#endif
++	{
++		if ((str = getenv("SPA_PLUGIN_DIR")) == NULL)
++			str = PLUGINDIR;
++		support->plugin_dir = str;
+ 
+-	if ((str = getenv("SPA_SUPPORT_LIB")) == NULL)
+-		str = SUPPORTLIB;
+-	support->support_lib = str;
++		if ((str = getenv("SPA_SUPPORT_LIB")) == NULL)
++			str = SUPPORTLIB;
++		support->support_lib = str;
++	}
+ 
+ 	spa_list_init(&support->registry.plugins);
+ 	spa_list_init(&support->registry.handles);
+@@ -601,9 +642,77 @@ void pw_init(int *argc, char **argv[])
+ 	pthread_mutex_unlock(&support_lock);
+ done:
+ 	support->init_count++;
++}
++
++/** Initialize PipeWire
++ *
++ * \param argc pointer to argc
++ * \param argv pointer to argv
++ *
++ * Initialize the PipeWire system, parse and modify any parameters given
++ * by \a argc and \a argv and set up debugging.
++ *
++ * This function can be called multiple times.
++ */
++SPA_EXPORT
++void pw_init(int *argc, char **argv[])
++{
++	pthread_mutex_lock(&init_lock);
++#ifdef __ANDROID__
++	if (pw_xp_library_dir() == NULL)
++		xp_unconfigured_init = true;
++#endif
++	init_locked();
+ 	pthread_mutex_unlock(&init_lock);
+ }
+ 
++#ifdef __ANDROID__
++SPA_EXPORT
++int pw_xp_init(const char *library_dir, const char *runtime_dir, const char *pulse_dir)
++{
++	struct xp_config *config;
++	int res = 0;
++
++	pthread_mutex_lock(&init_lock);
++	config = atomic_load_explicit(&xp_config, memory_order_relaxed);
++	if (config != NULL) {
++		if (!spa_streq(config->library_dir, library_dir) ||
++		    !spa_streq(config->runtime_dir, runtime_dir) ||
++		    !spa_streq(config->pulse_dir, pulse_dir))
++			res = -EINVAL;
++		goto done;
++	}
++	if (xp_unconfigured_init) {
++		res = -EBUSY;
++		goto done;
++	}
++
++	config = calloc(1, sizeof(*config));
++	if (config == NULL) {
++		res = -ENOMEM;
++		goto done;
++	}
++	config->library_dir = strdup(library_dir);
++	config->runtime_dir = strdup(runtime_dir);
++	config->pulse_dir = strdup(pulse_dir);
++	if (config->library_dir == NULL || config->runtime_dir == NULL ||
++	    config->pulse_dir == NULL) {
++		free(config->library_dir);
++		free(config->runtime_dir);
++		free(config->pulse_dir);
++		free(config);
++		res = -ENOMEM;
++		goto done;
++	}
++	atomic_store_explicit(&xp_config, config, memory_order_release);
++	init_locked();
++	atomic_store_explicit(&xp_ready, true, memory_order_release);
++done:
++	pthread_mutex_unlock(&init_lock);
++	return res;
++}
++#endif
++
+ /** Deinitialize PipeWire
+  *
+  * Deinitialize the PipeWire system and free up all resources allocated
+diff --git a/src/pipewire/pipewire.h b/src/pipewire/pipewire.h
+--- a/src/pipewire/pipewire.h
++++ b/src/pipewire/pipewire.h
+@@ -57,6 +57,15 @@ pw_init(int *argc, char **argv[]);
+ 
+ void pw_deinit(void);
+ 
++#ifdef __ANDROID__
++/* Downstream Android embedding API. Keeps an initialization reference and owns
++ * the paths for the app's lifetime. Call after installing the app's logger. */
++SPA_EXPORT int pw_xp_init(const char *library_dir, const char *runtime_dir, const char *pulse_dir);
++SPA_EXPORT bool pw_xp_is_ready(void);
++SPA_EXPORT const char *pw_xp_library_dir(void);
++SPA_EXPORT const char *pw_xp_runtime_dir(bool pulse);
++#endif
++
+ bool
+ pw_debug_is_category_enabled(const char *name);
+ 

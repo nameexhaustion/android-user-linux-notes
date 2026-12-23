@@ -1,0 +1,6 @@
+path: android/video/mediacodec-input-buffers-fixed-synchronous-ndk.md
+summary: "With the NDK's synchronous MediaCodec calls, a decoder keeps its first number of input buffers even if it asks for more later, as MediaTek's AV1 decoder does. Callbacks avoid the limit."
+topics: [android, mediacodec, ndk, video, av1, mediatek]
+aliases: ["AMediaCodec_getInputBuffer", "AMediaCodec_dequeueInputBuffer", "AMediaCodec_setAsyncNotifyCallback", "converted 4 buffers to array mode of 4", "c2.mtk.av1.decoder", "input delay", "CCodecBufferChannel"]
+evidence_date: "2026-09-30"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/app-sandbox/ontrimmemory-running-low-never-called-android-14.md
+summary: "From API level 34 Android no longer sends the TRIM_MEMORY_RUNNING levels or calls onLowMemory. Check the free memory yourself."
+topics: [android, memory, lifecycle]
+aliases: ["TRIM_MEMORY_RUNNING_CRITICAL", "TRIM_MEMORY_RUNNING_MODERATE", "ComponentCallbacks2", "getMemoryInfo"]
+evidence_date: "2026-12-23"
+gallery: none

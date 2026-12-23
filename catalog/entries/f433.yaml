@@ -1,0 +1,6 @@
+path: android/app-sandbox/connection-refused-127-0-0-1-getloopbackaddress-ipv6.md
+summary: "InetAddress.getLoopbackAddress() is ::1 on Android, so a server bound to it refuses 127.0.0.1."
+topics: [android, network]
+aliases: ["getLoopbackAddress", "::1", "127.0.0.1", "Connection refused", "localhost", "ServerSocket", "IPv6"]
+evidence_date: "2026-12-04"
+gallery: none

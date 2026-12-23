@@ -1,0 +1,6 @@
+path: android/storage-and-usb/proxy-file-descriptors-slow-small-writes.md
+summary: "Writes of 4 KiB through openProxyFileDescriptor took about 40 times as long as on the file itself. Pieces of 128 KiB narrow the gap to six times."
+topics: [android, storage, performance]
+aliases: ["AppFuse", "openProxyFileDescriptor", "slow writes", "128 KiB", "ProxyFileDescriptorCallback"]
+evidence_date: "2026-12-22"
+gallery: none

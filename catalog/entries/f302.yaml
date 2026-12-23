@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-dragging-window-turns-desktop-black.md
+summary: "Dragging a floating window by ZUI's three-dot caption can turn the rest of the desktop black, because the parked original's black background still covers the screen."
+topics: [android, zui, windows, display, surfaceflinger]
+aliases: ["three-dot caption", "drag window black", "black desktop", "Desk mode", "SOLID_COLOR", "SurfaceView background", "ZUXOS"]
+evidence_date: "2026-11-26"
+gallery: reconstruction

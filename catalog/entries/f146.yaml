@@ -1,0 +1,7 @@
+path: hardware/displays/egl-backpressure-adds-latency.md
+summary: "Back pressure removed dropped frames but made displayed frames about 66 ms older."
+topics: [android, display, egl, frame-pacing, latency, zui]
+aliases: ["EGL", "backpressure", "back pressure", "frame latency", "input lag", "triple buffering"]
+evidence_date: "2026-11-30"
+gallery: none
+controls: [SM-S731B]

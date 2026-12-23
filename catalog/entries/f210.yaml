@@ -1,0 +1,6 @@
+path: android/storage-and-usb/usb-drive-stuck-after-app-gives-it-back.md
+summary: "After an app had driven a USB stick itself, Android's eject hung for one to four minutes on a Lenovo tablet, and an Honor tablet couldn't mount the stick."
+topics: [android, usb, storage]
+aliases: ["ejecting", "unmountable", "USBDEVFS_CONNECT", "USBDEVFS_GETDRIVER", "ENODATA", "EBUSY", "usb-storage", "fsck"]
+evidence_date: "2026-11-29"
+gallery: none

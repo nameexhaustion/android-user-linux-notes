@@ -1,0 +1,6 @@
+path: android/windows-and-input/surfaceview-window-flashes-black-on-open.md
+summary: "Android drops its snapshot of a returning app as soon as the app's window draws, so a black background shows until the SurfaceView has its first frame."
+topics: [android, windows, surfaceflinger, zui]
+aliases: ["SurfaceView", "starting window", "SnapshotStartingWindow", "splash screen", "task snapshot", "windowBackground", "black screen", "onRestart", "split screen"]
+evidence_date: "2026-11-30"
+gallery: illustration

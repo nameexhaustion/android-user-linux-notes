@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-recents-swipe-ends-whole-app.md
+summary: "On Lenovo's ZUI, sliding one window's card away in Recents ends the whole app, with its other windows and background work."
+topics: [android, windows, zui]
+aliases: ["Launcher_Recents_Stop_Task", "KILL UID", "onTaskRemoved", "recents", "slide up", "multi-window app closes"]
+evidence_date: "2026-11-26"
+gallery: none

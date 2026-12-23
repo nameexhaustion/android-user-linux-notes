@@ -1,0 +1,144 @@
+fs: let large buffers for extended attributes fail on LKL
+
+Reading or writing an extended attribute with a buffer of 16 to 32 KiB can
+panic the Linux Kernel Library (LKL), on every file system. A program that
+only passes a large buffer to getxattr() is enough.
+
+Without an MMU, kvmalloc() needs contiguous pages, which run out early when
+there is little memory. The OOM killer runs before a request for up to
+eight pages fails, and it panics LKL, as there is nothing to kill.
+
+Add __GFP_RETRY_MAYFAIL and __GFP_NOWARN, so that these allocations fail
+with ENOMEM. The same goes for a few other large buffers whose callers
+handle a failure: in ext4 (attributes in inodes of their own), btrfs
+(cloning), ntfs3 (attribute lists) and XFS (log recovery).
+
+On LKL, getxattr() and listxattr() also ask for the size of the value first
+if the buffer is larger than a page, and allocate only that much.
+
+The new flags are not limited to LKL. Other kernels then return ENOMEM for
+such a request instead of using the OOM killer.
+
+Tested with lklfuse and 32 MiB of memory for LKL on an arm64 Ubuntu VM, with
+large attributes and large buffers.
+
+--- a/fs/btrfs/reflink.c
++++ b/fs/btrfs/reflink.c
+@@ -352,7 +352,7 @@ static int btrfs_clone(struct inode *src
+ 	u64 prev_extent_end = off;
+ 
+ 	ret = -ENOMEM;
+-	buf = kvmalloc(fs_info->nodesize, GFP_KERNEL);
++	buf = kvmalloc(fs_info->nodesize, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 	if (!buf)
+ 		return ret;
+ 
+--- a/fs/ext4/xattr.c
++++ b/fs/ext4/xattr.c
+@@ -1538,7 +1538,7 @@ ext4_xattr_inode_cache_find(struct inode
+ 	WARN_ON_ONCE(ext4_handle_valid(journal_current_handle()) &&
+ 		     !(current->flags & PF_MEMALLOC_NOFS));
+ 
+-	ea_data = kvmalloc(value_len, GFP_KERNEL);
++	ea_data = kvmalloc(value_len, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 	if (!ea_data) {
+ 		mb_cache_entry_put(ea_inode_cache, ce);
+ 		return NULL;
+--- a/fs/ntfs3/attrlist.c
++++ b/fs/ntfs3/attrlist.c
+@@ -53,7 +53,7 @@ int ntfs_load_attr_list(struct ntfs_inod
+ 	if (!attr->non_res) {
+ 		lsize = le32_to_cpu(attr->res.data_size);
+ 		/* attr is resident: lsize < record_size (1K or 4K) */
+-		le = kvmalloc(al_aligned(lsize), GFP_KERNEL);
++		le = kvmalloc(al_aligned(lsize), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 		if (!le) {
+ 			err = -ENOMEM;
+ 			goto out;
+@@ -91,7 +91,7 @@ int ntfs_load_attr_list(struct ntfs_inod
+ 		 * the result is 16M bytes per attribute list.
+ 		 * Use kvmalloc to allocate in range [several Kbytes - dozen Mbytes]
+ 		 */
+-		le = kvmalloc(al_aligned(lsize), GFP_KERNEL);
++		le = kvmalloc(al_aligned(lsize), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 		if (!le) {
+ 			err = -ENOMEM;
+ 			goto out;
+--- a/fs/xattr.c
++++ b/fs/xattr.c
+@@ -609,10 +609,15 @@ int setxattr_copy(const char __user *nam
+ 		if (ctx->size > XATTR_SIZE_MAX)
+ 			return -E2BIG;
+ 
+-		ctx->kvalue = vmemdup_user(ctx->cvalue, ctx->size);
+-		if (IS_ERR(ctx->kvalue)) {
+-			error = PTR_ERR(ctx->kvalue);
++		/* Without an MMU this needs contiguous pages. Fail rather than run the
++		 * OOM killer, which panics LKL. */
++		ctx->kvalue = kvmalloc(ctx->size, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++		if (!ctx->kvalue)
++			return -ENOMEM;
++		if (copy_from_user(ctx->kvalue, ctx->cvalue, ctx->size)) {
++			kvfree(ctx->kvalue);
+ 			ctx->kvalue = NULL;
++			return -EFAULT;
+ 		}
+ 	}
+ 
+@@ -728,7 +733,23 @@ do_getxattr(struct mnt_idmap *idmap, str
+ 	if (ctx->size) {
+ 		if (ctx->size > XATTR_SIZE_MAX)
+ 			ctx->size = XATTR_SIZE_MAX;
+-		ctx->kvalue = kvzalloc(ctx->size, GFP_KERNEL);
++#ifdef CONFIG_LKL
++		/* The caller's buffer may be much larger than the value. Allocate only what
++		 * is needed. */
++		if (ctx->size > PAGE_SIZE) {
++			if (is_posix_acl_xattr(ctx->kname->name))
++				error = do_get_acl(idmap, d, kname, NULL, 0);
++			else
++				error = vfs_getxattr(idmap, d, kname, NULL, 0);
++			if (error < 0)
++				return error;
++			if (error < ctx->size)
++				ctx->size = error;
++			if (!ctx->size)
++				return 0;
++		}
++#endif
++		ctx->kvalue = kvzalloc(ctx->size, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 		if (!ctx->kvalue)
+ 			return -ENOMEM;
+ 	}
+@@ -833,7 +854,19 @@ listxattr(struct dentry *d, char __user
+ 	if (size) {
+ 		if (size > XATTR_LIST_MAX)
+ 			size = XATTR_LIST_MAX;
+-		klist = kvmalloc(size, GFP_KERNEL);
++#ifdef CONFIG_LKL
++		/* allocate only what is needed, as in do_getxattr() */
++		if (size > PAGE_SIZE) {
++			error = vfs_listxattr(d, NULL, 0);
++			if (error < 0)
++				return error;
++			if (error < size)
++				size = error;
++			if (!size)
++				return 0;
++		}
++#endif
++		klist = kvmalloc(size, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 		if (!klist)
+ 			return -ENOMEM;
+ 	}
+--- a/fs/xfs/xfs_log_recover.c
++++ b/fs/xfs/xfs_log_recover.c
+@@ -2194,7 +2194,7 @@ xlog_recover_add_to_cont_trans(
+ 	if (xp_recover_charge(log, trans, len))
+ 		return -ENOMEM;
+ #endif
+-	ptr = kvrealloc(old_ptr, len + old_len, GFP_KERNEL);
++	ptr = kvrealloc(old_ptr, len + old_len, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 	if (!ptr)
+ 		return -ENOMEM;
+ 	memcpy(&ptr[old_len], dp, len);

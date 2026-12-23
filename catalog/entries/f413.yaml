@@ -1,0 +1,6 @@
+path: graphics/video-codecs/mediatek-av1-slow-one-frame-at-a-time.md
+summary: "MediaTek's AV1 decoder needs 60-70 ms per 4K frame when fed one at a time, slower than software. Feed ahead, or set operating-rate to 120."
+topics: [android, linux, video, av1, mediatek, ffmpeg]
+aliases: ["c2.mtk.av1.decoder", "operating-rate", "dav1d", "VA-API", "low-latency", "slow hardware decoding"]
+evidence_date: "2026-09-30"
+gallery: none

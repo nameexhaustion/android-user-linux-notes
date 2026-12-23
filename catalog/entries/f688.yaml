@@ -1,0 +1,6 @@
+path: android/audio/microphone-gaps-callbacks-in-pairs.md
+summary: "On a MediaTek tablet, microphone callbacks for calls come two at once after 36-42 ms instead of every 20 ms. A buffer sized for one callback runs dry. Size it by the longest wait."
+topics: [android, audio, mediatek, latency]
+aliases: ["VOICE_COMMUNICATION", "AAUDIO_INPUT_PRESET_VOICE_COMMUNICATION", "AAudioStream_dataCallback", "underrun", "microphone dropouts", "jitter", "960 frames"]
+evidence_date: "2026-10-29"
+gallery: none

@@ -1,0 +1,28 @@
+protocol-native: don't follow a link at the lock file
+
+The server creates a lock file next to its socket. If other users or programs
+can write to that folder, they can put a symbolic link there, and the server
+would open the link's target. A named pipe there would block the server's start.
+
+Open the lock file with O_NOFOLLOW and O_NONBLOCK. With a link in the way, the
+server now fails to start instead of following it.
+
+Tested in a server inside an Android app, on an OPPO PKM110 and a Lenovo TB336FU:
+the target of a planted link stayed unchanged. A named pipe wasn't tested.
+
+Upstream: 95ef466b9bd7d46eeb4690eb89cfa87885f6855f (2026-04-24, not in 1.6.12),
+"security: add O_NOFOLLOW to native protocol lock file creation" by Wim Taymans,
+makes the same change without O_NONBLOCK.
+
+diff --git a/src/modules/module-protocol-native.c b/src/modules/module-protocol-native.c
+--- a/src/modules/module-protocol-native.c
++++ b/src/modules/module-protocol-native.c
+@@ -780,7 +780,7 @@ static int lock_socket(struct server *s)
+ 
+ 	snprintf(s->lock_addr, sizeof(s->lock_addr), "%s%s", s->addr.sun_path, LOCK_SUFFIX);
+ 
+-	s->fd_lock = open(s->lock_addr, O_CREAT | O_CLOEXEC,
++	s->fd_lock = open(s->lock_addr, O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK,
+ 			  (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP));
+ 
+ 	if (s->fd_lock < 0) {

@@ -1,0 +1,6 @@
+path: android/app-sandbox/server-unreachable-after-restart-until-unlock.md
+summary: "Before the first unlock, Android starts only Direct Boot components and keeps normal app files locked. A server that starts from device-protected storage answered while the device was locked."
+topics: [android, lifecycle, network, storage, wifi]
+aliases: ["LOCKED_BOOT_COMPLETED", "directBootAware", "RUNNING_LOCKED", "createDeviceProtectedStorageContext"]
+evidence_date: "2026-12-19"
+gallery: none

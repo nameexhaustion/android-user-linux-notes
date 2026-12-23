@@ -1,0 +1,7 @@
+path: devices/oppo/oppo-coloros-refresh-rate-callback-misses-changes.md
+summary: "The refresh rate callback stayed silent when the panel changed from 90 to 60 Hz; frame timelines were right."
+topics: [android, display, refresh-rate, coloros, frame-pacing]
+aliases: ["AChoreographer_registerRefreshRateCallback", "AChoreographer_postVsyncCallback", "frame timeline", "90 Hz", "60 Hz"]
+evidence_date: "2026-10-02"
+gallery: none
+controls: [LDY-AN00, TB710FU]

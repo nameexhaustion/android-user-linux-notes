@@ -1,0 +1,6 @@
+path: android/audio/volume-keys-change-media-in-call.md
+summary: "In an app's own calls, Android's volume keys change the media volume unless the call is played as VOICE_COMMUNICATION. Call mode also ends by itself after about 6 s without call audio."
+topics: [android, audio, lifecycle]
+aliases: ["MODE_IN_COMMUNICATION", "USAGE_VOICE_COMMUNICATION", "STREAM_VOICE_CALL", "AudioManager.setMode", "MODE_NORMAL", "CHECK_MODE_FOR_UID_PERIOD_MS", "call volume", "VoIP"]
+evidence_date: "2026-10-21"
+gallery: none

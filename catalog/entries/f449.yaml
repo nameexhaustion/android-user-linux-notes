@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/turn-on-wireless-debugging-before-first-unlock.md
+summary: "A Direct Boot receiver with WRITE_SECURE_SETTINGS can turn on Wireless debugging before the first unlock."
+topics: [android, adb, lifecycle]
+aliases: ["LOCKED_BOOT_COMPLETED", "directBootAware", "WRITE_SECURE_SETTINGS", "adb_wifi_enabled", "RUNNING_LOCKED", "Direct Boot", "run-as while locked"]
+evidence_date: "2026-12-19"
+gallery: none

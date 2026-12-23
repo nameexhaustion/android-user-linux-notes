@@ -1,0 +1,46 @@
+mm: count pins as pins, and know the zero page, without an MMU
+
+Without an MMU, each direct I/O transfer lowers the reference count of its
+pages by 1023 too many. A page can then be freed while it is still in use.
+
+__get_user_pages_locked() takes a plain reference for a pin (FOLL_PIN), but
+unpin_user_page() gives back a whole pin. Use try_grab_folio(), as the code
+for an MMU does.
+
+is_zero_pfn() was always false without an MMU, so direct I/O that fills a block
+with zeros pinned the shared zero page, with a kernel warning. Compare with the
+zero page instead.
+
+Fixed in Linux by two commits: da01399b90a7 ("mm/gup: honour FOLL_PIN in NOMMU
+__get_user_pages_locked()", Greg Kroah-Hartman), in 7.4, 6.12.120 and
+6.18.65, and 652d12bc74a0 ("mm: don't special case !MMU for is_zero_pfn() and
+my_zero_pfn()", Mike Rapoport), in 7.1.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, with O_DIRECT reads
+and writes on several file systems.
+
+--- a/mm/gup.c
++++ b/mm/gup.c
+@@ -2082,8 +2082,9 @@
+ 
+ 		if (pages) {
+ 			pages[i] = virt_to_page((void *)start);
+-			if (pages[i])
+-				get_page(pages[i]);
++			/* a pin (FOLL_PIN) is released with unpin_user_page(): count it as one */
++			if (pages[i] && try_grab_folio(page_folio(pages[i]), 1, foll_flags))
++				break;
+ 		}
+ 
+ 		start = (start + PAGE_SIZE) & PAGE_MASK;
+--- a/include/linux/pgtable.h
++++ b/include/linux/pgtable.h
+@@ -1583,7 +1583,7 @@
+ #else
+ static inline int is_zero_pfn(unsigned long pfn)
+ {
+-	return 0;
++	return pfn == page_to_pfn(ZERO_PAGE(0));
+ }
+ 
+ static inline unsigned long my_zero_pfn(unsigned long addr)

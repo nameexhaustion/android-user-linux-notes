@@ -1,0 +1,49 @@
+lkl: virtio_blk: let a disk be read-only
+
+A read-only XFS mount fails with an I/O error on a disk that was opened
+read-only, even if it was unmounted cleanly before: "failed to locate log
+tail". XFS writes to its log on such a mount unless the disk itself says
+that it can't be written, and LKL's virtio disk never says so.
+
+Add a "readonly" field to struct lkl_disk and offer VIRTIO_BLK_F_RO when it
+is set. lklfuse sets it for "-o ro".
+
+Programs that fill in struct lkl_disk themselves have to set the new field
+to zero for a writable disk. A volume whose log must be replayed is refused
+on a read-only disk (EROFS), as Linux does with any read-only device.
+
+Tested with lklfuse on an arm64 Ubuntu VM: a read-only mount of XFS works.
+ext4, FAT, exFAT, NTFS, btrfs and F2FS worked read-only before and after.
+
+--- a/tools/lkl/include/lkl.h
++++ b/tools/lkl/include/lkl.h
+@@ -365,6 +365,8 @@ struct lkl_disk {
+ 		void *handle;
+ 	};
+ 	struct lkl_dev_blk_ops *ops;
++	/* offer VIRTIO_BLK_F_RO: the kernel treats the disk as read-only */
++	int readonly;
+ };
+ 
+ /**
+--- a/tools/lkl/lib/virtio_blk.c
++++ b/tools/lkl/lib/virtio_blk.c
+@@ -85,6 +85,8 @@ int lkl_disk_add(struct lkl_disk *disk)
+ 	dev->dev.device_id = LKL_VIRTIO_ID_BLOCK;
+ 	dev->dev.vendor_id = 0;
+ 	dev->dev.device_features = (1ULL << LKL_VIRTIO_BLK_F_FLUSH);
++	if (disk->readonly)
++		dev->dev.device_features |= (1ULL << LKL_VIRTIO_BLK_F_RO);
+ 	dev->dev.config_gen = 0;
+ 	dev->dev.config_data = &dev->config;
+ 	dev->dev.config_len = sizeof(dev->config);
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -890,6 +890,7 @@ int main(int argc, char **argv)
+ 	}
+ 
+ 	lklfuse.disk.fd = ret;
++	lklfuse.disk.readonly = lklfuse.ro;
+ 
+ 	ret = lkl_init(&lkl_host_ops);
+ 	if (ret < 0) {

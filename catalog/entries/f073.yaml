@@ -1,0 +1,6 @@
+path: graphics/mesa/chrome-black-wedges-zink-pipeline.md
+summary: "Without dynamic topology, Zink kept a triangle-list pipeline for a strip and lost every second triangle."
+topics: [mesa, zink, vulkan, chrome, adreno]
+aliases: ["VK_EXT_extended_dynamic_state", "triangle strip", "black wedges", "primitive topology", "on-screen keyboard"]
+evidence_date: "2026-10-03"
+gallery: illustration

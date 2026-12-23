@@ -1,0 +1,6 @@
+path: android/storage-and-usb/usb-bulk-transfer-1-mib-enomem-stick-stuck.md
+summary: "A 1 MiB USBDEVFS_BULK call failed with ENOMEM and left a USB stick stuck until it was replugged. 256 KiB worked."
+topics: [android, usb, storage, linux]
+aliases: ["USBDEVFS_BULK", "ENOMEM", "ETIMEDOUT", "usbfs", "libusb", "bulk-only transport", "SCSI", "usbfs_memory_mb", "mass storage"]
+evidence_date: "2026-11-28"
+gallery: none

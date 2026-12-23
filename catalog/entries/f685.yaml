@@ -1,0 +1,6 @@
+path: android/video/hardware-decoding-high-cpu-byte-buffers.md
+summary: "Hardware decoding of 1080p60 took 66-94% of a CPU core on two phones when MediaCodec's frames were read as byte buffers. Output to a surface avoids the copies."
+topics: [android, mediacodec, video, performance, cpu]
+aliases: ["AMediaCodec_getOutputBuffer", "AImageReader", "ByteBuffer", "zero-copy", "high CPU", "1080p60", "Surface output"]
+evidence_date: "2026-09-30"
+gallery: none

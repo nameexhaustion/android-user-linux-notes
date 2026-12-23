@@ -1,0 +1,285 @@
+softpipe: support linear dma-buf imports
+
+EGL on softpipe has no EGL_EXT_image_dma_buf_import, so a program that
+falls back to it can't show frames from a hardware video decoder. Firefox
+as a Flatpak is one. Its sandboxed media process can't reach the GPU and
+gets software EGL. In a runtime whose Mesa is built without LLVM that is
+softpipe, and Firefox then decodes video in software.
+
+Import a linear dma-buf through the software window system code
+(dri_sw_winsys), with the stride and offset the caller gives. Refuse a file
+that is smaller than offset + stride * height. Map it once, on first use,
+and keep the mapping as long as the image. A file descriptor that is open
+for reading only can be sampled but not written.
+
+Limits: linear layouts only. Like llvmpipe, softpipe doesn't sample a whole
+NV12 or P010 image. It lists its linear formats so that the DRI code splits
+such an image into one per plane, each with its own size check.
+
+Tested with the Firefox 160 Flatpak on a Mali-G615 (OPPO PKM110) and an
+Adreno 619 (OPPO CPH2343): H.264, HEVC and VP9 decode in hardware on both,
+and AV1 on the Mali device.
+
+diff --git a/src/gallium/drivers/softpipe/sp_screen.c b/src/gallium/drivers/softpipe/sp_screen.c
+--- a/src/gallium/drivers/softpipe/sp_screen.c
++++ b/src/gallium/drivers/softpipe/sp_screen.c
+@@ -35,6 +35,10 @@
+ #include "util/u_video.h"
+ #include "util/os_misc.h"
+ #include "util/os_time.h"
++#include "util/detect_os.h"
++#ifndef _WIN32
++#include "drm-uapi/drm_fourcc.h"
++#endif
+ #include "pipe/p_defines.h"
+ #include "pipe/p_screen.h"
+ #include "draw/draw_context.h"
+@@ -132,6 +136,11 @@
+    if (sample_count > 1)
+       return false;
+ 
++   /* As llvmpipe, no planar YUV for sampling: a whole-image import would be sampled by the
++    * YUV path, which dri_sw_winsys's size check (one block per texel) doesn't cover. */
++   if (format_desc->colorspace == UTIL_FORMAT_COLORSPACE_YUV)
++      return false;
++
+    if (bind & (PIPE_BIND_DISPLAY_TARGET |
+                PIPE_BIND_SCANOUT |
+                PIPE_BIND_SHARED)) {
+@@ -244,6 +253,47 @@
+ }
+ 
+ 
++#if defined(HAVE_LIBDRM) && DETECT_OS_LINUX
++/* A whole planar YUV image (NV12, P010) isn't imported or sampled as one: dri lowers it to one
++ * R8/GR88 (R16/GR1616) image per plane, each of which the winsys' size check covers. Without
++ * this (with only is_format_supported refusing YUV) sampling such an import crashed softpipe in
++ * glLinkProgram (a jump to NULL). */
++static bool
++softpipe_dmabuf_whole_yuv(enum pipe_format format)
++{
++   return util_format_get_num_planes(format) > 1;
++}
++
++static void
++softpipe_query_dmabuf_modifiers(struct pipe_screen *pscreen, enum pipe_format format, int max,
++                                uint64_t *modifiers, unsigned int *external_only, int *count)
++{
++   /* a planar YUV image isn't imported whole (softpipe_dmabuf_whole_yuv) */
++   *count = softpipe_dmabuf_whole_yuv(format) ? 0 : 1;
++
++   if (max < 1 || *count == 0)
++      return;
++
++   *modifiers = DRM_FORMAT_MOD_LINEAR;
++   if (external_only)
++      *external_only = util_format_is_yuv(format);
++}
++
++static bool
++softpipe_is_dmabuf_modifier_supported(struct pipe_screen *pscreen, uint64_t modifier,
++                                      enum pipe_format format, bool *external_only)
++{
++   return modifier == DRM_FORMAT_MOD_LINEAR && !softpipe_dmabuf_whole_yuv(format);
++}
++
++static unsigned
++softpipe_get_dmabuf_modifier_planes(struct pipe_screen *pscreen, uint64_t modifier,
++                                    enum pipe_format format)
++{
++   return modifier == DRM_FORMAT_MOD_LINEAR && !softpipe_dmabuf_whole_yuv(format) ? 1 : 0;
++}
++#endif
++
+ static void
+ softpipe_init_screen_caps(struct softpipe_screen *sp_screen)
+ {
+@@ -251,6 +301,11 @@
+ 
+    u_init_pipe_screen_caps(&sp_screen->base, 0);
+ 
++#if defined(HAVE_LIBDRM) && DETECT_OS_LINUX
++   /* Import only. dri_sw_winsys maps an imported dma-buf when it is used, as llvmpipe's
++    * import does. */
++   caps->dmabuf = DRM_PRIME_CAP_IMPORT;
++#endif
+    caps->npot_textures = true;
+    caps->mixed_framebuffer_sizes = true;
+    caps->mixed_color_depth_bits = true;
+@@ -456,6 +511,11 @@
+    screen->base.is_format_supported = softpipe_is_format_supported;
+    screen->base.context_create = softpipe_create_context;
+    screen->base.flush_frontbuffer = softpipe_flush_frontbuffer;
++#if defined(HAVE_LIBDRM) && DETECT_OS_LINUX
++   screen->base.query_dmabuf_modifiers = softpipe_query_dmabuf_modifiers;
++   screen->base.is_dmabuf_modifier_supported = softpipe_is_dmabuf_modifier_supported;
++   screen->base.get_dmabuf_modifier_planes = softpipe_get_dmabuf_modifier_planes;
++#endif
+    screen->use_llvm = sp_debug & SP_DBG_USE_LLVM;
+ 
+    for (unsigned i = 0; i <= MESA_SHADER_COMPUTE; i++)
+
+diff --git a/src/gallium/drivers/softpipe/sp_texture.c b/src/gallium/drivers/softpipe/sp_texture.c
+--- a/src/gallium/drivers/softpipe/sp_texture.c
++++ b/src/gallium/drivers/softpipe/sp_texture.c
+@@ -242,6 +242,10 @@
+    if (!spr->dt)
+       goto fail;
+ 
++   /* The winsys took the imported buffer's stride; a 2D, single-level image. */
++   spr->img_stride[0] = spr->stride[0] *
++      util_format_get_nblocksy(templat->format, templat->height0);
++
+    return &spr->base;
+ 
+  fail:
+
+diff --git a/src/gallium/winsys/sw/dri/dri_sw_winsys.c b/src/gallium/winsys/sw/dri/dri_sw_winsys.c
+--- a/src/gallium/winsys/sw/dri/dri_sw_winsys.c
++++ b/src/gallium/winsys/sw/dri/dri_sw_winsys.c
+@@ -39,6 +39,7 @@
+ # include <sys/stat.h>
+ # include <errno.h>
+ # include <sys/mman.h>
++# include <fcntl.h>
+ #endif
+ 
+ #include "pipe/p_state.h"
+@@ -69,6 +70,7 @@
+    int offset;
+    size_t size;
+    bool unbacked;
++   bool ro; /* An imported dma-buf whose fd can't be mapped writable */
+ };
+ 
+ struct dri_sw_winsys
+@@ -223,8 +225,11 @@
+ 
+    if (dri_sw_dt->unbacked) {}
+    else if (dri_sw_dt->fd >= 0) {
+-      if (dri_sw_dt->mapped)
+-         ws->displaytarget_unmap(ws, dt);
++      /* an imported dma-buf: mapped once, on first use, and kept until here */
++#if DETECT_OS_POSIX
++      if (dri_sw_dt->data)
++         munmap(dri_sw_dt->data, dri_sw_dt->size);
++#endif
+       close(dri_sw_dt->fd);
+    } else if (dri_sw_dt->shmid >= 0) {
+ #ifdef HAVE_SYS_SHM_H
+@@ -249,31 +254,25 @@
+       return dri_sw_dt->mapped;
+ #if DETECT_OS_POSIX
+    if (dri_sw_dt->fd > -1) {
+-      bool success = false;
+-      if (!success) {
+-         /* if this fails, it's a dmabuf that wasn't exported by us,
+-          * so it doesn't have the header that we're looking for
+-          */
+-         off_t size = lseek(dri_sw_dt->fd, 0, SEEK_END);
+-         lseek(dri_sw_dt->fd, 0, SEEK_SET);
+-         if (size < 1) {
+-            fprintf(stderr, "dmabuf import failed: fd has no data\n");
++      /* One mapping for the imported dma-buf's whole life. Every user of the image gets the
++       * same pointer, so one's unmap can't pull the mapping from under another's, and a map
++       * after the first needs no mmap. It is read-write unless the fd was opened read-only (dt->ro). */
++      if ((flags & PIPE_MAP_WRITE) && dri_sw_dt->ro)
++         return NULL;
++      if (!__atomic_load_n(&dri_sw_dt->data, __ATOMIC_ACQUIRE)) {
++         void *p = mmap(NULL, dri_sw_dt->size, PROT_READ | (dri_sw_dt->ro ? 0 : PROT_WRITE),
++                        MAP_SHARED, dri_sw_dt->fd, 0);
++         void *expected = NULL;
++         if (p == MAP_FAILED) {
++            fprintf(stderr, "dmabuf import failed to mmap: %s\n", strerror(errno));
+             return NULL;
+          }
+-         unsigned prot = 0;
+-         if (flags & PIPE_MAP_READ)
+-            prot |= PROT_READ;
+-         if (flags & PIPE_MAP_WRITE)
+-            prot |= PROT_WRITE;
+-         dri_sw_dt->size = size;
+-         dri_sw_dt->data = mmap(NULL, dri_sw_dt->size, prot, MAP_SHARED, dri_sw_dt->fd, 0);
+-         if (dri_sw_dt->data == MAP_FAILED) {
+-            dri_sw_dt->data = NULL;
+-            fprintf(stderr, "dmabuf import failed to mmap: %s\n", strerror(errno));
+-         } else
+-            dri_sw_dt->mapped = ((uint8_t*)dri_sw_dt->data) + dri_sw_dt->offset;
+-      } else
+-         dri_sw_dt->mapped = ((uint8_t*)dri_sw_dt->data) + dri_sw_dt->offset;
++         /* two threads may get here: the loser drops its own mapping */
++         if (!__atomic_compare_exchange_n(&dri_sw_dt->data, &expected, p, false,
++                                          __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE))
++            munmap(p, dri_sw_dt->size);
++      }
++      dri_sw_dt->mapped = ((uint8_t*)dri_sw_dt->data) + dri_sw_dt->offset;
+    } else
+ #endif
+    if (dri_sw_dt->front_private && (flags & PIPE_MAP_READ)) {
+@@ -298,8 +297,9 @@
+    }
+ #if DETECT_OS_POSIX
+    if (dri_sw_dt->fd > -1) {
+-      munmap(dri_sw_dt->data, dri_sw_dt->size);
+-      dri_sw_dt->data = NULL;
++      /* the mapping stays (see dri_sw_displaytarget_map) */
++      dri_sw_dt->map_flags = 0;
++      return;
+    } else
+ #endif
+    if (dri_sw_dt->front_private && (dri_sw_dt->map_flags & PIPE_MAP_WRITE)) {
+@@ -317,12 +317,50 @@
+                                  unsigned *stride)
+ {
+ #if DETECT_OS_POSIX
+-   int fd = os_dupfd_cloexec(whandle->handle);
+-   struct sw_displaytarget *sw = dri_sw_displaytarget_create(winsys, templ->usage, templ->format, templ->width0, templ->height0, 64, NULL, stride);
+-   struct dri_sw_displaytarget *dri_sw_dt = dri_sw_displaytarget(sw);
++   /* The caller's stride and offset are the buffer's layout (a VA-API surface's pitch is
++    * not align(width * cpp, 64)), and the fd has to hold all of it: a dma-buf that doesn't
++    * is refused, so the importer falls back, rather than read past its end. Nothing is
++    * allocated here: the pixels are the fd's, mapped on first use. */
++   struct dri_sw_displaytarget *dri_sw_dt;
++   unsigned min_stride = util_format_get_stride(templ->format, templ->width0);
++   unsigned nblocksy = util_format_get_nblocksy(templ->format, templ->height0);
++   uint64_t need;
++   off_t fd_size;
++   bool ro;
++   int fd;
++
++   if (whandle->type != WINSYS_HANDLE_TYPE_FD || templ->width0 == 0 || templ->height0 == 0 ||
++       whandle->stride < min_stride || whandle->stride % util_format_get_blocksize(templ->format))
++      return NULL;
++   need = (uint64_t)whandle->offset + (uint64_t)whandle->stride * (nblocksy - 1) + min_stride;
++   fd = os_dupfd_cloexec(whandle->handle);
++   if (fd < 0)
++      return NULL;
++   /* mmap(PROT_WRITE, MAP_SHARED) needs a writable fd: a read-only one is mapped read-only, and a
++    * write map of it fails */
++   ro = (fcntl(fd, F_GETFL) & O_ACCMODE) != O_RDWR;
++   fd_size = lseek(fd, 0, SEEK_END);
++   lseek(fd, 0, SEEK_SET);
++   if (fd_size < 0 || need > (uint64_t)fd_size) {
++      close(fd);
++      return NULL;
++   }
++   dri_sw_dt = CALLOC_STRUCT(dri_sw_displaytarget);
++   if (!dri_sw_dt) {
++      close(fd);
++      return NULL;
++   }
++   dri_sw_dt->format = templ->format;
++   dri_sw_dt->width = templ->width0;
++   dri_sw_dt->height = templ->height0;
++   dri_sw_dt->stride = whandle->stride;
++   dri_sw_dt->shmid = -1;
+    dri_sw_dt->fd = fd;
+    dri_sw_dt->offset = whandle->offset;
+-   return sw;
++   dri_sw_dt->size = fd_size;
++   dri_sw_dt->ro = ro;
++   *stride = whandle->stride;
++   return (struct sw_displaytarget *)dri_sw_dt;
+ #else
+    assert(0);
+    return NULL;

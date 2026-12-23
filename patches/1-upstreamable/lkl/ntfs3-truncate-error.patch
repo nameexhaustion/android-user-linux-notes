@@ -1,0 +1,88 @@
+fs/ntfs3: report the error of a failed truncate
+
+If changing the size of a file fails, truncate() still returns success. The
+size has then changed only in memory, and the old one is back after a
+remount.
+
+ntfs_truncate() ignores the error of attr_set_size().
+
+Return it. attr_set_size() can also fail half way and leave a size between
+the old and the new one. Take the size, the allocated size and the valid
+size from the attribute after an error, so that memory and disk agree. In a
+compressed file, the valid size was lowered before the call and is raised
+again.
+
+Linux 7.0 returns the error too, since 576248a34b92 ("fs/ntfs3: handle
+attr_set_size() errors when truncating files"), also in 6.12.92 and 6.18.34.
+What this patch adds to that is taking the sizes from the attribute.
+
+Limit: the data beyond the new size was already dropped from memory when
+the error comes, so parts of it can be lost.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library on an arm64 Ubuntu
+VM, with failures caused by test code in the kernel.
+
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -497,12 +497,41 @@ out:
+ 	return err;
+ }
+ 
++/*
++ * ntfs_size_from_attr - Take the sizes in memory from the data attribute.
++ *
++ * attr_set_size() can fail half way and leave a size between the old and the new one.
++ * i_valid is only lowered to the size, never set from the attribute: it can be ahead of
++ * it. Called with ni_lock held.
++ */
++static void ntfs_size_from_attr(struct inode *inode)
++{
++	struct ntfs_inode *ni = ntfs_i(inode);
++	struct ATTRIB *attr;
++	u64 size;
++
++	attr = ni_find_attr(ni, NULL, NULL, ATTR_DATA, NULL, 0, NULL, NULL);
++	if (!attr)
++		return;
++
++	if (attr->non_res) {
++		size = le64_to_cpu(attr->nres.data_size);
++		inode_set_bytes(inode, attr_ondisk_size(attr));
++	} else {
++		size = le32_to_cpu(attr->res.data_size);
++		inode_set_bytes(inode, size);
++	}
++	i_size_write(inode, size);
++	if (ni->i_valid > size || !attr->non_res)
++		ni->i_valid = size;
++}
++
+ static int ntfs_truncate(struct inode *inode, loff_t new_size)
+ {
+ 	struct super_block *sb = inode->i_sb;
+ 	struct ntfs_inode *ni = ntfs_i(inode);
+ 	int err, dirty = 0;
+-	u64 new_valid;
++	u64 new_valid, old_valid = ni->i_valid;
+ 
+ 	if (!S_ISREG(inode->i_mode))
+ 		return 0;
+@@ -528,6 +557,18 @@ static int ntfs_truncate(struct inode *i
+ 			    &new_valid, ni->mi.sbi->options->prealloc, NULL);
+ 	up_write(&ni->file.run_lock);
+ 
++	if (err) {
++		/*
++		 * The size on the disk may be the old one, the new one or one in
++		 * between. Take it from the attribute, and restore the valid size of
++		 * a compressed file, which was lowered above.
++		 */
++		ni->i_valid = old_valid;
++		ntfs_size_from_attr(inode);
++		ni_unlock(ni);
++		return err;
++	}
++
+ 	if (new_valid < ni->i_valid)
+ 		ni->i_valid = new_valid;
+ 

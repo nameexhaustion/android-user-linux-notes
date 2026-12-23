@@ -1,0 +1,6 @@
+path: graphics/video-codecs/hevc-encoder-no-memory-at-high-refresh-rate.md
+summary: "A hardware HEVC encoder accepts 2560 x 1600 but fails with NO_MEMORY at 90 fps, past its blocks per second. Try a smaller size."
+topics: [android, video, mediacodec, hevc, screen-sharing]
+aliases: ["NO_MEMORY", "areSizeAndRateSupported", "isSizeSupported", "blocks per second", "c2.mtk.hevc.encoder", "Exynos 1380", "black screen"]
+evidence_date: "2026-10-31"
+gallery: none

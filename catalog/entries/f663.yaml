@@ -1,0 +1,6 @@
+path: hardware/displays/mouse-pointer-moves-at-30-hz-over-still-window.md
+summary: "Moving the mouse over a still window doesn't raise the panel's refresh rate from 30 Hz. Ask for a fast mode while the mouse moves."
+topics: [android, display, mouse, refresh-rate]
+aliases: ["preferredDisplayModeId", "peak_refresh_rate"]
+evidence_date: "2026-10-03"
+gallery: none

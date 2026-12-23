@@ -1,0 +1,6 @@
+path: linux/apps/chrome-156-light-dark-switch-one-step-late.md
+summary: "Chrome 156 for Linux ignores the first switch between light and dark, then always shows the opposite. Chrome 158 follows."
+topics: [linux, chrome, dark-mode]
+aliases: ["color-scheme", "dark theme inverted", "prefers-color-scheme", "SettingChanged", "GTK theme"]
+evidence_date: "2026-11-07"
+gallery: none

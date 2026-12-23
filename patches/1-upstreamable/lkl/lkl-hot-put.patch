@@ -1,0 +1,113 @@
+lkl: keep the host task current for a moment after a host call
+
+If LKL's idle task sleeps while nothing runs, every host call has to wake
+it first, on another CPU core. That costs about 30 us per call.
+
+Let the final put of a host call leave the host task current if nobody
+waits for the CPU. A call that follows at once finds the CPU free. If none
+follows, the next tick gives the CPU to the idle task, which sleeps and
+stops the tick. An idle LKL is thus woken at most once more.
+
+Also turn off the scheduler feature DELAY_DEQUEUE. With it, a task that has
+gone to sleep can stay in the run queue. single_task_running() is then
+false after each call, and the CPU changes hands anyway. The patch changes
+the default for every architecture; limit it to LKL before using it in a
+tree that builds for others.
+
+This needs the change that lets LKL's idle task sleep. The scheduler part
+was not measured on its own.
+
+Tested on an arm64 Ubuntu VM: a host call that does nothing took about
+32 us before and 2.4 us after. An idle lklfuse mount used no measurable
+CPU time in 60 seconds. About 1% of the calls in a busy stream still wait
+for the idle task, because the tick came in between.
+
+--- a/arch/lkl/include/asm/cpu.h
++++ b/arch/lkl/include/asm/cpu.h
+@@ -3,6 +3,7 @@
+ 
+ int lkl_cpu_get(void);
+ void lkl_cpu_put(void);
++void lkl_cpu_put_hot(void);
+ int lkl_cpu_try_run_irq(int irq);
+ int lkl_cpu_init(void);
+ void lkl_cpu_shutdown(void);
+--- a/arch/lkl/kernel/cpu.c
++++ b/arch/lkl/kernel/cpu.c
+@@ -43,6 +43,8 @@ struct lkl_cpu {
+ 	bool irqs_pending;
+ 	/* The kernel's idle task owns the CPU while it sleeps on idle_sem. */
+ 	bool idle_sleeping;
++	/* the put that follows ends a host call (lkl_cpu_put_hot) */
++	bool hot_put;
+ 	struct lkl_sem *idle_sem;
+ 	/* no of threads waiting the CPU */
+ 	unsigned int sleepers;
+@@ -125,7 +127,11 @@ int lkl_cpu_get(void)
+ 
+ void lkl_cpu_put(void)
+ {
++	bool hot;
++
+ 	lkl_ops->mutex_lock(cpu.lock);
++	hot = cpu.hot_put;
++	cpu.hot_put = false;
+ 
+ 	if (!cpu.count || !cpu.owner ||
+ 	    !lkl_ops->thread_equal(cpu.owner, lkl_ops->thread_self()))
+@@ -140,7 +146,7 @@ void lkl_cpu_put(void)
+ 
+ 	if (test_ti_thread_flag(current_thread_info(), TIF_HOST_THREAD) &&
+ 	    cpu.count == 1 &&
+-	    (!single_task_running() || (!cpu.sleepers && !is_idle_host_task()))) {
++	    (!single_task_running() || (!cpu.sleepers && !hot && !is_idle_host_task()))) {
+ 		if (in_interrupt())
+ 			lkl_bug("%s: in interrupt\n", __func__);
+ 		lkl_ops->mutex_unlock(cpu.lock);
+@@ -163,6 +169,19 @@ void lkl_cpu_put(void)
+ 	lkl_ops->mutex_unlock(cpu.lock);
+ }
+ 
++/*
++ * The final put of a host call. If nobody waits for the CPU, it stays with the host
++ * task, so that a call which follows needs no other thread. Handing it to the idle
++ * task at once would cost that call two or three wake-ups on other cores, about
++ * 30 us. The tick goes on meanwhile. Its put is an ordinary one and gives the CPU to
++ * the idle task, which stops the tick. So LKL wakes at most once after its last call.
++ */
++void lkl_cpu_put_hot(void)
++{
++	cpu.hot_put = true;	/* the owner writes it; lkl_cpu_put reads it under the lock */
++	lkl_cpu_put();
++}
++
+ int lkl_cpu_try_run_irq(int irq)
+ {
+ 	int ret;
+--- a/arch/lkl/kernel/syscalls.c
++++ b/arch/lkl/kernel/syscalls.c
+@@ -132,7 +132,7 @@ long lkl_syscall(long no, long *params)
+ 	}
+ 
+ out:
+-	lkl_cpu_put();
++	lkl_cpu_put_hot();
+ 
+ 	return ret;
+ }
+--- a/kernel/sched/features.h
++++ b/kernel/sched/features.h
+@@ -46,7 +46,12 @@ SCHED_FEAT(CACHE_HOT_BUDDY, true)
+  *
+  * DELAY_ZERO clips the lag on dequeue (or wakeup) to 0.
+  */
+-SCHED_FEAT(DELAY_DEQUEUE, true)
++/*
++ * Off for LKL: a task that sleeps but stays queued counts in nr_running, so
++ * single_task_running() is false after every host call and the CPU goes to the idle
++ * task each time.
++ */
++SCHED_FEAT(DELAY_DEQUEUE, false)
+ SCHED_FEAT(DELAY_ZERO, true)
+ 
+ /*

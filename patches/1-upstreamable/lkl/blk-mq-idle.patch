@@ -1,0 +1,155 @@
+blk-mq: stop the timeout timer of an idle queue on LKL
+
+The block layer's timeout timer wakes LKL a few more times after all I/O
+has ended. This is what still wakes an idle mount once LKL's idle task
+can sleep.
+
+The timer isn't stopped when the last request finishes. It runs out, finds
+nothing and stops only then.
+
+On LKL with one CPU and one hardware queue that shares no tags, delete the
+timer when the last driver tag is freed. The timeout worker checks the tags
+again before it starts the timer anew, as a request may have finished since
+it looked. The check and the change of the timer run with interrupts off.
+
+Queues with shared tags and all other architectures keep the present
+behaviour, apart from a new argument of blk_mq_put_tag().
+
+Tested with lklfuse and an idle ext4 mount on an arm64 Ubuntu VM over 60
+seconds, with the idle task parked: 17 voluntary context switches before
+and none after. A write, an fsync and a read worked afterwards.
+
+--- a/block/blk-mq-tag.c
++++ b/block/blk-mq-tag.c
+@@ -217,14 +217,14 @@ found_tag:
+ 	 * retry on an active hctx.
+ 	 */
+ 	if (unlikely(test_bit(BLK_MQ_S_INACTIVE, &data->hctx->state))) {
+-		blk_mq_put_tag(tags, data->ctx, tag + tag_offset);
++		blk_mq_put_tag(data->hctx, tags, data->ctx, tag + tag_offset);
+ 		return BLK_MQ_NO_TAG;
+ 	}
+ 	return tag + tag_offset;
+ }
+ 
+-void blk_mq_put_tag(struct blk_mq_tags *tags, struct blk_mq_ctx *ctx,
+-		    unsigned int tag)
++void blk_mq_put_tag(struct blk_mq_hw_ctx *hctx, struct blk_mq_tags *tags,
++		    struct blk_mq_ctx *ctx, unsigned int tag)
+ {
+ 	if (!blk_mq_tag_is_reserved(tags, tag)) {
+ 		const int real_tag = tag - tags->nr_reserved_tags;
+@@ -234,6 +234,8 @@ void blk_mq_put_tag(struct blk_mq_tags *
+ 	} else {
+ 		sbitmap_queue_clear(&tags->breserved_tags, tag, ctx->cpu);
+ 	}
++	if (tags == hctx->tags)
++		blk_mq_cancel_idle_timeout(hctx);
+ }
+ 
+ void blk_mq_put_tags(struct blk_mq_tags *tags, int *tag_array, int nr_tags)
+--- a/block/blk-mq.c
++++ b/block/blk-mq.c
+@@ -715,10 +715,10 @@ static void __blk_mq_free_request(struct
+ 
+ 	if (rq->tag != BLK_MQ_NO_TAG) {
+ 		blk_mq_dec_active_requests(hctx);
+-		blk_mq_put_tag(hctx->tags, ctx, rq->tag);
++		blk_mq_put_tag(hctx, hctx->tags, ctx, rq->tag);
+ 	}
+ 	if (sched_tag != BLK_MQ_NO_TAG)
+-		blk_mq_put_tag(hctx->sched_tags, ctx, sched_tag);
++		blk_mq_put_tag(hctx, hctx->sched_tags, ctx, sched_tag);
+ 	blk_mq_sched_restart(hctx);
+ 	blk_queue_exit(q);
+ }
+@@ -1064,6 +1064,7 @@ static inline void blk_mq_flush_tag_batc
+ 	blk_mq_sub_active_requests(hctx, nr_tags);
+ 
+ 	blk_mq_put_tags(hctx->tags, tag_array, nr_tags);
++	blk_mq_cancel_idle_timeout(hctx);
+ 	percpu_ref_put_many(&q->q_usage_counter, nr_tags);
+ }
+ 
+@@ -1649,7 +1650,17 @@ static void blk_mq_timeout_work(struct w
+ 	}
+ 
+ 	if (expired.next != 0) {
+-		mod_timer(&q->timeout, expired.next);
++		if (IS_ENABLED(CONFIG_LKL) && !IS_ENABLED(CONFIG_SMP)) {
++			unsigned long flags;
++
++			/* The last request may have completed since the scan. */
++			local_irq_save(flags);
++			if (blk_mq_may_have_timeout_tags(xa_load(&q->hctx_table, 0)))
++				mod_timer(&q->timeout, expired.next);
++			local_irq_restore(flags);
++		} else {
++			mod_timer(&q->timeout, expired.next);
++		}
+ 	} else {
+ 		/*
+ 		 * Request timeouts are handled as a forward rolling timer. If
+--- a/block/blk-mq.h
++++ b/block/blk-mq.h
+@@ -172,8 +172,8 @@ int blk_mq_init_bitmaps(struct sbitmap_q
+ unsigned int blk_mq_get_tag(struct blk_mq_alloc_data *data);
+ unsigned long blk_mq_get_tags(struct blk_mq_alloc_data *data, int nr_tags,
+ 		unsigned int *offset);
+-void blk_mq_put_tag(struct blk_mq_tags *tags, struct blk_mq_ctx *ctx,
+-		unsigned int tag);
++void blk_mq_put_tag(struct blk_mq_hw_ctx *hctx, struct blk_mq_tags *tags,
++		struct blk_mq_ctx *ctx, unsigned int tag);
+ void blk_mq_put_tags(struct blk_mq_tags *tags, int *tag_array, int nr_tags);
+ int blk_mq_tag_update_depth(struct blk_mq_hw_ctx *hctx,
+ 		struct blk_mq_tags **tags, unsigned int depth, bool can_grow);
+@@ -210,6 +210,40 @@ static inline void blk_mq_tag_idle(struc
+ 		__blk_mq_tag_idle(hctx);
+ }
+ 
++/*
++ * Can a request still time out? Only sure for one hardware queue that shares no
++ * tags: a request holds its driver tag from before the timer is started until it
++ * completes or is requeued. For all others, say yes. The caller keeps interrupts
++ * off from this check until it has changed the timer.
++ */
++static inline bool blk_mq_may_have_timeout_tags(struct blk_mq_hw_ctx *hctx)
++{
++	const struct blk_mq_tags *tags;
++
++	if (!hctx || hctx->queue->nr_hw_queues != 1 ||
++	    hctx->flags & (BLK_MQ_F_TAG_QUEUE_SHARED | BLK_MQ_F_TAG_HCTX_SHARED))
++		return true;
++
++	tags = hctx->tags;
++	return !tags || sbitmap_any_bit_set(&tags->bitmap_tags.sb) ||
++	       sbitmap_any_bit_set(&tags->breserved_tags.sb);
++}
++
++static inline void blk_mq_cancel_idle_timeout(struct blk_mq_hw_ctx *hctx)
++{
++	struct request_queue *q = hctx->queue;
++	unsigned long flags;
++
++	if (!IS_ENABLED(CONFIG_LKL) || IS_ENABLED(CONFIG_SMP) ||
++	    !timer_pending(&q->timeout))
++		return;
++
++	local_irq_save(flags);
++	if (!blk_mq_may_have_timeout_tags(hctx))
++		timer_delete(&q->timeout);
++	local_irq_restore(flags);
++}
++
+ static inline bool blk_mq_tag_is_reserved(struct blk_mq_tags *tags,
+ 					  unsigned int tag)
+ {
+@@ -337,7 +371,7 @@ static inline void __blk_mq_put_driver_t
+ 					   struct request *rq)
+ {
+ 	blk_mq_dec_active_requests(hctx);
+-	blk_mq_put_tag(hctx->tags, rq->mq_ctx, rq->tag);
++	blk_mq_put_tag(hctx, hctx->tags, rq->mq_ctx, rq->tag);
+ 	rq->tag = BLK_MQ_NO_TAG;
+ }
+ 

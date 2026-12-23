@@ -1,0 +1,33 @@
+fat: don't sleep when a file is closed with the "flush" option
+
+Copying many small files to a FAT drive that is mounted with "flush" is
+very slow, and desktops use that option for USB sticks.
+
+fat_file_release() starts to write the file's metadata and then sleeps for
+100 ms each time a file that was open for writing is closed. The sleep is
+deliberate: it slows programs down, so that a copy ends when most of the
+data is on the stick. A report about it was closed as intended:
+https://bugzilla.kernel.org/show_bug.cgi?id=198605
+
+Remove the sleep. The writes still start when the file is closed.
+
+This changes what the option means and isn't meant for upstream. A program
+can now finish earlier: a stick that is pulled out within the first tenth
+of a second after a copy may lack the last file.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on a FAT image on
+an arm64 Ubuntu VM. Copying 2,000 small files took 441 s before and 3.5 s
+after. Each file was closed twice there, so it slept for 0.2 s per file.
+Data was on the image one second after a close without fsync.
+
+--- a/fs/fat/file.c
++++ b/fs/fat/file.c
+@@ -177,8 +177,6 @@ static int fat_file_release(struct inode
+ 	if ((filp->f_mode & FMODE_WRITE) &&
+ 	    MSDOS_SB(inode->i_sb)->options.flush) {
+ 		fat_flush_inodes(inode->i_sb, inode, NULL);
+-		set_current_state(TASK_UNINTERRUPTIBLE);
+-		io_schedule_timeout(HZ/10);
+ 	}
+ 	return 0;
+ }

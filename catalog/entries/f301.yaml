@@ -1,0 +1,6 @@
+path: android/display-and-capture/black-blocks-old-frames-missing-acquire-fence.md
+summary: "A compositor that passes a Linux client's dma-buf to SurfaceControl without its fence shows unfinished frames: black blocks, or the previous picture for one refresh."
+topics: [android, display, surfaceflinger, chrome, zink, wayland]
+aliases: ["DMA_BUF_IOCTL_EXPORT_SYNC_FILE", "DMA_BUF_IOCTL_IMPORT_SYNC_FILE", "implicit sync", "acquire fence", "black rectangles", "black tiles", "stale frame", "ASurfaceTransaction_setBuffer", "uname"]
+evidence_date: "2026-10-08"
+gallery: illustration

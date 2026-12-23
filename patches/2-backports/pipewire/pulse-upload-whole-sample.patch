@@ -1,0 +1,114 @@
+pulse-server: play cached samples larger than the stream buffer correctly
+
+A client can store a sample of up to 16 MiB in the server, but the upload goes
+into a stream buffer of MAXLENGTH: 4 MiB, or 1 MiB with the patch that shrinks
+the stream buffer. A longer sample wraps around in it and overwrites its own
+start. Playback wraps at the same size, so the user hears the wrong part of it.
+
+Allocate the whole sample for an upload, limit writes to that size, and copy
+straight from it during playback. Playback and recording streams keep their ring
+buffer. Also hand the properties over to the stream, because a failed allocation
+freed them twice.
+
+Tested on arm64 Linux with 1 MiB stream buffers: samples from 200,000 bytes to
+5 MiB played byte for byte as uploaded. Without this change, stock 1.6.12 is
+wrong above 4 MiB. Not tested on Android. The failed allocation was only read in the
+code.
+
+Upstream: fixed on master after 1.6.12, by two commits of Wim Taymans. Prefer
+those where you can.
+- b7aae374bf50e45ea3af39f19eb87f8ef03a9a5e (2026-04-30), "pulse-server: keep
+  allocate buffer size around". The change to sample-play.c is taken from it.
+  The rest solves the same problem in another way.
+- aa36fd5a1747419fcdcfacb4fb4c73ffbedebe06 (2026-05-07), "pulse-server: avoid
+  double free of props". The change here has the same effect for uploads.
+
+diff --git a/src/modules/module-protocol-pulse/pulse-server.c b/src/modules/module-protocol-pulse/pulse-server.c
+--- a/src/modules/module-protocol-pulse/pulse-server.c
++++ b/src/modules/module-protocol-pulse/pulse-server.c
+@@ -2365,8 +2365,10 @@ static int do_create_upload_stream(struct client *client, uint32_t command, uint
+ 		goto error_errno;
+ 
+ 	stream->props = props;
++	props = NULL;	/* the stream owns it now, and the error path frees both */
+ 
+-	stream->buffer = calloc(1, MAXLENGTH);
++	/* The whole sample: it's played up to length (sample-play.c), which may exceed MAXLENGTH. */
++	stream->buffer = calloc(1, length);
+ 	if (stream->buffer == NULL)
+ 		goto error_errno;
+ 
+diff --git a/src/modules/module-protocol-pulse/sample-play.c b/src/modules/module-protocol-pulse/sample-play.c
+--- a/src/modules/module-protocol-pulse/sample-play.c
++++ b/src/modules/module-protocol-pulse/sample-play.c
+@@ -100,8 +100,7 @@ static void sample_play_stream_process(void *data)
+ 	if (b->requested)
+ 		size = SPA_MIN(size, b->requested * p->stride);
+ 
+-	spa_ringbuffer_read_data(NULL, s->buffer, MAXLENGTH,
+-			p->offset % MAXLENGTH, d, size);
++	memcpy(d, s->buffer + p->offset, size);
+ 
+ 	p->offset += size;
+ 
+diff --git a/src/modules/module-protocol-pulse/server.c b/src/modules/module-protocol-pulse/server.c
+--- a/src/modules/module-protocol-pulse/server.c
++++ b/src/modules/module-protocol-pulse/server.c
+@@ -101,10 +101,17 @@ finish:
+ 	return 0;
+ }
+ 
++/* An upload's buffer holds the whole sample (attr.maxlength); the others are MAXLENGTH rings. */
++static uint32_t stream_buffer_size(struct stream *stream)
++{
++	return stream->type == STREAM_TYPE_UPLOAD ? stream->attr.maxlength : MAXLENGTH;
++}
++
+ static void stream_clear_data(struct stream *stream,
+ 		uint32_t offset, uint32_t len)
+ {
+-	uint32_t l0 = SPA_MIN(len, MAXLENGTH - offset), l1 = len - l0;
++	uint32_t size = stream_buffer_size(stream);
++	uint32_t l0 = SPA_MIN(len, size - offset), l1 = len - l0;
+ 	sample_spec_silence(&stream->ss, SPA_PTROFF(stream->buffer, offset, void), l0);
+ 	if (SPA_UNLIKELY(l1 > 0))
+ 		sample_spec_silence(&stream->ss, stream->buffer, l1);
+@@ -116,6 +123,7 @@ static int handle_memblock(struct client *client, struct message *msg)
+ 	uint32_t channel, flags, index;
+ 	int64_t offset, diff;
+ 	int32_t filled;
++	uint32_t size;
+ 	int res = 0;
+ 
+ 	channel = ntohl(client->desc.channel);
+@@ -134,6 +142,7 @@ static int handle_memblock(struct client *client, struct message *msg)
+ 			    client, client->name, channel);
+ 		goto finish;
+ 	}
++	size = stream_buffer_size(stream);
+ 
+ 	filled = spa_ringbuffer_get_write_index(&stream->ring, &index);
+ 	pw_log_debug("new block %p %p/%u filled:%d index:%d flags:%02x offset:%" PRIu64,
+@@ -163,7 +172,7 @@ static int handle_memblock(struct client *client, struct message *msg)
+ 		 * play back old data. FIXME, if the write pointer goes backwards and
+ 		 * forwards, this might clear valid data. We should probably keep track of
+ 		 * the highest write pointer and only clear when we go past that one. */
+-		stream_clear_data(stream, index % MAXLENGTH, SPA_MIN(diff, MAXLENGTH));
++		stream_clear_data(stream, index % size, SPA_MIN(diff, size));
+ 	}
+ 
+ 	index += diff;
+@@ -182,10 +191,10 @@ static int handle_memblock(struct client *client, struct message *msg)
+ 	/* always write data to ringbuffer, we expect the other side
+ 	 * to recover */
+ 	spa_ringbuffer_write_data(&stream->ring,
+-			stream->buffer, MAXLENGTH,
+-			index % MAXLENGTH,
++			stream->buffer, size,
++			index % size,
+ 			msg->data,
+-			SPA_MIN(msg->length, MAXLENGTH));
++			SPA_MIN(msg->length, size));
+ 	index += msg->length;
+ 	spa_ringbuffer_write_update(&stream->ring, index);
+ 

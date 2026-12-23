@@ -1,0 +1,101 @@
+xfs: let allocations fail instead of ending LKL
+
+With the Linux Kernel Library (LKL), an XFS mount can panic for lack of
+memory in places that could cope with a failed allocation.
+
+Without an MMU, vmalloc() needs contiguous pages, which run out early when
+there is little memory. The OOM killer runs before such an allocation
+fails, and it panics LKL, as there is nothing to kill.
+
+On LKL, add __GFP_RETRY_MAYFAIL and __GFP_NOWARN to the allocations of
+XFS's log and log recovery, and to the hash table that finds its buffers.
+They then fail without the OOM killer. Two callers try again at once. Let
+them wait a moment, so that other threads can free memory.
+
+The change in lib/rhashtable.c affects all hash tables of that kind on LKL.
+Their callers handle ENOMEM.
+
+Tested with lklfuse and 32 MiB, together with other changes for XFS on LKL,
+on an x86-64 Ubuntu VM with a volume of 200 GB. Growing the hash table for
+buffers had caused a panic before.
+
+--- a/fs/xfs/xfs_log.c
++++ b/fs/xfs/xfs_log.c
+@@ -1457,7 +1457,11 @@ xlog_alloc_log(
+ 		prev_iclog = iclog;
+ 
+ 		iclog->ic_data = kvzalloc(log->l_iclog_size,
++#ifdef CONFIG_LKL
++				GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++#else
+ 				GFP_KERNEL | __GFP_RETRY_MAYFAIL);
++#endif
+ 		if (!iclog->ic_data)
+ 			goto out_free_iclog;
+ 		head = &iclog->ic_header;
+--- a/fs/xfs/xfs_log_priv.h
++++ b/fs/xfs/xfs_log_priv.h
+@@ -702,7 +702,17 @@ xlog_kvmalloc(
+ 	do {
+ 		p = kmalloc(buf_size, flags);
+ 		if (!p)
++#ifdef CONFIG_LKL
++			/* fail rather than run the OOM killer, which panics LKL */
++			p = __vmalloc(buf_size, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++#else
+ 			p = vmalloc(buf_size);
++#endif
++#ifdef CONFIG_LKL
++		/* give other threads time to free memory before the next try */
++		if (!p)
++			memalloc_retry_wait(GFP_KERNEL);
++#endif
+ 	} while (!p);
+ 
+ 	return p;
+--- a/fs/xfs/xfs_log_recover.c
++++ b/fs/xfs/xfs_log_recover.c
+@@ -101,7 +101,12 @@ xlog_alloc_buffer(
+ 	if (nbblks > 1 && log->l_sectBBsize > 1)
+ 		nbblks += log->l_sectBBsize;
+ 	nbblks = round_up(nbblks, log->l_sectBBsize);
++#ifdef CONFIG_LKL
++	/* The caller handles a failure: it uses a smaller buffer or fails the mount. */
++	return kvzalloc(BBTOB(nbblks), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++#else
+ 	return kvzalloc(BBTOB(nbblks), GFP_KERNEL | __GFP_RETRY_MAYFAIL);
++#endif
+ }
+ 
+ /*
+--- a/lib/rhashtable.c
++++ b/lib/rhashtable.c
+@@ -364,7 +364,16 @@ static int rhashtable_rehash_alloc(struc
+ 
+ 	ASSERT_RHT_MUTEX(ht);
+ 
++#ifdef CONFIG_LKL
++	/*
++	 * On LKL, a table of 2 to 8 pages can fail while much memory is free, and the
++	 * OOM killer then panics LKL. Let it fail: the worker that called this tries
++	 * again after -ENOMEM.
++	 */
++	new_tbl = bucket_table_alloc(ht, size, GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++#else
+ 	new_tbl = bucket_table_alloc(ht, size, GFP_KERNEL);
++#endif
+ 	if (new_tbl == NULL)
+ 		return -ENOMEM;
+ 
+@@ -439,6 +448,11 @@ static void rht_deferred_worker(struct w
+ 
+ 	mutex_unlock(&ht->mutex);
+ 
++#ifdef CONFIG_LKL
++	/* The worker tries again at once. Give other threads time to free memory. */
++	if (err == -ENOMEM)
++		memalloc_retry_wait(GFP_KERNEL);
++#endif
+ 	if (err)
+ 		schedule_work(&ht->run_work);
+ }

@@ -1,0 +1,5 @@
+path: devices/samsung/samsung-proximity-sensor-ignores-a-hand.md
+summary: "One UI's public proximity sensor detects an ear on the touchscreen and ignores a covering hand."
+topics: [android, sensors, proximity, one-ui]
+aliases: ["TYPE_PROXIMITY", "Palm Proximity Sensor", "EARPROXIMITY", "STK33F11", "virtual sensor", "pocket"]
+evidence_date: "2026-11-27"

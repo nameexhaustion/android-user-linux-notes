@@ -1,0 +1,6 @@
+path: android/app-sandbox/sys-class-cannot-be-listed-children-readable.md
+summary: "An app can't list /sys/class, /sys/module or /sys/bus on the YLE-W09, but known folders inside open. Open them by name."
+topics: [android, selinux, filesystems, linux, sensors]
+aliases: ["/sys/class", "/sys/module", "/sys/bus", "EACCES"]
+evidence_date: "2026-12-18"
+gallery: none

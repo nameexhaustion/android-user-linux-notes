@@ -1,0 +1,6 @@
+path: hardware/displays/monitor-goes-black-when-app-sets-display-mode.md
+summary: "A monitor goes black for a moment each time an app window on it changes its preferred display mode. Set the preference only on the built-in screen."
+topics: [android, display, refresh-rate, external-display]
+aliases: ["preferredDisplayModeId", "modeset", "external monitor", "blank", "flicker", "Display.Mode"]
+evidence_date: "2026-10-19"
+gallery: illustration

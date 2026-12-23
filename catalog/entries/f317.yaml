@@ -1,0 +1,6 @@
+path: linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md
+summary: "Chrome never syncs VA-API surfaces, so a driver that produces AV1 hidden frames only on a sync shows pictures from the wrong moment of the clip."
+topics: [linux, video, vaapi, chrome, av1]
+aliases: ["show_existing_frame", "showable_frame", "vaSyncSurface", "vaEndPicture", "SVT-AV1", "alt-ref", "frames out of order", "flashing video", "MediaCodec", "stale frames"]
+evidence_date: "2026-09-30"
+gallery: illustration

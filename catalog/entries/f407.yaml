@@ -1,0 +1,6 @@
+path: linux/apps/chrome-webcam-dark-areas-black-full-range.md
+summary: "Chrome on Linux reads V4L2 camera frames as limited range, so a full-range virtual webcam loses shadows and highlights."
+topics: [linux, chrome, camera, colour]
+aliases: ["v4l2loopback", "quantization", "V4L2_QUANTIZATION_LIM_RANGE", "full range", "limited range", "crushed blacks", "getUserMedia", "webcam too dark"]
+evidence_date: "2026-10-19"
+gallery: illustration

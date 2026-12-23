@@ -1,0 +1,6 @@
+path: devices/honor/honor-logcat-drops-app-log-lines.md
+summary: "MagicOS sets persist.log.tag to S or E, so logcat drops an app's lines. Run setprop log.tag.<tag> V for each tag."
+topics: [android, magicos, logging, adb]
+aliases: ["logcat empty", "no logs", "missing logs", "Log.d", "Log.i", "persist.log.tag", "log.tag", "LOGLIMIT", "adb logcat -s", "MagicPad 4"]
+evidence_date: "2026-10-21"
+gallery: none

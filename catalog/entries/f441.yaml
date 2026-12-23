@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/adb-helper-keeps-running-after-disconnect.md
+summary: "Give a helper started over adb the exec stream as input, treat EIO as the end, and send pings, so that it cleans up after a lost connection."
+topics: [android, adb, lifecycle]
+aliases: ["app_process", "exec:", "exec-out", "setsid", "SIGHUP", "EIO", "nice-name", "shell helper"]
+evidence_date: "2026-10-30"
+gallery: none

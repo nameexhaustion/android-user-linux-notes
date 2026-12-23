@@ -1,0 +1,6 @@
+path: android/windows-and-input/keyboard-no-chinese-or-emoji-in-password-type-field.md
+summary: "Keyboards treat a visible-password field as a password: no Chinese conversion and no emoji. Ask for plain text without suggestions."
+topics: [android, input, keyboard]
+aliases: ["TYPE_TEXT_VARIATION_VISIBLE_PASSWORD", "0x80091", "0x80001", "Gboard", "Sogou", "pinyin", "IME", "input area cannot accept emoji", "CJK", "black screenshot", "screenshot is black"]
+evidence_date: "2026-10-18"
+gallery: illustration

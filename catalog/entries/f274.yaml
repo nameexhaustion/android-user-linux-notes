@@ -1,0 +1,6 @@
+path: graphics/mali/wrong-mip-level-negative-lod-with-bias.md
+summary: "Arm r54p1 raises a negative LOD to 0 before it adds the bias, so textureLod picks too small a mip level."
+topics: [mali, vulkan, opengl, zink, piglit]
+aliases: ["textureLod", "textureProjLod", "GL_TEXTURE_LOD_BIAS", "mipLodBias", "tex-miplevel-selection", "blurry texture"]
+evidence_date: "2026-10-24"
+gallery: illustration

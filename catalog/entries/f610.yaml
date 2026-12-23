@@ -1,0 +1,6 @@
+path: graphics/mesa/zink-software-rendering-no-timeline-semaphore-adreno-619.md
+summary: "OpenGL falls back to llvmpipe without a crash, because Qualcomm's Vulkan 1.1 driver lacks the timeline semaphores that Zink requires. Use Turnip."
+topics: [mesa, zink, opengl, adreno, llvmpipe, performance]
+aliases: ["failed to create dri2 screen", "VK_KHR_timeline_semaphore", "Vulkan 1.1", "software rendering", "KHR_timeline_semaphore is required", "FEATURE_VULKAN_HARDWARE_VERSION"]
+evidence_date: "2026-11-21"
+gallery: none

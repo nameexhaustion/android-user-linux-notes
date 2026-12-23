@@ -1,0 +1,6 @@
+path: android/windows-and-input/mouse-side-buttons-arrive-as-keys.md
+summary: "The Back and Forward buttons of a mouse reach an Android app as key events, not as mouse button events. Handle both."
+topics: [android, input, mouse, bluetooth]
+aliases: ["MX Master 3S", "BTN_SIDE", "BTN_EXTRA", "KEYCODE_BACK", "KEYCODE_FORWARD", "ACTION_BUTTON_PRESS", "side buttons", "SOURCE_MOUSE"]
+evidence_date: "2026-11-27"
+gallery: none

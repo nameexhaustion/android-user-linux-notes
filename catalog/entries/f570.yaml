@@ -1,0 +1,6 @@
+path: android/windows-and-input/app-on-monitor-keeps-focus-while-tablet-is-used.md
+summary: "An app window on a monitor still reports focus while the user works in another app on the tablet: each display has a focused window. Use onTopResumedActivityChanged."
+topics: [android, windows, input, external-display]
+aliases: ["onWindowFocusChanged", "hasWindowFocus", "onTopResumedActivityChanged", "multi-display focus", "top resumed"]
+evidence_date: "2026-10-16"
+gallery: none

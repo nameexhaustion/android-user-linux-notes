@@ -1,0 +1,55 @@
+fs/ntfs3: allocate a unit of a sparse file completely
+
+Data in a sparse file can read as zeros after a remount if the free space
+of the volume is in small pieces.
+
+NTFS allocates sparse files in units of 16 clusters. While it allocates one,
+attr_allocate_clusters() stops after a number of fragments. A fragment that
+splits a hole counts twice, so the function can stop with 15 of the 16
+clusters. The next write that hits the missing cluster takes the whole unit
+for a hole. It allocates all 16 anew and zeroes them. The data of the first
+write is lost, and its clusters stay marked as used.
+
+If the limit stops within a unit, allocate the rest without it. If that
+fails, give back what was allocated.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on fragmented
+NTFS images on an arm64 Ubuntu VM. 64 KiB written and fsynced read as zeros
+after a remount before, and correctly after.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -1086,6 +1086,33 @@ int attr_data_get_block(struct ntfs_inod
+ 				     fr, lcn, len);
+ 	if (err)
+ 		goto out;
++
++	if (attr_b->nres.c_unit && alen < to_alloc) {
++		/*
++		 * The limit on fragments can stop within a frame. The next write
++		 * would then allocate the whole frame again and lose what this one
++		 * stores, so allocate the rest too.
++		 */
++		CLST mask = (1u << attr_b->nres.c_unit) - 1, alen2, h2 = 0;
++
++		if (alen & mask) {
++			if (!run_lookup_entry(run, vcn + alen - 1, &h2, NULL,
++					      NULL))
++				h2 = -1;
++			err = attr_allocate_clusters(sbi, run, vcn + alen,
++						     h2 + 1,
++						     (mask + 1) - (alen & mask),
++						     NULL, ALLOCATE_ZERO, &alen2,
++						     0, NULL, NULL);
++			if (err) {
++				run_deallocate_ex(sbi, run, vcn, alen, NULL,
++						  false);
++				run_truncate(run, vcn);
++				goto out;
++			}
++			alen += alen2;
++		}
++	}
+ 	*new = true;
+ 	step = 1;
+ 

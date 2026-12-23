@@ -1,0 +1,6 @@
+path: android/video/ten-bit-video-becomes-eight-bit-p010.md
+summary: "MediaCodec silently turns 10-bit video into 8-bit in byte buffers unless COLOR_FormatYUVP010 is requested. Seen with Qualcomm's decoders."
+topics: [android, mediacodec, video, hdr, p010, qualcomm]
+aliases: ["COLOR_FormatYUVP010", "COLOR_FormatYUV420Flexible", "KEY_COLOR_FORMAT", "10-bit", "HDR10", "HEVC Main 10", "VP9 profile 2", "banding"]
+evidence_date: "2026-09-30"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/apps/discord-call-plays-as-media-no-role.md
+summary: "Discord for Linux doesn't mark its call audio as a call, so an audio bridge to Android plays it as media, without the call volume. Recognise its stream names. The fix wasn't tried in a call."
+topics: [linux, discord, audio, pipewire, electron]
+aliases: ["media.role", "WEBRTC VoiceEngine", "playStream", "recStream", "USAGE_MEDIA", "MODE_NORMAL", "call volume", "echo", "PulseAudio phone role"]
+evidence_date: "2026-12-21"
+gallery: none

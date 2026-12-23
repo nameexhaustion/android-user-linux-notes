@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/gtk-dialog-tiny-or-too-tall-first-configure.md
+summary: "GTK 3 returns to the size it had before the first configure, 1x1. A compositor that fills new windows should send 0x0 first and decide at the first buffer."
+topics: [linux, wayland, gtk, firefox, windows]
+aliases: ["xdg_toplevel.configure", "set_max_size", "1x1 window", "Troubleshoot Mode", "tiling compositor", "kiosk", "frame callback"]
+evidence_date: "2026-09-30"
+gallery: reconstruction

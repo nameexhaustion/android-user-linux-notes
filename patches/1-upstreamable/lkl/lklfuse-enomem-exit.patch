@@ -1,0 +1,60 @@
+lklfuse: let LKL end the process when a mount runs out of memory
+
+Some memory shortages can't be reported as an error: the kernel would keep
+trying for ever, or go on with a part missing. While a disk is being
+mounted, the best way out is to end the process.
+
+Add an optional host operation, enomem_exit. lklfuse prints "can't mount
+disk: Out of memory" and exits with status 1, as for a mount that failed in
+the usual way. It uses write() and _exit() only, because it is called on a
+thread of the kernel and other threads may hold locks.
+
+Nothing calls the operation yet. The kernel has to provide a fallback for
+programs that don't set it, for example a panic.
+
+This suits a server like lklfuse, which has a process per mount. Other
+programs that use LKL may not want to be ended.
+
+--- a/arch/lkl/include/uapi/asm/host_ops.h
++++ b/arch/lkl/include/uapi/asm/host_ops.h
+@@ -201,6 +201,9 @@ struct lkl_host_operations {
+ 				enum lkl_prot prot);
+ 
+ 	struct lkl_dev_pci_ops *pci_ops;
++
++	/* optional: end the process because a mount ran out of memory */
++	void (*enomem_exit)(void);
+ };
+ 
+ /**
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -1263,6 +1263,20 @@ static void stop_lkl(void)
+ 	lkl_sys_halt();
+ }
+ 
++/*
++ * Called by the kernel, on one of its threads, when it can't go on for lack of memory
++ * during the mount. Ends the process as a failed mount does. Uses only write() and
++ * _exit(): other threads may hold locks, and nothing is mounted yet.
++ */
++static void xp_lklfuse_enomem_exit(void)
++{
++	static const char msg[] = "can't mount disk: Out of memory\n";
++
++	if (write(2, msg, sizeof(msg) - 1) < 0)
++		;
++	_exit(1);
++}
++
+ int main(int argc, char **argv)
+ {
+ 	struct fuse_args args = FUSE_ARGS_INIT(argc, argv);
+@@ -1322,6 +1336,7 @@ int main(int argc, char **argv)
+ 	lklfuse.disk.fd = ret;
+ 	lklfuse.disk.readonly = lklfuse.ro;
+ 
++	lkl_host_ops.enomem_exit = xp_lklfuse_enomem_exit;
+ 	ret = lkl_init(&lkl_host_ops);
+ 	if (ret < 0) {
+ 		fprintf(stderr, "lkl init failed: %s\n", lkl_strerror(ret));

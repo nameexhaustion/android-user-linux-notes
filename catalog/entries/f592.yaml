@@ -1,0 +1,6 @@
+path: android/windows-and-input/status-bar-black-under-transparent-activity.md
+summary: "A see-through activity on the old Theme.Translucent makes the status bar black, because its window lacks DRAWS_SYSTEM_BAR_BACKGROUNDS. Use a Material theme with transparent bars."
+topics: [android, windows, display]
+aliases: ["FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS", "Theme.Translucent.NoTitleBar", "windowIsTranslucent", "statusBarColor", "setSystemBarsAppearance", "black status bar", "split screen"]
+evidence_date: "2026-11-28"
+gallery: illustration

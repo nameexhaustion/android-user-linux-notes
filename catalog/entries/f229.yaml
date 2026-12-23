@@ -1,0 +1,6 @@
+path: linux/apps/electron-child-processes-keep-window-buffers.md
+summary: "Electron leaves window buffers open to the programs it starts, so they stay in memory until those programs exit."
+topics: [linux, electron, memory, graphics]
+aliases: ["dmabuf", "O_CLOEXEC", "file descriptor leak", "Claude Desktop"]
+evidence_date: "2026-11-04"
+gallery: none

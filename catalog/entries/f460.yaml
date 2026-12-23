@@ -1,0 +1,6 @@
+path: android/display-and-capture/surfaceview-app-uses-extra-window-buffers.md
+summary: "A window filled by a SurfaceView also holds two to four hidden window-sized buffers. Window.takeSurface() frees most of them."
+topics: [android, surfaceflinger, memory, graphics]
+aliases: ["VRI[", "ViewRootImpl buffers", "takeSurface", "BufferQueue memory", "SurfaceView graphics memory"]
+evidence_date: "2026-11-04"
+gallery: none

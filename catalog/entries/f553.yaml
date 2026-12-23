@@ -1,0 +1,6 @@
+path: android/windows-and-input/mouse-clicks-missed-pointer-moves-slightly.md
+summary: "Clicks with a touchpad or mouse are dropped now and then, because pressing nudges the pointer past the touch slop. Allow a mouse several slops."
+topics: [android, input, mouse, touchpad]
+aliases: ["getScaledTouchSlop", "touch slop", "SOURCE_MOUSE", "missed clicks", "ACTION_MOVE", "trackpad click"]
+evidence_date: "2026-10-16"
+gallery: none

@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-resized-window-keeps-old-frame.md
+summary: "In ZUI's Desk mode a window resized by its app keeps an opaque rectangle and shadow at the old size. Open it at its final size, or drag it by the title bar."
+topics: [android, windows, zui, surfaceflinger]
+aliases: ["setLaunchBounds", "in-place resize", "stale frame", "shadow", "task layer", "desktop mode", "ZUXOS"]
+evidence_date: "2026-11-26"
+gallery: reconstruction

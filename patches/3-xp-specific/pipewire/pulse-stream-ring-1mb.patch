@@ -1,0 +1,33 @@
+pulse-server: use 1 MiB stream buffers instead of 4 MiB
+
+The PulseAudio server gives each stream a ring buffer of 4 MiB. The position in
+it moves through the whole ring, so every page ends up in memory, however little
+sound is queued. On a phone or tablet that is a lot for each open stream.
+
+Lower the size to 1 MiB. This is a choice for small devices, not a fix.
+
+Limits: 1 MiB holds 2.7 s of 48 kHz stereo float sound, but only 0.7 s with
+8 channels. A client can't get a longer buffer than that. Cached samples over
+1 MiB play wrongly, unless the patch that stores the whole sample is applied too.
+
+Tested on a Lenovo TB710FU with three streams and PipeWire 1.6.2, together with
+the patches that send a message at once and read several messages with one recv:
+the memory of the process stayed level. The same build without the three patches
+grew by 4 MB in 12 s.
+
+Upstream: master still used 4 MiB on 2026-12-22.
+
+diff --git a/src/modules/module-protocol-pulse/defs.h b/src/modules/module-protocol-pulse/defs.h
+--- a/src/modules/module-protocol-pulse/defs.h
++++ b/src/modules/module-protocol-pulse/defs.h
+@@ -32,7 +32,9 @@
+ #define MIN_BUFFERS     1u
+ #define MAX_BUFFERS     4u
+ 
+-#define MAXLENGTH		(4u*1024*1024) /* 4MB */
++/* Each stream's ring is this big, and its index walks all of it, so all of it becomes
++ * resident. 1 MB holds 2.7 s of 48 kHz F32 stereo, more than the default tlength of 2 s. */
++#define MAXLENGTH		(1u*1024*1024) /* 1MB */
+ 
+ #define SCACHE_ENTRY_SIZE_MAX	(1024*1024*16)
+ 

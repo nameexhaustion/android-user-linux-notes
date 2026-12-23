@@ -1,0 +1,36 @@
+zink: look the pipeline up again on a new primitive mode without dynamic topology
+
+A triangle strip drawn after a triangle list can lose triangles: a strip of
+four vertices comes out as one triangle. In Chrome this left black wedges
+in the page while its window grew.
+
+Without VK_EXT_extended_dynamic_state the topology is part of the pipeline,
+one pipeline per topology. zink_draw_vbo() looks the pipeline up again only
+when the rasterized primitive changes. A list and a strip both rasterize as
+triangles, so the strip reuses the list's pipeline.
+
+Look the pipeline up on any mode change when the driver has no dynamic
+topology. Drivers with it are unchanged.
+
+Mesa fixed the same fault in another way in 26.2.6 and 26.3.0
+(4885b45b428c, Mike Blumenkrantz, "zink: update the pipeline when the draw
+mode needs a different one"). Drop this patch from there on.
+
+Tested with Mesa 26.0.8 on an Adreno 750 (Lenovo TB710FU, Qualcomm driver
+512.762) with extended dynamic state turned off, because that driver draws
+nothing for strips with it: 35 wrong frames before, none after.
+
+--- a/src/gallium/drivers/zink/zink_draw.cpp
++++ b/src/gallium/drivers/zink/zink_draw.cpp
+@@ -728,7 +728,10 @@
+    if (have_streamout && ctx->dirty_so_targets)
+       zink_emit_stream_output_targets(pctx);
+ 
+-   bool pipeline_changed = ctx->gfx_pipeline_state.dirty || rp_state != ctx->gfx_pipeline_state.rp_state || ctx->gfx_dirty || ctx->dirty_gfx_stages || prim_changed || BATCH_CHANGED ?
++   /* Without dynamic topology the pipeline bakes it in, so a new mode within the same
++    * rasterized primitive (TRIANGLES -> TRIANGLE_STRIP) needs another pipeline too */
++   bool pipeline_changed = ctx->gfx_pipeline_state.dirty || rp_state != ctx->gfx_pipeline_state.rp_state || ctx->gfx_dirty || ctx->dirty_gfx_stages || prim_changed || BATCH_CHANGED ||
++                           (DYNAMIC_STATE == ZINK_NO_DYNAMIC_STATE && mode_changed) ?
+                            update_gfx_pipeline<DYNAMIC_STATE, BATCH_CHANGED>(ctx, bs, mode) :
+                            false;
+ 

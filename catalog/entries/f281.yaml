@@ -1,0 +1,6 @@
+path: android/windows-and-input/previous-app-flashes-when-panel-closes.md
+summary: "When a full-screen panel closes before the chosen window is in front, the previous app flashes. Keep the panel until that window has focus and has drawn."
+topics: [android, windows]
+aliases: ["flicker", "flash", "window switcher", "overlay", "registerFrameCommitCallback", "onWindowFocusChanged", "moveTaskToFront"]
+evidence_date: "2026-10-21"
+gallery: illustration

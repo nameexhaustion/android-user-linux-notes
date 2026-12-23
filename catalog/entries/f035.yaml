@@ -1,0 +1,6 @@
+path: linux/apps/chrome-4k-video-graphics-memory.md
+summary: "A 4K video in Chrome for Linux adds about 630 MB of graphics buffers with hardware decoding and about 70 MB without it. The amount is fixed, not a leak."
+topics: [android, memory, chrome, video]
+aliases: [hardware decode, DMA-BUF, dmabuf, --disable-accelerated-video-decode, memory leak, meminfo]
+evidence_date: "2026-11-15"
+gallery: none

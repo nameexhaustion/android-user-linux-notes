@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-no-switch-for-adb-authorisation-timeout.md
+summary: "MagicOS 11 leaves out the switch that stops adb authorisations from expiring. Set adb_allowed_connection_time to 0 over adb."
+topics: [android, magicos, adb]
+aliases: ["Disable adb authorization timeout", "Allow USB debugging", "Always allow from this computer", "adb_allowed_connection_time", "unauthorized", "Revoke USB debugging authorisations", "MagicPad 4"]
+evidence_date: "2026-12-03"
+gallery: none

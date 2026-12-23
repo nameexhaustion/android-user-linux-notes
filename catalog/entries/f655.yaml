@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/thermal-thresholds-differ-dumpsys-formats.md
+summary: "Temperature limits differ by device, some are missing (NaN), and OPPO's Android 13 prints them in an older format. Read them from the device and pick processor sensors by type."
+topics: [android, thermal, cpu, sensors]
+aliases: ["dumpsys thermalservice", "TemperatureThreshold", "hotThrottlingThresholds"]
+evidence_date: "2026-12-07"
+gallery: none

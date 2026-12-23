@@ -1,0 +1,6 @@
+path: android/video/camera-stops-when-second-app-opens-it.md
+summary: "A second app that opens the camera stops the first one. Wait for Android to report the camera free, and recheck just before reopening, because Android can briefly report it free too early."
+topics: [android, camera, video]
+aliases: ["CameraManager.AvailabilityCallback", "onCameraAvailable", "CameraService", "PipeWire", "eviction", "camera in use", "ERROR_CAMERA_IN_USE"]
+evidence_date: "2026-11-30"
+gallery: none

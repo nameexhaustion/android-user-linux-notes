@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/wine-arm64-32-bit-programs-kernel32-c0000135.md
+summary: "In a self-assembled ARM64 Wine with FEX's DLLs, syswow64 stays empty until the registry names the emulator."
+topics: [linux, wine, fex, arm64, emulation]
+aliases: ["could not load kernel32.dll, status c0000135", "err:wow:load_64bit_module failed to load dll c0000135", "syswow64", "libwow64fex.dll", "libarm64ecfex.dll", "xtajit.dll"]
+evidence_date: "2026-11-06"
+gallery: none

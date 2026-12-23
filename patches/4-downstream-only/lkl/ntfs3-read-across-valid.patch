@@ -1,0 +1,36 @@
+fs/ntfs3: don't read a block over newer data in the page
+
+Data that was just written is lost if the file is then extended and cut
+again within the same page. Example: write 100 bytes, extend the file to
+9000 bytes and cut it to 1277. After a remount the 100 bytes are gone.
+
+When a file is extended, ntfs_get_block_vbo() reads the block that holds
+the end of the valid data, so that it can zero the rest. It reads it from
+the disk even if the page in memory is newer, and overwrites the new data.
+
+Mark the buffer up to date first if its folio is. bh_read() then leaves it
+alone, and only the part beyond the valid data is zeroed.
+
+Linux 7.0 moved these reads and writes to iomap (099ef9ab9203) and doesn't
+have this code any more. The fault is still in 6.12.123 and 6.18.70, by
+reading.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on an NTFS image
+on an arm64 Ubuntu VM: the example above failed before and passes now.
+
+--- a/fs/ntfs3/inode.c
++++ b/fs/ntfs3/inode.c
+@@ -667,6 +667,13 @@ static noinline int ntfs_get_block_vbo(s
+ 			off = vbo & (PAGE_SIZE - 1);
+ 			folio_set_bh(bh, folio, off);
+ 
++			/*
++			 * A page that is up to date is newer than the disk. Don't
++			 * read the old block over it.
++			 */
++			if (folio_test_uptodate(folio))
++				set_buffer_uptodate(bh);
++
+ 			if (bh_read(bh, 0) < 0) {
+ 				err = -EIO;
+ 				goto out;

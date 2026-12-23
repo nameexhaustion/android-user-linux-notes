@@ -1,0 +1,6 @@
+path: linux/apps/coloured-fringes-around-text-rotating-screen.md
+summary: "Ubuntu's subpixel text shows coloured fringes on tablets that rotate and on some monitors. Set rgba to none and slight hinting in fontconfig."
+topics: [linux, fonts, display, chrome, firefox]
+aliases: ["subpixel", "rgba", "hintstyle", "hintslight", "ClearType", "10-sub-pixel-rgb.conf", "blurry text", "fontconfig"]
+evidence_date: "2026-10-17"
+gallery: none

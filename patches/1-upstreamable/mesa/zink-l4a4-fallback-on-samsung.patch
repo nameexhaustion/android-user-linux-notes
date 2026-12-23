@@ -1,0 +1,29 @@
+zink: don't use R4G4 for GL_LUMINANCE4_ALPHA4 on Samsung's driver
+
+GL_LUMINANCE4_ALPHA4 textures show luminance and alpha swapped on Samsung's
+Xclipse 940, as they do on Arm's driver. Use the existing workaround
+(broken_l4a4) here too: Zink reports R4G4 as unsupported, and st/mesa picks
+another format.
+
+Depends on the patch that does this for Arm's driver.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B, driver 25.3.3)
+with Piglit's texwrap.
+
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -2969,10 +2969,11 @@
+                                                         (!(zink_debug & ZINK_DEBUG_GPL) ||
+                                                          screen->info.gpl_props.graphicsPipelineLibraryFastLinking ||
+                                                          screen->is_cpu);
+-   /* Arm's driver (r38p1, r44p1) too: GL_LUMINANCE4_ALPHA4 read with luminance and alpha
+-    * swapped (piglit texwrap formats) */
++   /* Arm's driver (r38p1, r44p1) and Samsung SPAL 25.3.3 also swap luminance
++    * and alpha in GL_LUMINANCE4_ALPHA4 (Piglit texwrap formats). */
+    screen->driver_workarounds.broken_l4a4 = zink_driverid(screen) == VK_DRIVER_ID_NVIDIA_PROPRIETARY ||
+-                                            zink_driverid(screen) == VK_DRIVER_ID_ARM_PROPRIETARY;
++                                            zink_driverid(screen) == VK_DRIVER_ID_ARM_PROPRIETARY ||
++                                            zink_driverid(screen) == VK_DRIVER_ID_SAMSUNG_PROPRIETARY;
+    if (zink_driverid(screen) == VK_DRIVER_ID_MESA_TURNIP) {
+       /* performance */
+       screen->info.border_color_feats.customBorderColorWithoutFormat = VK_FALSE;

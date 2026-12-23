@@ -1,0 +1,6 @@
+path: linux/system/flatpak-could-not-unmount-revokefs-fuse.md
+summary: "System-wide Flatpak installs fail without FUSE, because revokefs-fuse reports success when its mount failed."
+topics: [linux, android, flatpak, fuse, containers]
+aliases: ["Could not unmount revokefs-fuse filesystem", "FLATPAK_DISABLE_REVOKEFS", "flatpak-system-helper", "revokefs-fuse"]
+evidence_date: "2026-10-15"
+gallery: none

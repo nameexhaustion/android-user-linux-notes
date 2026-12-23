@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-tb336fu-usb-stick-hangs-on-first-write.md
+summary: "USB sticks hung at the first write after an unclean handoff and a mass storage class reset."
+topics: [android, usb, storage, zui]
+aliases: ["USB flash drive", "SanDisk", "FAT32", "USBDEVFS_RESET", "mass storage reset", "first write"]
+evidence_date: "2026-12-18"
+gallery: none

@@ -1,0 +1,6 @@
+path: hardware/displays/monitor-stays-off-after-heat.md
+summary: "Android disables external displays at the critical skin temperature, and on this tablet nothing enabled them again after cooling."
+topics: [android, display, thermal, external-monitor, magicos]
+aliases: ["ExternalDisplayPolicy", "mIsEnabled=false", "enable-display", "USB-C monitor", "black monitor", "overheating", "High temperature"]
+evidence_date: "2026-11-13"
+gallery: measured

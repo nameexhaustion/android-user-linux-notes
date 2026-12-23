@@ -1,0 +1,6 @@
+path: devices/honor/honor-adb-install-hangs-until-confirmed.md
+summary: "On an Honor phone, adb install waits without a message until you confirm two prompts on the phone's screen."
+topics: [android, magicos, packages, adb]
+aliases: ["adb install stuck", "Performing Streamed Install", "Apps from unknown sources", "Not verified by Honor", "Safe mode", "sideload", "Magic8 Pro Air"]
+evidence_date: "2026-10-24"
+gallery: none

@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-gboard-blocks-bottom-edge.md
+summary: "While Gboard floats on ZUI with Android 15, taps in the bottom 96 pixels go to the keyboard, although Android reports no keyboard inset. Close Gboard or keep controls above that strip."
+topics: [android, input, gboard, zui]
+aliases: ["IME", "WindowInsets", "mImeDrawsImeNavBar", "NavigationBarFrame", "config_imeDrawsImeNavBar", "navigation_bar_frame_height", "touchableRegion", "floating keyboard"]
+evidence_date: "2026-12-04"
+controls: [TB710FU, TB522FU, YLE-W09, SM-S731B, CPH2343]

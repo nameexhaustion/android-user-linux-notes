@@ -1,0 +1,6 @@
+path: linux/file-systems/case-insensitive-folders-in-android-app-casefold.md
+summary: "An Android app can turn on the kernel's case-insensitive lookup for its own empty folders with chattr +F, for Wine or a file server."
+topics: [linux, android, filesystems, wine, storage]
+aliases: ["casefold", "FS_CASEFOLD_FL", "EXT4_CASEFOLD_FL", "chattr +F", "FS_IOC_SETFLAGS", "case-insensitive", "f2fs", "Samba", "Wine prefix"]
+evidence_date: "2026-12-23"
+gallery: none

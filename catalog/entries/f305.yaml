@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-monitor-video-ignores-tint.md
+summary: "On a monitor connected to an Honor YLE-W09, video stays in normal colours under a per-layer colour transform, because the display hardware leaves the transform out."
+topics: [android, magicos, display, surfaceflinger, colour, video]
+aliases: ["setColorTransform", "night light", "blue light filter", "untinted video", "skip_color_transform", "External display only", "DEVICE composition"]
+evidence_date: "2026-11-28"
+gallery: reconstruction

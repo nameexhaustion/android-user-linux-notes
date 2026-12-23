@@ -1,0 +1,7 @@
+path: graphics/mali/lines-points-missing-face-culling.md
+summary: "On Mali-G615 r44p1, dynamic face culling removes points and lines. Arm lists fixes in r49p3 and r52p0."
+topics: [vulkan, mali, opengl, zink, angle]
+aliases: ["vkCmdSetCullMode", "VK_CULL_MODE_FRONT_AND_BACK", "GL_CULL_FACE", "r44p1", "3786517"]
+evidence_date: "2026-10-24"
+controls: [LDY-AN00, TB710FU]
+gallery: none

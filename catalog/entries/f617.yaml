@@ -1,0 +1,6 @@
+path: linux/apps/blender-vulkan-crash-swapchain-images.md
+summary: "Blender 5.0 to 5.3 crashes with Vulkan when the swapchain has more than 5 or 6 images. Fixed in 5.4, in development."
+topics: [blender, vulkan, linux]
+aliases: ["GHOST_ContextVK", "recreateSwapchain", "VK_INCOMPLETE", "vkQueueSubmit", "VUID-vkAcquireNextImageKHR-semaphore-01780", "minImageCount", "81e6c8ab2977"]
+evidence_date: "2026-12-23"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/app-sandbox/chrome-gpu-process-exits-libpci-installed.md
+summary: "libpci calls exit(1) when Android hides the PCI directories, which ends Chrome's GPU process and costs Firefox WebGL. Removing libpci3 avoids it."
+topics: [android, selinux, gpu, chrome, firefox]
+aliases: ["exit_code=256", "pcilib: Cannot open /proc/bus/pci/devices", "libpci3", "libpci.so.3", "pci_scan_bus", "GPU process", "WebGL2", "software rendering"]
+evidence_date: "2026-10-06"
+gallery: none

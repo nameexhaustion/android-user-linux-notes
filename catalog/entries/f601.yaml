@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/contentobserver-silent-in-adb-shell-helper.md
+summary: "Android ignores a ContentObserver registered by an app_process helper: \"Failed to find PID\" in the system log, no exception. Use a Binder callback through the app's own provider."
+topics: [android, adb, contentprovider, one-ui]
+aliases: ["ContentObserver", "registerContentObserver", "onChange not called", "app_process", "Failed to find PID", "ContentService", "notifyChange", "shell uid 2000"]
+evidence_date: "2026-12-19"
+gallery: none

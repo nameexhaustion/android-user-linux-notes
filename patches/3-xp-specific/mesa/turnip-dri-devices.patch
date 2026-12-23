@@ -1,0 +1,55 @@
+turnip: also look for KGSL and the dma-heap under /dev/dri
+
+For Flatpak programs in xp, an Android app that runs Linux programs. It has
+no use where nothing puts these devices under /dev/dri.
+
+On Android kernels Turnip opens /dev/kgsl-3d0 and /dev/dma_heap/system. A
+Flatpak that is allowed to use the GPU (--device=dri) sees /dev/dri but not
+those two, so Turnip finds no GPU. The app puts both devices under /dev/dri
+as kgsl-3d0 and dma_heap-system.
+
+Try those paths when the usual ones don't exist. If the usual ones are
+there, nothing changes.
+
+Tested on an Adreno 619 (OPPO CPH2343): in a Flatpak sandbox Vulkan and
+OpenGL ES (Zink on Turnip) draw, and the heap allocates.
+
+--- a/src/freedreno/vulkan/tu_knl.cc
++++ b/src/freedreno/vulkan/tu_knl.cc
+@@ -364,10 +364,15 @@
+    struct tu_instance *instance =
+       container_of(vk_instance, struct tu_instance, vk);
+ 
+-   static const char path[] = "/dev/kgsl-3d0";
++   const char *path = "/dev/kgsl-3d0";
+    int fd;
+ 
+    fd = open(path, O_RDWR | O_CLOEXEC);
++   /* A Flatpak with --device=dri sees only what is under /dev/dri. */
++   if (fd < 0 && errno == ENOENT) {
++      path = "/dev/dri/kgsl-3d0";
++      fd = open(path, O_RDWR | O_CLOEXEC);
++   }
+    if (fd < 0) {
+       if (errno == ENOENT)
+          return VK_ERROR_INCOMPATIBLE_DRIVER;
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -2250,11 +2250,16 @@
+    if (!device)
+       return vk_error(instance, VK_ERROR_OUT_OF_HOST_MEMORY);
+ 
+-   static const char dma_heap_path[] = "/dev/dma_heap/system";
++   const char *dma_heap_path = "/dev/dma_heap/system";
+    static const char ion_path[] = "/dev/ion";
+    int dma_fd;
+ 
+    dma_fd = open(dma_heap_path, O_RDONLY);
++   /* As for the KGSL node: a Flatpak sees only /dev/dri. */
++   if (dma_fd < 0 && errno == ENOENT) {
++      dma_heap_path = "/dev/dri/dma_heap-system";
++      dma_fd = open(dma_heap_path, O_RDONLY);
++   }
+    if (dma_fd >= 0) {
+       device->kgsl_dma_type = TU_KGSL_DMA_TYPE_DMAHEAP;
+    } else {

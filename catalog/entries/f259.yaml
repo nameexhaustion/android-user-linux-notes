@@ -1,0 +1,6 @@
+path: android/windows-and-input/securityexception-reading-mouse-settings-android-16.md
+summary: "Android 16's hidden mouse settings throw SecurityException when an ordinary app reads them. Catch it and use the default."
+topics: [android, input, mouse]
+aliases: ["mouse_reverse_vertical_scrolling", "mouse_swap_primary_button", "is not readable", "Settings.System", "@Readable"]
+evidence_date: "2026-11-25"
+gallery: none

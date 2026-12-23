@@ -1,0 +1,6 @@
+path: graphics/adreno/firefox-stale-tiles-zink-norp.md
+summary: "Without render-pass tracking, Qualcomm's driver loses the contents of Firefox's page tiles."
+topics: [mesa, zink, vulkan, adreno, firefox, turnip]
+aliases: ["WebRender", "picture cache", "ZINK_DEBUG=norp", "glInvalidateFramebuffer", "solid tiles"]
+evidence_date: "2026-10-15"
+gallery: illustration

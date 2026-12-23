@@ -1,0 +1,6 @@
+path: android/display-and-capture/window-buffers-uncompressed-more-gpu-work.md
+summary: "Compressed window buffers (UBWC, AFBC) cut Chrome's GPU time per frame by about 43% on an Adreno 750. How to ask for them and check."
+topics: [android, display, adreno, mali, mediatek, chrome, performance]
+aliases: ["UBWC", "AFBC", "DRM_FORMAT_MOD_QCOM_COMPRESSED", "AHARDWAREBUFFER_USAGE_VENDOR_0", "GRALLOC_USAGE_PRIVATE_ALLOC_UBWC", "framebuffer compression", "linear buffer", "gralloc"]
+evidence_date: "2026-10-02"
+gallery: none

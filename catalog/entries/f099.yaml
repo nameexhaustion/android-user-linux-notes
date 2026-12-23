@@ -1,0 +1,6 @@
+path: devices/samsung/samsung-keyboard-candidates-ignore-cursor.md
+summary: "Samsung Keyboard's candidate bar doesn't follow the text cursor in an app that draws its own text. The keyboard asked for the cursor position once, just after the app restarted input, and Android dropped the request."
+topics: [android, input, keyboard, ime, one-ui, dex]
+aliases: ["CursorAnchorInfo", "requestCursorUpdates", "updateCursorAnchorInfo", "inactive InputConnection", "honeyboard", "Alt+Shift", "pinyin", "Chinese input", "candidate window"]
+evidence_date: "2026-12-10"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/adb-server-aborts-with-libusb-usb-device.md
+summary: "With ADB_LIBUSB=1, adb 34.0.5's server aborts when it can't open a USB phone, and network devices are lost too. Unset the variable or grant access to the device."
+topics: [adb, linux, usb, android]
+aliases: ["ADB_LIBUSB", "libusb", "CNXN", "exit 134", "udev", "SIGABRT"]
+evidence_date: "2026-12-11"
+gallery: none

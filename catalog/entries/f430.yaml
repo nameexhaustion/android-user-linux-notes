@@ -1,0 +1,6 @@
+path: android/app-sandbox/linux-programs-from-android-app-ignore-sigpipe.md
+summary: "Programs started by an Android app inherit an ignored SIGPIPE, blocked SIGQUIT and SIGUSR1 and umask 077. Reset them between fork and exec."
+topics: [android, processes]
+aliases: ["SIGPIPE", "Broken pipe", "umask 077", "SigIgn", "SIGQUIT", "SIGUSR1", "fork", "exec", "ART"]
+evidence_date: "2026-09-29"
+gallery: none

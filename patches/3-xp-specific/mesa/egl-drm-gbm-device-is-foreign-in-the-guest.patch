@@ -1,0 +1,31 @@
+egl: treat every GBM device as another backend's
+
+For an EGL that is built apart from the system's libgbm. xp, an Android app
+that runs Linux programs, ships its own EGL beside Ubuntu's Mesa. Don't
+apply this to an ordinary Mesa build: it takes away window surfaces on GBM.
+
+EGL's GBM platform reads the private data of a device from Mesa's own "drm"
+backend. That is safe only when both come from the same build. Ubuntu's
+libgbm can lay that data out differently, and eglInitialize() then crashed
+with GBM_BACKEND=dri.
+
+Take the path for other backends always. EGL then creates its own screen on
+the device's file descriptor. Pbuffers, surfaceless contexts and images
+work, window surfaces don't.
+
+Depends on the patch that supports GBM devices of other backends.
+
+Tested on an Adreno 619 (OPPO CPH2343) with EGL from Mesa 26.0.8 and
+Ubuntu's libgbm from 26.2.4: eglInitialize() succeeds with GBM_BACKEND=dri.
+
+--- a/src/egl/drivers/dri2/platform_drm.c
++++ b/src/egl/drivers/dri2/platform_drm.c
+@@ -669,7 +669,7 @@
+     * as on the device platform. This supports pbuffers, surfaceless contexts
+     * and images, including GBM buffer objects imported as pixmaps.
+     * Xwayland's glamor needs no window surfaces on this path. */
+-   if (strcmp(gbm_device_get_backend_name(gbm), "drm") != 0) {
++   if (strcmp(gbm_device_get_backend_name(gbm), "drm") != 0 || true) { /* This EGL is used with a libgbm from another build. */
+       dri2_dpy->gbm_foreign = gbm;
+       if (!dri2_initialize_device_gbm(disp)) {
+          err = "DRI2: no driver for the gbm device of another backend";

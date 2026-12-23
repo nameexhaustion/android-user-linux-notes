@@ -1,0 +1,36 @@
+pulse-server: publish the period that a playback client asked for
+
+A PulseAudio client asks for a minimum request size, which shows how much delay
+it can accept. The server raises small values to its pulse.min.req setting and
+publishes only the result. A session manager then can't tell a call, which asks
+for a few milliseconds, from a music player.
+
+Publish the original value as the stream property pulse.attr.minreq.requested,
+in frames and sample rate, such as 256/48000. Nothing is published if the client
+left the choice to the server.
+
+Limits: playback streams only. The property's name isn't agreed with upstream.
+
+Tested: on a Honor YLE-W09, Chrome asked for 256 frames in a WebRTC call and
+512 for a video, and Firefox for 300 and 1200. On Linux, the property also
+showed the value that a test client had asked for.
+
+Upstream: not there on 2026-12-22. Master publishes only the raised value.
+
+diff --git a/src/modules/module-protocol-pulse/pulse-server.c b/src/modules/module-protocol-pulse/pulse-server.c
+--- a/src/modules/module-protocol-pulse/pulse-server.c
++++ b/src/modules/module-protocol-pulse/pulse-server.c
+@@ -1814,6 +1814,13 @@ static int do_create_playback_stream(struct client *client, uint32_t command, ui
+ 
+ 	pw_properties_set(props, "pulse.corked", corked ? "true" : "false");
+ 
++	/* Preserve the client's requested period before pulse.min.req clamps it.
++	 * The property gives the number of frames and the client's sample rate. */
++	if (attr.minreq != (uint32_t) -1 && attr.minreq > 0 && ss.rate > 0 &&
++	    sample_spec_frame_size(&ss) > 0)
++		pw_properties_setf(props, "pulse.attr.minreq.requested", "%u/%u",
++				attr.minreq / sample_spec_frame_size(&ss), ss.rate);
++
+ 	if (rate != 0) {
+ 		struct spa_fraction lat;
+ 		fix_playback_buffer_attr(stream, &attr, ss_rate, &lat);

@@ -1,0 +1,6 @@
+path: devices/oppo/oppo-coloros-kills-cpu-heavy-work-when-warm.md
+summary: "ColorOS kills a program that keeps the CPU busy while the phone is warm. The log tells it apart from Android's phantom process limit."
+topics: [android, processes, thermal, coloros, oppo]
+aliases: ["Killed", "SIGKILL", "signal 9", "Athena", "KillPidStrategy", "cpuhighload", "android.cpulimit", "o-kill", "7-Zip", "phantom process", "Reno13"]
+evidence_date: "2026-11-05"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/display-and-capture/surfaceflinger-client-composition.md
+summary: "A window can be composed on the GPU because of the device, a floating window, an idle screen or a missing rotator. Compare a native app first; rotate the buffer yourself if only one orientation is affected."
+topics: [android, display, surfaceflinger, hwc]
+controls: [TB522FU]
+aliases: [CLIENT, DEVICE, Hardware Composer, freeform, GPU_TARGET, getBufferTransformHint, ROT_90, resource is not assigned]
+evidence_date: "2026-12-14"

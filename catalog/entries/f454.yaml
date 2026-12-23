@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/network-traffic-counted-twice-proc-net-dev.md
+summary: "The same bytes pass several interfaces in /proc/net/dev. Skip tunnels, modem links and helpers when adding up."
+topics: [android, adb, network]
+aliases: ["/proc/net/dev", "rmnet_ipa0", "rmnet_data0", "tun0", "ccmni", "epdg", "v4-wlan0", "hnifb0", "bandwidth monitor"]
+evidence_date: "2026-12-08"
+gallery: none

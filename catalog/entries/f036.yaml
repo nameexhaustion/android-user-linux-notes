@@ -1,0 +1,6 @@
+path: hardware/displays/frame-rate-request-slows-whole-app.md
+summary: "A single layer's 60 Hz request limited every window of the app to 48 callbacks per second on a 144 Hz panel."
+topics: [android, display, refresh-rate, zui, surfaceflinger]
+aliases: ["Choreographer", "frame pacing", "setFrameRate", "144 Hz", "48 Hz", "48 fps", "preferredDisplayModeId"]
+evidence_date: "2026-10-02"
+gallery: none

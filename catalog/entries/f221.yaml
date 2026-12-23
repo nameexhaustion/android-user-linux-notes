@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/gtk3-ignores-compositor-keymap-before-linux-6-7.md
+summary: "A write-sealed keymap memfd can't be mapped by GTK3 on Linux before 6.7, so GTK3 silently uses its own keymap. Compositors should seal only the size."
+topics: [linux, wayland, keyboard, gtk]
+aliases: ["F_SEAL_WRITE", "memfd", "MAP_SHARED", "wl_keyboard", "xkb", "xfce4-terminal"]
+evidence_date: "2026-09-29"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/app-sandbox/programs-die-with-sigsys-bad-system-call.md
+summary: "Android's seccomp filter ends a program with SIGSYS for openat2, accept, clone3, rseq and others instead of returning ENOSYS. The page lists replacements."
+topics: [android, seccomp, syscalls]
+aliases: ["SIGSYS", "Bad system call", "SYS_SECCOMP", "seccomp", "openat2", "accept4", "clone3", "rseq", "faccessat2", "set_robust_list", "ENOSYS", "run-as", "runas_app"]
+evidence_date: "2026-11-30"
+gallery: none

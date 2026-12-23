@@ -1,0 +1,6 @@
+path: android/audio/bluetooth-sound-drops-large-aaudio-callbacks.md
+summary: "With Bluetooth headphones, AAudio asked for 8,649 frames at once, and an app's fixed 16,384-frame buffer overflowed at every callback. Size it from the real callback."
+topics: [android, audio, bluetooth]
+aliases: ["AAudioStream_dataCallback", "A2DP", "deep buffer", "numFrames", "ring buffer", "Oboe", "dropped audio", "AAUDIO_PERFORMANCE_MODE_NONE"]
+evidence_date: "2026-10-27"
+gallery: none

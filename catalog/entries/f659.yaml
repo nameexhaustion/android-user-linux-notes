@@ -1,0 +1,6 @@
+path: android/app-sandbox/linux-vpn-client-cannot-create-tun0.md
+summary: "Android gives apps no tun device and no right to change routes. An app can stand in for /dev/net/tun with VpnService."
+topics: [android, network, linux, containers]
+aliases: ["/dev/net/tun", "VpnService", "CAP_NET_ADMIN", "wireguard-go", "TUNSETIFF"]
+evidence_date: "2026-11-12"
+gallery: none

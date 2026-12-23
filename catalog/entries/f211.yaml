@@ -1,0 +1,6 @@
+path: linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md
+summary: "Before Linux 6.6, setxattr on f2fs doesn't update a file's change time, so caches keyed on it return old attributes."
+topics: [android, storage, f2fs, kernel]
+aliases: ["ctime", "setxattr", "f2fs", "extended attributes", "stat", "user.xattr", "stale cache"]
+evidence_date: "2026-10-08"
+gallery: none

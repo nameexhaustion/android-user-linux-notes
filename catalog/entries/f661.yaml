@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/sdl2-video-driver-did-not-add-any-displays.md
+summary: "SDL 2.0.22 and later wait for a second wl_output.done after the xdg-output events. A compositor that doesn't send it leaves SDL without a screen."
+topics: [linux, wayland, display, games]
+aliases: ["zxdg_output_v1", "wl_output.done", "SDL_VIDEODRIVER"]
+evidence_date: "2026-10-06"
+gallery: none

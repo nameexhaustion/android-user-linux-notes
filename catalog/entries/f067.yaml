@@ -1,0 +1,7 @@
+path: graphics/adreno/chrome-black-firefox-green-video-no-dma-buf-import.md
+summary: "Qualcomm's Vulkan driver cannot import Linux dma-bufs, so decoded video never reaches the browser's GPU code."
+topics: [adreno, vulkan, video, chrome, firefox, turnip]
+aliases: ["VK_EXT_external_memory_dma_buf", "VK_EXT_image_drm_format_modifier", "AHardwareBuffer", "EGL_BAD_ALLOC", "black window", "green video"]
+evidence_date: "2026-10-19"
+controls: [YLE-W09]
+gallery: illustration

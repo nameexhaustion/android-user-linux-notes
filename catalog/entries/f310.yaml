@@ -1,0 +1,6 @@
+path: android/windows-and-input/menu-closes-on-mouse-click-hover-exit.md
+summary: "Android sends a hover exit as a mouse button goes down. An app that forwards it as the pointer leaving closes the menu before the click arrives."
+topics: [android, input, mouse, chrome]
+aliases: ["ACTION_HOVER_EXIT", "ACTION_BUTTON_PRESS", "getButtonState", "SOURCE_TOUCHSCREEN", "TOOL_TYPE_MOUSE", "context menu", "dropdown", "remote desktop", "menu flickers"]
+evidence_date: "2026-10-02"
+gallery: illustration

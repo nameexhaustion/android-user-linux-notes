@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-escape-acts-as-back.md
+summary: "On Lenovo's ZUI the Esc key of a physical keyboard reaches apps as Android's Back, so Vim stays in insert mode. Change the Esc key's behaviour in Settings."
+topics: [android, input, keyboard, zui]
+aliases: ["Esc", "KEYCODE_BACK", "KEYCODE_ESCAPE", "esc_to_back", "vim", "Logitech MX Keys", "terminal", "ZUXOS"]
+evidence_date: "2026-11-25"
+gallery: none

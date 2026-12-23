@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/scrolling-custom-drawn-charts-uses-most-of-a-cpu-core.md
+summary: "Android redraws the paths of custom chart views on every scroll frame. A hardware layer per chart cut the app from about 83% to 72% of a core."
+topics: [android, cpu, performance, display]
+aliases: ["LAYER_TYPE_HARDWARE", "setLayerType", "RenderThread", "hwui", "Canvas.drawPath", "onDraw", "PathCurveTessellator", "gfxinfo", "high CPU while scrolling"]
+evidence_date: "2026-12-09"
+gallery: none

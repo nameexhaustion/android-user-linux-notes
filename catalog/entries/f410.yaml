@@ -1,0 +1,6 @@
+path: graphics/video-codecs/ffmpeg-v4l2m2m-encoder-loses-last-frames.md
+summary: "FFmpeg's V4L2 encoders lost 10-20 of 300 frames at the end with 4 CAPTURE buffers. A driver should give at least 16."
+topics: [linux, ffmpeg, video, v4l2, mediatek]
+aliases: ["h264_v4l2m2m", "hevc_v4l2m2m", "num_capture_buffers", "VIDIOC_REQBUFS", "truncated video", "Assertion frame failed", "ffmpeg_enc.c"]
+evidence_date: "2026-10-01"
+gallery: none

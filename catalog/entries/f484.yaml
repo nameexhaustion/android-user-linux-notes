@@ -1,0 +1,6 @@
+path: android/windows-and-input/home-key-sent-to-monitor-acts-on-built-in-screen.md
+summary: "Home injected on a display without a launcher opens the launcher on the built-in screen."
+topics: [android, input, external-display, adb]
+aliases: ["KEYCODE_HOME", "setDisplayId", "shouldShowSystemDecors", "overlay_display_devices"]
+evidence_date: "2026-11-24"
+gallery: none

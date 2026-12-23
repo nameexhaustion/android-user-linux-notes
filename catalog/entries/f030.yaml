@@ -1,0 +1,6 @@
+path: graphics/video-codecs/firefox-black-blocks-qualcomm-av1-minimum-size.md
+summary: "Regions below the decoder's 96 x 96 minimum return no frame, and Firefox paints black over newer tiles."
+topics: [android, video, firefox, av1, vaapi]
+aliases: ["black staircase", "WebCodecs", "remote desktop", "VA_STATUS_ERROR_RESOLUTION_NOT_SUPPORTED", "c2.qti.av1.decoder"]
+evidence_date: "2026-10-20"
+gallery: illustration

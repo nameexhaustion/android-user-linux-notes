@@ -1,0 +1,6 @@
+path: android/display-and-capture/vulkan-mailbox-ten-times-slower-buffers-return-late.md
+summary: "SurfaceFlinger returns shown buffers a transaction late, so MAILBOX runs out of images. Use at least 7 and pick the display's last."
+topics: [android, surfaceflinger, vulkan, performance, frame-pacing]
+aliases: ["VK_PRESENT_MODE_MAILBOX_KHR", "vkAcquireNextImageKHR", "ASurfaceTransaction_OnComplete", "ASurfaceTransactionStats_getPreviousReleaseFenceFd", "vkmark", "swapchain image count"]
+evidence_date: "2026-10-03"
+gallery: none

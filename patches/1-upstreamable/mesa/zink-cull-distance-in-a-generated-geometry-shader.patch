@@ -1,0 +1,267 @@
+zink: emulate cull distances in a geometry shader
+
+OpenGL 4.5 needs GL_ARB_cull_distance, and Arm's Mali driver has no
+shaderCullDistance.
+
+On a driver without the feature but with geometry shaders, offer the
+extension and cull in a geometry shader that Zink generates. The last
+vertex stage passes its cull distances in two generic varyings, next to the
+two that Mesa already uses to emulate clip distances. The generated shader
+drops a primitive when one cull distance is negative at all its vertices.
+It is used only while a program writes cull distances.
+XP_ZINK_NO_CULL_EMUL=1 in the environment turns this off.
+
+Limits: a program with its own geometry shader isn't covered, and its cull
+distances are ignored. A program that uses 29 or more generic varyings
+collides with the ones used here.
+
+Tested with Mesa 26.0.8 on a Mali-G615 (OPPO PKM110, driver r44p1): all 16
+Piglit shader tests for the extension pass, and OpenGL 4.6 is offered.
+
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -3278,37 +3278,127 @@ fix_var_int_floatness(nir_shader *producer, nir_shader *consumer)
+ }
+ 
+ static const int clip0_relocate_target = VARYING_SLOT_VAR30;
++static const int cull0_relocate_target = VARYING_SLOT_VAR28;
++
++enum xp_distance_move {
++   MOVE_CLIP = BITFIELD_BIT(0),
++   MOVE_CULL = BITFIELD_BIT(1),
++};
+ 
+ static bool
+-move_clip_intrins(nir_builder *b, nir_intrinsic_instr *intr, void *unused)
++move_clip_intrins(nir_builder *b, nir_intrinsic_instr *intr, void *data)
+ {
++   const unsigned move = *(const unsigned *)data;
+    bool is_load = false, is_input = false, is_interp = false;
+    if (!filter_io_instr(intr, &is_load, &is_input, &is_interp) ||
+        (b->shader->info.stage == MESA_SHADER_VERTEX && is_load))
+       return false;
+    nir_io_semantics io_sem = nir_intrinsic_io_semantics(intr);
+-   if (!is_clipcull_dist(io_sem.location))
++   if ((move & MOVE_CLIP) && (io_sem.location == VARYING_SLOT_CLIP_DIST0 ||
++                              io_sem.location == VARYING_SLOT_CLIP_DIST1))
++      io_sem.location = clip0_relocate_target + (io_sem.location == VARYING_SLOT_CLIP_DIST1);
++   else if ((move & MOVE_CULL) && (io_sem.location == VARYING_SLOT_CULL_DIST0 ||
++                                   io_sem.location == VARYING_SLOT_CULL_DIST1))
++      io_sem.location = cull0_relocate_target + (io_sem.location == VARYING_SLOT_CULL_DIST1);
++   else
+       return false;
+-   io_sem.location = clip0_relocate_target + (io_sem.location == VARYING_SLOT_CLIP_DIST1);
+    io_sem.num_slots = 1;
+    io_sem.no_varying = false;
+    nir_intrinsic_set_io_semantics(intr, io_sem);
+-   b->shader->info.outputs_written |= BITFIELD64_BIT(io_sem.location);
++   if (is_input)
++      b->shader->info.inputs_read |= BITFIELD64_BIT(io_sem.location);
++   else if (!is_load)
++      b->shader->info.outputs_written |= BITFIELD64_BIT(io_sem.location);
+    return true;
+ }
+ 
+ static void
+-lower_clip_fs(nir_shader *producer, nir_shader *fs)
++lower_clip_fs(unsigned num_clip, nir_shader *fs)
+ {
+-   fs->info.clip_distance_array_size = producer->info.clip_distance_array_size;
+-   NIR_PASS(_, fs, nir_lower_clip_fs, BITFIELD_RANGE(0, fs->info.clip_distance_array_size), false, true);
++   fs->info.clip_distance_array_size = num_clip;
++   NIR_PASS(_, fs, nir_lower_clip_fs, BITFIELD_RANGE(0, num_clip), false, true);
+    NIR_PASS(_, fs, nir_lower_discard_if, nir_lower_demote_if_to_cf | nir_lower_terminate_if_to_cf);
+-   NIR_PASS(_, fs, nir_shader_intrinsics_pass, move_clip_intrins, nir_metadata_control_flow, NULL);
+-   nir_get_variable_with_location(fs, nir_var_shader_in, clip0_relocate_target, 
+-      glsl_vec_type(MIN2(fs->info.clip_distance_array_size, 4)));
+-   if (fs->info.clip_distance_array_size > 4)
+-      nir_get_variable_with_location(fs, nir_var_shader_in, clip0_relocate_target + 1, 
+-         glsl_vec_type(fs->info.clip_distance_array_size - 4));
++   unsigned move = MOVE_CLIP;
++   NIR_PASS(_, fs, nir_shader_intrinsics_pass, move_clip_intrins, nir_metadata_control_flow, &move);
++   for (unsigned first = 0; first < num_clip; first += 4) {
++      const unsigned location = clip0_relocate_target + first / 4;
++      const struct glsl_type *type = glsl_vec_type(MIN2(num_clip - first, 4));
++      nir_variable *var = nir_find_variable_with_location(fs, nir_var_shader_in, location);
++      if (!var)
++         var = nir_create_variable_with_location(fs, nir_var_shader_in, location, type);
++      /* The fragment shader may have read only part of the producer's clip array. */
++      var->type = type;
++      var->data.location_frac = 0;
++      var->data.interpolation = INTERP_MODE_NONE;
++   }
++}
++
++/* Cull distances without shaderCullDistance, on a driver with geometry shaders (Arm's). The
++ * distances use VAR28/VAR29, with emulated clip distances in VAR30/VAR31, and a generated geometry shader (zink_program.c)
++ * drops a primitive whose vertices are all negative on one cull distance; the fragment shader's
++ * clip discard (lower_clip_fs) only reads the clip ones. A program with its own geometry shader
++ * isn't covered: its cull distances are ignored.
++ */
++void
++zink_xp_cull_gs(nir_shader *gs, const nir_shader *prev_stage)
++{
++   unsigned clip = prev_stage->info.clip_distance_array_size;
++   unsigned cull = prev_stage->info.cull_distance_array_size;
++   /* the fragment shader's clip discard reads the sizes from its producer, this shader */
++   gs->info.clip_distance_array_size = clip;
++   gs->info.cull_distance_array_size = cull;
++   if (!cull)
++      return;
++   nir_function_impl *impl = nir_shader_get_entrypoint(gs);
++   nir_builder b = nir_builder_at(nir_before_impl(impl));
++   nir_def *culled = nir_imm_false(&b);
++   /* the previous stage's variables: gl_CullDistance as a compact float array at
++    * VARYING_SLOT_CULL_DIST0, or after the clip distances in a combined one at
++    * VARYING_SLOT_CLIP_DIST0; or, as zink_shader_create leaves them, moved to VAR28/VAR29
++    * (move_clip_io) */
++   nir_variable *cull_var = nir_find_variable_with_location(gs, nir_var_shader_in, VARYING_SLOT_CULL_DIST0);
++   nir_variable *clip_var = nir_find_variable_with_location(gs, nir_var_shader_in, VARYING_SLOT_CLIP_DIST0);
++   for (unsigned c = clip; c < clip + cull; c++) {
++      nir_variable *in = NULL;
++      unsigned idx = 0;
++      bool compact = false;
++      if (cull_var && cull_var->data.compact) {
++         in = cull_var, idx = c - clip, compact = true;
++      } else if (clip_var && clip_var->data.compact &&
++                 glsl_get_length(glsl_without_array_or_matrix(glsl_get_array_element(clip_var->type))) > c) {
++         in = clip_var, idx = c, compact = true;
++      } else {
++         /* moved by move_clip_io: the cull distances on their own from VAR28 */
++         unsigned k = c - clip;
++         nir_foreach_shader_in_variable(var, gs) {
++            unsigned n = glsl_get_vector_elements(glsl_without_array(var->type));
++            if (var->data.location == cull0_relocate_target + (int)(k / 4) &&
++                k % 4 >= var->data.location_frac && k % 4 < var->data.location_frac + n)
++               in = var, idx = k % 4 - var->data.location_frac;
++         }
++      }
++      if (!in)
++         continue;
++      nir_def *all = nir_imm_true(&b);
++      for (unsigned v = 0; v < gs->info.gs.vertices_in; v++) {
++         nir_deref_instr *d = nir_build_deref_array_imm(&b, nir_build_deref_var(&b, in), v);
++         nir_def *val;
++         if (compact) {
++            val = nir_load_deref(&b, nir_build_deref_array_imm(&b, d, idx));
++         } else {
++            val = nir_load_deref(&b, d);
++            if (val->num_components > 1)
++               val = nir_channel(&b, val, idx);
++         }
++         all = nir_iand(&b, all, nir_flt_imm(&b, val, 0.0));
++      }
++      culled = nir_ior(&b, culled, all);
++   }
++   nir_push_if(&b, culled);
++   nir_jump(&b, nir_jump_return);
++   nir_pop_if(&b, NULL);
++   nir_progress(true, impl, nir_metadata_none);
++   NIR_PASS(_, gs, nir_lower_returns);
+ }
+ 
+ void
+@@ -3330,9 +3420,20 @@ zink_compiler_assign_io(struct zink_screen *screen, nir_shader *producer, nir_sh
+    };
+    bool do_fixup = false;
+ 
++   /* a generated geometry shader (zink_xp_cull_gs) isn't I/O-lowered, and nir_gather_info zeroes its
++    * clip count (it writes no CLIP_DIST slot): its VAR30/VAR31 outputs give it */
++   unsigned num_clip = producer->info.clip_distance_array_size;
++   if (!num_clip && producer->info.internal && producer->info.stage == MESA_SHADER_GEOMETRY &&
++       !screen->info.feats.features.shaderClipDistance) {
++      nir_foreach_shader_out_variable(var, producer) {
++         if (var->data.location == clip0_relocate_target || var->data.location == clip0_relocate_target + 1)
++            num_clip = MAX2(num_clip, (var->data.location - clip0_relocate_target) * 4 + var->data.location_frac +
++                                      glsl_get_component_slots(var->type));
++      }
++   }
+    if (!screen->info.feats.features.shaderClipDistance && consumer->info.stage == MESA_SHADER_FRAGMENT &&
+-       (producer->info.clip_distance_array_size > 0)) {
+-      lower_clip_fs(producer, consumer);
++       consumer->info.io_lowered && num_clip) {
++      lower_clip_fs(num_clip, consumer);
+       do_fixup = true;
+    }
+    fix_var_int_floatness(producer, consumer);
+@@ -6013,10 +6114,19 @@ zink_shader_init(struct zink_screen *screen, struct zink_shader *zs)
+    NIR_PASS(_, nir, nir_lower_io_to_scalar, nir_var_shader_in | nir_var_shader_out,
+             scalarize_vars_instr_filter, (void*)&filter_data);
+ 
+-   if (!screen->info.feats.features.shaderClipDistance && nir->info.clip_distance_array_size) {
++   unsigned move = 0;
++   if (!screen->info.feats.features.shaderClipDistance) {
++      if (nir->info.clip_distance_array_size)
++         move |= MOVE_CLIP;
++      if (!screen->info.feats.features.shaderCullDistance && nir->info.cull_distance_array_size)
++         move |= MOVE_CULL;
++   }
++   if (nir->info.io_lowered && move) {
+       if (nir->info.stage == MESA_SHADER_FRAGMENT)
+          NIR_PASS(_, nir, nir_lower_io_indirect_loads, nir_var_shader_in);
+-      NIR_PASS(_, nir, nir_shader_intrinsics_pass, move_clip_intrins, nir_metadata_control_flow, NULL);
++      if (move & MOVE_CULL)
++         NIR_PASS(_, nir, nir_separate_merged_clip_cull_io);
++      NIR_PASS(_, nir, nir_shader_intrinsics_pass, move_clip_intrins, nir_metadata_control_flow, &move);
+    }
+ 
+    NIR_PASS(_, nir, nir_opt_vectorize, NULL, NULL);
+diff --git a/src/gallium/drivers/zink/zink_compiler.h b/src/gallium/drivers/zink/zink_compiler.h
+--- a/src/gallium/drivers/zink/zink_compiler.h
++++ b/src/gallium/drivers/zink/zink_compiler.h
+@@ -53,6 +53,10 @@ nir_shader*
+ zink_create_quads_emulation_gs(const nir_shader_compiler_options *options,
+                                const nir_shader *prev_stage);
+ 
++/* Cull distances without shaderCullDistance */
++void
++zink_xp_cull_gs(nir_shader *gs, const nir_shader *prev_stage);
++
+ bool
+ zink_lower_system_values_to_inlined_uniforms(nir_shader *nir);
+ 
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -2928,8 +2928,16 @@ zink_set_primitive_emulation_keys(struct zink_context *ctx)
+    bool lower_filled_quad =  lower_quad_prim &&
+       ctx->gfx_pipeline_state.rast_prim == MESA_PRIM_TRIANGLES;
+ 
++   /* Cull distances in a generated geometry shader (zink_xp_cull_gs) */
++   bool lower_cull = !ctx->gfx_stages[MESA_SHADER_GEOMETRY] || ctx->gfx_stages[MESA_SHADER_GEOMETRY]->non_fs.is_generated;
++   if (lower_cull) {
++      const struct zink_shader *last = ctx->gfx_stages[MESA_SHADER_TESS_EVAL] ? ctx->gfx_stages[MESA_SHADER_TESS_EVAL] :
++                                       ctx->gfx_stages[MESA_SHADER_VERTEX];
++      lower_cull = last && !screen->info.feats.features.shaderCullDistance && last->info.cull_distance_array_size;
++   }
++
+    if (lower_line_stipple || lower_line_smooth ||
+-       lower_edge_flags || lower_quad_prim ||
++       lower_edge_flags || lower_quad_prim || lower_cull ||
+        lower_pv_mode || zink_get_gs_key(ctx)->lower_gl_point) {
+       mesa_shader_stage prev_vertex_stage =
+          ctx->gfx_stages[MESA_SHADER_TESS_EVAL] ?
+@@ -2964,6 +2972,7 @@ zink_set_primitive_emulation_keys(struct zink_context *ctx)
+                   lower_line_stipple || lower_quad_prim,
+                   true);
+             }
++            zink_xp_cull_gs(nir, prev_stage);
+             zink_lower_system_values_to_inlined_uniforms(nir);
+ 
+             zink_add_inline_uniform(nir, ZINK_INLINE_VAL_FLAT_MASK);
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -1100,7 +1100,10 @@ zink_init_screen_caps(struct zink_screen *screen)
+       caps->pci_group = caps->pci_bus = caps->pci_device = caps->pci_function = 0;
+    }
+ 
+-   caps->cull_distance = screen->info.feats.features.shaderCullDistance;
++   /* Emulated with a geometry shader where the driver lacks it (zink_xp_cull_gs) */
++   caps->cull_distance = screen->info.feats.features.shaderCullDistance ||
++                         (screen->info.feats.features.geometryShader &&
++                          !debug_get_bool_option("XP_ZINK_NO_CULL_EMUL", false));
+ 
+    caps->sparse_buffer_page_size =
+       screen->info.feats.features.sparseResidencyBuffer ? ZINK_SPARSE_BUFFER_PAGE_SIZE : 0;

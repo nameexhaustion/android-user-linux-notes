@@ -1,0 +1,72 @@
+pulse-server: send a message at once if nothing is queued
+
+The PulseAudio server queues each message to a client, then waits for the socket
+to report that it is writable. A playback stream gets a request for data in every
+cycle, so each cycle costs two epoll_ctl calls, an extra wakeup, and separate
+sends for the header and the body.
+
+If the queue was empty, send at once, with header and body in one call. Wait for
+the socket only if it is full. The order of messages doesn't change, and a
+partial send continues where it stopped.
+
+Limits: client_queue_message() can now write to the socket itself. Whether every
+caller is ready for that needs a check before this goes upstream.
+
+Tested on Linux with PipeWire 1.6.2, three PulseAudio clients playing for 4 s:
+
+  epoll_ctl calls                 1,586 -> 340
+  sends                           1,429 -> 779
+  all system calls of the server  13,210 -> 10,815
+
+It also runs in a server inside an Android app. A full socket and partial sends
+weren't tested on purpose.
+
+Upstream: not there on 2026-12-22. Related: 79706534e (2026-10-22) merges
+requests for data.
+
+diff --git a/src/modules/module-protocol-pulse/client.c b/src/modules/module-protocol-pulse/client.c
+--- a/src/modules/module-protocol-pulse/client.c
++++ b/src/modules/module-protocol-pulse/client.c
+@@ -180,6 +180,8 @@ void client_update_routes(struct client *client, const char *key, const char *va
+ 	client_emit_routes_changed(client);
+ }
+ 
++static int client_try_flush_messages(struct client *client);
++
+ int client_queue_message(struct client *client, struct message *msg)
+ {
+ 	struct impl *impl = client->impl;
+@@ -202,8 +204,16 @@ int client_queue_message(struct client *client, struct message *msg)
+ 	}
+ 
+ 	msg->offset = 0;
++	bool was_empty = spa_list_is_empty(&client->out_messages);
+ 	spa_list_append(&client->out_messages, &msg->link);
+ 
++	/* Nothing queued before it: send it now, and wait for POLLOUT only if the socket is
++	 * full. A stream's REQUEST each cycle otherwise costs two epoll_ctl calls and a
++	 * wakeup. The order is kept: with messages queued, this one waits behind them. */
++	if (was_empty && client_try_flush_messages(client) >= 0 &&
++	    spa_list_is_empty(&client->out_messages))
++		return 0;
++
+ 	uint32_t mask = client->source->mask;
+ 	if (!SPA_FLAG_IS_SET(mask, SPA_IO_OUT)) {
+ 		SPA_FLAG_SET(mask, SPA_IO_OUT);
+@@ -255,7 +265,15 @@ static int client_try_flush_messages(struct client *client)
+ 		}
+ 
+ 		while (true) {
+-			ssize_t sent = send(client->source->fd, data, size, MSG_NOSIGNAL | MSG_DONTWAIT);
++			ssize_t sent;
++			if (client->out_index < sizeof(desc)) {
++				/* The header and the body in one call. */
++				struct iovec iov[2] = { { (void *)data, size }, { m->data, m->length } };
++				struct msghdr mh = { .msg_iov = iov, .msg_iovlen = m->length ? 2 : 1 };
++				sent = sendmsg(client->source->fd, &mh, MSG_NOSIGNAL | MSG_DONTWAIT);
++			} else {
++				sent = send(client->source->fd, data, size, MSG_NOSIGNAL | MSG_DONTWAIT);
++			}
+ 			if (sent < 0) {
+ 				int res = -errno;
+ 				if (res == -EINTR)

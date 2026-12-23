@@ -1,0 +1,6 @@
+path: graphics/mali/ahardwarebuffer-afbc-read-as-linear.md
+summary: "MediaTek's allocator compresses GPU-only buffers with AFBC, and a CPU lock returns the raw bytes. Ask for CPU access, or pass the modifier on."
+topics: [mali, mediatek, vulkan, android, camera]
+aliases: ["AFBC", "Arm Framebuffer Compression", "AHardwareBuffer_lock", "DRM format modifier", "0x0800000000000072", "gralloc", "BGRA", "dma-buf", "PixelFormatModifier", "arm.graphics.Compression", "VK_ERROR_INVALID_EXTERNAL_HANDLE", "YU12"]
+evidence_date: "2026-11-22"
+gallery: none

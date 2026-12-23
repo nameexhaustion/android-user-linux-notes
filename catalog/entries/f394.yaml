@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-tb710fu-bgra-buffer-restarts-system-ui.md
+summary: "SurfaceFlinger on the Lenovo TB710FU aborts when it composes a B8G8R8A8 buffer on the GPU, although the tablet lets apps allocate one. Use R8G8B8A8."
+topics: [android, zui, surfaceflinger, adreno, display]
+aliases: ["B8G8R8A8", "BGRA_8888", "GaneshBackendTexture::makeImage", "SurfaceFlinger abort", "AHardwareBuffer", "gralloc"]
+evidence_date: "2026-09-29"
+gallery: none

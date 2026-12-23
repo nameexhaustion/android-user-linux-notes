@@ -1,0 +1,5 @@
+path: devices/lenovo/lenovo-tb522fu-proximity-near-at-unlock.md
+summary: "The proximity sensor reported near for a second during an unlock without a deliberate cover."
+topics: [android, sensors, proximity, zui]
+aliases: ["TYPE_PROXIMITY", "ads610x0", "screen blanks by itself", "cover gesture"]
+evidence_date: "2026-11-25"

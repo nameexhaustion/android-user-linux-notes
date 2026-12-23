@@ -1,0 +1,6 @@
+path: android/windows-and-input/touch-through-overlay-looks-faded.md
+summary: "Android draws an overlay window that lets touches through at 80% opacity at most. Make it touchable if it doesn't need to pass touches on."
+topics: [android, windows, input]
+aliases: ["FLAG_NOT_TOUCHABLE", "TYPE_APPLICATION_OVERLAY", "getMaximumObscuringOpacityForTouch", "untrusted touch", "opacity", "alpha 0.8"]
+evidence_date: "2026-10-22"
+gallery: reconstruction

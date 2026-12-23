@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/android-ndk-clang-errors-on-arm64-linux.md
+summary: "Using a distribution's clang with the Android NDK on ARM64 Linux fails in arm_neon.h or on -lgcc. Use the compiler's own headers, compiler-rt and libunwind."
+topics: [arm64, linux, ndk, clang, toolchains]
+aliases: ["__builtin_neon", "incompatible constant", "unable to find library -lgcc", "resource-dir", "cargo-ndk", "linux-x86_64"]
+evidence_date: "2026-10-14"
+gallery: none

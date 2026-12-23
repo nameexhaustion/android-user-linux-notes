@@ -1,0 +1,6 @@
+path: android/windows-and-input/drag-stops-when-app-captures-pointer.md
+summary: "A mouse drag in a remote desktop lets go by itself when the app captures the pointer, because Android sends ACTION_CANCEL."
+topics: [android, mouse, input]
+aliases: ["requestPointerCapture", "ACTION_CANCEL", "Parsec", "pointer lock", "drag stops"]
+evidence_date: "2026-11-04"
+gallery: none

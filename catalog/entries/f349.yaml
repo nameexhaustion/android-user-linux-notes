@@ -1,0 +1,6 @@
+path: devices/samsung/samsung-dex-taskbar-shortcut-opens-on-phone.md
+summary: "DeX starts pinned shortcuts without naming a display, so Android opens them where the focus was last. Clicking the DeX desktop first should help."
+topics: [android, windows, dex, one-ui, samsung, external-display]
+aliases: ["wrong screen", "wrong display", "pinned shortcut", "launchDisplayId", "startShortcut", "LauncherApps", "HoneySpace", "getActivityOptions", "taskbar", "Galaxy S25 FE"]
+evidence_date: "2026-12-10"
+gallery: none

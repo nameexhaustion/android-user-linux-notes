@@ -1,0 +1,259 @@
+{
+  "base": "Ubuntu's mesa 26.2.4-1ubuntu1~26.04.1, after its own debian/patches",
+  "source_sha256": "bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9",
+  "strip": 1,
+  "patches": [
+    {
+      "file": "1-upstreamable/mesa/dri-egl-kopper-rgba-fp16.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "93911f131c2dccc00a33826b1073a87078d6fcd46d3b6039033b8e3c2725f846"
+    },
+    {
+      "file": "1-upstreamable/mesa/dri-egl-kopper-rgba-order.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "209f91328d7f35839458547269ec19e2c17cc854346d5687d873e59fecae61d0"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-defer-unsampled-attachment-barrier.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "c77117bcd0b87be37831758efe266e03c7a883d5968213bf588dcc62b5c08467"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-no-general-layout-on-qualcomm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "9df60c6cc553d85218dc7dbf3876ff688e5d884054d56986dd4478bb08333c7c"
+    },
+    {
+      "file": "2-backports/mesa/zink-mode-change-rebinds-pipeline-without-dynamic-topology.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "790ea07f34d1d84d06543b8cea44092758a428cdfc1d9391684a9cc41cfdbc73"
+    },
+    {
+      "file": "2-backports/mesa/llvmpipe-no-sve-when-kernel-has-none.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "15d969ad5d2c71059593884303cbf4485ee8916bfd6d348ef41adabb9e36178c"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-clip-distance-and-depth-clamp-on-arm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "b8a08e0dad9129438d6bd9ade8cc9f9fd294fb00c6348728175adf8151cc4392"
+    },
+    {
+      "file": "1-upstreamable/mesa/egl-gbm-platform-on-foreign-gbm-devices.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "235e5f493c2e5f1357c3b2d2a784ac058e16f238429086d962d4363024f799ca"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-per-vertex-builtins-in-a-block-on-arm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "27718c3be30adc709e203be74911b9d2edc276d6cdce5949f7e6da3395cea195"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-static-topology-with-geometry-shaders-on-arm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "167f68c333af831a7948522482fd48977fca9e8eea317fd787782e7e12d11af4"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-2-10-10-10-vertex-formats-without-driver-support.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "5e7fd2389703f1fe5fb8d997b1190ff4c538c1cd222efb2b965d0eb47e2965ec"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-plain-shared-memory-arrays-on-qualcomm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "97fb63d450f35a3f933a7837b8eead521c496b02e8faa6ae423772557e8bc169"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-read-only-ssbos-before-the-rasterizer.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "eabdc00e5155259f6fd9902af5261cdf41a2773e6ba16f43bce7950a78039aac"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-viewport-arrays-without-multi-viewport.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "cbef104bae3539517501a0e18529c1df47ec7add0068e86c5525a0e0c3a6f4f1"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-dual-source-blending-and-framebuffer-fetch-by-tile-image.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "52005b842ecb19b1a26a09d7e96da7092b04b4748bd20c959417fc1f95359b1e"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-keep-invalidated-depth-without-rp-tracking-on-qualcomm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "c0ba60594e73b421a75c9f786c22baad791c09db05abe2e062e0236632888c84"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-10f-11f-11f-vertex-format-without-driver-support.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "f0eb604a8fb9819ffbb3fae6619c66760cc0f150a1b394f755ad7285a2634a93"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-arm-rp-tracking-keeps-depth-and-defers-sampling-barrier.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "64cd7d7f3f9e890abcf23964ccb5fe51a7cb6e51d74da2eeb34d52a9bd57005a"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-cull-distance-in-a-generated-geometry-shader.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "952fc26cca2cf49992acd49297532e51df4d51d4659b0640e6029c304fd8db0b"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-l4a4-not-on-r4g4-on-arm.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "f5c1a0ffcae3e37dc4659bd0c0770fd4580d167ff3380514cfcd06391b1de828"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-cull-distances-emulated-beside-native-clip-distances.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "c9a66d79da3eff8a28e8b158ca864761a2a0b153bd68836695d9ca493bb53129"
+    },
+    {
+      "file": "2-backports/mesa/tc-renderpass-info-fixes-from-upstream-mr-45852.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "c95260dda18fe35f788ffd40733b2eea3c13da44e4c0b4c88dc27ae28a2e8d1e"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-tc-info-update-after-a-copy-or-blit-from-an-attachment.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "7fa980ee99348fcfcb708e5587fcbf620b991dca6ce3e6e5f4e0c2c837435c03"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-tc-invalidate-hint-not-applied-to-a-pass-zink-ends-early.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "abc081bbe707df625f65d97944f2375f108ba492592d9795962ec8b0faf4f89a"
+    },
+    {
+      "file": "2-backports/mesa/zink-kopper-new-readback-copies-are-stale.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "dfd5ca0e560229b314b1d70eb35a59f4b5bfaf5825f4c4ac30e99f612e98c119"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-kopper-readback-copies-only-after-reads-that-need-one.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "d1fb2371cce566e61f85c815bf1fbfc19de4f9ef5409dd87e355c848bd11af4c"
+    },
+    {
+      "file": "2-backports/mesa/zink-reset-store-op-without-tc-info.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "0423fa165d050b5647910530a9539b9d8e5d05845b731414ced2106c5e864522"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-reset-unused-rendering-attachments.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "13bba83047d5eada2a21d4aa1644e0b2468019092edb31f67f6c684d85bba993"
+    },
+    {
+      "file": "3-xp-specific/mesa/zink-sampled-advanced-blend-on-xclipse.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "4c9bd08f4bee77a375bcfee152e30022c5cf9e78c9627bf8074f2b46cd69bae9"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-l4a4-fallback-on-samsung.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "c6a582566d2f01a1f2561a8f07945b12076edd4bf295ab81cf7d9303d7cb5ade"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-linear-mipmap-fallback.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "ea62bfebedfb34449675c087c8f836140b71b7f097c668a25035012dd00950b7"
+    },
+    {
+      "file": "3-xp-specific/mesa/zink-verify-xp-nv12-plane-layout.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "9de7f89ec76d903ab45f54c0020817710f7ec4fa613f59e343c02c9f16641c64"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-samsung-video-plane-memory-types.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "baa77aef320a5dd7850daff5852bb8766d475401145d3e291015df8a942bf107"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-clamp-emulated-fixed-depth-fragment-reference.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "9e8d8e3b3700aecc867fe913789faa479085da2415e9564f7684c0ac9c77bed3"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-match-tessellation-interface-components.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "3da98049830193ff52835f7b903f16d559e9105b465aa27ef55106ba5abb71a7"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-bilinear-filtering-on-xclipse.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "d76fb166f0deda4dc6fe1768c1d23499943930ef770a782ddb169d7cfefdb6b2"
+    },
+    {
+      "file": "3-xp-specific/mesa/zink-no-implicit-sync-wait-under-xp-vk.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "3b512b467518a89b0379cb778e8eb663f2973d2187efea7f3ea5eae706140132"
+    },
+    {
+      "file": "4-downstream-only/mesa/zink-support-drivers-without-maintenance5.patch",
+      "scope": "downstream-only",
+      "licence": "MIT",
+      "sha256": "61b481e276ad9965278c052f2ef49fa7b80d81a158698d98a10f74a9869320ae"
+    },
+    {
+      "file": "1-upstreamable/mesa/zink-standard-msaa-sample-locations-on-samsung.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "b7583daea5004ed0cfb4d24de3add158b6aa2376e54102547b88dfbc95575a82"
+    },
+    {
+      "file": "1-upstreamable/mesa/gallium-forward-depth-evaluation-through-wrappers.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "58cf19fe194460c240a03cf8af2bc24037e52a4057c4a8ce5483441a8329946b"
+    },
+    {
+      "file": "2-backports/mesa/zink-kopper-wsi-fixes-from-upstream.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "77e69c3809e48f916aab00cc40c44b88ff9679a638fb63f9c4a08bb43be1c23b"
+    },
+    {
+      "file": "1-upstreamable/mesa/tc-renderpass-info-array-never-moves.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "dc305804cec8f084299897436f29c4b0b4ccedbd7dfb39086299b65ed5c2d8db"
+    }
+  ]
+}

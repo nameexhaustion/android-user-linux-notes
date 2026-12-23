@@ -1,0 +1,167 @@
+lklfuse: try a mount again with 128 MiB when memory runs out
+
+A mount can fail with "can't mount disk: Out of memory" because LKL's 32
+MiB are too few, for example to replay a large XFS or btrfs log.
+
+Try once more with 128 MiB. LKL can't start twice in one process, so
+lklfuse runs itself again with "-o mb=128" added. The FUSE mount doesn't
+exist yet at that point. The second run sees the disk as after a power cut
+in the worst case, which these file systems are made for.
+
+There is no second try if a "lock=" file is used, if LKL already has 128
+MiB or more, or if XP_LKLFUSE_NO_RETRY is set, which tests use.
+XP_LKLFUSE_RETRIED marks the second run. Nothing is printed for the first
+failure. If the second run fails or can't start, the message is the same as
+before.
+
+NTFS is mounted read-only and then remounted for writing. If that remount
+runs out of memory, it now counts as a failed mount and is tried again. It
+used to end as a read-only mount.
+
+This needs the changes that make a failed btrfs replay end the process,
+that mount NTFS read-only first and that start LKL before the FUSE mount
+appears.
+
+It is a policy for a server that has little memory on purpose. Giving
+LKL more memory from the start avoids the need for it.
+
+Tested on an arm64 Ubuntu VM with XFS and btrfs volumes whose logs didn't
+fit in 32 MiB.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -1151,6 +1151,56 @@ static int ntfs_hibernated(const char *m
+ 	return hibernated;
+ }
+ 
++/*
++ * A mount that runs out of memory, for example while replaying an XFS or btrfs log, is
++ * tried once more with 128 MiB. LKL can't start twice in one process, so lklfuse runs
++ * itself again with `-o mb=128` added. The FUSE mount doesn't exist yet.
++ *
++ * Not with a `lock=` file (the lock would stay with the old descriptor), with 128 MiB
++ * or more, or if XP_LKLFUSE_NO_RETRY is set (tests). XP_LKLFUSE_RETRIED marks the
++ * second run. The first failure prints nothing; the second prints as usual.
++ */
++#define XP_RETRY_MB 128
++static int xp_argc;
++static char **xp_argv;
++static sigset_t xp_start_mask;
++static int xp_lockfd = -1;
++static int xp_retry;	/* the mount failed with ENOMEM and may be tried again */
++
++static bool xp_can_retry(void)
++{
++	return lklfuse.mb < XP_RETRY_MB && xp_lockfd < 0 && xp_argv &&
++	       !getenv("XP_LKLFUSE_RETRIED") && !getenv("XP_LKLFUSE_NO_RETRY");
++}
++
++/* Runs lklfuse again with more memory. Returns only if that fails. Any thread may
++ * call it: execve() ends the others. */
++static void xp_retry_larger_pool(void)
++{
++	static char opt[] = "-o", mb[] = "mb=128";
++	char exe[4096], **av;
++	ssize_t n;
++	int i;
++
++	av = malloc(sizeof(*av) * (xp_argc + 3));
++	if (!av)
++		return;
++	for (i = 0; i < xp_argc; i++)
++		av[i] = xp_argv[i];
++	av[xp_argc] = opt;
++	av[xp_argc + 1] = mb;
++	av[xp_argc + 2] = NULL;
++	n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
++	if (n <= 0)
++		return;
++	exe[n] = 0;
++	fcntl(lklfuse.disk.fd, F_SETFD, FD_CLOEXEC);
++	setenv("XP_LKLFUSE_RETRIED", "1", 1);
++	pthread_sigmask(SIG_SETMASK, &xp_start_mask, NULL);
++	execv(exe, av);
++	/* the second run didn't start: report this failure */
++}
++
+ static int start_lkl(void)
+ {
+ 	long ret;
+@@ -1203,11 +1253,21 @@ static int start_lkl(void)
+ 		ret = lkl_mount_dev(lklfuse.disk_id, lklfuse.part, lklfuse.type,
+ 				    mount_flags | LKL_MS_RDONLY, remaining_mopts,
+ 				    mpoint, sizeof(mpoint));
+-		if (!ret) {
+-			if (ntfs_hibernated(mpoint) ||
+-			    lkl_sys_mount(NULL, mpoint, NULL,
+-					  LKL_MS_REMOUNT | mount_flags,
+-					  remaining_mopts) < 0)
++		if (!ret && ntfs_hibernated(mpoint)) {
++			mount_flags |= LKL_MS_RDONLY;
++		} else if (!ret) {
++			long rr = lkl_sys_mount(NULL, mpoint, NULL,
++						LKL_MS_REMOUNT | mount_flags,
++						remaining_mopts);
++
++			/*
++			 * Lack of memory is not a refusal: fail with ENOMEM, so
++			 * that the mount is tried again with more. If that isn't
++			 * possible, stay read-only as after a refusal.
++			 */
++			if (rr == -LKL_ENOMEM && xp_can_retry())
++				ret = rr;
++			else if (rr < 0)
+ 				mount_flags |= LKL_MS_RDONLY;
+ 		}
+ 	} else {
+@@ -1225,7 +1285,10 @@ static int start_lkl(void)
+ 		lklfuse.inner_ro = 1;
+ 
+ 	if (ret) {
+-		fprintf(stderr, "can't mount disk: %s\n", lkl_strerror(ret));
++		if (ret == -LKL_ENOMEM && xp_can_retry())
++			xp_retry = 1;
++		else
++			fprintf(stderr, "can't mount disk: %s\n", lkl_strerror(ret));
+ 		goto out_halt;
+ 	}
+ 
+@@ -1346,6 +1409,8 @@ static void xp_lklfuse_enomem_exit(void)
+ {
+ 	static const char msg[] = "can't mount disk: Out of memory\n";
+ 
++	if (xp_can_retry())
++		xp_retry_larger_pool();
+ 	if (write(2, msg, sizeof(msg) - 1) < 0)
+ 		;
+ 	_exit(1);
+@@ -1361,6 +1426,9 @@ int main(int argc, char **argv)
+ 	 * each of LKL's 30 or so threads its own.
+ 	 */
+ 	mallopt(M_ARENA_MAX, 1);
++	xp_argc = argc;
++	xp_argv = argv;
++	pthread_sigmask(SIG_BLOCK, NULL, &xp_start_mask);
+ 	lklfuse.xp_creds = getenv("XP_LKLFUSE_CREDS") != NULL;
+ 	struct fuse *fuse;
+ 	struct stat st;
+@@ -1390,6 +1458,7 @@ int main(int argc, char **argv)
+ 			return 2;
+ 		}
+ 		/* lock dropped when lockfd is closed on program exit */
++		xp_lockfd = lockfd;
+ 	}
+ 
+ 	if (fuse_parse_cmdline(&args, &cli_opts))
+@@ -1457,6 +1526,11 @@ int main(int argc, char **argv)
+ 			stop_lkl();
+ 	}
+ 	if (ret) {
++		if (xp_retry) {
++			xp_retry_larger_pool();
++			/* the second run didn't start: print the first failure */
++			fprintf(stderr, "can't mount disk: %s\n", lkl_strerror(-LKL_ENOMEM));
++		}
+ 		ret = -1;
+ 		goto out_lkl_cleanup;
+ 	}

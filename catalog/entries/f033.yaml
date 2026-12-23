@@ -1,0 +1,7 @@
+path: devices/samsung/samsung-one-ui-floating-window-gets-no-taps.md
+summary: "On One UI 9, taps on a floating window go to the app behind it when the window itself has no picture buffer. Give the window a transparent buffer of its full size."
+topics: [android, windows, one-ui, input]
+aliases: ["freeform", "takeSurface", "ASurfaceControl", "touchableRegion", "dumpsys input", "nothing to draw", "tap passes through", "Galaxy S25 FE"]
+evidence_date: "2026-11-27"
+gallery: illustration
+controls: [SM-X610]

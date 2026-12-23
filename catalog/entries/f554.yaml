@@ -1,0 +1,6 @@
+path: android/windows-and-input/mouse-clicks-ignored-at-right-edge-of-list.md
+summary: "Buttons at the right edge of a scrolling list ignore mouse clicks, because Android gives the press to the scroll bar. Keep buttons clear of it or don't let the list intercept."
+topics: [android, input, mouse]
+aliases: ["onInterceptTouchEvent", "isOnScrollbarThumb", "ScrollView", "scrollbar thumb", "48dp", "scrollbarStyle"]
+evidence_date: "2026-10-16"
+gallery: none

@@ -1,0 +1,44 @@
+jbd2: limit a transaction to an eighth of memory on LKL
+
+An ext4 volume with a large journal can panic the Linux Kernel Library
+(LKL) for lack of memory. A volume of 200 GB with a journal of 1 GiB did so
+with 32 MiB while many files were created.
+
+A transaction keeps every metadata buffer it has touched in memory. It may
+grow to a third of the journal, which is about 340 MiB here.
+
+On LKL, limit it to an eighth of memory, but at least 1024 blocks. The
+limit is in jbd2_journal_get_max_txn_bufs(), because the overhead that is
+taken off a transaction is computed from it as well. With a limit on the
+transaction alone, the overhead can be larger than the transaction. Every
+write then fails with ENOSPC.
+
+Tested with lklfuse and 32 MiB on an arm64 Ubuntu VM, together with faster
+writeback of dirty data: creating 300,000 files on that volume, "chown -R"
+twice, writing 2 GiB and deleting everything passed twice.
+
+--- a/fs/jbd2/journal.c
++++ b/fs/jbd2/journal.c
+@@ -1417,7 +1417,22 @@ static int journal_revoke_records_per_bl
+ 
+ static int jbd2_journal_get_max_txn_bufs(journal_t *journal)
+ {
++#ifdef CONFIG_LKL
++	/*
++	 * LKL has little memory, fixed at the start. A transaction keeps all metadata
++	 * buffers it has touched, up to a third of the journal: 340 MiB for one of
++	 * 1 GiB. Limit it to an eighth of memory, but at least 1024 blocks.
++	 *
++	 * Do it here and not in j_max_transaction_buffers alone, because
++	 * j_transaction_overhead_buffers is computed from this too. If only one of them
++	 * is limited, the overhead can exceed the transaction, and every handle fails
++	 * with ENOSPC.
++	 */
++	return min_t(int, (journal->j_total_len - journal->j_fc_wbufsize) / 3,
++		     max_t(unsigned long, 1024, totalram_pages() / 8));
++#else
+ 	return (journal->j_total_len - journal->j_fc_wbufsize) / 3;
++#endif
+ }
+ 
+ /*

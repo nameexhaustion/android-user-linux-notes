@@ -1,0 +1,6 @@
+path: android/video/screen-share-freezes-imagereader-limit.md
+summary: "A capture reader that hits its limit on acquired images stops calling back, and the share freezes."
+topics: [android, video, screen-sharing, discord, chrome]
+aliases: ["AImageReader", "ImageReader", "AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED", "-30002", "maxImages", "frozen screen share"]
+evidence_date: "2026-10-12"
+gallery: illustration

@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/adb-reconnects-endlessly-through-dead-tunnel.md
+summary: "adb retries four times a second without end when a tunnel accepts and then resets. The tunnel should refuse connections."
+topics: [android, adb, network]
+aliases: ["adb offline", "Connection reset by peer", "ssh tunnel", "relay", "adb disconnect", "reconnect loop", "adb.log"]
+evidence_date: "2026-12-14"
+gallery: none

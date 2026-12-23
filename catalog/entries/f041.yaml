@@ -1,0 +1,6 @@
+path: devices/honor/honor-chrome-clock-limits.md
+summary: "On the Honor LDY-AN00 the power service limits CPU clocks while Chrome scrolls in a Linux environment but not in Android's Chrome. No fix for the limits is known."
+topics: [android, scheduling, cpu, magicos, chrome, power, mediatek]
+aliases: [touch_boost, CPU frequency, power HAL, powerhal, scaling_max_freq, UX_SCROLLING_NORMAL_MODE, Magic8 Pro Air, janky scrolling]
+evidence_date: "2026-12-10"
+gallery: none

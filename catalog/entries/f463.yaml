@@ -1,0 +1,6 @@
+path: android/windows-and-input/backspace-stays-held-and-keeps-deleting.md
+summary: "Backspace or another key keeps repeating because its press and release took different routes."
+topics: [android, keyboard, input]
+aliases: ["stuck key", "key repeat", "Gboard", "uinput", "injectInputEvent", "dispatchKeyEventPreIme"]
+evidence_date: "2026-12-10"
+gallery: none

@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-near-lowest-clocks-at-non-critical-heat.md
+summary: "MagicOS limits the CPU to about a quarter of full speed with the skin sensor at 40.5–42.8 °C, below critical heat, and touches don't lift it."
+topics: [android, cpu, thermal, magicos, cpufreq]
+aliases: ["touch boost", "input boost", "tap has no effect", "PowerGenie", "ThermalTempLevel", "shell_front", "scaling_max_freq", "throttling", "overheating", "slow when warm"]
+evidence_date: "2026-11-13"
+gallery: none

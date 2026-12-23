@@ -1,0 +1,5 @@
+path: hardware/displays/idle-windows-hold-panel-at-30-hz.md
+summary: "Several idle windows asking for 30 Hz outvoted the active windows of the same app that asked for 120 Hz."
+topics: [android, display, refresh-rate, zui, surfaceflinger]
+aliases: ["30 Hz Exact", "preferredDisplayModeId", "slow typing", "keyboard scrolling", "refresh rate vote"]
+evidence_date: "2026-11-25"

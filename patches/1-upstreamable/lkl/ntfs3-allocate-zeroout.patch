@@ -1,0 +1,39 @@
+fs/ntfs3: free the clusters whose zeroing failed
+
+If zeroing newly allocated clusters fails, for example with an I/O error,
+they stay marked as used but belong to no file. The space is lost until
+chkdsk is run.
+
+attr_allocate_clusters() adds a fragment to the run list and marks it used.
+It zeroes the clusters next, and moves vcn past them only after that. The
+clean-up after an error frees everything up to vcn, so it misses this
+fragment.
+
+Move vcn first.
+
+Found by reading the code. The failure was not reproduced.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -185,6 +185,12 @@ int attr_allocate_clusters(struct ntfs_s
+ 			goto out;
+ 		}
+ 
++		/*
++		 * Move vcn past the fragment before zeroing it: if that fails, the
++		 * code at "out" frees the clusters up to vcn.
++		 */
++		vcn += flen;
++
+ 		if (opt & ALLOCATE_ZERO) {
+ 			u8 shift = sbi->cluster_bits - SECTOR_SHIFT;
+ 
+@@ -196,8 +202,6 @@ int attr_allocate_clusters(struct ntfs_s
+ 				goto out;
+ 		}
+ 
+-		vcn += flen;
+-
+ 		if (flen >= len || (opt & ALLOCATE_MFT) ||
+ 		    (fr && run->count - cnt >= fr)) {
+ 			*alen = vcn - vcn0;

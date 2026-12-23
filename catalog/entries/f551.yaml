@@ -1,0 +1,6 @@
+path: android/app-sandbox/clear-storage-deletes-linux-install.md
+summary: "\"Clear storage\" deletes everything an app keeps, a whole Linux system included. An app can offer its own \"Manage space\" screen instead."
+topics: [android, storage, data-loss, lifecycle]
+aliases: ["manageSpaceActivity", "Clear storage", "Clear data", "Manage space", "clearApplicationUserData", "dataExtractionRules", "backup", "rootfs"]
+evidence_date: "2026-10-09"
+gallery: none

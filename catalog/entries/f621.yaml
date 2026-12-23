@@ -1,0 +1,6 @@
+path: android/display-and-capture/gl-black-uniform-location-without-context.md
+summary: "glGetUniformLocation returns 0 without a current context, and 0 was the sampler on a Mali-G57. Look locations up while it is current."
+topics: [android, opengl, mali]
+aliases: ["glGetUniformLocation", "glUniform1i", "call to OpenGL ES API with no current context", "black texture", "eglMakeCurrent", "libEGL"]
+evidence_date: "2026-12-22"
+gallery: illustration

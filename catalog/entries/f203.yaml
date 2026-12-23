@@ -1,0 +1,6 @@
+path: android/app-sandbox/permission-denied-where-linux-programs-expect-unsupported.md
+summary: "docker build, sudo, runc, sshd and systemd units stop on EACCES where they would tolerate \"unsupported\". A table gives the answer each one accepts."
+topics: [android, selinux, containers, systemd]
+aliases: ["EACCES", "Permission denied", "/proc/pressure/cpu", "unable to mod keyring permissions", "KEYCTL_SETPERM", "FS_IOC_FSGETXATTR", "StateDirectory", "status=238", "status=239", "status=240", "EPROTONOSUPPORT", "if_nametoindex", "chmod(/dev/pts/0", "prlimit", "FICLONE", "cp --reflink", "/proc/stat"]
+evidence_date: "2026-12-15"
+gallery: none

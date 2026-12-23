@@ -1,0 +1,71 @@
+zink: don't end the render pass for an attachment its shaders don't sample
+
+A page or program that renders into a texture it sampled earlier can get a
+render pass of its own for every draw, which is very slow on a tiled GPU.
+
+It happens where Zink keeps images in the GENERAL layout
+(driver_workarounds.general_layout), as on Turnip. zink_update_barriers()
+then sends every queued image to image_barrier(), without the "bound but
+not used" test that add_implicit_feedback_loop() makes on the other path. A
+colour attachment can still be bound as a sampler view, because st/mesa
+leaves the previous program's views bound when the next one has no
+samplers. Each draw then gives it a SHADER_READ barrier, which ends the
+render pass, and the next draw's attachment write queues it again.
+
+Keep such an image queued, without a barrier, until a draw's bound shaders
+sample it. XP_ZINK_FB_BARRIER=1 in the environment restores the old
+behaviour.
+
+Tested with Mesa 26.0.8 and Turnip on an Adreno 750 (Lenovo TB710FU). In
+the draw-call test of Basemark Web 3.0, Chrome (ANGLE on Zink) went from
+about 117,000 draws per second to 330,000-390,000.
+
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -6079,6 +6079,25 @@
+    return true;
+ }
+ 
++/* Whether a bound gfx shader samples res (add_implicit_feedback_loop's test).
++ * XP_ZINK_FB_BARRIER=1 answers yes always, which is Mesa's behaviour.
++ */
++static bool
++gfx_samples_res(const struct zink_context *ctx, const struct zink_resource *res)
++{
++   static int stock = -1;
++   if (stock < 0)
++      stock = debug_get_bool_option("XP_ZINK_FB_BARRIER", false);
++   if (stock)
++      return true;
++   for (unsigned stage = MESA_SHADER_VERTEX; stage <= MESA_SHADER_FRAGMENT; stage++) {
++      if (ctx->gfx_stages[stage] &&
++          (res->sampler_binds[stage] & ctx->gfx_stages[stage]->info.textures_used[0]))
++         return true;
++   }
++   return false;
++}
++
+ void
+ zink_update_barriers(struct zink_context *ctx, bool is_compute,
+                      struct pipe_resource *index, struct pipe_resource *indirect, struct pipe_resource *indirect_draw_count)
+@@ -6098,6 +6117,20 @@
+          if (res->base.b.target == PIPE_BUFFER) {
+             zink_screen(ctx->base.screen)->buffer_barrier(ctx, res, res->barrier_access[is_compute], pipeline);
+          } else if (general_layout) {
++            /* An attachment that is still bound for sampling, by shaders that don't
++             * sample it, needs no barrier yet. Issuing one ends the render pass, and the
++             * next draw's attachment write queues it again, so each draw got a render
++             * pass of its own (WebGL pages that render to a texture they sampled last).
++             * Keep it queued until a draw's shaders sample it.
++             */
++            if (!is_compute && res->fb_binds && !res->image_bind_count[0] &&
++                !gfx_samples_res(ctx, res)) {
++               _mesa_set_add_pre_hashed(ctx->need_barriers[is_compute], he->hash, res);
++               _mesa_set_remove(need_barriers, he);
++               if (!need_barriers->entries)
++                  break;
++               continue;
++            }
+             /* let sync figure this out */
+             zink_screen(ctx->base.screen)->image_barrier(ctx, res, VK_IMAGE_LAYOUT_GENERAL, res->barrier_access[is_compute], pipeline);
+          } else {

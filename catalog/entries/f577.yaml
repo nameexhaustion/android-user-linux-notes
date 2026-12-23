@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/paste-does-nothing-x11-clipboard-bridge-refuses-targets.md
+summary: "Ctrl+V pastes nothing in X11 apps because the clipboard's owner refuses every request. It probably took an old ownership notice for a new one. Copy again."
+topics: [linux, x11, xwayland, electron]
+aliases: ["TARGETS", "SelectionClear", "XFixesSelectionNotify", "XGetSelectionOwner", "xclip", "CLIPBOARD", "selection owner", "sequence number"]
+evidence_date: "2026-12-14"
+gallery: none

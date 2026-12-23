@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-apps-show-boxes-instead-of-emoji.md
+summary: "x86 apps under FEX draw emoji and CJK text as boxes because the x86 root filesystem's fonts hide the system's. Link the system's fonts under a new path."
+topics: [linux, fex, emulation, fonts, discord]
+aliases: ["tofu", "emoji", "CJK", "fontconfig", "fc-list", "Noto Color Emoji", "missing glyphs"]
+evidence_date: "2026-10-15"
+gallery: illustration

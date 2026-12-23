@@ -1,0 +1,59 @@
+zink: match memory types when importing a video plane on Samsung's driver
+
+Importing a linear video plane can use a memory type that the buffer
+doesn't support. Vulkan requires a type that both the image and the
+imported file allow, and Zink looked at the image alone. On Samsung's
+Xclipse 940 the file allows fewer types.
+
+Ask the driver which types the file allows and use only those that both
+have. Fail the import if there are none. Also close the duplicated file
+descriptor when the allocation fails, because Vulkan takes it over only on
+success.
+
+Limits: this applies to linear R8 and GR88 planes on Samsung's driver.
+Other imports aren't checked.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B): all 52 planes
+tried got a type that both support, and no descriptor was left open after
+16 forced failures.
+
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -990,9 +990,23 @@
+       VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR,
+       NULL,
+    };
+
++   const bool samsung_video_plane = alloc_info->whandle && alloc_info->whandle->type == WINSYS_HANDLE_TYPE_FD &&
++      alloc_info->external == VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT &&
++      alloc_info->whandle->modifier == DRM_FORMAT_MOD_LINEAR &&
++      screen->info.driver_props.driverID == VK_DRIVER_ID_SAMSUNG_PROPRIETARY &&
++      (templ->format == PIPE_FORMAT_R8_UNORM || templ->format == PIPE_FORMAT_R8G8_UNORM);
+    if (alloc_info->whandle) {
++      if (samsung_video_plane) {
++         /* The image and the imported file can support different memory types. */
++         VkMemoryFdPropertiesKHR props = { .sType = VK_STRUCTURE_TYPE_MEMORY_FD_PROPERTIES_KHR };
++         VkResult r = VKSCR(GetMemoryFdPropertiesKHR)(screen->dev, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,
++                                                      alloc_info->whandle->handle, &props);
++         if (r != VK_SUCCESS || !(reqs->memoryTypeBits & props.memoryTypeBits))
++            return roc_fail_and_cleanup_object;
++         reqs->memoryTypeBits &= props.memoryTypeBits;
++      }
+       imfi.pNext = NULL;
+       imfi.handleType = alloc_info->external;
+       imfi.fd = os_dupfd_cloexec(alloc_info->whandle->handle);
+       if (imfi.fd < 0) {
+@@ -1081,8 +1095,13 @@
+       else
+           heap = ZINK_HEAP_DEVICE_LOCAL;
+    };
+
++#if defined(ZINK_USE_DMABUF) && !defined(_WIN32)
++   /* Vulkan takes ownership only when vkAllocateMemory succeeds. */
++   if (!obj->bo && samsung_video_plane)
++      close(imfi.fd);
++#endif
+    return obj->bo ? roc_success : roc_fail_and_cleanup_object;
+ }
+
+ static inline bool

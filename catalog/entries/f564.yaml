@@ -1,0 +1,6 @@
+path: graphics/adreno/vkallocatememory-crash-empty-export-struct.md
+summary: "Qualcomm's Vulkan driver crashes in vkAllocateMemory if a dedicated allocation carries a VkExportMemoryAllocateInfo with handleTypes 0. Remove the empty struct."
+topics: [android, vulkan, adreno, discord, screen-sharing]
+aliases: ["VkExportMemoryAllocateInfo", "handleTypes", "VkMemoryDedicatedAllocateInfo", "vkAllocateMemory", "SIGSEGV", "vulkan.adreno.so", "exit code 11"]
+evidence_date: "2026-10-15"
+gallery: none

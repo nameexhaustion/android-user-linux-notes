@@ -1,0 +1,55 @@
+fs/ntfs3: store the valid size whenever it has changed
+
+The end of a file can read as zeros after a remount, although writing it
+reported success. It happens if the inode is written back in the middle of
+a longer write, which is more likely the sooner dirty data is written.
+
+NTFS stores the size of a file and its valid size, which is how much of it
+has been written. Beyond it, a file reads as zeros. ntfs3 raises the valid
+size in memory page by page during a write, but ni_write_inode() stores it
+only if the times or attributes changed too, or if the parent directory is
+due for an update. If the inode is written between two pages, the old value
+is stored and that condition is used up. The inode is written again at the
+end, but the new valid size isn't stored.
+
+Compare the valid size in the record with the one in memory each time, and
+store it if it differs. The file system's own metadata files are left out,
+as i_valid means something else for $MFT.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on NTFS images
+on an arm64 Ubuntu VM. With 32 MiB of memory, 9 of 10 runs of a random test
+lost data before, and 0 of 30 after.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -3370,6 +3370,30 @@ int ni_write_inode(struct inode *inode,
+ 			modified = true;
+ 		}
+ 
++		/*
++		 * Compare the valid size each time. It grows page by page during a
++		 * write, and if the inode is written in between, nothing else in the
++		 * record changes afterwards. Without this, the last valid size was
++		 * not stored, and the end of the file read as zeros. Not for the
++		 * metafiles: the i_valid of $MFT is not its valid size.
++		 */
++		if (S_ISREG(inode->i_mode) && !ntfs_is_meta_file(sbi, inode->i_ino)) {
++			struct ATTR_LIST_ENTRY *dle = NULL;
++			struct mft_inode *dmi;
++			struct ATTRIB *da = ni_find_attr(ni, NULL, &dle, ATTR_DATA,
++							 NULL, 0, NULL, &dmi);
++
++			if (da && da->non_res) {
++				u64 vs = min(ni->i_valid,
++					     le64_to_cpu(da->nres.data_size));
++
++				if (le64_to_cpu(da->nres.valid_size) != vs) {
++					da->nres.valid_size = cpu_to_le64(vs);
++					dmi->dirty = true;
++				}
++			}
++		}
++
+ 		dup.fa = ni->std_fa;
+ 		if (std->fa != dup.fa) {
+ 			std->fa = dup.fa;

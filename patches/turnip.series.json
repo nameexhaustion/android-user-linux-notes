@@ -1,0 +1,13 @@
+{
+  "base": "lfdevs/mesa-for-android-container 406c855703729224ee9eb2cbe9334f687167f99d",
+  "source_sha256": "00cf67dfb00b2b070322ab515eeef07b1cd1175dbad491304a6ecf1055ac9b61",
+  "strip": 1,
+  "patches": [
+    {
+      "file": "1-upstreamable/mesa/tu-zero-ubwc-flags-when-an-image-leaves-undefined.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "2d4385fcfc1f0b83006d50c50acb4464dacd38d88a96b2d5eb28cdd4c04348a8"
+    }
+  ]
+}

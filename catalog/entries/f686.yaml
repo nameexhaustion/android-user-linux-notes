@@ -1,0 +1,6 @@
+path: linux/system/pipewire-video-ahead-of-sound-sink-latency.md
+summary: "Video runs ahead of the sound when a custom PipeWire sink doesn't publish a Latency on its port: PulseAudio clients are told only their own buffer. Publish the measured delay."
+topics: [linux, pipewire, audio, latency, chrome]
+aliases: ["pw_stream_get_time", "SPA_PARAM_Latency", "spa_latency_info", "GET_PLAYBACK_LATENCY", "GET_RECORD_LATENCY", "lip sync", "A/V sync", "audio delay", "spa_io_clock delay"]
+evidence_date: "2026-10-29"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/display-and-capture/hdr-video-brightens-whole-window.md
+summary: "Reporting the panel's HDR boost as a buffer's current ratio makes Android brighten the whole window during HDR video. Report 1.0."
+topics: [android, display, surfaceflinger, colour, video]
+aliases: ["setExtendedRangeBrightness", "currentBufferRatio", "HDR/SDR ratio", "desiredRatio", "dimming ratio", "extended range"]
+evidence_date: "2026-10-01"
+gallery: reconstruction

@@ -1,0 +1,6 @@
+path: graphics/adreno/clip-planes-ignored-standalone-clipdistance.md
+summary: "Qualcomm's driver ignores clip or cull distances declared outside a gl_PerVertex block, so Zink draws what should be cut away."
+topics: [adreno, vulkan, opengl, zink, piglit]
+aliases: ["gl_ClipDistance", "gl_CullDistance", "gl_PerVertex", "ClipDistance", "CullDistance", "BuiltIn", "section plane"]
+evidence_date: "2026-11-25"
+gallery: illustration

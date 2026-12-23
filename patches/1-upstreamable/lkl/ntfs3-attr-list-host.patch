@@ -1,0 +1,123 @@
+fs/ntfs3: take large attribute lists from host memory on LKL
+
+With the Linux Kernel Library (LKL), a heavily fragmented file can't grow
+any more: writes fail with ENOMEM. What it already holds stays intact.
+
+ntfs3 keeps the list of a file's attributes in one block of memory, 32
+bytes for each part. LKL has little memory and can't move pages together,
+so a large block may not be available.
+
+Take lists larger than a page from the memory of the host process, as is
+done for large run lists. Freeing such a list needs the size it was
+allocated with, which is kept in a new field, as al_remove_le() shortens a
+list without allocating it anew.
+
+This needs the change that takes large run lists from host memory, which
+adds ntfs_big_zalloc() and ntfs_big_free().
+
+Tested with 32 MiB of memory for LKL on an arm64 Ubuntu VM: a sparse file
+failed at 183,492 fragments before, and 300,000 work now.
+
+--- a/fs/ntfs3/attrlist.c
++++ b/fs/ntfs3/attrlist.c
+@@ -29,8 +29,9 @@ static inline bool al_is_valid_le(const
+ void al_destroy(struct ntfs_inode *ni)
+ {
+ 	run_close(&ni->attr_list.run);
+-	kvfree(ni->attr_list.le);
++	ntfs_big_free(ni->attr_list.le, ni->attr_list.alloc);
+ 	ni->attr_list.le = NULL;
++	ni->attr_list.alloc = 0;
+ 	ni->attr_list.size = 0;
+ 	ni->attr_list.dirty = false;
+ }
+@@ -53,11 +54,12 @@ int ntfs_load_attr_list(struct ntfs_inod
+ 	if (!attr->non_res) {
+ 		lsize = le32_to_cpu(attr->res.data_size);
+ 		/* attr is resident: lsize < record_size (1K or 4K) */
+-		le = kvmalloc(al_aligned(lsize), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++		le = ntfs_big_zalloc(al_aligned(lsize), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 		if (!le) {
+ 			err = -ENOMEM;
+ 			goto out;
+ 		}
++		ni->attr_list.alloc = al_aligned(lsize);
+ 		memcpy(le, resident_data(attr), lsize);
+ 	} else if (attr->nres.svcn) {
+ 		err = -EINVAL;
+@@ -91,11 +93,12 @@ int ntfs_load_attr_list(struct ntfs_inod
+ 		 * the result is 16M bytes per attribute list.
+ 		 * Use kvmalloc to allocate in range [several Kbytes - dozen Mbytes]
+ 		 */
+-		le = kvmalloc(al_aligned(lsize), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
++		le = ntfs_big_zalloc(al_aligned(lsize), GFP_KERNEL | __GFP_RETRY_MAYFAIL | __GFP_NOWARN);
+ 		if (!le) {
+ 			err = -ENOMEM;
+ 			goto out;
+ 		}
++		ni->attr_list.alloc = al_aligned(lsize);
+ 
+ 		err = ntfs_read_run_nb(ni->mi.sbi, &ni->attr_list.run, 0, le,
+ 				       lsize, NULL);
+@@ -310,7 +313,7 @@ int al_add_le(struct ntfs_inode *ni, enu
+ 	off = PtrOffset(al->le, le);
+ 
+ 	if (new_size > asize) {
+-		void *ptr = kmalloc(new_asize, GFP_NOFS);
++		void *ptr = ntfs_big_zalloc(new_asize, GFP_NOFS);
+ 
+ 		if (!ptr)
+ 			return -ENOMEM;
+@@ -318,8 +321,9 @@ int al_add_le(struct ntfs_inode *ni, enu
+ 		memcpy(ptr, al->le, off);
+ 		memcpy(Add2Ptr(ptr, off + sz), le, old_size - off);
+ 		le = Add2Ptr(ptr, off);
+-		kvfree(al->le);
++		ntfs_big_free(al->le, al->alloc);
+ 		al->le = ptr;
++		al->alloc = new_asize;
+ 	} else {
+ 		memmove(Add2Ptr(le, sz), le, old_size - off);
+ 	}
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -780,8 +780,9 @@ static int ni_try_remove_attr_list(struc
+ 	run_deallocate(sbi, &ni->attr_list.run, true);
+ 	run_close(&ni->attr_list.run);
+ 	ni->attr_list.size = 0;
+-	kvfree(ni->attr_list.le);
++	ntfs_big_free(ni->attr_list.le, ni->attr_list.alloc);
+ 	ni->attr_list.le = NULL;
++	ni->attr_list.alloc = 0;
+ 	ni->attr_list.dirty = false;
+ 
+ 	kfree(mrec);
+@@ -825,6 +826,7 @@ int ni_create_attr_list(struct ntfs_inod
+ 
+ 	mi_get_ref(&ni->mi, &le->ref);
+ 	ni->attr_list.le = le;
++	ni->attr_list.alloc = al_aligned(rs);
+ 
+ 	attr = NULL;
+ 	nb = 0;
+@@ -929,8 +931,9 @@ int ni_create_attr_list(struct ntfs_inod
+ 	return 0;
+ 
+ out:
+-	kvfree(ni->attr_list.le);
++	ntfs_big_free(ni->attr_list.le, ni->attr_list.alloc);
+ 	ni->attr_list.le = NULL;
++	ni->attr_list.alloc = 0;
+ 	ni->attr_list.size = 0;
+ 	return err;
+ }
+--- a/fs/ntfs3/ntfs_fs.h
++++ b/fs/ntfs3/ntfs_fs.h
+@@ -404,6 +404,7 @@ struct ntfs_inode {
+ 		struct runs_tree run;
+ 		struct ATTR_LIST_ENTRY *le; // 1K aligned memory.
+ 		size_t size;
++		size_t alloc; // the size le was allocated with (ntfs_big_free)
+ 		bool dirty;
+ 	} attr_list;
+ 

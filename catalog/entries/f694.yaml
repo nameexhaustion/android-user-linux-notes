@@ -1,0 +1,6 @@
+path: linux/apps/firefox-hdr-video-looks-sdr-pref.md
+summary: "Firefox for Linux shows HDR video tone-mapped to SDR by default. The setting is gfx.color_management.hdr, called gfx.wayland.hdr up to Firefox 150."
+topics: [linux, firefox, wayland, hdr, video]
+aliases: ["gfx.wayland.hdr", "gfx.color_management.hdr", "gfx.webrender.compositor.force-enabled", "HDR10", "BT.2020 PQ", "tone mapping", "wp_color_manager_v1", "video-dynamic-range"]
+evidence_date: "2026-10-01"
+gallery: none

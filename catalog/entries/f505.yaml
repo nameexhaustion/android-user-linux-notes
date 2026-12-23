@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/gtk3-copied-text-lost-broken-pipe.md
+summary: "GTK 3 sets the same Wayland selection twice for one copy and answers only the first read. A compositor or clipboard bridge that restarts its read loses the text."
+topics: [linux, wayland, gtk, firefox, clipboard]
+aliases: ["SAVE_TARGETS", "wl_data_device.set_selection", "Broken pipe", "EPIPE", "clipboard manager", "copy does nothing"]
+evidence_date: "2026-10-19"
+gallery: none

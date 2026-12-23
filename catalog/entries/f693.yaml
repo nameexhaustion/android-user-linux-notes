@@ -1,0 +1,6 @@
+path: linux/apps/firefox-no-hardware-video-encoding.md
+summary: "Firefox for Linux encodes video for calls and WebCodecs in software: VA-API encoding isn't built in yet (bug 1658900, open on 2026-12-23). Use Chrome where hardware encoding matters."
+topics: [linux, firefox, video, va-api, ffmpeg]
+aliases: ["bug 1658900", "WebRTC", "WebCodecs", "prefer-hardware", "No support in tab process", "media.use-remote-encoder.video.platform", "h264_nvenc", "libx264", "FFmpegVideoEncoder"]
+evidence_date: "2026-10-05"
+gallery: none

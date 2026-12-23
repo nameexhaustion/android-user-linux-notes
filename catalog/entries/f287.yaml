@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-leftover-mouse-pointer.md
+summary: "After a virtual mouse is removed, its pointer can stay on the tablet's screen. Adding and removing another mouse cleared it once."
+topics: [android, input, mouse, magicos]
+aliases: ["cursor", "stuck pointer", "PointerChoreographer", "MousePointerControllers", "uinput", "DisplayTopologyGraph", "extended display"]
+evidence_date: "2026-12-04"
+gallery: illustration

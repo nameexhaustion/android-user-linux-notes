@@ -1,0 +1,6 @@
+path: graphics/adreno/blender-grid-missing-adreno-829.md
+summary: "Qualcomm's compiler gets a repeated read of Blender's grid flag wrong. Reading it once at the start of the shader draws the grid."
+topics: [blender, opengl, mesa, zink, vulkan, adreno]
+aliases: ["floor grid", "overlay_grid_frag", "POST_PIXEL", "Adreno 830", "MagicPad 4", "512.842", "512.800"]
+evidence_date: "2026-11-24"
+gallery: reconstruction

@@ -1,0 +1,6 @@
+path: graphics/mesa/webgl-slow-zink-render-pass-per-draw.md
+summary: "Zink ends the render pass on every draw when an attachment is still bound for sampling, which made a WebGL test ten times slower."
+topics: [mesa, zink, turnip, chrome, adreno]
+aliases: ["zink_update_barriers", "general_layout", "Basemark Web 3.0", "WebGL", "--use-angle=vulkan", "draw calls", "unified image layouts"]
+evidence_date: "2026-10-02"
+gallery: none

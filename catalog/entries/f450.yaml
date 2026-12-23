@@ -1,0 +1,6 @@
+path: android/storage-and-usb/saf-create-many-files-in-one-folder-gets-slower.md
+summary: "Checking for each name by listing the folder makes creating many files through SAF ever slower. List once and remember the names."
+topics: [android, storage, performance]
+aliases: ["Storage Access Framework", "SAF", "DocumentFile", "findFile", "createDocument", "ExternalStorageProvider", "slow copy"]
+evidence_date: "2026-12-16"
+gallery: none

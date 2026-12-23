@@ -1,0 +1,7 @@
+path: graphics/mali/chrome-firefox-black-windows-dynamic-state.md
+summary: "With extended dynamic state on Arm r38p1, clears work but nothing Zink draws reaches the image, so browsers open black."
+topics: [mali, zink, vulkan, opengl, chrome, firefox]
+aliases: ["black screen", "black window", "VK_EXT_extended_dynamic_state", "EDS", "GLES", "r38p1"]
+evidence_date: "2026-10-21"
+controls: [PKM110]
+gallery: reconstruction

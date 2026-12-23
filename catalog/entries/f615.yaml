@@ -1,0 +1,6 @@
+path: graphics/adreno/opencl-icd-qualcomm-library-skipped.md
+summary: "Qualcomm's libOpenCL.so is itself an ICD loader without cl_khr_icd, so ocl-icd can't use it. An ICD that wraps every handle works."
+topics: [adreno, gpu, packaging]
+aliases: ["OpenCL Android", "OpenCL", "ocl-icd", "cl_khr_icd", "clinfo", "/etc/OpenCL/vendors", "libOpenCL_adreno.so", "OCL_ICD_ASSUME_ICD_EXTENSION", "ICD loader"]
+evidence_date: "2026-11-04"
+gallery: none

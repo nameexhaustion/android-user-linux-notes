@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-secure-window-blacks-out-mirror.md
+summary: "While a FLAG_SECURE window is open on an Honor YLE-W09, a mirror of the screen is black everywhere, not only where the window is."
+topics: [android, magicos, display, screen-capture]
+aliases: ["FLAG_SECURE", "black mirror", "black screen while mirroring", "protected content", "scrcpy black"]
+evidence_date: "2026-12-19"
+gallery: illustration

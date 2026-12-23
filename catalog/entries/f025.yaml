@@ -1,0 +1,6 @@
+path: graphics/mesa/discord-icons-solid-squares.md
+summary: "After an upload, Mesa dropped the stencil that shapes Discord's icons, so they filled their whole box. Fixed in Mesa 26.2."
+topics: [mesa, zink, discord, electron, adreno, fex]
+aliases: ["Skia", "stencil", "solid squares", "transparent SVG", "threaded context", "ZINK_DEBUG=norp"]
+evidence_date: "2026-12-11"
+gallery: illustration

@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/wine-hlsl-shaders-fail-e5017-d3dcompiler.md
+summary: "Wine's own shader compiler lacks features that some Direct3D 11 programs use. Microsoft's d3dcompiler_47.dll works."
+topics: [linux, wine, games]
+aliases: ["E5017: Aborting due to not yet implemented feature: Double-to-integer conversion", "E5005: Function \"asdouble\" is not defined", "Prioritize between multiple compatible function overloads", "d3dcompiler_47", "vkd3d-shader", "Unigine Superposition"]
+evidence_date: "2026-11-06"
+gallery: none

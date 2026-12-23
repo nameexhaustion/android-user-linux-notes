@@ -1,0 +1,6 @@
+path: android/storage-and-usb/android-remounts-usb-drive-after-releaseinterface.md
+summary: "UsbDeviceConnection.releaseInterface() reconnects the kernel's storage driver, so Android mounts the drive within a second. Closing the connection doesn't."
+topics: [android, usb, storage]
+aliases: ["releaseInterface", "claimInterface", "UsbDeviceConnection", "usb-storage", "USBDEVFS_CONNECT", "USBDEVFS_DISCONNECT"]
+evidence_date: "2026-12-20"
+gallery: none

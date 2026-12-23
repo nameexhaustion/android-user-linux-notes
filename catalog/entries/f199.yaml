@@ -1,0 +1,6 @@
+path: android/app-sandbox/epoll-wait-eintr-after-app-was-frozen.md
+summary: "After Android freezes and continues an app, epoll_wait and a few other calls return EINTR although no signal arrived. The program must retry."
+topics: [android, lifecycle, syscalls]
+aliases: ["EINTR", "epoll_wait", "epoll_pwait", "errno 4", "Interrupted system call", "app freezer", "cached apps freezer", "SIGSTOP", "SIGCONT", "SO_RCVTIMEO"]
+evidence_date: "2026-11-20"
+gallery: none

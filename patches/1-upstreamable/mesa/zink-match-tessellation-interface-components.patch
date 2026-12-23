@@ -1,0 +1,100 @@
+zink: declare tessellation evaluation inputs as the control shader does
+
+A tessellated draw can come out wrong when the two tessellation shaders
+were linked separately and the evaluation shader reads only part of a
+varying. Zink then rebuilds the input with a narrower type or another first
+component than the control shader's output has, and the two no longer match.
+
+Give the input the output's whole declaration. The loads in the shader
+already address the right components by offset.
+
+Limits: only for a location that holds one simple variable on each side.
+Shared locations stay as they were.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B): Piglit's
+tess-patch-varying.shader_test draws the expected pixels.
+
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -3403,6 +3403,72 @@
+    NIR_PASS(_, gs, nir_lower_returns);
+ }
+
++static const struct glsl_type *
++tess_varying_type(const nir_variable *var)
++{
++   if (var->data.patch)
++      return var->type;
++   return glsl_type_is_array(var->type) ? glsl_get_array_element(var->type) : NULL;
++}
++
++/* The stages were optimized independently. If a TES load only uses part of
++ * a TCS output, Zink's reconstructed TES input can have a narrower type or
++ * a shifted component. For simple, unshared locations restore the producer's
++ * complete declaration. The lowered NIR loads already address the correct
++ * components by their original offsets. */
++static void
++match_tess_input_declarations(nir_shader *producer, nir_shader *consumer)
++{
++   nir_variable *inputs[VARYING_SLOT_TESS_MAX] = {0};
++   bool shared[VARYING_SLOT_TESS_MAX] = {0};
++   nir_foreach_shader_in_variable(in, consumer) {
++      int location = in->data.location;
++      if (location < VARYING_SLOT_VAR0 || location >= VARYING_SLOT_TESS_MAX)
++         continue;
++      const struct glsl_type *type = tess_varying_type(in);
++      if (!type)
++         continue;
++      unsigned locations = glsl_count_attribute_slots(type, false);
++      if (locations != 1) {
++         for (unsigned i = location; i < MIN2(location + locations, VARYING_SLOT_TESS_MAX); i++)
++            shared[i] = true;
++      } else if (inputs[location]) {
++         shared[location] = true;
++      } else {
++         inputs[location] = in;
++      }
++   }
++
++   nir_foreach_shader_out_variable(out, producer) {
++      int location = out->data.location;
++      if (location < VARYING_SLOT_VAR0 || location >= VARYING_SLOT_TESS_MAX || shared[location])
++         continue;
++      nir_variable *in = inputs[location];
++      if (!in || in->data.patch != out->data.patch || in->data.compact || out->data.compact ||
++          in->type == out->type ||
++          (!in->data.patch && glsl_array_size(in->type) != glsl_array_size(out->type)))
++         continue;
++
++      const struct glsl_type *in_type = tess_varying_type(in);
++      const struct glsl_type *out_type = tess_varying_type(out);
++      if (!in_type || !out_type || !glsl_type_is_vector_or_scalar(in_type) ||
++          !glsl_type_is_vector_or_scalar(out_type) ||
++          glsl_get_bit_size(in_type) != 32 || glsl_get_base_type(in_type) != glsl_get_base_type(out_type))
++         continue;
++
++      unsigned in_components = glsl_get_vector_elements(in_type);
++      unsigned out_components = glsl_get_vector_elements(out_type);
++      unsigned in_start = in->data.location_frac;
++      unsigned out_start = out->data.location_frac;
++      if (in_start < out_start || in_start + in_components > out_start + out_components ||
++          find_var_deref(consumer, in))
++         continue;
++
++      in->type = out->type;
++      in->data.location_frac = out_start;
++   }
++}
++
+ void
+ zink_compiler_assign_io(struct zink_screen *screen, nir_shader *producer, nir_shader *consumer)
+ {
+@@ -3463,6 +3529,8 @@
+          var_out->data.explicit_xfb_buffer = false;
+    }
+    if (producer->info.stage == MESA_SHADER_TESS_CTRL) {
++      if (consumer->info.stage == MESA_SHADER_TESS_EVAL && consumer->info.io_lowered)
++         match_tess_input_declarations(producer, consumer);
+       /* never assign from tcs -> tes, always invert */
+       nir_foreach_variable_with_modes(var_in, consumer, nir_var_shader_in)
+          assign_producer_var_io(consumer->info.stage, var_in, &io);

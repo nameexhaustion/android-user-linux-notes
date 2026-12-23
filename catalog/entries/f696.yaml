@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/chrome-sharing-bar-full-screen-window.md
+summary: "Chrome's small \"is sharing your screen\" bar has no parent window and no app ID, so a compositor can show it as a full-screen window, and Hide does nothing. Attach it to Chrome's window and honour set_minimized."
+topics: [linux, wayland, chrome, screen-sharing, windows]
+aliases: ["is sharing your screen", "xdg_toplevel.set_minimized", "set_parent", "app_id", "ScreenCaptureNotificationUIViews", "Stop sharing", "Hide"]
+evidence_date: "2026-10-05"
+gallery: illustration

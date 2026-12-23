@@ -1,0 +1,62 @@
+dri: list RGBA8 configs before BGRA8 on EGL's kopper screens
+
+eglChooseConfig sorts configs that are otherwise equal by their ID, which
+follows the order of the DRI frontend's format list. BGRA8 comes first
+there because GLX needs it, so an EGL app still gets BGRA when RGBA is on
+offer, and a display that can't show BGRA has to convert each frame.
+
+Put the four RGBA8 formats before the first BGRA8 one for EGL's kopper
+screens. EGL compares channel masks, so the order is safe for it. GLX and
+the other loaders keep the old order.
+
+Depends on the patch that offers RGBA and FP16 configs on EGL's kopper
+screens, which adds dri_is_egl_kopper(). XP_KOPPER_BGRA=1 turns off both.
+
+Tested with Mesa 26.0.8, together with that patch: on an Adreno 619 with
+Turnip an 8-bit window gets an RGBA swapchain, and on an Adreno 750 Firefox
+does, without the conversion pass.
+
+--- a/src/gallium/frontends/dri/dri_screen.c
++++ b/src/gallium/frontends/dri/dri_screen.c
+@@ -340,7 +340,7 @@
+     * EGL does not suffer from this problem. It correctly compares the
+     * channel masks when matching EGLConfig to struct dri_config.
+     */
+-   static const enum pipe_format pipe_formats[] = {
++   static const enum pipe_format all_formats[] = {
+       PIPE_FORMAT_B10G10R10A2_UNORM,
+       PIPE_FORMAT_B10G10R10X2_UNORM,
+       PIPE_FORMAT_R10G10B10A2_UNORM,
+@@ -410,6 +410,32 @@
+    mixed_color_depth =
+       p_screen->caps.mixed_color_depth_bits;
+ 
++   /* For EGL's kopper, RGBA8 comes before BGRA8, so that eglChooseConfig
++    * (which orders otherwise equal configs by ID) picks RGBA. Only GLX needs
++    * BGRA first.
++    */
++   static const enum pipe_format rgba8_formats[] = {
++      PIPE_FORMAT_RGBA8888_UNORM,
++      PIPE_FORMAT_RGBX8888_UNORM,
++      PIPE_FORMAT_RGBA8888_SRGB,
++      PIPE_FORMAT_RGBX8888_SRGB,
++   };
++   enum pipe_format pipe_formats[ARRAY_SIZE(all_formats)];
++   unsigned num_formats = 0;
++   bool rgba_first = allow_rgba_ordering && dri_is_egl_kopper(screen);
++   for (unsigned f = 0; f < ARRAY_SIZE(all_formats); f++) {
++      bool rgba8 = false;
++      for (unsigned r = 0; r < ARRAY_SIZE(rgba8_formats); r++)
++         rgba8 |= all_formats[f] == rgba8_formats[r];
++      if (rgba_first && all_formats[f] == PIPE_FORMAT_BGRA8888_UNORM) {
++         for (unsigned r = 0; r < ARRAY_SIZE(rgba8_formats); r++)
++            pipe_formats[num_formats++] = rgba8_formats[r];
++      }
++      if (!rgba_first || !rgba8)
++         pipe_formats[num_formats++] = all_formats[f];
++   }
++   assert(num_formats == ARRAY_SIZE(pipe_formats));
++
+    /* Add configs. */
+    for (unsigned f = 0; f < ARRAY_SIZE(pipe_formats); f++) {
+       struct dri_config **new_configs = NULL;

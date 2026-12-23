@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-resized-window-missing-from-mirror.md
+summary: "While a floating window is resized, MagicOS replaces it with a panel outside the mirrored layers, so scrcpy and similar tools show neither. No fix is known for a live mirror."
+topics: [android, display, magicos, surfaceflinger, screen-sharing]
+aliases: [mirror, scrcpy, resize veil, screenrecord, window disappears, remote screen]
+evidence_date: "2026-12-19"
+gallery: illustration

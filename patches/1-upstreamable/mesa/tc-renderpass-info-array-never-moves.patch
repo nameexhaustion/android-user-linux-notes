@@ -1,0 +1,49 @@
+gallium/tc: allocate a batch's renderpass info array once, so it never moves under the driver
+
+Minecraft 26.3 (Zink on Qualcomm's driver, Lenovo TB710FU tablet) crashed now and then 7-11 s into startup while
+loading resources: SIGSEGV in zink_kopper_acquire_submit, from begin_rendering's resolve
+attachments. The resolve "resource" was a pointer into glibc's malloc arena, and so was
+tc_renderpass_info::data, whose bit 29 (has_resolve) those pointers happen to set: the driver
+had copied the info (update_tc_info: ctx->dynamic_fb.tc_info = *info) from freed memory, a
+small-bin chunk whose fd/bk links sat where data and resolve[0] are.
+
+When a renderpass continues past a batch flush (full_copy), the old batch's last info gets
+next = &new_batch->renderpass_infos[0]. The driver thread, still executing the old batch,
+follows that link in threaded_context_get_renderpass_info() and waits on, then copies, the new
+batch's entry. Meanwhile the application thread records into that new batch, and once it has
+more renderpasses than the array holds (10, then +10), tc_batch_renderpass_infos_resize()
+reallocs it. The resize fixes infos->prev->next, but not the pointer the driver thread already
+loaded, which now points to freed memory. Mesa's main still had this code
+on 2026-12-22 (read, not run).
+
+The array now starts at TC_SLOTS_PER_BATCH + 2 entries (about 80 KB per batch). Each increment of
+renderpass_info_idx comes with a call in the batch (a draw, clear or framebuffer change) or
+restarts the index after a sync, so a batch never needs more, and the array is never
+reallocated. Growing past that is kept as a fallback and logs a warning.
+
+The cause was traced from memory contents and the source. There is no reliable test for it, and no
+series of starts with the change is recorded.
+--- a/src/gallium/auxiliary/util/u_threaded_context.c
++++ b/src/gallium/auxiliary/util/u_threaded_context.c
+@@ -212,7 +212,20 @@
+    unsigned old_idx = batch->renderpass_info_idx - 1;
+    bool redo = tc->renderpass_info_recording &&
+                tc->renderpass_info_recording == &infos[old_idx].info;
+-   if (!util_dynarray_resize(&batch->renderpass_infos, struct tc_batch_rp_info, cur_num + 10))
++   /* Allocate the most a batch can need at once, so the array never moves while it is in use.
++    * A renderpass that rolls over from the previous batch links its info to this array's first
++    * entry ('next'), and the driver thread, still executing that previous batch, follows the link
++    * in threaded_context_get_renderpass_info() while this thread records here. A realloc then
++    * freed the memory under it: the driver copied glibc free-list pointers as tc_renderpass_info
++    * (has_resolve set, resolve[0] a pointer into the malloc arena) and zink crashed in
++    * begin_rendering. Every increment comes with a call in the batch (or restarts it at 0), so
++    * TC_SLOTS_PER_BATCH + 2 entries suffice; growing past that is kept only as a fallback.
++    */
++   unsigned want = MAX2(cur_num + 10, TC_SLOTS_PER_BATCH + 2);
++   if (size)
++      mesa_logw("tc: renderpass info array grows past %u entries; it may move under the driver",
++                (unsigned)(size / sizeof(struct tc_batch_rp_info)));
++   if (!util_dynarray_resize(&batch->renderpass_infos, struct tc_batch_rp_info, want))
+       mesa_loge("tc: memory alloc fail!");
+ 
+    if (size != batch->renderpass_infos.capacity) {

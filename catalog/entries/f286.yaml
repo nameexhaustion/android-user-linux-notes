@@ -1,0 +1,6 @@
+path: android/windows-and-input/title-cut-to-first-letters-linearlayout.md
+summary: "A TextView added to a wrapping vertical LinearLayout without layout parameters is cut to the width of a fixed-width sibling. Use WRAP_CONTENT."
+topics: [android, text]
+aliases: ["TextView cut off", "text truncated", "LayoutParams", "WRAP_CONTENT", "MATCH_PARENT", "ProgressBar", "forceUniformWidth", "addView"]
+evidence_date: "2026-12-15"
+gallery: illustration

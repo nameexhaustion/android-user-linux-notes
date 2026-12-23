@@ -1,0 +1,6 @@
+path: graphics/mesa/zink-random-crash-threaded-context.md
+summary: "Mesa's threaded context can move its render-pass list while the driver thread reads it, which crashed Minecraft during startup."
+topics: [mesa, zink, opengl]
+aliases: ["u_threaded_context", "tc_batch_renderpass_infos_resize", "zink_kopper_acquire_submit", "SIGSEGV", "use-after-free", "Minecraft"]
+evidence_date: "2026-10-11"
+gallery: none

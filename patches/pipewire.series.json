@@ -1,0 +1,103 @@
+{
+  "base": "PipeWire 1.6.12",
+  "source_sha256": "73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3",
+  "strip": 1,
+  "patches": [
+    {
+      "file": "1-upstreamable/pipewire/bionic-no-gettext.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "4c4f9859f4438fd6543c60f0ea3a8f732866b944819e15e37d04ccc2efa5e2ec"
+    },
+    {
+      "file": "1-upstreamable/pipewire/bionic-data-loop-stop.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "40ed0ed683946e84a39f01d36265d396071e9146b94f230c634404c3013f80ad"
+    },
+    {
+      "file": "1-upstreamable/pipewire/bionic-thread-affinity.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "075f92e430d37eb7e1a8ab93ec758d42a20f1aab1297b9b47299781fd5ccf4ec"
+    },
+    {
+      "file": "3-xp-specific/pipewire/android-unversioned-soname.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "0c38f11768b99cc82baf648e82ec61b00f5408c6dd599ef3b00a11c876ec0a93"
+    },
+    {
+      "file": "3-xp-specific/pipewire/pulse-stream-ring-1mb.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "8eb389b80dc2c4bd34a0370c14f8d580518f33e46943a3235d36d25b9ad4d676"
+    },
+    {
+      "file": "1-upstreamable/pipewire/pulse-send-at-once.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "cb587f3a7f248bece1e1a4f3bc77f99cc7b362342d46e4df4001c87d7e965085"
+    },
+    {
+      "file": "1-upstreamable/pipewire/pulse-staged-reads.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "9c874445f3ed36456fa9fc4d815dc0b38a690e1b6dd83c8d81158d6e2ecaa551"
+    },
+    {
+      "file": "2-backports/pipewire/pulse-upload-whole-sample.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "94424ae55b019022a747fb357e48c4536a442389011f08b4bbebceb3c6f35daa"
+    },
+    {
+      "file": "1-upstreamable/pipewire/user-name-copy.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "2dd72b5df497b299795232dc4fa680954d67c06001a66902a637dd83756f5e75"
+    },
+    {
+      "file": "1-upstreamable/pipewire/pulse-requested-minreq.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "0093b01a87b6054f3e74616babd6bd4ca783e98076dde11204e0000af91e91f2"
+    },
+    {
+      "file": "1-upstreamable/pipewire/node-xrun-count.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "004e1b0a174a18e0c6f58e58bd362bcc8b77288a8881c496b90971f046fc0a3e"
+    },
+    {
+      "file": "3-xp-specific/pipewire/pulse-stream-xruns.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "9b0705b11b4d028f82b5d9b1b5bee4568ba59d349de31dead2cc90c4d9e028dc"
+    },
+    {
+      "file": "1-upstreamable/pipewire/pulse-stream-client-format.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "0ea45e11c44f3ce5d2e25ca49945b16081496e555af86362e893800c34666923"
+    },
+    {
+      "file": "3-xp-specific/pipewire/android-embedded-config.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "832f20f6ddfba19c7d68da6d8b348ae333bea3146b4b19515e091c25c6aadc15"
+    },
+    {
+      "file": "2-backports/pipewire/native-lock-file-no-follow.patch",
+      "scope": "backport",
+      "licence": "MIT",
+      "sha256": "f02a7523a21e7434610afa0228f25c6f54c771d19b6a2a2b15079805bf8c04e0"
+    },
+    {
+      "file": "1-upstreamable/pipewire/android-no-follow-runtime-leaves.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "9cdbc422a979689b1559b1ff5fb8739da21cea4a9b0d5703e2a856e198015683"
+    }
+  ]
+}

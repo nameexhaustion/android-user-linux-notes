@@ -1,0 +1,6 @@
+path: linux/system/large-socket-messages-fail-enobufs.md
+summary: "Large SOCK_SEQPACKET messages fail with ENOBUFS, from about 100 KiB on one Android kernel and 144 KiB on another. Send 64 KiB at most."
+topics: [android, linux, sockets, memory, lvm, storage]
+aliases: ["ENOBUFS", "No buffer space available", "SOCK_SEQPACKET", "lvcreate", "error 105", "fragmentation", "SO_SNDBUF", "contiguous memory"]
+evidence_date: "2026-12-22"
+gallery: none

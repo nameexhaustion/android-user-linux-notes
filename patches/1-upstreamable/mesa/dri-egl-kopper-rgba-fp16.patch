@@ -1,0 +1,64 @@
+dri: offer RGBA and FP16 configs on EGL's kopper screens
+
+With Zink on Wayland, EGL offers only BGRA and BGR10 configs. An app then
+draws in BGRA, and a display system that can't show BGRA has to convert
+every frame with a full-size GPU pass. SurfaceFlinger on Android 16 is one.
+
+The DRI frontend asks the image loader whether RGBA ordering and FP16 are
+allowed. EGL's kopper loaders for Wayland and X11 have no image loader, so
+the answer is always no. But kopper presents through Vulkan, whose
+swapchain lists the formats it takes, and EGL matches configs by their
+channel masks. Answer yes to both for EGL's kopper screens. GLX, whose
+kopper has a swrast loader, is unchanged.
+
+This only offers the configs. A separate patch lists RGBA8
+first, so that eglChooseConfig picks it.
+
+Mesa 26.3 solves part of this with a getCapability callback in the kopper
+loader (68772a4e1c7b, Martin Abente Lahaye, "kopper: Add getCapability to
+Kopper loader for RGBA ordering").
+
+XP_KOPPER_BGRA=1 in the environment restores the old behaviour.
+
+Tested with Mesa 26.0.8, together with the patch that lists RGBA8 first:
+on an Adreno 619 with Turnip an 8-bit window gets an RGBA swapchain, and on
+an Adreno 750 Firefox does, without the conversion pass.
+
+--- a/src/gallium/frontends/dri/dri_screen.c
++++ b/src/gallium/frontends/dri/dri_screen.c
+@@ -71,6 +71,18 @@
+    u_driconf_fill_st_options(options, optionCache);
+ }
+ 
++/* Whether this is one of EGL's kopper screens (Wayland or X11): a kopper
++ * loader with neither an image loader nor a swrast loader beside it (GLX's
++ * kopper has a swrast loader). XP_KOPPER_BGRA=1 restores the previous caps.
++ */
++static bool
++dri_is_egl_kopper(struct dri_screen *screen)
++{
++   return screen->kopper_loader && !screen->image.loader &&
++          !screen->swrast_loader &&
++          !debug_get_bool_option("XP_KOPPER_BGRA", false);
++}
++
+ static unsigned
+ dri_loader_get_cap(struct dri_screen *screen, enum dri_loader_cap cap)
+ {
+@@ -80,6 +92,16 @@
+        image_loader->getCapability)
+       return image_loader->getCapability(screen->loaderPrivate, cap);
+ 
++   /* EGL's kopper loaders have no image loader to ask, so zink on Wayland
++    * got BGRA configs only, which a display that can't show BGRA must convert
++    * in a GPU pass every frame. Kopper presents through Vulkan WSI, which
++    * takes what the swapchain offers, and EGL matches configs by their channel
++    * masks (X11 by its visuals').
++    */
++   if (dri_is_egl_kopper(screen) &&
++       (cap == DRI_LOADER_CAP_RGBA_ORDERING || cap == DRI_LOADER_CAP_FP16))
++      return 1;
++
+    return 0;
+ }
+ 

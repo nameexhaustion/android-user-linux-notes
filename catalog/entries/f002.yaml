@@ -1,0 +1,6 @@
+path: graphics/video-codecs/mediatek-hevc-blur.md
+summary: "MediaTek's HEVC encoder leaves newly exposed text blurry after a window closes or a page scrolls. Request a key frame while frames are still arriving."
+topics: [android, mediacodec, hevc, mediatek]
+aliases: [MediaCodec, mt6835, c2.mtk.hevc.encoder, cursor, H.265, request-sync, screen sharing, Dimensity 6300]
+evidence_date: "2026-12-14"
+gallery: illustration

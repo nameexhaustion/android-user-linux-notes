@@ -1,0 +1,7 @@
+path: devices/oppo/oppo-coloros-caps-animating-app-at-60-hz.md
+summary: "ColorOS lowers an app that animates without pause from 90 to 60 Hz after about three seconds, and ignores most requests for a higher rate."
+topics: [android, refresh-rate, coloros, oppo]
+aliases: ["120 Hz", "90 Hz", "60 Hz", "60 fps", "setFrameRate", "preferredDisplayModeId", "preferredRefreshRate", "mIgnorePreferredRefreshRate", "oplus_customize_screen_refresh_rate", "Reno13", "stutter"]
+evidence_date: "2026-10-01"
+gallery: none
+controls: [LDY-AN00]

@@ -1,0 +1,6 @@
+path: android/video/app-process-tool-crashes-at-exit-after-mediacodec.md
+summary: "An app_process tool that uses MediaCodec crashes on a destroyed mutex at every exit. _exit() avoids it."
+topics: [android, video, mediacodec, adb]
+aliases: ["pthread_mutex_lock called on a destroyed mutex", "exit", "_exit", "binder thread", "app_process crash"]
+evidence_date: "2026-10-29"
+gallery: none

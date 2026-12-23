@@ -1,0 +1,6 @@
+path: graphics/mesa/unigine-heaven-white-scene-extension-directive.md
+summary: "Unigine Heaven's shaders break a GLSL rule. Mesa's exception for it didn't apply when the program was started as Heaven.exe."
+topics: [linux, mesa, zink, opengl, wine]
+aliases: ["#extension directive is not allowed in the middle of a shader", "allow_glsl_extension_directive_midshader", "heaven.exe", "00-mesa-defaults.conf"]
+evidence_date: "2026-11-06"
+gallery: none

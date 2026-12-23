@@ -1,0 +1,6 @@
+path: linux/file-systems/exfat-writes-old-data-into-file-gaps.md
+summary: "Linux's exFAT driver could write old memory into the gap when a file was extended. Fixed upstream and in linux-6.12.y."
+topics: [linux, filesystems, exfat, backport]
+aliases: ["exfat_extend_valid_size", "ftruncate", "folio_zero_new_buffers", "stale data", "942c6f91ab8d"]
+evidence_date: "2026-12-22"
+gallery: none

@@ -1,0 +1,280 @@
+xfs: keep a reserve of larger blocks for buffers on LKL
+
+Work on a large XFS volume can panic the Linux Kernel Library (LKL) while
+there is still free memory.
+
+XFS needs buffers of several contiguous pages, for example 16 KiB for a
+group of inodes. LKL has no MMU, and its little memory gets fragmented. If
+no block of that size is left, the OOM killer runs. It has nothing to kill
+in LKL and panics. More memory doesn't help: a test with 512 MiB failed
+with 43 MiB free.
+
+While an XFS volume is mounted, keep a small reserve of blocks of 2 to 16
+pages, taken when the first one is mounted. A buffer tries the usual
+allocator first, without the OOM killer, then the reserve. If that is empty
+too, it waits for a block to come back, and makes XFS write its log and
+metadata so that buffers become free.
+
+The reserve takes about 0.5 MiB of 32 MiB. Its size was chosen for that
+amount of memory.
+
+This is for LKL based on Linux 6.12. LKL based on 6.18 has replaced the
+code for these buffers. Check first whether it still has the fault.
+
+Tested with lklfuse and 32 MiB, together with other changes for XFS on LKL,
+on an x86-64 Ubuntu VM: creating 300,000 files on a 200 GB volume, "chown
+-R" twice, writing 2 GiB and deleting everything passed.
+
+--- a/fs/xfs/xfs_buf.c
++++ b/fs/xfs/xfs_buf.c
+@@ -22,6 +22,8 @@
+ #include "xfs_error.h"
+ #include "xfs_ag.h"
+ #include "xfs_buf_mem.h"
++#include "xfs_trans_priv.h"
++#include "xfs_log.h"
+ 
+ struct kmem_cache *xfs_buf_cache;
+ 
+@@ -278,6 +280,155 @@ _xfs_buf_alloc(
+ 	return 0;
+ }
+ 
++#ifdef CONFIG_LKL
++/*
++ * A reserve of blocks of 2 to 16 pages for LKL. Without an MMU, its memory gets
++ * fragmented, and a buffer of several pages (16 KiB for inodes, 32 KiB for the log, up to
++ * 64 KiB for an attribute value) can fail while much is free. The OOM killer then panics
++ * LKL.
++ *
++ * The reserve is taken at the first XFS mount, before memory is fragmented. A buffer
++ * tries the allocator first, without the OOM killer, then the reserve, and then waits for
++ * a block to come back. While waiting it pushes the AIL and the log, so that dirty and
++ * pinned buffers are written and freed. XFS has always repeated these allocations until
++ * they succeed.
++ *
++ * The wait ends: writing the log and the AIL allocates no cached buffers, so blocks held
++ * by dirty and pinned buffers come back without needing another. A waiter holds only the
++ * buffers of its own transaction.
++ */
++#define XP_BR_MAXORD	5
++static DEFINE_MUTEX(xp_br_mutex);
++static DEFINE_SPINLOCK(xp_br_lock);
++static DECLARE_WAIT_QUEUE_HEAD(xp_br_wq);
++static struct list_head xp_br_list[XP_BR_MAXORD] = {
++	LIST_HEAD_INIT(xp_br_list[0]), LIST_HEAD_INIT(xp_br_list[1]), LIST_HEAD_INIT(xp_br_list[2]),
++	LIST_HEAD_INIT(xp_br_list[3]), LIST_HEAD_INIT(xp_br_list[4]),
++};
++static int xp_br_n[XP_BR_MAXORD], xp_br_target[XP_BR_MAXORD], xp_br_refs;
++
++void xfs_buf_reserve_get(void)
++{
++	int o, i;
++
++	mutex_lock(&xp_br_mutex);
++	if (xp_br_refs++)
++		goto out;
++	/* 16 blocks of 4 pages for 32 MiB of memory; other sizes are rare */
++	xp_br_target[2] = max_t(int, 16, (totalram_pages() << PAGE_SHIFT) >> 21);
++	xp_br_target[1] = xp_br_target[2] / 4;
++	xp_br_target[3] = 4;
++	xp_br_target[4] = 2;
++	for (o = 1; o < XP_BR_MAXORD; o++) {
++		for (i = 0; i < xp_br_target[o]; i++) {
++			struct page *pg = alloc_pages(GFP_KERNEL | __GFP_NOWARN, o);
++
++			if (!pg)
++				break;
++			spin_lock(&xp_br_lock);
++			list_add((struct list_head *)page_address(pg), &xp_br_list[o]);
++			xp_br_n[o]++;
++			spin_unlock(&xp_br_lock);
++		}
++		if (xp_br_n[o] < xp_br_target[o])
++			pr_warn("xfs: buffer reserve of order %d short: %d of %d blocks\n",
++				o, xp_br_n[o], xp_br_target[o]);
++		xp_br_target[o] = xp_br_n[o];
++	}
++out:
++	mutex_unlock(&xp_br_mutex);
++}
++
++void xfs_buf_reserve_put(void)
++{
++	int o;
++
++	mutex_lock(&xp_br_mutex);
++	if (--xp_br_refs)
++		goto out;
++	/* last unmount: with a target of 0, blocks still in use are freed as usual later */
++	spin_lock(&xp_br_lock);
++	for (o = 1; o < XP_BR_MAXORD; o++)
++		xp_br_target[o] = 0;
++	for (o = 1; o < XP_BR_MAXORD; o++) {
++		while (!list_empty(&xp_br_list[o])) {
++			struct list_head *l = xp_br_list[o].next;
++
++			list_del(l);
++			xp_br_n[o]--;
++			spin_unlock(&xp_br_lock);
++			free_pages((unsigned long)l, o);
++			spin_lock(&xp_br_lock);
++		}
++	}
++	spin_unlock(&xp_br_lock);
++out:
++	mutex_unlock(&xp_br_mutex);
++}
++
++static struct page *xp_br_take(int order)
++{
++	struct list_head *l = NULL;
++
++	spin_lock(&xp_br_lock);
++	if (!list_empty(&xp_br_list[order])) {
++		l = xp_br_list[order].next;
++		list_del(l);
++		xp_br_n[order]--;
++	}
++	spin_unlock(&xp_br_lock);
++	return l ? virt_to_page(l) : NULL;
++}
++
++/* Returns true if the reserve took the block. */
++static bool xp_br_put(struct page *pg, int order)
++{
++	bool ok = false;
++
++	if (order < 1 || order >= XP_BR_MAXORD)
++		return false;
++	spin_lock(&xp_br_lock);
++	if (xp_br_n[order] < xp_br_target[order]) {
++		list_add((struct list_head *)page_address(pg), &xp_br_list[order]);
++		xp_br_n[order]++;
++		ok = true;
++	}
++	spin_unlock(&xp_br_lock);
++	if (ok && waitqueue_active(&xp_br_wq))
++		wake_up(&xp_br_wq);
++	return ok;
++}
++
++static struct page *xp_br_alloc(struct xfs_buf *bp, gfp_t gfp, int order, bool readahead)
++{
++	struct xfs_mount *mp = bp->b_mount;
++	gfp_t try = (gfp & ~__GFP_NOFAIL) | __GFP_RETRY_MAYFAIL | __GFP_NOWARN;
++	struct page *pg;
++
++	if (order < 1 || order >= XP_BR_MAXORD || xfs_buftarg_is_mem(bp->b_target))
++		return alloc_pages(gfp, order);
++	if (readahead)
++		return alloc_pages(gfp | __GFP_NORETRY, order);
++	pg = alloc_pages(try, order);
++	while (!pg) {
++		pg = xp_br_take(order);
++		if (pg) {
++			if (gfp & __GFP_ZERO)
++				memset(page_address(pg), 0, PAGE_SIZE << order);
++			return pg;
++		}
++		/* dirty and pinned buffers can be freed only after they are written */
++		if (mp && mp->m_log && mp->m_ail && !xlog_in_recovery(mp->m_log)) {
++			xfs_ail_push_all(mp->m_ail);
++			xfs_log_force(mp, 0);
++		}
++		wait_event_timeout(xp_br_wq, xp_br_n[order] > 0, HZ / 50);
++		pg = alloc_pages(try, order);
++	}
++	return pg;
++}
++#endif
++
+ static void
+ xfs_buf_free_pages(
+ 	struct xfs_buf	*bp)
+@@ -296,11 +447,18 @@ xfs_buf_free_pages(
+ 		if (bp->b_pages[i])
+ 			__free_page(bp->b_pages[i]);
+ 	}
++	mm_account_reclaimed_pages(bp->b_page_count);
+ #else
+-	free_pages((unsigned long)page_to_virt(bp->b_pages[0]),
+-		order_base_2(bp->b_page_count));
++	/* no pages if the allocation for read-ahead failed */
++	if (bp->b_pages[0]) {
++#ifdef CONFIG_LKL
++		if (!xp_br_put(bp->b_pages[0], order_base_2(bp->b_page_count)))
++#endif
++		free_pages((unsigned long)page_to_virt(bp->b_pages[0]),
++			order_base_2(bp->b_page_count));
++		mm_account_reclaimed_pages(bp->b_page_count);
++	}
+ #endif
+-	mm_account_reclaimed_pages(bp->b_page_count);
+ 
+ 	if (bp->b_pages != bp->b_page_array)
+ 		kfree(bp->b_pages);
+@@ -406,12 +564,16 @@ xfs_buf_alloc_pages(
+ 		struct page *pages;
+ 		int count = bp->b_page_count;
+ 
++#ifdef CONFIG_LKL
++		pages = xp_br_alloc(bp, gfp_mask, order_base_2(count), flags & XBF_READ_AHEAD);
++#else
+ 		pages = alloc_pages(gfp_mask, order_base_2(count));
++#endif
+ 		if (pages) {
+ 			for (i = 0; i < count; i++)
+ 				bp->b_pages[i] = pages + i;
++			filled = count;
+ 		}
+-		filled = count;
+ #else
+ 		filled = alloc_pages_bulk_array(gfp_mask, bp->b_page_count,
+ 						bp->b_pages);
+--- a/fs/xfs/xfs_buf.h
++++ b/fs/xfs/xfs_buf.h
+@@ -396,4 +396,9 @@ int xfs_init_buftarg(struct xfs_buftarg
+ 		const char *descr);
+ void xfs_destroy_buftarg(struct xfs_buftarg *btp);
+ 
++#ifdef CONFIG_LKL
++void xfs_buf_reserve_get(void);
++void xfs_buf_reserve_put(void);
++#endif
++
+ #endif	/* __XFS_BUF_H__ */
+--- a/fs/xfs/xfs_mount.h
++++ b/fs/xfs/xfs_mount.h
+@@ -226,6 +226,7 @@ typedef struct xfs_mount {
+ 	atomic_t		m_agirotor;	/* last ag dir inode alloced */
+ #ifdef CONFIG_LKL
+ 	atomic_t		m_reclaim_pinned; /* reclaim met a pinned inode */
++	bool			m_buf_reserve;	/* holds a reference on the buffer reserve */
+ #endif
+ 
+ 	/* Memory shrinker to throttle and reprioritize inodegc */
+--- a/fs/xfs/xfs_super.c
++++ b/fs/xfs/xfs_super.c
+@@ -1504,6 +1504,10 @@ xfs_fs_fill_super(
+ 	int			flags = 0, error;
+ 
+ 	mp->m_super = sb;
++#ifdef CONFIG_LKL
++	xfs_buf_reserve_get();
++	mp->m_buf_reserve = true;
++#endif
+ 
+ 	/*
+ 	 * Copy VFS mount flags from the context now that all parameter parsing
+@@ -2054,6 +2058,10 @@ xfs_kill_sb(
+ 	struct super_block		*sb)
+ {
+ 	kill_block_super(sb);
++#ifdef CONFIG_LKL
++	if (XFS_M(sb)->m_buf_reserve)
++		xfs_buf_reserve_put();
++#endif
+ 	xfs_mount_free(XFS_M(sb));
+ }
+ 

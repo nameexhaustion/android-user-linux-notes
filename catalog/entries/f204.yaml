@@ -1,0 +1,6 @@
+path: android/storage-and-usb/apps-killed-when-usb-drive-is-ejected.md
+summary: "Android sends SIGINT and then stronger signals to every process with a file open on a drive that is being ejected, a whole app included."
+topics: [android, storage, usb]
+aliases: ["Sending Interrupt to pid", "Found symlink", "vold", "KillProcessesUsingPath", "SIGINT", "sm unmount", "ACTION_MEDIA_EJECT", "/mnt/media_rw", "microSD"]
+evidence_date: "2026-11-28"
+gallery: none

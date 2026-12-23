@@ -1,0 +1,6 @@
+path: android/video/camera-preview-white-agsl-brightness-shader.md
+summary: "A camera preview turned almost white when an AGSL brightness shader computed on 0-255 values. Computing on 0-1 fixed it."
+topics: [android, camera, video, adreno]
+aliases: ["AGSL", "RuntimeShader", "RenderEffect", "half precision", "mediump", "overflow", "65504", "white preview", "shadow lift"]
+evidence_date: "2026-11-28"
+gallery: illustration

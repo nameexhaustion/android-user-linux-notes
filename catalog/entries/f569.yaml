@@ -1,0 +1,6 @@
+path: android/app-sandbox/closing-termux-session-kills-own-app.md
+summary: "Ending a TerminalSession that was never shown can kill your own app: its pid is still 0, and signalling 0 reaches the app's process group."
+topics: [android, terminal, processes]
+aliases: ["TerminalSession", "getPid", "isRunning", "finishIfRunning", "kill(0", "SIGHUP", "SIGKILL", "terminal-emulator", "TerminalView"]
+evidence_date: "2026-09-30"
+gallery: none

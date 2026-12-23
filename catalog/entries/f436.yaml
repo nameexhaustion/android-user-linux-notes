@@ -1,0 +1,6 @@
+path: android/app-sandbox/background-delete-stops-when-app-leaves-screen.md
+summary: "A background thread stops when Android freezes the app, about a minute after it leaves the screen. Use a job that can resume."
+topics: [android, lifecycle, storage]
+aliases: ["JobService", "onStopJob", "cached app freezer", "background thread", "delete stops", "foreground service"]
+evidence_date: "2026-10-15"
+gallery: none

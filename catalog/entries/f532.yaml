@@ -1,0 +1,6 @@
+path: linux/file-systems/btrfs-does-not-mount-after-power-cut-moved-folder.md
+summary: "A btrfs file system can fail to mount after a power cut if a folder was moved and a synced file took its name. Fixed in Linux 6.19, 6.18.3 and 6.12.64."
+topics: [linux, filesystems, data-loss, storage]
+aliases: ["corrupt leaf", "invalid nlink", "log replay", "BTRFS critical", "open_ctree failed", "tree-log", "won't mount"]
+evidence_date: "2026-12-22"
+gallery: none

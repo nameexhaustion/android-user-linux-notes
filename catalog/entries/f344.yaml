@@ -1,0 +1,6 @@
+path: android/windows-and-input/window-jumps-when-app-raises-it-desktop-mode.md
+summary: "In DeX, a shortcut's invisible helper activity counts as a second window, so the raised window is moved. Exempt the helper from desktop windowing."
+topics: [android, windows, dex, one-ui, samsung]
+aliases: ["moveTaskToFront", "Not using remembered bounds", "DesktopTasksController", "DesktopModeLaunchParamsModifier", "trampoline activity", "windowIsFloating", "cascade", "shortcut", "freeform", "Galaxy S25 FE"]
+evidence_date: "2026-12-10"
+gallery: illustration

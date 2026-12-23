@@ -1,0 +1,6 @@
+path: linux/apps/chrome-dev-scrolls-less-on-touchpad.md
+summary: "Chrome Dev 160 scrolls too little on a touchpad and misses the swipe to go back on Wayland. Turn off the WaylandUnscaledTouchpadScrolling experiment."
+topics: [linux, chrome, wayland, trackpad, input]
+aliases: ["WaylandUnscaledTouchpadScrolling", "swipe back", "history navigation", "overscroll", "google-chrome-unstable", "touchpad too slow"]
+evidence_date: "2026-11-27"
+gallery: none

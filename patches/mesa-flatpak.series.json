@@ -1,0 +1,13 @@
+{
+  "base": "Ubuntu's mesa 26.2.4-1ubuntu1~26.04.1, after its own debian/patches, and the mesa series",
+  "source_sha256": "bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9",
+  "strip": 1,
+  "patches": [
+    {
+      "file": "1-upstreamable/mesa/softpipe-dmabuf-import.patch",
+      "scope": "upstreamable",
+      "licence": "MIT",
+      "sha256": "411ae770657a9bd204f251bf38c541cae0c01ed8b08d2e56b071ff8adf27a45f"
+    }
+  ]
+}

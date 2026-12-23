@@ -1,0 +1,6 @@
+path: graphics/adreno/chrome-hdr-video-restarts-phone-adreno-619.md
+summary: "Playing a 10-bit or HDR video in Chrome for Linux restarts the whole phone on an Adreno 619. Turnip leaves old UBWC compression flags in reused memory; clearing them stops it, as does turning off Chrome's GPU use."
+topics: [graphics, chrome, turnip, adreno, video, coloros]
+aliases: ["UBWC", "stale compression flags", "R16_SFLOAT", "10-bit video", "Adreno 650", "phone reboots", "hard reset", "AV1", "HDR10", "YouTube", "PS_HOLD", "--disable-gpu", "VK_ERROR_DEVICE_LOST", "KGSL", "Snapdragon 695"]
+evidence_date: "2026-12-22"
+gallery: none

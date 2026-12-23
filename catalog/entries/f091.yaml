@@ -1,0 +1,6 @@
+path: android/windows-and-input/two-finger-swipe-selects-text.md
+summary: "On Android 14 and later a two-finger touchpad swipe reaches an app as one fake finger touching and moving, so text is selected instead of scrolled. Check for CLASSIFICATION_TWO_FINGER_SWIPE."
+topics: [android, input, trackpad, touchpad]
+aliases: ["CLASSIFICATION_TWO_FINGER_SWIPE", "CLASSIFICATION_PINCH", "TOOL_TYPE_FINGER", "keyboard cover", "tap to click", "xfce4-terminal", "AXIS_GESTURE_SCROLL_Y_DISTANCE"]
+evidence_date: "2026-11-25"
+gallery: reconstruction

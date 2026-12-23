@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/nested-linearlayout-measures-rows-many-times.md
+summary: "Baseline alignment, on by default, makes nested LinearLayouts measure weighted rows about 13 times. Turn it off with setBaselineAligned(false)."
+topics: [android, performance, cpu]
+aliases: ["setBaselineAligned", "baselineAligned", "layout_weight", "onMeasure", "performTraversals", "jank", "slow frame", "nested weights"]
+evidence_date: "2026-12-02"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/app-sandbox/port-scan-slow-bionic-connect-netd.md
+summary: "Android's connect() asks netd first, about 0.14 ms per port from Java. For loopback only, a direct system call takes 35 µs."
+topics: [android, network, performance]
+aliases: ["connect", "netd", "fwmark", "bionic", "port scan", "127.0.0.1", "localhost"]
+evidence_date: "2026-10-21"
+gallery: none

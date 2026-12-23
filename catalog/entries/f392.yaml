@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-resizing-window-locks-screen.md
+summary: "Resizing a floating window on the Honor YLE-W09 crashes SystemUI and shows the lock screen when MagicOS's two density records disagree."
+topics: [android, magicos, windows, display]
+aliases: ["persist.sys.realdpi", "persist.sys.dpi", "SteplessTaskAlgorithm", "calcDefaultFreeFormBounds", "SystemUI crash", "PC mode", "display size"]
+evidence_date: "2026-11-16"
+gallery: none

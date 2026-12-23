@@ -1,0 +1,84 @@
+zink: read the renderpass info again after a copy or blit from an attachment
+
+Chromium shows repeated tiles with sharp cut-offs on Adreno GPUs, with
+Qualcomm's driver and with Turnip. A small program shows the fault too:
+glCopyTexSubImage2D() or glBlitFramebuffer() from a framebuffer with a
+stencil attachment, then a draw with a stencil test. The test passes
+everywhere.
+
+With render-pass tracking, Zink fetches the threaded context's info for the
+next pass only when ctx->rp_tc_info_updated is set. A copy, blit or upload
+that writes a bound attachment sets it (a4c07ed88196, Mike Blumenkrantz,
+"zink: tag tc info update in a few more places", in Mesa 26.2). But the
+threaded context also starts a new info after a copy or blit that reads an
+attachment. Zink then used the old one, and a pass could begin without its
+stencil or depth attachment.
+
+Set the flag for these too:
+
+- a copy or blit that reads an attachment, even a copy that does nothing;
+- a blit that falls back to util_blitter, which cleared the flag;
+- a buffer-to-image copy into an attachment;
+- an upload through host image copy, which returned before the check.
+
+Tested with Mesa 26.0.8 on an Adreno GPU, with the backport of upstream's
+renderpass info fixes for the threaded context: 199 of 200 frames of that
+program were wrong before, none after. Both patches are needed.
+
+diff --git a/src/gallium/drivers/zink/zink_blit.c b/src/gallium/drivers/zink/zink_blit.c
+--- a/src/gallium/drivers/zink/zink_blit.c
++++ b/src/gallium/drivers/zink/zink_blit.c
+@@ -405,7 +405,8 @@ zink_blit(struct pipe_context *pctx,
+          return;
+       }
+    }
+-   if (dst->fb_bind_count)
++   /* tc ends its info for a blit from an attachment too (tc_check_fb_access) */
++   if (dst->fb_bind_count || src->fb_bind_count)
+       ctx->rp_tc_info_updated = true;
+ 
+    if (zink_is_swapchain(dst)) {
+@@ -584,6 +585,8 @@ zink_blit(struct pipe_context *pctx,
+       util_blitter_blit(ctx->blitter, &new_info, NULL);
+    }
+    ctx->blitting = false;
++   /* the blitter's own set_framebuffer_state calls cleared it (rp_tc_info_updated = !blitting) */
++   ctx->rp_tc_info_updated |= rp_tc_info_updated;
+    if (can_store_clears) {
+       ctx->rp_clears_enabled = rp_clears_enabled;
+       ctx->clears_enabled = clears_enabled;
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -5430,6 +5430,10 @@ zink_resource_copy_region(struct pipe_context *pctx,
+       src = src->transient;
+    if (dst->unflushed_transient && src != dst->transient)
+       dst = dst->transient;
++   /* tc ends its info for a copy from an attachment too (tc_check_fb_access), also for one that
++    * does nothing here: set the flag before any early return */
++   if (dst->fb_bind_count || src->fb_bind_count)
++      ctx->rp_tc_info_updated = true;
+    if (dst->base.b.target != PIPE_BUFFER && src->base.b.target != PIPE_BUFFER) {
+       VkImageCopy region;
+       /* fill struct holes */
+@@ -5567,8 +5571,6 @@ zink_resource_copy_region(struct pipe_context *pctx,
+                      dst->obj->image, dst->layout,
+                      1, &region);
+       zink_cmd_debug_marker_end(ctx, cmdbuf, marker);
+-      if (dst->fb_bind_count)
+-         ctx->rp_tc_info_updated = true;
+       if (cmdbuf == ctx->bs->cmdbuf) {
+          zink_resource_disable_unordered(dst, true);
+          zink_resource_disable_unordered(src, false);
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -3052,6 +3052,8 @@ zink_image_subdata(struct pipe_context *pctx,
+       /* make sure image is marked as having data */
+       res->valid = true;
+       res->subdata = false;
++      if (res->fb_bind_count)
++         ctx->rp_tc_info_updated = true;
+       return;
+    }
+    /* fallback case for per-resource unsupported or device-level unsupported */

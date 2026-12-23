@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-wallpaper-dark-behind-translucent-window.md
+summary: "After Desk mode is turned off, or on return from another app, Lenovo's ZUI shows darkness instead of the wallpaper behind a see-through window. Float and maximize it again."
+topics: [android, windows, display, zui]
+aliases: ["FLAG_SHOW_WALLPAPER", "setWallpaperOffsets", "zui_ov_desktop_mode", "translucent", "transparent terminal", "desktop mode", "onEnterAnimationComplete", "black background", "ZUXOS"]
+evidence_date: "2026-11-25"
+gallery: illustration

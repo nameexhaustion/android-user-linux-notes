@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/wine-arm64ec-crash-throwing-from-catch-block.md
+summary: "Wine 11.21 built for ARM64EC crashes in ucrtbase when a C++ program throws a new exception inside a catch block. x86-64 Wine under FEX avoids it."
+topics: [linux, arm64, wine, emulation]
+aliases: ["_FindAndUnlinkFrame", "ARM64EC", "collided unwind", "EXCEPTION_ACCESS_VIOLATION", "call_catch_block4", "Ogre"]
+evidence_date: "2026-11-06"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/mesa/rusticl-opencl-no-device-zink.md
+summary: "Mesa's rusticl offers no OpenCL device on Zink until RUSTICL_ENABLE=zink. Half the speed of Arm's driver; device lost on Adreno 619."
+topics: [mesa, zink, turnip, mali, adreno, gpu]
+aliases: ["OpenCL Android", "OpenCL", "rusticl", "RUSTICL_ENABLE", "clinfo", "Number of devices 0", "mesa-opencl-icd", "device lost", "Geekbench"]
+evidence_date: "2026-11-04"
+gallery: none

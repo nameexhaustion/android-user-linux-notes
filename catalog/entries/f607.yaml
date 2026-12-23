@@ -1,0 +1,6 @@
+path: android/storage-and-usb/moving-files-to-android-data-copies-them.md
+summary: "Files can't be renamed between shared storage and Android/data, so a move becomes a slow copy that isn't atomic."
+topics: [android, storage, fuse]
+aliases: ["EXDEV", "Invalid cross-device link", "rename", "mv slow", "Android/data", "Android/obb", "atomic rename"]
+evidence_date: "2026-10-04"
+gallery: none

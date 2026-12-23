@@ -1,0 +1,6 @@
+path: android/audio/microphone-records-silence.md
+summary: "Android gives zeros, not an error, to an app whose microphone is silenced: background start, unclaimed headset, another recorder or the switch."
+topics: [android, audio, bluetooth]
+aliases: ["isClientSilenced", "registerAudioRecordingCallback", "setCommunicationDevice", "FOREGROUND_SERVICE_MICROPHONE", "SecurityException", "silent microphone"]
+evidence_date: "2026-10-21"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/app-sandbox/systemd-watchdog-timeout-after-app-was-frozen.md
+summary: "systemd kills journald or logind when a frozen Android app continues, because the monotonic clock ran on. Service watchdogs can be turned off."
+topics: [android, lifecycle, systemd]
+aliases: ["Watchdog timeout (limit 3min)!", "systemd-journald", "systemd-logind", "SIGABRT", "WatchdogSec", "service-watchdogs", "CLOCK_MONOTONIC", "app freezer"]
+evidence_date: "2026-11-20"
+gallery: none

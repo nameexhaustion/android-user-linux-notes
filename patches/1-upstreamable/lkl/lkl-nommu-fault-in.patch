@@ -1,0 +1,29 @@
+mm/gup: don't call fixup_user_fault() without an MMU
+
+Without an MMU, an O_DIRECT read across the end of a file on btrfs panics the
+kernel.
+
+After the short read, btrfs calls fault_in_iov_iter_writeable(). That reaches
+fault_in_safe_writeable() and fixup_user_fault(), which is a BUG() without an
+MMU.
+
+Return early in fault_in_safe_writeable(). Without an MMU, every page is
+already in memory.
+
+By reading, Linux 7.4 still has the fault.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library: the read that
+panicked now returns the file's data.
+
+--- a/mm/gup.c
++++ b/mm/gup.c
+@@ -2188,7 +2188,8 @@
+ 	struct mm_struct *mm = current->mm;
+ 	bool unlocked = false;
+ 
+-	if (unlikely(size == 0))
++	/* without an MMU nothing is paged out, and fixup_user_fault() is a BUG() */
++	if (!IS_ENABLED(CONFIG_MMU) || unlikely(size == 0))
+ 		return 0;
+ 	end = PAGE_ALIGN(start + size);
+ 	if (end < start)

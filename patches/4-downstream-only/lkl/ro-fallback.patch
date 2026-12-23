@@ -1,0 +1,223 @@
+lklfuse: don't write to an NTFS volume with a hibernated Windows on it
+
+Windows leaves its drives hibernated after "Fast Startup" as well as after
+a real hibernation. When it starts again, it goes on with what it had in
+memory. Anything written to the drive in between can damage the volume.
+ntfs3 doesn't check for this. ntfs-3g does.
+
+Mount NTFS read-only first, which writes nothing, and read the start of
+/hiberfil.sys. The volume may be written if the file doesn't exist or if
+its first 4096 bytes are all zero, as Windows leaves them once it has
+resumed. Then remount it for writing. In all other cases it stays
+read-only. This is stricter than ntfs-3g, which looks for known headers.
+
+Two other changes in the same place:
+
+- A mount for writing that the driver refuses (an NTFS volume that was not
+  unmounted cleanly, a write-protected disk) becomes a read-only mount.
+  This happens without a message, but the FUSE mount is read-only too, so
+  programs can see it. Whether to fall back or to fail is a matter of
+  policy.
+- SIGTERM, SIGINT and SIGHUP are held back until libfuse handles them. One
+  that arrived while a log was replayed used to end lklfuse in the middle
+  of a write.
+
+This needs LKL to be started before fuse_new(), as the result decides
+whether the FUSE mount is read-only.
+
+Tested on an arm64 Ubuntu VM with NTFS images with and without a
+hibernation file, and with a dirty one. Not tested: a write-protected disk,
+and a drive that a real Windows had hibernated.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -6,6 +6,8 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h>
++#include <signal.h>
++#include <pthread.h>
+ #include <sys/file.h>
+ #include <sys/stat.h>
+ #include <string.h>
+@@ -30,6 +32,8 @@ struct lklfuse {
+ 	int disk_id;
+ 	int part;
+ 	int ro;
++	/* mounted read-only though writing was asked for */
++	int inner_ro;
+ 	int mb;
+ } lklfuse = {
+ 	.mb = 64,
+@@ -721,6 +725,41 @@ static int lklfuse_parse_vfs_flags(bool
+ 	return 0;
+ }
+ 
++/*
++ * Does a hibernated Windows own this NTFS volume (mounted at mpoint)? It resumes
++ * from /hiberfil.sys and must find the volume as it left it. ntfs3 doesn't check.
++ * No such file is fine. Otherwise its first 4096 bytes must all be zero, as
++ * Windows leaves them once it has resumed. ntfs-3g (ntfs_volume_check_hiberfile)
++ * looks for the headers "hibr" and "HIBR"; this also covers unknown ones, a short
++ * file and a read error.
++ */
++static int ntfs_hibernated(const char *mpoint)
++{
++	static char head[4096];
++	char path[64];
++	long fd, n, got = 0;
++	int i, hibernated = 0;
++
++	snprintf(path, sizeof(path), "%s/hiberfil.sys", mpoint);
++	fd = lkl_sys_open(path, LKL_O_RDONLY, 0);
++	if (fd == -LKL_ENOENT)
++		return 0;
++	if (fd < 0)
++		return 1;
++	while (got < (long)sizeof(head)) {
++		n = lkl_sys_read(fd, head + got, sizeof(head) - got);
++		if (n <= 0)
++			break;
++		got += n;
++	}
++	lkl_sys_close(fd);
++	if (got < (long)sizeof(head))
++		return 1;
++	for (i = 0; i < (int)sizeof(head); i++)
++		hibernated |= head[i] != 0;
++	return hibernated;
++}
++
+ static int start_lkl(void)
+ {
+ 	long ret;
+@@ -758,17 +797,41 @@ static int start_lkl(void)
+ 		goto out_halt;
+ 	}
+ 
+-	ret = lkl_mount_dev(lklfuse.disk_id, lklfuse.part, lklfuse.type,
+-			    mount_flags, remaining_mopts,
+-			    mpoint, sizeof(mpoint));
+-	if (ret == -LKL_EACCES && !(mount_flags & LKL_MS_RDONLY)) {
++	/*
++	 * Fall back to a read-only mount, without a message, for
++	 * - NTFS with a hibernated Windows on it,
++	 * - NTFS that the driver refuses to write (not cleanly unmounted),
++	 * - a write-protected disk (EACCES).
++	 * The FUSE mount becomes read-only too (inner_ro), so programs can see it.
++	 *
++	 * NTFS is mounted read-only first, which writes nothing, and then remounted.
++	 * Two separate mounts would read the volume's whole bitmap twice. If the
++	 * remount is refused, the read-only mount stays.
++	 */
++	if (!(mount_flags & LKL_MS_RDONLY) && !strcmp(lklfuse.type, "ntfs3")) {
++		ret = lkl_mount_dev(lklfuse.disk_id, lklfuse.part, lklfuse.type,
++				    mount_flags | LKL_MS_RDONLY, remaining_mopts,
++				    mpoint, sizeof(mpoint));
++		if (!ret) {
++			if (ntfs_hibernated(mpoint) ||
++			    lkl_sys_mount(NULL, mpoint, NULL,
++					  LKL_MS_REMOUNT | mount_flags,
++					  remaining_mopts) < 0)
++				mount_flags |= LKL_MS_RDONLY;
++		}
++	} else {
+ 		ret = lkl_mount_dev(lklfuse.disk_id, lklfuse.part, lklfuse.type,
+-				    mount_flags | LKL_MS_RDONLY,
+-				    remaining_mopts, mpoint, sizeof(mpoint));
+-		if (!ret)
+-			fprintf(stderr,
+-				"device write-protected, mounted read-only\n");
++				    mount_flags, remaining_mopts, mpoint,
++				    sizeof(mpoint));
++		if (ret == -LKL_EACCES && !(mount_flags & LKL_MS_RDONLY)) {
++			mount_flags |= LKL_MS_RDONLY;
++			ret = lkl_mount_dev(lklfuse.disk_id, lklfuse.part,
++					    lklfuse.type, mount_flags,
++					    remaining_mopts, mpoint, sizeof(mpoint));
++		}
+ 	}
++	if (!ret && (mount_flags & LKL_MS_RDONLY) && !lklfuse.ro)
++		lklfuse.inner_ro = 1;
+ 
+ 	if (ret) {
+ 		fprintf(stderr, "can't mount disk: %s\n", lkl_strerror(ret));
+@@ -847,6 +910,7 @@ int main(int argc, char **argv)
+ 	struct fuse_cmdline_opts cli_opts;
+ 	struct fuse *fuse;
+ 	struct stat st;
++	sigset_t hold;
+ 	int ret, lockfd = -1;
+ 
+ 	if (fuse_opt_parse(&args, &lklfuse, lklfuse_opts, lklfuse_opt_proc))
+@@ -906,28 +970,31 @@ int main(int argc, char **argv)
+ 
+ 	lklfuse.disk_id = ret;
+ 
+-	fuse = fuse_new(&args, &lklfuse_ops, sizeof(lklfuse_ops), NULL);
+-	if (!fuse) {
+-		ret = -1;
+-		goto out_close_disk;
+-	}
+-
+-	ret = fuse_set_signal_handlers(fuse_get_session(fuse));
+-	if (ret < 0)
+-		goto out_fuse_destroy;
+-
+ 	/*
+ 	 * Start LKL and check the inner filesystem before publishing the
+ 	 * FUSE mount, so a returned mount is usable and an unusable disk fails
+ 	 * here with nothing published. LKL threads do not survive a fork, so
+-	 * this needs the foreground (-f).
++	 * this needs the foreground (-f). Before fuse_new: a read-only
++	 * downgrade (start_lkl) makes the FUSE mount read-only too.
+ 	 */
+ 	if (!cli_opts.foreground) {
+ 		fprintf(stderr, "xp lklfuse requires -f (foreground)\n");
+ 		ret = -1;
+-		goto out_remove_signals;
++		goto out_lkl_cleanup;
+ 	}
+ 
++	/*
++	 * A signal that ended the process while a log is replayed would be like a
++	 * power cut. Hold them back until libfuse's handlers are installed, which
++	 * end the loop and unmount. LKL's threads inherit the mask, so the signals
++	 * stay with this thread.
++	 */
++	sigemptyset(&hold);
++	sigaddset(&hold, SIGTERM);
++	sigaddset(&hold, SIGINT);
++	sigaddset(&hold, SIGHUP);
++	pthread_sigmask(SIG_BLOCK, &hold, NULL);
++
+ 	ret = start_lkl();
+ 	if (!ret) {
+ 		ret = check_lkl_root();
+@@ -936,8 +1003,25 @@ int main(int argc, char **argv)
+ 	}
+ 	if (ret) {
+ 		ret = -1;
+-		goto out_remove_signals;
++		goto out_lkl_cleanup;
++	}
++
++	if (lklfuse.inner_ro)
++		fuse_opt_add_arg(&args, "-oro");
++
++	fuse = fuse_new(&args, &lklfuse_ops, sizeof(lklfuse_ops), NULL);
++	if (!fuse) {
++		ret = -1;
++		stop_lkl();
++		goto out_lkl_cleanup;
++	}
++
++	ret = fuse_set_signal_handlers(fuse_get_session(fuse));
++	if (ret < 0) {
++		stop_lkl();
++		goto out_fuse_destroy;
+ 	}
++	pthread_sigmask(SIG_UNBLOCK, &hold, NULL);
+ 
+ 	ret = fuse_mount(fuse, cli_opts.mountpoint);
+ 	if (ret < 0) {

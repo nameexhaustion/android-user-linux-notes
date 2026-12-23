@@ -1,0 +1,6 @@
+path: android/storage-and-usb/saf-rename-or-create-makes-name-1-copy.md
+summary: "If a name is taken, Android's storage provider creates \"name (1)\" and reports success. Apps must read the name of the document they get back."
+topics: [android, storage]
+aliases: ["renameDocument", "createDocument", "moveDocument", "(1)", "Already exists", "Storage Access Framework", "SAF", "ExternalStorageProvider", "COLUMN_DISPLAY_NAME", "duplicate file"]
+evidence_date: "2026-11-28"
+gallery: none

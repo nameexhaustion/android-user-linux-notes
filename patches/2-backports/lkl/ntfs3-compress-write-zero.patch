@@ -1,0 +1,37 @@
+fs/ntfs3: zero new pages before a compressed write
+
+A compressed file can store leftover kernel memory after its end. The bytes
+show up when the file is made longer.
+
+ntfs_compress_write() doesn't read the old frame when the write covers it up
+to the end of the file. The pages behind the new data then keep whatever the
+allocator left in them, and are compressed and stored with the frame.
+
+Zero the pages of the frame first in that case.
+
+Fixed in Linux 7.0 by f223ebffa185 ("fs/ntfs3: Initialize new folios before
+use", Bartlomiej Kubik), also in 6.12.75 and 6.18.14. That commit zeroes the pages when they are
+allocated.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on NTFS images on an
+arm64 Ubuntu VM.
+
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -1112,6 +1112,16 @@ static ssize_t ntfs_compress_write(struc
+ 					}
+ 					goto out;
+ 				}
++			} else {
++				/*
++				 * New pages hold whatever the allocator left in
++				 * them; what the data does not cover is zeros: it
++				 * is compressed and stored with the frame, and
++				 * read back after the file is extended.
++				 */
++				for (ip = 0; ip < pages_per_frame; ip++)
++					zero_user_segment(pages[ip], 0,
++							  PAGE_SIZE);
+ 			}
+ 		}
+ 

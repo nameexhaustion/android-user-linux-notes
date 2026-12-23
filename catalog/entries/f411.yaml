@@ -1,0 +1,6 @@
+path: graphics/video-codecs/mediatek-encoder-stalls-operating-rate.md
+summary: "A MediaTek encoder fell to 5.9 frames per second with operating-rate 240 when the app waited for each frame. Leave the key out."
+topics: [android, video, mediatek, mediacodec, performance]
+aliases: ["operating-rate", "KEY_OPERATING_RATE", "c2.mtk.avc.encoder", "c2.mtk.hevc.encoder", "encoder stall", "low latency"]
+evidence_date: "2026-10-01"
+gallery: none

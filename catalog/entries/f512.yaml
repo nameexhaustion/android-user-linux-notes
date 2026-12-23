@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/typed-characters-replaced-in-x11-apps-xwayland.md
+summary: "X11 programs read a key's character late, so a virtual keyboard that reuses spare keycodes for Unicode text delivers later characters instead. Wait before reusing a key."
+topics: [linux, xwayland, wayland, keyboard, input]
+aliases: ["MappingNotify", "keysym", "spare keycode", "wtype", "xdotool type", "CJK", "Unicode typing", "xev"]
+evidence_date: "2026-10-08"
+gallery: none

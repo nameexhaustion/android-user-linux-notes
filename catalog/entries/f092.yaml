@@ -1,0 +1,6 @@
+path: android/windows-and-input/zero-length-click-is-missed.md
+summary: "A synthetic click whose press and release arrive together opens nothing in Parsec. Hold the button for 60 ms."
+topics: [android, input, trackpad, mouse, linux]
+aliases: ["Parsec", "synthetic click", "injected click", "uinput", "tap to click", "SDL", "virtual trackpad"]
+evidence_date: "2026-12-04"
+gallery: illustration

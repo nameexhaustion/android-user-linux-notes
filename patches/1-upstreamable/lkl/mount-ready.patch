@@ -1,0 +1,121 @@
+lklfuse: open the inner file system before the FUSE mount appears
+
+If the file system on the disk can't be mounted, lklfuse leaves a dead
+mount behind: the FUSE mount is there, but every access fails with
+ENOTCONN or ECONNABORTED. The program that started lklfuse can't tell a
+good mount from a bad one.
+
+lklfuse publishes the FUSE mount first and starts LKL afterwards.
+
+Start LKL and mount the inner file system first. Then read the root
+directory once, to find drivers that mount and fail on first use. Create
+the FUSE mount only if all of that worked, and exit with an error if not.
+
+lklfuse now has to run in the foreground (-f) and refuses to start
+otherwise. The threads of LKL don't survive the fork into the background.
+
+Tested on an arm64 Ubuntu VM. ext4, FAT32 and NTFS were usable as soon as
+the mount appeared, 136 to 260 ms after the start. An ext4 image without a
+superblock and an NTFS volume marked dirty gave an error and no mount.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -794,6 +794,39 @@ out:
+ 	return ret;
+ }
+ 
++/*
++ * Check that the inner file system answers before the FUSE mount appears: stat
++ * and list its root once. Some drivers mount and fail on first access, for
++ * example EROFS with compression, which needs an MMU.
++ */
++static int check_lkl_root(void)
++{
++	struct lkl_stat lst;
++	struct lkl_dir *dir;
++	int err = 0;
++	long ret;
++
++	ret = lkl_sys_lstat("/", &lst);
++	if (ret) {
++		fprintf(stderr, "can't stat filesystem root: %s\n",
++			lkl_strerror(ret));
++		return ret;
++	}
++	dir = lkl_opendir("/", &err);
++	if (!dir) {
++		fprintf(stderr, "can't open filesystem root: %s\n",
++			lkl_strerror(err));
++		return err ? err : -LKL_EIO;
++	}
++	(void)lkl_readdir(dir);
++	err = lkl_errdir(dir);
++	lkl_closedir(dir);
++	if (err)
++		fprintf(stderr, "can't read filesystem root: %s\n",
++			lkl_strerror(err));
++	return err;
++}
++
+ static void stop_lkl(void)
+ {
+ 	int ret;
+@@ -882,30 +915,49 @@ int main(int argc, char **argv)
+ 	if (ret < 0)
+ 		goto out_fuse_destroy;
+ 
++	/*
++	 * Start LKL and check the inner filesystem before publishing the
++	 * FUSE mount, so a returned mount is usable and an unusable disk fails
++	 * here with nothing published. LKL threads do not survive a fork, so
++	 * this needs the foreground (-f).
++	 */
++	if (!cli_opts.foreground) {
++		fprintf(stderr, "xp lklfuse requires -f (foreground)\n");
++		ret = -1;
++		goto out_remove_signals;
++	}
++
++	ret = start_lkl();
++	if (!ret) {
++		ret = check_lkl_root();
++		if (ret)
++			stop_lkl();
++	}
++	if (ret) {
++		ret = -1;
++		goto out_remove_signals;
++	}
++
+ 	ret = fuse_mount(fuse, cli_opts.mountpoint);
+-	if (ret < 0)
++	if (ret < 0) {
++		stop_lkl();
+ 		goto out_remove_signals;
++	}
+ 
+ 	fuse_opt_free_args(&args);
+ 
+ 	ret = fuse_daemonize(cli_opts.foreground);
+ 	if (ret < 0)
+-		goto out_fuse_unmount;
+-
+-	ret = start_lkl();
+-	if (ret) {
+-		ret = -1;
+-		goto out_fuse_unmount;
+-	}
++		goto out_fuse_unmount_stop;
+ 
+ 	if (!cli_opts.singlethread)
+ 		fprintf(stderr, "warning: multithreaded mode not supported\n");
+ 
+ 	ret = fuse_loop(fuse);
+ 
++out_fuse_unmount_stop:
+ 	stop_lkl();
+ 
+-out_fuse_unmount:
+ 	fuse_unmount(fuse);
+ 
+ out_remove_signals:

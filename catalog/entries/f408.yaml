@@ -1,0 +1,6 @@
+path: linux/apps/discord-share-button-does-nothing-cursor-mode.md
+summary: "Discord asks the desktop portal for the embedded cursor mode only. A portal backend that doesn't offer it makes the share button do nothing."
+topics: [linux, discord, screen-sharing, portal, wayland]
+aliases: ["Unavailable cursor mode 2", "AvailableCursorModes", "SelectSources", "xdg-desktop-portal", "ScreenCast", "Go Live"]
+evidence_date: "2026-10-15"
+gallery: none

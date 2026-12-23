@@ -1,0 +1,151 @@
+lkl: park the idle task when nothing runs
+
+A program that uses LKL wakes up 100 times a second even when nothing is
+going on, because the scheduler tick never stops. With lklfuse, an unused
+mount keeps the CPU of a phone or laptop from resting.
+
+After a host call, the CPU of LKL stays with the host task. The kernel's
+idle task doesn't get to run, and only that one stops the tick.
+
+At the end of the last host call, give the CPU to the idle task. It keeps
+the CPU and sleeps on a semaphore of its own until an interrupt arrives or
+a host thread wants the CPU.
+
+This makes a stream of short host calls slower, as each has to wake the
+idle task first. Letting the host task keep the CPU until the next tick
+avoids that.
+
+Tested with lklfuse and an idle ext4 mount on an arm64 Ubuntu VM over 60
+seconds: 6,057 voluntary context switches before and 17 after, and 79
+ticks of CPU time before and 0 after.
+
+--- a/arch/lkl/include/asm/syscalls.h
++++ b/arch/lkl/include/asm/syscalls.h
+@@ -4,6 +4,7 @@
+ int syscalls_init(void);
+ void syscalls_cleanup(void);
+ long lkl_syscall(long no, long *params);
++bool is_idle_host_task(void);
+ void wakeup_idle_host_task(void);
+ long lkl_sys_halt(void);
+ 
+--- a/arch/lkl/kernel/cpu.c
++++ b/arch/lkl/kernel/cpu.c
+@@ -41,6 +41,9 @@ struct lkl_cpu {
+ 	#define MAX_THREADS 1000000
+ 	unsigned int shutdown_gate;
+ 	bool irqs_pending;
++	/* The kernel's idle task owns the CPU while it sleeps on idle_sem. */
++	bool idle_sleeping;
++	struct lkl_sem *idle_sem;
+ 	/* no of threads waiting the CPU */
+ 	unsigned int sleepers;
+ 	/* no of times the current thread got the CPU */
+@@ -92,6 +95,15 @@ void lkl_cpu_change_owner(lkl_thread_t o
+ 	lkl_ops->mutex_unlock(cpu.lock);
+ }
+ 
++/* Called with cpu.lock held, after the reason to wake was recorded. */
++static void wake_idle_cpu(void)
++{
++	if (cpu.idle_sleeping) {
++		cpu.idle_sleeping = false;
++		lkl_ops->sem_up(cpu.idle_sem);
++	}
++}
++
+ int lkl_cpu_get(void)
+ {
+ 	int ret;
+@@ -100,6 +112,7 @@ int lkl_cpu_get(void)
+ 
+ 	while (ret == 0) {
+ 		cpu.sleepers++;
++		wake_idle_cpu();
+ 		__cpu_try_get_unlock(ret, 0);
+ 		lkl_ops->sem_down(cpu.sem);
+ 		ret = __cpu_try_get_lock(0);
+@@ -126,7 +139,8 @@ void lkl_cpu_put(void)
+ 	}
+ 
+ 	if (test_ti_thread_flag(current_thread_info(), TIF_HOST_THREAD) &&
+-	    !single_task_running() && cpu.count == 1) {
++	    cpu.count == 1 &&
++	    (!single_task_running() || (!cpu.sleepers && !is_idle_host_task()))) {
+ 		if (in_interrupt())
+ 			lkl_bug("%s: in interrupt\n", __func__);
+ 		lkl_ops->mutex_unlock(cpu.lock);
+@@ -157,6 +171,7 @@ int lkl_cpu_try_run_irq(int irq)
+ 	if (!ret) {
+ 		set_irq_pending(irq);
+ 		cpu.irqs_pending = true;
++		wake_idle_cpu();
+ 	}
+ 	__cpu_try_get_unlock(ret, 1);
+ 
+@@ -185,6 +200,8 @@ static void lkl_cpu_cleanup(bool shutdow
+ 		lkl_ops->sem_free(cpu.shutdown_sem);
+ 	if (cpu.sem)
+ 		lkl_ops->sem_free(cpu.sem);
++	if (cpu.idle_sem)
++		lkl_ops->sem_free(cpu.idle_sem);
+ 	if (cpu.lock)
+ 		lkl_ops->mutex_free(cpu.lock);
+ }
+@@ -202,11 +219,27 @@ void arch_cpu_idle(void)
+ 
+ 		lkl_ops->thread_exit();
+ 	}
+-	/* enable irqs now to allow direct irqs to run */
+-	local_irq_enable();
++	/* default_idle_call() enables IRQs after leaving the RCU idle context. */
++	lkl_ops->mutex_lock(cpu.lock);
++	if (cpu.sleepers || cpu.irqs_pending) {
++		cpu.irqs_pending = false;
++		lkl_ops->mutex_unlock(cpu.lock);
++		return;
++	}
++	cpu.idle_sleeping = true;
++	lkl_ops->mutex_unlock(cpu.lock);
++	lkl_ops->sem_down(cpu.idle_sem);
++}
+ 
+-	/* switch to idle_host_task */
+-	wakeup_idle_host_task();
++void arch_cpu_idle_exit(void)
++{
++	bool waiting;
++
++	lkl_ops->mutex_lock(cpu.lock);
++	waiting = cpu.sleepers != 0;
++	lkl_ops->mutex_unlock(cpu.lock);
++	if (waiting)
++		wakeup_idle_host_task();
+ }
+ 
+ int lkl_cpu_init(void)
+@@ -214,8 +247,9 @@ int lkl_cpu_init(void)
+ 	cpu.lock = lkl_ops->mutex_alloc(0);
+ 	cpu.sem = lkl_ops->sem_alloc(0);
+ 	cpu.shutdown_sem = lkl_ops->sem_alloc(0);
++	cpu.idle_sem = lkl_ops->sem_alloc(0);
+ 
+-	if (!cpu.lock || !cpu.sem || !cpu.shutdown_sem) {
++	if (!cpu.lock || !cpu.sem || !cpu.shutdown_sem || !cpu.idle_sem) {
+ 		lkl_cpu_cleanup(false);
+ 		return -ENOMEM;
+ 	}
+--- a/arch/lkl/kernel/syscalls.c
++++ b/arch/lkl/kernel/syscalls.c
+@@ -139,6 +139,11 @@ out:
+ 
+ static struct task_struct *idle_host_task;
+ 
++bool is_idle_host_task(void)
++{
++	return current == idle_host_task;
++}
++
+ /* called from idle, don't failed, don't block */
+ void wakeup_idle_host_task(void)
+ {

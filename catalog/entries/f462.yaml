@@ -1,0 +1,6 @@
+path: android/windows-and-input/back-gesture-also-presses-app-at-screen-edge.md
+summary: "The Back swipe also presses a scrollbar or button at the screen edge in apps that forward raw touches."
+topics: [android, input]
+aliases: ["systemGestures", "edge swipe", "back gesture", "scrollbar jumps"]
+evidence_date: "2026-11-25"
+gallery: none

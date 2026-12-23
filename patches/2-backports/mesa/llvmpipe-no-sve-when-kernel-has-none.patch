@@ -1,0 +1,57 @@
+llvmpipe: no SVE, SVE2 or SME in JIT code when the kernel doesn't offer them
+
+llvmpipe can crash with SIGILL on a 64-bit Arm device whose CPU cores
+support SVE but whose kernel leaves it off.
+
+On AArch64, lp_build_fill_mattrs() adds no CPU features, so LLVM derives
+them from the CPU's name alone. Cortex-X4 and Cortex-A720 imply SVE2, and
+llvmpipe then emits instructions that the kernel doesn't allow.
+
+Turn off SVE, SVE2 and SME unless the kernel reports them in AT_HWCAP and
+AT_HWCAP2. Other CPU features still come from the name.
+
+Mesa fixed this in 26.2.5 and 26.3.0 by asking LLVM for the host's features
+(65b4a553b3f5, Lucie Hartmann, "gallivm: Query host CPU features on aarch64
+too"). Drop this patch from there on.
+
+Tested with Mesa 26.0.8 on a Snapdragon 8 Gen 3 (Lenovo TB710FU). Firefox's
+sandboxed media process falls back to llvmpipe when it can't reach the GPU.
+It used to crash seconds into an H.264 video, which moved decoding to
+software. With the patch it plays H.264 and HEVC in hardware.
+
+--- a/src/gallium/auxiliary/gallivm/lp_bld_misc.cpp
++++ b/src/gallium/auxiliary/gallivm/lp_bld_misc.cpp
+@@ -85,6 +85,11 @@
+ 
+ #include "lp_bld_misc.h"
+ #include "lp_bld_debug.h"
++#include "util/detect_os.h"
++
++#if DETECT_ARCH_AARCH64 && DETECT_OS_LINUX
++#include <sys/auxv.h>
++#endif
+ 
+ static void lp_run_atexit_for_destructors(void);
+ 
+@@ -386,6 +391,21 @@
+    }
+ #endif
+ 
++#if DETECT_ARCH_AARCH64 && DETECT_OS_LINUX
++   /* On AArch64 only -mcpu (the host CPU's name) says what the JIT may use, and a name such
++    * as cortex-x4 or cortex-a720 implies SVE2 even where the kernel leaves SVE off (Snapdragon
++    * 8 Gen 3). Code built with it dies of SIGILL. Follow the kernel's HWCAPs. */
++   {
++      unsigned long hwcap = getauxval(AT_HWCAP), hwcap2 = getauxval(AT_HWCAP2);
++      if (!(hwcap & (1ul << 22)))   /* HWCAP_SVE */
++         MAttrs.push_back("-sve");
++      if (!(hwcap2 & (1ul << 1)))   /* HWCAP2_SVE2 */
++         MAttrs.push_back("-sve2");
++      if (!(hwcap2 & (1ul << 23)))  /* HWCAP2_SME */
++         MAttrs.push_back("-sme");
++   }
++#endif
++
+ #if DETECT_ARCH_PPC
+    MAttrs.push_back(util_get_cpu_caps()->has_altivec ? "+altivec" : "-altivec");
+    /*

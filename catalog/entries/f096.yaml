@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-desk-mode-closing-last-window-ends-app.md
+summary: "In ZUI's Desk mode, closing an app's last window on one screen, or unplugging the monitor, can end the whole app. A hidden window on each screen prevents it."
+topics: [android, windows, zui, display]
+aliases: ["zui-desktopmode-kill-associated-process", "REMOVE TASK", "onTaskRemoved", "HDMI", "unplug monitor", "app closes", "Desk mode"]
+evidence_date: "2026-12-12"
+gallery: none

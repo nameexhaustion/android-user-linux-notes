@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/x11-electron-window-frozen-net-wm-state-hidden.md
+summary: "An X11 Chromium or Electron window stays frozen when the compositor leaves _NET_WM_STATE_HIDDEN set after showing it again. Clear it for X11 windows too."
+topics: [linux, xwayland, wayland, electron, chromium]
+aliases: ["_NET_WM_STATE_HIDDEN", "occluded", "suspended", "xdg_toplevel", "xprop", "frozen window", "ignores input", "minimize to tray"]
+evidence_date: "2026-11-28"
+gallery: none

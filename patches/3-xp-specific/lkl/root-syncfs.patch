@@ -1,0 +1,40 @@
+lklfuse: make an fsync of the root directory sync the whole file system
+
+Only for a FUSE client that asks for a sync of the whole volume by calling
+fsync on the root directory. This one does: it belongs to xp, an Android
+app that runs Linux programs. libfuse 3.18 has no handler for FUSE's own
+SYNCFS request, so the request can't be passed on under its own name.
+
+An fsync of a directory may leave data of other directories unwritten.
+Call syncfs when the directory is the root of the mount, and keep the
+ordinary directory sync for all others.
+
+An ordinary fsync of the root directory becomes slower too, as it now
+writes everything. The cost was not measured.
+
+Tested on an arm64 Ubuntu VM with ext4 and UDF: a file was written in one
+directory and syncfs called on another. The file was complete after the
+server was killed and the image mounted again.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -497,6 +497,19 @@ static int lklfuse_fsyncdir(const char *
+ {
+ 	struct lkl_dir *dir = (struct lkl_dir *)(uintptr_t)fi->fh;
+ 	int fd = lkl_dirfd(dir);
++	struct lkl_stat opened, root;
++	int ret;
++
++	/* nullpath_ok can omit the path. Identify the root by its open fd. */
++	ret = lkl_sys_fstat(fd, &opened);
++	if (ret)
++		return ret;
++	ret = lkl_sys_lstat("/", &root);
++	if (ret)
++		return ret;
++	/* The FUSE client asks for a sync of the whole volume this way. */
++	if (opened.st_dev == root.st_dev && opened.st_ino == root.st_ino)
++		return lkl_sys_syncfs(fd);
+ 
+ 	if (datasync)
+ 		return lkl_sys_fdatasync(fd);

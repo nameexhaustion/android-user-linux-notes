@@ -1,0 +1,6 @@
+path: devices/honor/honor-app-twin-keeps-old-signature.md
+summary: "Honor's App Twin keeps an app's package record and signature after you uninstall it from the home screen. Run adb uninstall to remove it for all users."
+topics: [android, magicos, packages, adb]
+aliases: ["INSTALL_FAILED_UPDATE_INCOMPATIBLE", "signatures do not match", "signature mismatch", "App Twin", "user 128", "ceDataInode", "cannot install after uninstall", "Magic8 Pro Air"]
+evidence_date: "2026-10-24"
+gallery: none

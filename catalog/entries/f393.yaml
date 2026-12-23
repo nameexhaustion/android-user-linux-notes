@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-tb522fu-two-finger-touch-restarts-android.md
+summary: "A two-finger touch with a monitor connected restarted Android on the Lenovo TB522FU, because ZUI's gesture looked up a display that was gone."
+topics: [android, zui, input, display, external-display]
+aliases: ["InvalidDisplayException", "GlobalTouchInputReceiver", "parseTwoFingersLongDownGesture", "system_server_crash", "soft reboot", "ZUXOS"]
+evidence_date: "2026-11-25"
+gallery: none

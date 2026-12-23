@@ -1,0 +1,6 @@
+path: linux/file-systems/fsync-loses-data-ext2-ext4-without-journal.md
+summary: "On ext2 and on ext4 without a journal, data appended before a successful fsync can be lost in a power cut. Fixed in Linux 7.0, 6.18.21 and 6.12.80."
+topics: [linux, filesystems, data-loss, storage]
+aliases: ["fsync", "nojournal", "ext4_fsync_nojournal", "power loss", "file size wrong", "has_journal"]
+evidence_date: "2026-12-22"
+gallery: none

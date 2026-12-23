@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-split-screen-handle-covers-app.md
+summary: "In split screen, MagicOS draws its handle over the top middle of each app and reports no inset for it."
+topics: [android, windows, magicos]
+aliases: ["HnMultiWindowBar", "split screen", "pill", "insets"]
+evidence_date: "2026-10-21"
+gallery: reconstruction

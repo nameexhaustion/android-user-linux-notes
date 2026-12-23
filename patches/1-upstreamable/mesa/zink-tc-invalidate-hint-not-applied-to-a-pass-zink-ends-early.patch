@@ -1,0 +1,48 @@
+zink: don't discard an attachment because it is invalidated later in the pass
+
+Chromium shows repeated or blank tiles on Adreno GPUs. Its 2D library,
+Skia, draws into a multisampled renderbuffer, uploads glyphs between draws,
+resolves the result into a tile and then invalidates the renderbuffer. The
+resolved tile can come out empty.
+
+With render-pass tracking, Zink stored an attachment as DONT_CARE when the
+threaded context's info said it was invalidated. That describes the end of
+the whole pass. Zink can end a pass earlier, for instance for the barrier
+an upload needs. The first part then stored nothing, and the second part
+loaded undefined content.
+
+Always store the attachment when only the invalidate asks for a discard.
+The cost is memory bandwidth on a tiled GPU, which no longer saves the
+store of an attachment that really is discarded.
+
+Tested with Mesa 26.0.8 on an Adreno 829 (Honor YLE-W09, Qualcomm's
+driver). In a program that repeats these steps, 79 of 80 tiles were wrong
+before and none of 120 after.
+
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -3194,9 +3194,10 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+          else
+             ctx->dynamic_fb.attachments[i].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+          if (use_tc_info) {
+-            if (very_legal_and_conformant_msaa_opt ||
+-                /* don't invalidate cbufs without resolve */
+-                (ctx->dynamic_fb.tc_info.has_resolve && ctx->dynamic_fb.tc_info.cbuf_invalidate & BITFIELD_BIT(i)))
++            /* Not tc's cbuf_invalidate (the state at the end of tc's whole pass): Zink also ends
++             * passes of its own inside it, and a DONT_CARE store then drops the draws so far, which
++             * the rest of the pass loads */
++            if (very_legal_and_conformant_msaa_opt)
+                ctx->dynamic_fb.attachments[i].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+             else
+                ctx->dynamic_fb.attachments[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+@@ -3227,7 +3228,8 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+             ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+ 
+          if (use_tc_info) {
+-            if (((very_legal_and_conformant_msaa_opt && !ctx->fb_state.nr_cbufs) || ctx->dynamic_fb.tc_info.zsbuf_invalidate) &&
++            /* Not tc's zsbuf_invalidate either, as above */
++            if ((very_legal_and_conformant_msaa_opt && !ctx->fb_state.nr_cbufs) &&
+                 !xp_arm_rp(ctx))
+                ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+             else

@@ -1,0 +1,6 @@
+path: android/windows-and-input/held-key-repeats-after-switching-to-app-on-other-display.md
+summary: "A key held while another app on a second display takes the keyboard is never released for the first app. Release keys in onTopResumedActivityChanged(false)."
+topics: [android, input, keyboard, external-display, zui]
+aliases: ["ACTION_UP", "onTopResumedActivityChanged", "key repeat", "stuck key", "remote desktop", "FLAG_CANCELED", "multi-display"]
+evidence_date: "2026-11-26"
+gallery: none

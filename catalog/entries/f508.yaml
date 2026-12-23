@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/qt-dialog-without-title-bar-xdg-decoration.md
+summary: "Qt dialogs lose their title bar if a Wayland compositor answers server-side decorations and draws none. Answer client-side for dialogs, again after Qt sets the parent."
+topics: [linux, wayland, qt, windows]
+aliases: ["zxdg_toplevel_decoration_v1", "xdg-decoration", "xdg_dialog_v1", "client_side", "qBittorrent", "no close button"]
+evidence_date: "2026-11-10"
+gallery: illustration

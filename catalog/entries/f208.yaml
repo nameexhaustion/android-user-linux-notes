@@ -1,0 +1,6 @@
+path: android/storage-and-usb/saf-delete-directory-removes-new-files.md
+summary: "deleteDocument on a folder deletes everything inside, so a file added after an emptiness check is lost. The framework has no rmdir."
+topics: [android, storage, data-loss]
+aliases: ["deleteDocument", "rmdir", "ENOTEMPTY", "Storage Access Framework", "SAF", "FileSystemProvider"]
+evidence_date: "2026-11-29"
+gallery: none

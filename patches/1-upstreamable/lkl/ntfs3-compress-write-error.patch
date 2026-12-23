@@ -1,0 +1,74 @@
+fs/ntfs3: tell what a failed compressed write has stored
+
+If a write to a compressed file fails, for example because the disk is
+full, later reads can return data that never reached the disk. The caller
+also isn't told that a first part of the data was stored.
+
+ntfs_compress_write() leaves the pages of the failed frame marked up to
+date. It returns only the error, although frames written before it are on
+the disk and the size has moved past them.
+
+Mark the pages of the failed frame as not up to date, so that the next read
+takes the old data from the disk. This loses nothing, as the page cache of a
+compressed file is never dirty. If earlier frames were stored, return how
+much. Mark the inode dirty after an error too, as zeroing the gap before the
+write may have raised the valid size.
+
+Limit: the size on the disk was already set to the end of the whole write
+and isn't corrected here. After a remount, the file can end in zeros.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on a full NTFS
+image on an arm64 Ubuntu VM. The test fails without the patch.
+
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -975,7 +975,7 @@ static ssize_t ntfs_compress_write(struc
+ 	loff_t i_size = i_size_read(inode);
+ 	struct address_space *mapping = inode->i_mapping;
+ 	struct ntfs_inode *ni = ntfs_i(inode);
+-	u64 valid = ni->i_valid;
++	u64 valid = ni->i_valid, valid0 = valid;
+ 	struct ntfs_sb_info *sbi = ni->mi.sbi;
+ 	struct page *page, **pages = NULL;
+ 	size_t written = 0;
+@@ -1063,7 +1063,11 @@ static ssize_t ntfs_compress_write(struc
+ 
+ 		for (ip = 0; ip < pages_per_frame; ip++) {
+ 			page = pages[ip];
+-			SetPageUptodate(page);
++			/* These pages hold data that isn't on the disk. */
++			if (err)
++				ClearPageUptodate(page);
++			else
++				SetPageUptodate(page);
+ 			unlock_page(page);
+ 			put_page(page);
+ 		}
+@@ -1159,7 +1163,10 @@ static ssize_t ntfs_compress_write(struc
+ 		for (ip = 0; ip < pages_per_frame; ip++) {
+ 			page = pages[ip];
+ 			ClearPageDirty(page);
+-			SetPageUptodate(page);
++			if (err)
++				ClearPageUptodate(page);
++			else
++				SetPageUptodate(page);
+ 			unlock_page(page);
+ 			put_page(page);
+ 		}
+@@ -1183,9 +1190,14 @@ static ssize_t ntfs_compress_write(struc
+ out:
+ 	kfree(pages);
+ 
+-	if (err < 0)
++	if (err < 0 && !written) {
++		/* Zeroing the gap before pos may have raised the valid size. */
++		if (ni->i_valid != valid0)
++			mark_inode_dirty(inode);
+ 		return err;
++	}
+ 
++	/* If a part was stored, report that. The next write gets the error. */
+ 	iocb->ki_pos += written;
+ 	if (iocb->ki_pos > ni->i_valid)
+ 		ni->i_valid = iocb->ki_pos;

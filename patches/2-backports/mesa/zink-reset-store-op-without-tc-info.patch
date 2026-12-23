@@ -1,0 +1,45 @@
+zink: set the store operation when there is no renderpass info
+
+A draw's result can be lost when the pass before it discarded the same
+attachment. begin_rendering() set a colour attachment's store operation
+only when it had the threaded context's info for the pass. Without it, the
+attachment kept the store operation of the previous pass, which can be
+DONT_CARE.
+
+Set it every time: DONT_CARE for the multisample optimization that asks for
+it, STORE otherwise.
+
+Mesa fixed the same fault in 26.2.7 and 26.3.3
+(2f42570a92cadca90d5f63c00788d691f9c73a07, Mike Blumenkrantz, "zink: reset
+attachment storeOp when begin_rendering has no tc info").
+
+Depends on the patch that no longer discards an attachment because it is
+invalidated later in the pass, and rewords its comment.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B), only together
+with the patch that resets unused colour attachments.
+
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -3193,15 +3193,11 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+             ctx->dynamic_fb.attachments[i].loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+          else
+             ctx->dynamic_fb.attachments[i].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+-         if (use_tc_info) {
+-            /* Not tc's cbuf_invalidate (the state at the end of tc's whole pass): Zink also ends
+-             * passes of its own inside it, and a DONT_CARE store then drops the draws so far, which
+-             * the rest of the pass loads */
+-            if (very_legal_and_conformant_msaa_opt)
+-               ctx->dynamic_fb.attachments[i].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+-            else
+-               ctx->dynamic_fb.attachments[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+-         }
++         /* Tc's cbuf_invalidate belongs to the end of its entire pass. Zink may
++          * end an earlier pass and must keep those draws for the following load. */
++         ctx->dynamic_fb.attachments[i].storeOp = use_tc_info && very_legal_and_conformant_msaa_opt
++                                             ? VK_ATTACHMENT_STORE_OP_DONT_CARE
++                                             : VK_ATTACHMENT_STORE_OP_STORE;
+          if (ctx->dynamic_fb.attachments[i].loadOp == VK_ATTACHMENT_LOAD_OP_LOAD) {
+             attachment_shadow_mask |= BITFIELD_BIT(i);
+             if (res->base.b.nr_samples > 1 && zink_debug & ZINK_DEBUG_PERFINFO)

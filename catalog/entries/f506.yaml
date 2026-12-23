@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/file-chooser-opens-as-separate-window-xdg-foreign.md
+summary: "Without xdg-foreign, a Wayland compositor can't attach a GTK or portal file chooser to an Electron or Chromium window, so the app looks frozen. Implement versions 1 and 2."
+topics: [linux, wayland, electron, chromium, gtk, windows]
+aliases: ["zxdg_exporter_v2", "zxdg_importer_v2", "set_parent_of", "xdg-foreign-unstable", "file picker", "portal parent window", "window frozen"]
+evidence_date: "2026-12-11"
+gallery: illustration

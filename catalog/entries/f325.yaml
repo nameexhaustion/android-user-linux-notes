@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-third-floating-window-hides-oldest.md
+summary: "MagicOS shows at most two floating windows in tablet mode. A third sends the oldest to the floating ball, still running. PC mode allows more."
+topics: [android, magicos, windows]
+aliases: ["freeform", "window disappears", "floating ball", "multi-window", "hn_freeform_max_count", "limitForegroundFreeformStackCount", "MagicPad 4"]
+evidence_date: "2026-10-28"
+gallery: none

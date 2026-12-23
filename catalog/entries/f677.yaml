@@ -1,0 +1,6 @@
+path: linux/apps/firefox-mp4-metadata-error-libavcodec-missing.md
+summary: "Firefox plays WebM but no MP4 on a small Ubuntu install, because Mozilla's package doesn't ask for FFmpeg's libavcodec. Install libavcodec62."
+topics: [linux, firefox, video, ffmpeg, packages, containers]
+aliases: ["NS_ERROR_DOM_MEDIA_METADATA_ERR", "libavcodec62", "libavcodec", "ffvpx", "H.264", "HEVC", "MP4", "No video with supported format"]
+evidence_date: "2026-10-05"
+gallery: none

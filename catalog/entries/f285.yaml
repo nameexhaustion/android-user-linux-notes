@@ -1,0 +1,6 @@
+path: android/windows-and-input/obj-box-in-ellipsized-text.md
+summary: "A line with icon spans can end in a dotted OBJ box when Android shortens it. Shorten the line in the app, between whole icons."
+topics: [android, text]
+aliases: ["U+FFFC", "object replacement character", "ReplacementSpan", "ImageSpan", "TextView", "ellipsize", "TruncateAt.END"]
+evidence_date: "2026-12-09"
+gallery: illustration

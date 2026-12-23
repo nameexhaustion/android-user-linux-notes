@@ -1,0 +1,31 @@
+fs/ntfs3: keep a hole when a run is loaded from its middle
+
+Writing to a fragmented compressed file can give it clusters that belong to the
+volume's file table ($MFT). File data and the table then overwrite each other,
+although no write failed.
+
+run_unpack() can start in the middle of a run, and then adds the offset to the
+run's first cluster. For a hole, that is the marker SPARSE_LCN64 (-1), so the
+sum is a real cluster number near the start of the volume.
+
+Keep the marker as it is.
+
+By reading, Linux 7.4 still has the fault.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on NTFS images on an
+arm64 Ubuntu VM.
+
+--- a/fs/ntfs3/run.c
++++ b/fs/ntfs3/run.c
+@@ -1025,8 +1025,9 @@ int run_unpack(struct runs_tree *run, st
+ 		} else if (next_vcn > vcn) {
+ 			u64 dlen = vcn - vcn64;
+ 
+-			if (!run_add_entry(run, vcn, lcn + dlen, len - dlen,
+-					   is_mft))
++			if (!run_add_entry(run, vcn,
++					   lcn == SPARSE_LCN64 ? lcn : lcn + dlen,
++					   len - dlen, is_mft))
+ 				return -ENOMEM;
+ 		}
+ 

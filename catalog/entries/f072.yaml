@@ -1,0 +1,6 @@
+path: graphics/mesa/zink-repeats-part-of-window.md
+summary: "Zink applied an end-of-pass discard hint to a pass it had split, and lost what was already drawn."
+topics: [mesa, zink, electron, chrome, xwayland, adreno, turnip]
+aliases: ["ChatGPT", "Skia", "DONT_CARE", "threaded context", "repeated text", "GALLIUM_THREAD"]
+evidence_date: "2026-11-12"
+gallery: illustration

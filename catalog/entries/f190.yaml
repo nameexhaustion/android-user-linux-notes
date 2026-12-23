@@ -1,0 +1,6 @@
+path: android/app-sandbox/processes-killed-sigkill-phantom-process-limit.md
+summary: "Android 12 and later kills the child processes of apps beyond 32 in total with SIGKILL. A developer option or one adb command turns the limit off."
+topics: [android, processes, lifecycle]
+aliases: ["phantom process", "PhantomProcessList", "Trimming phantom processes", "am_kill", "signal 9", "SIGKILL", "Disable child process restrictions", "settings_enable_monitor_phantom_procs", "max_phantom_processes", "Process completed (signal 9)"]
+evidence_date: "2026-10-05"
+gallery: none

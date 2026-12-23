@@ -1,0 +1,31 @@
+zink: offer depth clamp on drivers without VK_EXT_depth_clip_enable
+
+Zink stays at OpenGL 3.1 on Arm's Mali driver because it doesn't offer
+GL_ARB_depth_clamp, which OpenGL 3.2 needs.
+
+Zink offers it only with VK_EXT_depth_clip_enable. That extension separates
+depth clipping from depth clamping. Without it, Vulkan's depthClampEnable
+turns clipping off as well, which is what OpenGL's depth clamp asks for.
+
+Offer depth clamp when the driver has the extension or the depthClamp
+feature.
+
+Tested with Mesa 26.0.8 on a Mali-G615 (OPPO PKM110, driver r44p1): OpenGL
+goes from 3.1 to 3.2, and a triangle beyond the far plane is clipped
+without depth clamp and drawn with it.
+
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -961,7 +961,10 @@ zink_init_screen_caps(struct zink_screen *screen)
+ 
+    caps->max_texture_array_layers = screen->info.props.limits.maxImageArrayLayers;
+ 
+-   caps->depth_clip_disable = screen->info.have_EXT_depth_clip_enable;
++   /* Without VK_EXT_depth_clip_enable, Vulkan's depthClampEnable also turns depth clipping
++    * off, which is GL's depth clamp: ARB_depth_clamp (GL 3.2) on Arm's Mali driver. */
++   caps->depth_clip_disable = screen->info.have_EXT_depth_clip_enable ||
++                              screen->info.feats.features.depthClamp;
+ 
+    caps->shader_stencil_export = screen->info.have_EXT_shader_stencil_export;
+ 

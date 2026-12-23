@@ -1,0 +1,94 @@
+fs/ntfs3: zero small holes too
+
+Punching a hole into a file (fallocate with FALLOC_FL_PUNCH_HOLE) can
+return success and leave the old data in place. It happens if the hole
+starts at the boundary of an allocation unit and is shorter than one. The
+unit is a cluster, or 16 clusters in compressed and sparse files.
+
+ntfs_fallocate() zeroes the end of the range only if it lies after the
+unit in which the hole starts. The case where both are the same unit was
+missed.
+
+Zero it then too. In a compressed file this needs another way:
+ntfs_zero_range() changes buffers that are never written for such a file, so
+the data stayed there as well. Write the zeros like ordinary data. Stop at
+the end of the file and of its valid data, as a hole punched past the end
+must not make the file longer.
+
+Limit: a hole is refused with EINVAL if the allocated size of the file isn't
+a multiple of its unit. That was so before.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on NTFS images on
+an arm64 Ubuntu VM. The tests for small holes fail without the patch.
+
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -551,6 +551,47 @@ static int ntfs_truncate(struct inode *i
+ 	return 0;
+ }
+ 
++static ssize_t ntfs_compress_write(struct kiocb *iocb, struct iov_iter *from);
++
++/*
++ * ntfs_zero_range_compressed - Zero [vbo, vbo_to) of a compressed file.
++ *
++ * Dirty buffers are never written for a compressed file, so ntfs_zero_range() has no
++ * effect. Write the zeros like ordinary data. What is past the valid size reads as
++ * zeros already.
++ */
++static int ntfs_zero_range_compressed(struct file *file, loff_t vbo,
++				      loff_t vbo_to)
++{
++	struct ntfs_inode *ni = ntfs_i(file_inode(file));
++	struct kiocb kiocb;
++	struct bio_vec bv[16];
++	int i;
++
++	vbo_to = min_t(loff_t, vbo_to, ni->i_valid);
++	vbo_to = min(vbo_to, i_size_read(file_inode(file)));
++	init_sync_kiocb(&kiocb, file);
++	kiocb.ki_pos = vbo;
++	for (i = 0; i < ARRAY_SIZE(bv); i++)
++		bvec_set_page(&bv[i], ZERO_PAGE(0), PAGE_SIZE, 0);
++
++	while (vbo < vbo_to) {
++		struct iov_iter it;
++		ssize_t w;
++
++		iov_iter_bvec(&it, ITER_SOURCE, bv, ARRAY_SIZE(bv),
++			      min_t(loff_t, vbo_to - vbo,
++				    ARRAY_SIZE(bv) * PAGE_SIZE));
++		w = ntfs_compress_write(&kiocb, &it);
++		if (w < 0)
++			return w;
++		if (!w)
++			return -EIO;
++		vbo += w;
++	}
++	return 0;
++}
++
+ /*
+  * ntfs_fallocate - file_operations::ntfs_fallocate
+  *
+@@ -649,13 +690,17 @@ static long ntfs_fallocate(struct file *
+ 
+ 		tmp = min(vbo_a, end);
+ 		if (tmp > vbo) {
+-			err = ntfs_zero_range(inode, vbo, tmp);
++			err = is_compressed(ni) ?
++				      ntfs_zero_range_compressed(file, vbo, tmp) :
++				      ntfs_zero_range(inode, vbo, tmp);
+ 			if (err)
+ 				goto out;
+ 		}
+ 
+-		if (vbo < end_a && end_a < end) {
+-			err = ntfs_zero_range(inode, end_a, end);
++		if (vbo <= end_a && end_a < end) {
++			err = is_compressed(ni) ?
++				      ntfs_zero_range_compressed(file, end_a, end) :
++				      ntfs_zero_range(inode, end_a, end);
+ 			if (err)
+ 				goto out;
+ 		}

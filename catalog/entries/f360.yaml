@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-blocks-background-start-of-stopped-app.md
+summary: "Lenovo's ZUI refuses to start a stopped app's process for a caller in the background, so its content provider doesn't answer, often after an update. Open the app once."
+topics: [android, zui, lifecycle]
+aliases: ["ZuiAutoRunManager", "process is bad", "ContentProviderHelper", "content provider", "auto-start", "autostart", "MY_PACKAGE_REPLACED", "cold start", "adb shell content"]
+evidence_date: "2026-12-13"
+gallery: none

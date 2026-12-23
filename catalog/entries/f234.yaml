@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-app-cannot-find-its-own-library-through-link.md
+summary: "Under FEX, an x86 app started through a symbolic link looks for its libraries beside the link. Start it by its real path."
+topics: [linux, fex, emulation, electron]
+aliases: ["libffmpeg.so", "cannot open shared object file", "$ORIGIN", "/proc/self/exe", "Discord", "Slack", "RecoverGuestProgramFilename"]
+evidence_date: "2026-12-19"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/file-systems/ntfs3-writes-to-hibernated-windows-drive.md
+summary: "Linux's ntfs3 doesn't check whether Windows is hibernated before mounting its drive for writing. How to check it yourself."
+topics: [linux, filesystems, ntfs, usb]
+aliases: ["hiberfil.sys", "hibernated", "Fast Startup", "Windows is hibernated, refused to mount", "ntfs-3g", "dual boot"]
+evidence_date: "2026-12-23"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/system/seccomp-filters-slow-every-system-call.md
+summary: "Each seccomp filter that runs added 72 to 77 ns to a system call. A rule on arguments turns off the kernel's shortcut for that call."
+topics: [linux, seccomp, performance, syscalls, sandbox, kernel]
+aliases: ["seccomp_is_const_allow", "SECCOMP_RET_ALLOW", "Seccomp_filters"]
+evidence_date: "2026-11-19"
+gallery: none

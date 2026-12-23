@@ -1,0 +1,43 @@
+zink: keep invalidated depth on Qualcomm's driver without render-pass tracking
+
+With ZINK_DEBUG=norp, which turns render-pass tracking off, Firefox draws
+parts of a page as solid blocks or shows old content on Qualcomm's
+proprietary driver.
+
+Firefox's WebRender draws a page as tiles that share one depth buffer, and
+invalidates the depth buffer after each tile. The next tile's pass then
+starts with its depth as DONT_CARE and clears part of it with a scissored
+glClear(). On this driver such a pass keeps only its colour clear and loses
+the draws. Cutting the depth invalidates out of the recording makes every
+frame right. Cutting only the colour ones changes nothing.
+
+Without render-pass tracking, ignore an invalidate of a depth or stencil
+image on this driver. An invalidate is only a hint. The cost is that the
+depth is loaded where it could have been dropped.
+XP_ZINK_QCOM_ZS_INVALIDATE=1 in the environment restores the old behaviour.
+
+Tested with Mesa 26.0.8 on an Adreno 750 (Lenovo TB710FU, driver 512.762).
+Of 2658 frames in a recorded Firefox session, 1818 differed from llvmpipe
+before and none after.
+
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -2212,6 +2212,18 @@
+    if (pres->target == PIPE_BUFFER)
+       invalidate_buffer(ctx, res);
+    else {
++      /* Without render-pass tracking, Qualcomm's driver loses the draws of a pass whose
++       * depth/stencil attachment starts as DONT_CARE and is then cleared only in part: Firefox's
++       * WebRender invalidates its shared depth buffer after each picture-cache tile, and the next
++       * tile, cleared by a scissored glClear, kept just its colour clear. Keep the contents.
++       * XP_ZINK_QCOM_ZS_INVALIDATE=1 restores Mesa's behaviour.
++       */
++      static int stock = -1;
++      if (stock < 0)
++         stock = debug_get_bool_option("XP_ZINK_QCOM_ZS_INVALIDATE", false);
++      if (!stock && !ctx->track_renderpasses && (res->aspect & (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT)) &&
++          zink_driverid(zink_screen(pctx->screen)) == VK_DRIVER_ID_QUALCOMM_PROPRIETARY)
++         return;
+       if (res->valid && res->fb_bind_count) {
+          bool found = false;
+          if (res->aspect & (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT)) {

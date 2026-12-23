@@ -1,0 +1,6 @@
+path: linux/file-systems/fuse-hidden-files-stay-after-deleting-open-file.md
+summary: ".fuse_hidden files stay on a drive when a FUSE server that acts with its caller's rights is refused libfuse's own cleanup at the last close."
+topics: [linux, filesystems, fuse]
+aliases: ["libfuse", "lklfuse", "RELEASE", "EACCES", "fuse_destroy", "ENOTEMPTY"]
+evidence_date: "2026-12-17"
+gallery: none

@@ -1,0 +1,59 @@
+impl-node: add functions to read and raise a node's xrun count
+
+PipeWire counts the cycles that a node missed (xruns), but a program that embeds
+the server can read the count only by running the profiler.
+
+Add pw_impl_node_get_xrun_count(), which reads it, and pw_impl_node_add_xrun(),
+which lets the owner of a stream add errors that happen outside the graph.
+Neither takes a lock.
+
+Limits: this adds two public functions. The count is raised atomically here,
+while PipeWire's own code uses plain increments, so a rare count could be lost.
+
+Tested: it builds for Android and Linux. The counts themselves weren't checked.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/pipewire/impl-node.c b/src/pipewire/impl-node.c
+--- a/src/pipewire/impl-node.c
++++ b/src/pipewire/impl-node.c
+@@ -1749,6 +1749,21 @@ const struct pw_node_info *pw_impl_node_get_info(struct pw_impl_node *node)
+ 	return &node->info;
+ }
+ 
++SPA_EXPORT
++uint32_t pw_impl_node_get_xrun_count(struct pw_impl_node *node)
++{
++	struct pw_node_activation *a = node->rt.target.activation;
++	return a ? SPA_ATOMIC_LOAD(a->xrun_count) : 0;
++}
++
++SPA_EXPORT
++void pw_impl_node_add_xrun(struct pw_impl_node *node, uint32_t count)
++{
++	struct pw_node_activation *a = node->rt.target.activation;
++	if (a)
++		__atomic_add_fetch(&a->xrun_count, count, __ATOMIC_SEQ_CST);
++}
++
+ SPA_EXPORT
+ void * pw_impl_node_get_user_data(struct pw_impl_node *node)
+ {
+diff --git a/src/pipewire/impl-node.h b/src/pipewire/impl-node.h
+--- a/src/pipewire/impl-node.h
++++ b/src/pipewire/impl-node.h
+@@ -108,6 +108,14 @@ void pw_impl_node_destroy(struct pw_impl_node *node);
+ /** Get the node info */
+ const struct pw_node_info *pw_impl_node_get_info(struct pw_impl_node *node);
+ 
++/** Get the number of xruns counted on the node's activation (a cycle it wasn't ready for,
++ * or one it reported) since it was made. 0 without an activation. Lock-free. */
++uint32_t pw_impl_node_get_xrun_count(struct pw_impl_node *node);
++
++/** Add \a count to the node's xrun count: an xrun its owner saw outside the graph (a pulse
++ * client's stream ran dry or over). Lock-free. */
++void pw_impl_node_add_xrun(struct pw_impl_node *node, uint32_t count);
++
+ /** Get node user_data. The size of the memory was given in \ref pw_context_create_node */
+ void * pw_impl_node_get_user_data(struct pw_impl_node *node);
+ 

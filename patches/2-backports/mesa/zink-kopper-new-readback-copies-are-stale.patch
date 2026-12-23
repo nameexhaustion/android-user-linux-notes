@@ -1,0 +1,30 @@
+zink: mark new swapchain readback copies as stale
+
+A read of a window's framebuffer can return garbage. Once an app has read
+it a few times, kopper gives each swapchain image a second copy to read
+from. A new copy holds nothing yet, but it wasn't marked as needing an
+update. If its image had been presented before the copy was created, a read
+used the empty copy.
+
+This is the change of Mesa commit
+acd939b2b3f36637389bd31a174996e3eb32f0f8 (Mike Blumenkrantz, "zink: create
+swapchain readback copies as stale"). Mesa 26.2.6 and 26.3.0 have it: drop
+this patch from there on.
+
+Tested with Mesa 26.0.8 on an Adreno 829 (Honor YLE-W09), together with the
+patch that makes the copies only for reads that need one: a program that
+reads its window while its swapchain is created again four times got two
+wrong frames before and none after.
+
+diff --git a/src/gallium/drivers/zink/zink_kopper.c b/src/gallium/drivers/zink/zink_kopper.c
+--- a/src/gallium/drivers/zink/zink_kopper.c
++++ b/src/gallium/drivers/zink/zink_kopper.c
+@@ -994,6 +994,8 @@ kopper_ensure_readback(struct zink_screen *screen, struct zink_resource *res)
+       struct pipe_resource templ = res->base.b;
+       templ.bind = PIPE_BIND_RENDER_TARGET | PIPE_BIND_SAMPLER_VIEW;
+       cswap->images[i].readback = screen->base.resource_create(&screen->base, &templ);
++      /* nothing was copied into it yet */
++      cswap->images[i].readback_needs_update = true;
+    }
+    return true;
+ }

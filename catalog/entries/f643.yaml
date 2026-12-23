@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-wine-kernel32-not-found-drive-z.md
+summary: "Wine opens its own files through a link to /, which FEX doesn't follow into the x86 root file system."
+topics: [linux, fex, wine, emulation]
+aliases: ["kernel32.dll not found in dosdevices/z:", "could not load kernel32.dll, status c0000135", "RootFS", "WINEDLLPATH"]
+evidence_date: "2026-11-05"
+gallery: none

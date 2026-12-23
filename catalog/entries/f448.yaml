@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/connect-adb-to-the-same-device.md
+summary: "Find the changing Wireless debugging port on 127.0.0.1, and compare boot ids to know that it is this device."
+topics: [android, adb]
+aliases: ["127.0.0.1", "localhost", "boot_id", "CNXN", "STLS", "adb pair", "Wireless debugging port", "Termux"]
+evidence_date: "2026-12-19"
+gallery: none

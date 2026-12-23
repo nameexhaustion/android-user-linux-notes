@@ -1,0 +1,6 @@
+path: devices/samsung/samsung-wireless-debugging-unavailable-after-restart.md
+summary: "After a restart, Wireless debugging on a Galaxy phone is on but has no port. Turning it off and on fixes it."
+topics: [android, adb, one-ui]
+aliases: ["Wireless debugging", "Unavailable", "port 0", "adb_wifi_enabled", "SM-S731B", "service.adb.tls.port", "restart"]
+evidence_date: "2026-12-19"
+gallery: none

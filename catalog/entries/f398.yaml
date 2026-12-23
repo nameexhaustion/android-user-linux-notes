@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-chrome-slow-start-multiblock.md
+summary: "x86 Chrome started in 3.4 s instead of 28.6 s under FEX with Multiblock off; warm JavaScript then ran 20-30% slower."
+topics: [linux, fex, emulation, chrome, performance]
+aliases: ["Multiblock", "FEX_MULTIBLOCK", "TSOEnabled", "VectorTSOEnabled", "MemcpySetTSOEnabled", "slow startup", "Electron"]
+evidence_date: "2026-10-15"
+gallery: none

@@ -1,0 +1,34 @@
+fs/ntfs3: copy only the used part of a compressed frame
+
+Without an MMU, a compressed frame is built in a buffer and then copied to
+the pages that are written. The whole buffer of 64 KiB is copied, even if
+the compressed data needs only 4 KiB.
+
+Copy only the pages that are written. The rest of the last cluster was
+zeroed before, so the data on the disk is the same.
+
+This needs the change that makes compressed files work without an MMU. With
+an MMU nothing changes.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library on an arm64 Ubuntu
+VM. The clusters on the disk were the same byte for byte. The time saved was
+not measured.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -3029,9 +3029,13 @@ int ni_write_frame(struct ntfs_inode *ni
+ 	if (!ondisk_size)
+ 		goto out2;
+ 
+-	/* Copy the compressed frame to its pages. */
++	/*
++	 * Copy the pages that are written (ondisk_size, whole clusters). The rest of
++	 * the last cluster was zeroed above.
++	 */
+ 	if (ondisk_size < frame_size)
+-		ntfs_frame_store(frame_ondisk, pages_disk, pages_per_frame);
++		ntfs_frame_store(frame_ondisk, pages_disk,
++				 DIV_ROUND_UP(ondisk_size, PAGE_SIZE));
+ 
+ 	down_read(&ni->file.run_lock);
+ 	err = ntfs_bio_pages(sbi, &ni->file.run,

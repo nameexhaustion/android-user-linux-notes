@@ -1,0 +1,5 @@
+path: linux/file-systems/udf-inline-file.md
+summary: "Extending a small UDF file could lose its existing bytes on remount. Linux fixed the conversion to block storage."
+topics: [linux, filesystems, udf, lkl, backport]
+aliases: ["ftruncate", "udf_expand_file_adinicb", "inline inode", "remount"]
+evidence_date: "2026-12-22"

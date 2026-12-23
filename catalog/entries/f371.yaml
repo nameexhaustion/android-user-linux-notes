@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-tb710fu-dims-hdr-capable-windows.md
+summary: "The Lenovo TB710FU dims a window whose layer has an extended-range data space even without HDR, and it flashes as menus open. Use full range until HDR plays."
+topics: [android, zui, display, hdr, surfaceflinger]
+aliases: ["extended range", "RANGE_EXTENDED", "RANGE_FULL", "scRGB", "setExtendedRangeBrightness", "setBufferDataSpace", "flicker", "popup", "dimmed window"]
+evidence_date: "2026-10-01"
+gallery: illustration

@@ -1,0 +1,6 @@
+path: graphics/adreno/blender-grid-missing-adreno-750.md
+summary: "Qualcomm's compiler misreads Blender's grid flag through a reinterpreted constant index. Turnip draws the grid."
+topics: [blender, opengl, mesa, zink, vulkan, adreno]
+aliases: ["floor grid", "overlay_grid_frag", "OpBitcast", "VK_KHR_push_descriptor", "512.762", "512.800"]
+evidence_date: "2026-11-24"
+gallery: reconstruction

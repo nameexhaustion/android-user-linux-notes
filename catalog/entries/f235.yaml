@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md
+summary: "x86 programs exit at start when another environment with the same user number already runs a FEXServer, because both use one abstract socket name."
+topics: [linux, android, fex, emulation]
+aliases: ["Couldn't connect to FEXServer socket after launching the process", "EADDRINUSE", "EACCES", "abstract socket", "Parsec"]
+evidence_date: "2026-10-20"
+gallery: none

@@ -1,0 +1,548 @@
+From: virtudude
+Subject: [PATCH] tu: zero UBWC flags when an image leaves UNDEFINED
+
+Turnip keeps whatever UBWC flag bytes it finds when an image leaves
+UNDEFINED. In the 128-byte blocks of 16bpp formats, some leftover values
+restart the whole system once the block is written.
+
+Flags of images with blocks under 256 bytes are zeroed when a barrier or
+a render pass moves them out of UNDEFINED or PREINITIALIZED. Memory that
+another process may hold is left alone.
+
+By virtudude for Adreno 650:
+https://github.com/armada-os/armada/pull/1154 (patch 0034).
+
+Tested on an OPPO CPH2343 (Adreno 619): with the patch, two one-minute clips
+and four minutes of HDR video in Chrome passed. With it switched off, the
+phone restarted after about 10 seconds. The rules for lazily allocated, shared
+and implicitly multisampled images were not tested on a device.
+
+Mesa !19316 (open on 2026-12-22) clears such flags for the Adreno 650.
+
+Changed from that patch:
+- The quirk is set for Adreno 619 only, not 650. The entry it shared with
+  615, 616 and 618 (untested) is split, everything else the same.
+- A barrier with equal old and new layouts transitions nothing.
+- A render pass zeroes after its external dependency, and only the layers
+  it transitions: those of the views its subpasses use, or the
+  framebuffer's.
+- A render pass keeps the flags of combined depth/stencil whose stencil
+  layout is preserved.
+- With maintenance9, only the depth slices a barrier or view names are
+  zeroed in a 2D-array-compatible 3D image.
+- Memory is left alone if it was imported, is WSI's or its fd was handed
+  out, not merely because the image was created for external memory.
+- Lazy memory is allocated when such a transition is recorded.
+- MSRTSS attachments with such blocks go without UBWC.
+- A missing memory object is not dereferenced, and render pass creation
+  does nothing new without the quirk.
+---
+--- a/src/freedreno/common/freedreno_dev_info.h
++++ b/src/freedreno/common/freedreno_dev_info.h
+@@ -366,6 +366,12 @@ struct fd_dev_info {
+        */
+       bool round_robin_errata;
+ 
++      /* Some flag values in UBWC blocks smaller than 256 bytes restart the
++       * whole system when the block is written, so the flags of such images
++       * are zeroed when they leave the UNDEFINED layout.
++       */
++      bool ubwc_undefined_flags_quirk;
++
+       /*
+        * A7XX / gen7
+        */
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -316,11 +316,27 @@ add_gpus([
+         raw_magic_regs = a6xx_gen1_low_raw_magic_regs,
+     ))
+ 
++a6xx_gen1_615_619_raw_magic_regs = [
++    [A6XXRegs.REG_A6XX_PC_MODE_CNTL, 0x1f],
++    [A6XXRegs.REG_A6XX_PC_POWER_CNTL, 0],
++    [A6XXRegs.REG_A6XX_VFD_POWER_CNTL, 0],
++    [A6XXRegs.REG_A6XX_TPL1_DBG_ECO_CNTL, 0x00108000],
++    [A6XXRegs.REG_A6XX_GRAS_DBG_ECO_CNTL, 0x00000880],
++    [A6XXRegs.REG_A6XX_SP_CHICKEN_BITS, 0x00000430],
++    [A6XXRegs.REG_A6XX_SP_DBG_ECO_CNTL, 0],
++    [A6XXRegs.REG_A6XX_HLSQ_DBG_ECO_CNTL, 0x00080000],
++    [A6XXRegs.REG_A6XX_VPC_DBG_ECO_CNTL, 0],
++    [A6XXRegs.REG_A6XX_UCHE_UNKNOWN_0E12, 0x1],
++    [A6XXRegs.REG_A6XX_RB_RBP_CNTL,       0x1],
++    [A6XXRegs.REG_A6XX_RB_DBG_ECO_CNTL,   0x04100000],
++]
++
++# Adreno 615, 616 and 618 are not known to need ubwc_undefined_flags_quirk:
++# untested.
+ add_gpus([
+         GPUId(615),
+         GPUId(616),
+         GPUId(618),
+-        GPUId(619),
+     ], A6xxGPUInfo(
+         CHIP.A6XX,
+         [a6xx_base, a6xx_gen1, GPUProps(blit_wfi_quirk = True)],
+@@ -336,20 +352,29 @@ add_gpus([
+         fibers_per_sp = 128 * 16,
+         highest_bank_bit = 14,
+         macrotile_mode = 0,
+-        raw_magic_regs = [
+-            [A6XXRegs.REG_A6XX_PC_MODE_CNTL, 0x1f],
+-            [A6XXRegs.REG_A6XX_PC_POWER_CNTL, 0],
+-            [A6XXRegs.REG_A6XX_VFD_POWER_CNTL, 0],
+-            [A6XXRegs.REG_A6XX_TPL1_DBG_ECO_CNTL, 0x00108000],
+-            [A6XXRegs.REG_A6XX_GRAS_DBG_ECO_CNTL, 0x00000880],
+-            [A6XXRegs.REG_A6XX_SP_CHICKEN_BITS, 0x00000430],
+-            [A6XXRegs.REG_A6XX_SP_DBG_ECO_CNTL, 0],
+-            [A6XXRegs.REG_A6XX_HLSQ_DBG_ECO_CNTL, 0x00080000],
+-            [A6XXRegs.REG_A6XX_VPC_DBG_ECO_CNTL, 0],
+-            [A6XXRegs.REG_A6XX_UCHE_UNKNOWN_0E12, 0x1],
+-            [A6XXRegs.REG_A6XX_RB_RBP_CNTL,       0x1],
+-            [A6XXRegs.REG_A6XX_RB_DBG_ECO_CNTL,   0x04100000],
+-        ],
++        raw_magic_regs = a6xx_gen1_615_619_raw_magic_regs,
++    ))
++
++# Stale UBWC flags restarted an OPPO CPH2343 (Adreno 619).
++add_gpus([
++        GPUId(619),
++    ], A6xxGPUInfo(
++        CHIP.A6XX,
++        [a6xx_base, a6xx_gen1, GPUProps(blit_wfi_quirk = True,
++                                         ubwc_undefined_flags_quirk = True)],
++        gmem_size = 512 * 1024,
++        num_ccu = 1,
++        tile_align_w = 32,
++        tile_align_h = 32,
++        tile_max_w = 1024,
++        tile_max_h = 1024,
++        num_vsc_pipes = 32,
++        cs_shared_mem_size = 32 * 1024,
++        wave_granularity = 2,
++        fibers_per_sp = 128 * 16,
++        highest_bank_bit = 14,
++        macrotile_mode = 0,
++        raw_magic_regs = a6xx_gen1_615_619_raw_magic_regs,
+     ))
+ 
+ add_gpus([
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -7206,6 +7206,191 @@ tu_feedback_invalidate(struct tu_cmd_buf
+                             TU_STAGE_BR, TU_STAGE_BR, true);
+ }
+ 
++/* Zeroes the UBWC flags of a subresource range leaving UNDEFINED, outside a
++ * render pass. *cleared says whether any fill has been emitted.
++ */
++static void
++tu_clear_undefined_ubwc_flags(struct tu_cmd_buffer *cmd,
++                              const struct tu_image *image,
++                              const VkImageSubresourceRange *range,
++                              bool *cleared)
++{
++   /* Another process may hold memory that was imported or whose fd was handed
++    * out. Sparse images don't say what is bound to them.
++    */
++   if (image->vk.create_flags & VK_IMAGE_CREATE_SPARSE_BINDING_BIT) {
++      if (image->vk.external_handle_types)
++         return;
++   } else if (!image->mem || image->mem->shared) {
++      return;
++   }
++
++   VkImageAspectFlags aspects = range->aspectMask;
++   const VkImageAspectFlags format_aspects = vk_format_aspects(image->vk.format);
++
++   /* Depth and stencil stored in one plane share its flags. */
++   if (vk_format_is_depth_or_stencil(image->vk.format) &&
++       image->vk.format != VK_FORMAT_D32_SFLOAT_S8_UINT &&
++       (aspects & format_aspects) != format_aspects)
++      return;
++
++   if (aspects == VK_IMAGE_ASPECT_COLOR_BIT &&
++       (format_aspects & VK_IMAGE_ASPECT_PLANE_0_BIT))
++      aspects = format_aspects;
++
++   const uint32_t levels = vk_image_subresource_level_count(&image->vk, range);
++   uint32_t base_layer = range->baseArrayLayer;
++   uint32_t layers = vk_image_subresource_layer_count(&image->vk, range);
++
++   if (image->vk.image_type == VK_IMAGE_TYPE_3D) {
++      /* With maintenance9 the layers of a 2D-array-compatible 3D image are
++       * depth slices, and the other slices keep their contents. Without it the
++       * whole level leaves UNDEFINED.
++       */
++      if (cmd->device->vk.enabled_features.maintenance9 &&
++          (image->vk.create_flags & VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT)) {
++         if (range->layerCount == VK_REMAINING_ARRAY_LAYERS)
++            layers = image->vk.extent.depth - base_layer;
++      } else {
++         base_layer = 0;
++         layers = image->vk.extent.depth;
++      }
++   }
++
++   uint32_t planes_done = 0;
++
++   u_foreach_bit (b, aspects) {
++      uint32_t plane =
++         tu6_plane_index(image->vk.format, (VkImageAspectFlags) (1u << b));
++      const struct fdl_layout *layout = &image->layout[plane];
++      if (!tu_layout_has_small_ubwc_blocks(layout) ||
++          (planes_done & (1u << plane)))
++         continue;
++      planes_done |= 1u << plane;
++
++      /* Lazy memory gets its BO from the first render pass that needs it,
++       * maybe recorded after this command buffer but run before it. Allocate
++       * it now, so the flags of whatever ran there are zeroed.
++       */
++      if (!(image->vk.create_flags & VK_IMAGE_CREATE_SPARSE_BINDING_BIT) &&
++          !image->mem->bo) {
++         VkResult result = tu_allocate_lazy_memory(cmd->device, image->mem);
++         if (result != VK_SUCCESS) {
++            vk_command_buffer_set_error(&cmd->vk, result);
++            return;
++         }
++      }
++
++      if (!*cleared) {
++         TU_CALLX(cmd->device, tu_flush_for_access)(
++            &cmd->state.cache, TU_ACCESS_NONE,
++            TU_ACCESS_CCU_COLOR_INCOHERENT_WRITE);
++         cmd->state.cache.flush_bits |= TU_CMD_FLAG_WAIT_FOR_IDLE;
++         *cleared = true;
++      }
++
++      /* Each layer keeps the flags of all its levels together. */
++      if (levels == image->vk.mip_levels) {
++         tu_cmd_fill_buffer_addr(tu_cmd_buffer_to_handle(cmd),
++                                 image->iova + fdl_ubwc_offset(layout, 0, base_layer),
++                                 (uint64_t) layout->ubwc_layer_size * layers, 0);
++         continue;
++      }
++
++      for (uint32_t l = 0; l < levels; l++) {
++         uint32_t level = range->baseMipLevel + l;
++         if (!fdl_ubwc_enabled(layout, level))
++            continue;
++         for (uint32_t layer = base_layer; layer < base_layer + layers; layer++) {
++            tu_cmd_fill_buffer_addr(tu_cmd_buffer_to_handle(cmd),
++                                    image->iova + fdl_ubwc_offset(layout, level, layer),
++                                    layout->ubwc_slices[level].size0, 0);
++         }
++      }
++   }
++}
++
++/* The same for the attachments of a render pass that starts in UNDEFINED. */
++static void
++tu_clear_undefined_attachment_ubwc_flags(struct tu_cmd_buffer *cmd,
++                                         const struct tu_render_pass *pass,
++                                         const struct tu_framebuffer *fb,
++                                         const VkRenderPassAttachmentBeginInfo *att_info)
++{
++   bool cleared = false;
++
++   /* With multiview, only the layers of views some subpass uses transition. */
++   uint32_t views = 0;
++   for (uint32_t i = 0; i < pass->subpass_count; i++)
++      views |= pass->subpasses[i].multiview_mask;
++
++   for (uint32_t i = 0; i < pass->user_attachment_count; i++) {
++      if (!pass->attachments[i].undefined_initial_layout)
++         continue;
++
++      const struct tu_image_view *iview = att_info ?
++         tu_image_view_from_handle(att_info->pAttachments[i]) :
++         fb->attachments[i];
++
++      VkImageSubresourceRange range = {
++         .aspectMask = iview->vk.aspects,
++         .baseMipLevel = iview->vk.base_mip_level,
++         .levelCount = 1,
++         .baseArrayLayer = iview->vk.base_array_layer,
++         .layerCount = iview->vk.layer_count,
++      };
++
++      /* A view of a 3D image keeps the slices it names. */
++      if (iview->image->vk.image_type == VK_IMAGE_TYPE_3D) {
++         tu_clear_undefined_ubwc_flags(cmd, iview->image, &range, &cleared);
++      } else if (views) {
++         range.layerCount = 1;
++         u_foreach_bit (view, views) {
++            range.baseArrayLayer = iview->vk.base_array_layer + view;
++            tu_clear_undefined_ubwc_flags(cmd, iview->image, &range, &cleared);
++         }
++      } else {
++         range.layerCount = fb->layers;
++         tu_clear_undefined_ubwc_flags(cmd, iview->image, &range, &cleared);
++      }
++   }
++
++   if (cleared) {
++      const VkAccessFlags2 att_access =
++         VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT |
++         VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT |
++         VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
++         VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
++      const VkPipelineStageFlags2 att_stages =
++         VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT |
++         VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT |
++         VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
++      /* The external dependency into the first subpass has run already, so
++       * what it makes visible must see the fill too.
++       */
++      const struct tu_subpass_barrier *start = &pass->subpasses[0].start_barrier;
++      const bool sparse_aliasing =
++         cmd->device->vk.enabled_features.sparseResidencyAliased;
++      BITMASK_ENUM(tu_cmd_access_mask) dst_flags =
++         vk2tu_access(start->dst_access_mask, start->dst_access_mask2,
++                      sanitize_dst_stage(start->dst_stage_mask), false, false,
++                      sparse_aliasing);
++      if (dst_flags & TU_ACCESS_UCHE_READ_GMEM) {
++         dst_flags |= sparse_aliasing ? TU_ACCESS_UCHE_INCOHERENT_READ
++                                      : TU_ACCESS_UCHE_READ;
++      }
++      dst_flags |= vk2tu_access(att_access, 0, att_stages, true, false, false);
++      dst_flags |= vk2tu_access(att_access, 0, att_stages, true, true, false);
++
++      TU_CALLX(cmd->device, tu_flush_for_access)(
++         &cmd->state.cache,
++         vk2tu_access(VK_ACCESS_2_TRANSFER_WRITE_BIT, 0,
++                      VK_PIPELINE_STAGE_2_CLEAR_BIT, false, false, false),
++         dst_flags);
++      cmd->state.cache.flush_bits |= TU_CMD_FLAG_WAIT_FOR_IDLE;
++   }
++}
++
+ template <chip CHIP>
+ VKAPI_ATTR void VKAPI_CALL
+ tu_CmdBeginRenderPass2(VkCommandBuffer commandBuffer,
+@@ -7227,6 +7412,16 @@ tu_CmdBeginRenderPass2(VkCommandBuffer c
+       vk_find_struct_const(pRenderPassBegin->pNext,
+                            RENDER_PASS_ATTACHMENT_BEGIN_INFO);
+ 
++   /* The fill must follow the external dependency, or older dirty cache lines
++    * that only it covers could be cleaned over the zeros.
++    */
++   const bool zero_ubwc_flags =
++      cmd->device->physical_device->info->props.ubwc_undefined_flags_quirk;
++   if (zero_ubwc_flags) {
++      tu_subpass_barrier<CHIP>(cmd, &pass->subpasses[0].start_barrier, true);
++      tu_clear_undefined_attachment_ubwc_flags(cmd, pass, fb, pAttachmentInfo);
++   }
++
+    cmd->state.pass = pass;
+    cmd->state.subpass = pass->subpasses;
+    cmd->state.framebuffer = fb;
+@@ -7288,7 +7483,8 @@ tu_CmdBeginRenderPass2(VkCommandBuffer c
+     * gets called. However deferred flushes could have to happen later as part
+     * of the subpass.
+     */
+-   tu_subpass_barrier<CHIP>(cmd, &pass->subpasses[0].start_barrier, true);
++   if (!zero_ubwc_flags)
++      tu_subpass_barrier<CHIP>(cmd, &pass->subpasses[0].start_barrier, true);
+    cmd->state.renderpass_cache.pending_flush_bits =
+       cmd->state.cache.pending_flush_bits;
+    cmd->state.renderpass_cache.flush_bits = 0;
+@@ -10589,6 +10785,13 @@ tu_barrier(struct tu_cmd_buffer *cmd,
+    bool gmem = cmd->state.ccu_state == TU_CMD_CCU_GMEM &&
+       !cmd->state.pass;
+ 
++   /* Zeroing UBWC flags switches the CCU to sysmem, so what follows it needs
++    * the sysmem destination accesses too.
++    */
++   const bool zero_ubwc_flags =
++      cmd->device->physical_device->info->props.ubwc_undefined_flags_quirk;
++   BITMASK_ENUM(tu_cmd_access_mask) sysmem_dst_flags = 0;
++
+    for (uint32_t dep_idx = 0; dep_idx < dep_count; dep_idx++) {
+       const VkDependencyInfo *dep_info = &dep_infos[dep_idx];
+ 
+@@ -10613,6 +10816,12 @@ tu_barrier(struct tu_cmd_buffer *cmd,
+          dst_flags |= vk2tu_access(barrier->dstAccessMask, dst_access_mask2,
+                                    sanitized_dst_stage, false, gmem,
+                                    cmd->device->vk.enabled_features.sparseResidencyAliased);
++         if (zero_ubwc_flags && gmem) {
++            sysmem_dst_flags |=
++               vk2tu_access(barrier->dstAccessMask, dst_access_mask2,
++                            sanitized_dst_stage, false, false,
++                            cmd->device->vk.enabled_features.sparseResidencyAliased);
++         }
+          srcStage |= sanitized_src_stage;
+          dstStage |= sanitized_dst_stage;
+       }
+@@ -10642,6 +10851,11 @@ tu_barrier(struct tu_cmd_buffer *cmd,
+          dst_flags |= vk2tu_access(barrier->dstAccessMask, dst_access_mask2,
+                                    sanitized_dst_stage, false, gmem,
+                                    sparse_aliasing);
++         if (zero_ubwc_flags && gmem) {
++            sysmem_dst_flags |=
++               vk2tu_access(barrier->dstAccessMask, dst_access_mask2,
++                            sanitized_dst_stage, false, false, sparse_aliasing);
++         }
+          srcStage |= sanitized_src_stage;
+          dstStage |= sanitized_dst_stage;
+       }
+@@ -10689,6 +10903,11 @@ tu_barrier(struct tu_cmd_buffer *cmd,
+          dst_flags |= vk2tu_access(barrier->dstAccessMask, dst_access_mask2,
+                                    sanitized_dst_stage, true, gmem,
+                                    sparse_aliasing);
++         if (zero_ubwc_flags && gmem) {
++            sysmem_dst_flags |=
++               vk2tu_access(barrier->dstAccessMask, dst_access_mask2,
++                            sanitized_dst_stage, true, false, sparse_aliasing);
++         }
+          srcStage |= sanitized_src_stage;
+          dstStage |= sanitized_dst_stage;
+       }
+@@ -10797,6 +11016,40 @@ tu_barrier(struct tu_cmd_buffer *cmd,
+       TU_CALLX(cmd->device, tu_flush_for_stage)(cache, src_stage, dst_stage,
+                                                 by_region);
+    }
++
++   /* Stale UBWC flags in reused memory can restart the system when written.
++    * Images acquired from another queue family keep theirs. Layouts can't
++    * change inside a render pass, and equal layouts change nothing.
++    */
++   if (zero_ubwc_flags && !cmd->state.pass) {
++      bool cleared = false;
++      for (uint32_t dep_idx = 0; dep_idx < dep_count; dep_idx++) {
++         const VkDependencyInfo *dep_info = &dep_infos[dep_idx];
++         for (uint32_t i = 0; i < dep_info->imageMemoryBarrierCount; i++) {
++            const VkImageMemoryBarrier2 *barrier =
++               &dep_info->pImageMemoryBarriers[i];
++            VK_FROM_HANDLE(tu_image, image, barrier->image);
++            if ((barrier->oldLayout == VK_IMAGE_LAYOUT_UNDEFINED ||
++                 barrier->oldLayout == VK_IMAGE_LAYOUT_PREINITIALIZED) &&
++                barrier->oldLayout != barrier->newLayout &&
++                barrier->srcQueueFamilyIndex != VK_QUEUE_FAMILY_EXTERNAL &&
++                barrier->srcQueueFamilyIndex != VK_QUEUE_FAMILY_FOREIGN_EXT) {
++               tu_clear_undefined_ubwc_flags(cmd, image,
++                                             &barrier->subresourceRange,
++                                             &cleared);
++            }
++         }
++      }
++
++      if (cleared) {
++         TU_CALLX(cmd->device, tu_flush_for_access)(
++            &cmd->state.cache,
++            vk2tu_access(VK_ACCESS_2_TRANSFER_WRITE_BIT, 0,
++                         VK_PIPELINE_STAGE_2_CLEAR_BIT, false, false, false),
++            (enum tu_cmd_access_mask) (dst_flags | sysmem_dst_flags));
++         cmd->state.cache.flush_bits |= TU_CMD_FLAG_WAIT_FOR_IDLE;
++      }
++   }
+ }
+ 
+ VKAPI_ATTR void VKAPI_CALL
+--- a/src/freedreno/vulkan/tu_device.cc
++++ b/src/freedreno/vulkan/tu_device.cc
+@@ -3910,6 +3910,10 @@ tu_AllocateMemory(VkDevice _device,
+                                name);
+    }
+ 
++   mem->shared = (fd_info && fd_info->handleType) || mem->vk.ahardware_buffer ||
++                 vk_find_struct_const(pAllocateInfo->pNext,
++                                      WSI_MEMORY_ALLOCATE_INFO_MESA);
++
+    if (result == VK_SUCCESS && !mem->lazy) {
+       result = tu_add_to_heap(device, mem->bo);
+       mem->iova = mem->bo->iova;
+@@ -4224,6 +4228,20 @@ tu_init_msrtss_attachments(struct tu_dev
+       TU_CALLX(device, tu_image_init)(device, &images[i], &image_info, DRM_FORMAT_MOD_INVALID, NULL,
+                                       TU_IMAGE_ID_INTERNAL);
+ 
++      /* Nothing zeroes these images' UBWC flags, and they share reused memory,
++       * so those with small blocks go without compression.
++       */
++      if (device->physical_device->info->props.ubwc_undefined_flags_quirk &&
++          (tu_layout_has_small_ubwc_blocks(&images[i].layout[0]) ||
++           tu_layout_has_small_ubwc_blocks(&images[i].layout[1]))) {
++         memset(&images[i], 0, sizeof(images[i]));
++         vk_image_init(&device->vk, &images[i].vk, &image_info);
++         images[i].vk.compr_flags = VK_IMAGE_COMPRESSION_DISABLED_EXT;
++         TU_CALLX(device, tu_image_init)(device, &images[i], &image_info,
++                                         DRM_FORMAT_MOD_INVALID, NULL,
++                                         TU_IMAGE_ID_INTERNAL);
++      }
++
+       if (is_ds) {
+          depth_size = align64(depth_size, images[i].layout[0].base_align);
+          depth_size += images[i].total_size;
+@@ -4559,6 +4577,7 @@ tu_GetMemoryFdKHR(VkDevice _device,
+       return vk_error(device, VK_ERROR_OUT_OF_DEVICE_MEMORY);
+ 
+    *pFd = prime_fd;
++   memory->shared = true;
+ 
+    if (memory->image) {
+       struct fdl_layout *l = &memory->image->layout[0];
+--- a/src/freedreno/vulkan/tu_device.h
++++ b/src/freedreno/vulkan/tu_device.h
+@@ -539,6 +539,11 @@ struct tu_device_memory
+ 
+    struct tu_bo *bo;
+ 
++   /* Another process may hold it: it was imported, is WSI's, or its fd was
++    * handed out.
++    */
++   bool shared;
++
+    /* for dedicated allocations */
+    struct tu_image *image;
+ };
+--- a/src/freedreno/vulkan/tu_image.h
++++ b/src/freedreno/vulkan/tu_image.h
+@@ -171,4 +171,18 @@ tu_bind_sparse_image(struct tu_device *d
+                      struct tu_image *image,
+                      const VkSparseImageMemoryBind *bind);
+ 
++/* With ubwc_undefined_flags_quirk: some flag values restart the system only in
++ * blocks under 256 bytes.
++ */
++static inline bool
++tu_layout_has_small_ubwc_blocks(const struct fdl_layout *layout)
++{
++   if (!layout->ubwc)
++      return false;
++
++   uint32_t block_w, block_h;
++   fdl6_get_ubwc_blockwidth(layout, &block_w, &block_h);
++   return block_w * block_h * layout->cpp < 256;
++}
++
+ #endif /* TU_IMAGE_H */
+--- a/src/freedreno/vulkan/tu_pass.cc
++++ b/src/freedreno/vulkan/tu_pass.cc
+@@ -1153,6 +1153,13 @@ tu_CreateRenderPass2(VkDevice _device,
+       tu_init_renderpass_attachment(device, &pCreateInfo->pAttachments[i],
+                                     att,
+                                     pCreateInfo->pAttachments[i].samples);
++      if (device->physical_device->info->props.ubwc_undefined_flags_quirk) {
++         const VkAttachmentDescription2 *desc = &pCreateInfo->pAttachments[i];
++         att->undefined_initial_layout =
++            layout_undefined(desc->initialLayout) &&
++            (!vk_format_has_stencil(desc->format) ||
++             layout_undefined(vk_att_desc_stencil_layout(desc, false)));
++      }
+       attachment_set_ops(device, att,
+                          pCreateInfo->pAttachments[i].loadOp,
+                          pCreateInfo->pAttachments[i].stencilLoadOp,
+--- a/src/freedreno/vulkan/tu_pass.h
++++ b/src/freedreno/vulkan/tu_pass.h
+@@ -121,6 +121,10 @@ struct tu_render_pass_attachment
+    bool load;
+    bool store;
+    bool gmem;
++   /* Every aspect starts in UNDEFINED or PREINITIALIZED, set only with
++    * ubwc_undefined_flags_quirk.
++    */
++   bool undefined_initial_layout;
+    int32_t gmem_offset[TU_GMEM_LAYOUT_COUNT];
+    bool will_be_resolved;
+    /* for D32S8 separate stencil: */

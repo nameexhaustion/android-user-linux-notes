@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-refuses-full-screen-from-floating-window.md
+summary: "With Desk mode off, ZUI refuses requestFullscreenMode from a floating window. Use ZUI's title bar button, or open a new full-screen task from the app."
+topics: [android, zui, windows]
+aliases: ["requestFullscreenMode", "fullscreenRequestAllowMode", "denied by system policy", "FULLSCREEN_MODE_REQUEST_ENTER", "freeform", "maximize button does nothing"]
+evidence_date: "2026-12-14"
+gallery: none

@@ -1,0 +1,92 @@
+pulse-server: don't follow links at the PID file and the socket
+
+The PulseAudio server writes a PID file into its runtime folder and makes its
+socket there readable and writable by everyone. Normally only the user can write
+to that folder. If other users or programs can too, for example because an app
+runs the server for them, they can put a symbolic link there:
+
+- At the PID file, the server empties the link's target and writes its process
+  ID into it. A named pipe there blocks the server's start.
+- In place of the socket, after it was created, the server changes the mode of
+  the link's target to 0777.
+
+Open the PID file with O_NOFOLLOW and O_NONBLOCK. For the socket, open the name
+without following links, check that it is a socket, and change the mode through
+that descriptor.
+
+Limits: only Android builds use the new code. Nothing in it needs Android, so for
+upstream the #ifdef should go. It needs /proc. The PID file is now created with
+mode 0600, not 0666 less the umask. The lock file of the native protocol has the
+same problem and its own patch.
+
+Tested in a server inside an Android app, on an OPPO PKM110 and a Lenovo TB336FU:
+the target of a link planted at the PID file stayed unchanged. Swapping the
+socket for a link wasn't tried.
+
+Upstream: not there on 2026-12-23.
+
+diff --git a/src/modules/module-protocol-pulse/server.c b/src/modules/module-protocol-pulse/server.c
+--- a/src/modules/module-protocol-pulse/server.c
++++ b/src/modules/module-protocol-pulse/server.c
+@@ -5,6 +5,7 @@
+ #include "config.h"
+ 
+ #include <errno.h>
++#include <fcntl.h>
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -691,9 +692,31 @@ static int start_unix_server(struct server *server, const struct sockaddr_storag
+ 		goto error_close;
+ 	}
+ 
++#ifdef __ANDROID__
++	/* In a client-writable directory, open the entry without following symlinks
++	 * and check its type before changing permissions through the descriptor. */
++	{
++		struct stat st;
++		char fd_path[32];
++		int pfd = open(addr_un->sun_path, O_PATH | O_NOFOLLOW | O_CLOEXEC);
++		int r = -1;
++		if (pfd >= 0) {
++			snprintf(fd_path, sizeof(fd_path), "/proc/self/fd/%d", pfd);
++			if (fstat(pfd, &st) == 0 && S_ISSOCK(st.st_mode))
++				r = chmod(fd_path, 0777);
++			else
++				errno = ENOTSOCK;
++			close(pfd);
++		}
++		if (r < 0)
++			pw_log_warn("server %p: chmod('%s') failed: %m",
++				    server, addr_un->sun_path);
++	}
++#else
+ 	if (chmod(addr_un->sun_path, 0777) < 0)
+ 		pw_log_warn("server %p: chmod('%s') failed: %m",
+ 				    server, addr_un->sun_path);
++#endif
+ 
+ 	if (listen(fd, server->listen_backlog) < 0) {
+ 		res = -errno;
+diff --git a/src/modules/module-protocol-pulse/utils.c b/src/modules/module-protocol-pulse/utils.c
+--- a/src/modules/module-protocol-pulse/utils.c
++++ b/src/modules/module-protocol-pulse/utils.c
+@@ -183,7 +183,18 @@ int create_pid_file(void)
+ 
+ 	strcat(pid_file, "/pid");
+ 
++#ifdef __ANDROID__
++	/* Reject symlinks and avoid blocking when the PID path names a FIFO. */
++	{
++		int fd = open(pid_file, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0600);
++		f = fd < 0 ? NULL : fdopen(fd, "w");
++		if (f == NULL && fd >= 0)
++			close(fd);
++	}
++	if (f == NULL) {
++#else
+ 	if ((f = fopen(pid_file, "we")) == NULL) {
++#endif
+ 		res = -errno;
+ 		pw_log_error("failed to open pid file: %m");
+ 		return res;

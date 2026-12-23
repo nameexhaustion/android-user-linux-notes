@@ -1,0 +1,6 @@
+path: android/windows-and-input/empty-window-under-translucent-panel-desktop-mode.md
+summary: "In DeX, on ZUI and on MagicOS, the empty activity behind an overlay panel gets a floating window of its own. Show the panel without an activity."
+topics: [android, windows, dex, zui, one-ui, magicos]
+aliases: ["blank window", "freeform", "FLAG_EXTERNAL_DEX_HOSTING", "zui_ov_desktop_mode", "TYPE_APPLICATION_OVERLAY", "createWindowContext", "handleFreeformTaskPlacement", "Freeform Outline", "PendingIntent", "notification tap flashes"]
+evidence_date: "2026-12-21"
+gallery: illustration

@@ -1,0 +1,1345 @@
+zink: advanced blending on Xclipse 940 by sampling the framebuffer
+
+Zink can't offer OpenGL ES 3.2 on Samsung's Xclipse 940. ES 3.2 needs the
+advanced blend equations, and the driver has none of the Vulkan features
+Zink can build them on: no local reads and no tile images.
+
+It has VK_EXT_attachment_feedback_loop_layout. Read the colour attachment
+as a sampled image, once per covered sample, and compute the blended RGB in
+the shader with Mesa's own equations. Alpha stays with the fixed-function
+blend, so that alpha-to-coverage and alpha-to-one apply in the right order.
+Layered targets and render-to-texture with multisampling use the view that
+is really drawn to.
+
+Limits:
+
+- Only the noncoherent extension is offered. An app must call
+  glBlendBarrier() between overlapping draws, which ends the render pass.
+- It is on only for Samsung's driver from 25.3.3, and only when the Vulkan
+  layer that provides the window surfaces reports feedback loop usage for a
+  headless surface. This was made for xp, an Android app that runs Linux
+  programs and has such a layer, which one error message names. Without one
+  the check fails and nothing changes.
+
+Depends on the patch for framebuffer fetch through
+VK_EXT_shader_tile_image.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B, driver
+25.3.3): all 15 equations offscreen and in windows, with multisampling and
+layered targets.
+
+diff --git a/src/compiler/glsl/gl_nir.h b/src/compiler/glsl/gl_nir.h
+--- a/src/compiler/glsl/gl_nir.h
++++ b/src/compiler/glsl/gl_nir.h
+@@ -47,7 +47,7 @@ bool gl_nir_lower_samplers(nir_shader *shader,
+ bool gl_nir_lower_samplers_as_deref(nir_shader *shader,
+                                     const struct gl_shader_program *shader_program);
+ 
+-bool gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent);
++bool gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent, bool fixed_alpha);
+ 
+ bool gl_nir_lower_buffers(nir_shader *shader,
+                           const struct gl_shader_program *shader_program);
+diff --git a/src/compiler/glsl/gl_nir_linker.c b/src/compiler/glsl/gl_nir_linker.c
+--- a/src/compiler/glsl/gl_nir_linker.c
++++ b/src/compiler/glsl/gl_nir_linker.c
+@@ -1322,7 +1322,7 @@ preprocess_shader(const struct pipe_screen *screen,
+ 
+    if (prog->info.stage == MESA_SHADER_FRAGMENT && consts->HasFBFetch) {
+       NIR_PASS(_, prog->nir, gl_nir_lower_blend_equation_advanced,
+-                 exts->KHR_blend_equation_advanced_coherent);
++                 exts->KHR_blend_equation_advanced_coherent, consts->FBFetchBlendFixedAlpha);
+    }
+ 
+    /* Set the next shader stage hint for VS and TES. */
+diff --git a/src/compiler/glsl/gl_nir_lower_blend_equation_advanced.c b/src/compiler/glsl/gl_nir_lower_blend_equation_advanced.c
+--- a/src/compiler/glsl/gl_nir_lower_blend_equation_advanced.c
++++ b/src/compiler/glsl/gl_nir_lower_blend_equation_advanced.c
+@@ -187,9 +187,9 @@ set_lum_sat(nir_builder *b,
+ }
+ 
+ static nir_def *
+-is_mode(nir_builder *b, nir_variable *mode, enum pipe_advanced_blend_mode q)
++is_mode(nir_builder *b, nir_def *mode, enum pipe_advanced_blend_mode q)
+ {
+-   return nir_ieq_imm(b, nir_load_var(b, mode), (unsigned) q);
++   return nir_ieq_imm(b, mode, (unsigned) q);
+ }
+ 
+ static nir_variable *
+@@ -197,12 +197,15 @@ calc_blend_result(nir_builder *b,
+                   nir_variable *mode,
+                   nir_variable *fb,
+                   nir_def *blend_src,
+-                  GLbitfield blend_qualifiers)
++                  GLbitfield blend_qualifiers,
++                  bool fixed_alpha)
+ {
+    nir_variable *result = add_temp_var(b, "__blend_result", glsl_vec4_type());
++   nir_def *blend_params = nir_load_var(b, mode);
++   nir_def *equation = fixed_alpha ? nir_iand_imm(b, blend_params, ADVANCED_BLEND_MODE_MASK) : blend_params;
+ 
+    /* If we're not doing advanced blending, just write the original value. */
+-   nir_if *if_blending = nir_push_if(b, is_mode(b, mode, PIPE_ADVANCED_BLEND_NONE));
++   nir_if *if_blending = nir_push_if(b, is_mode(b, equation, PIPE_ADVANCED_BLEND_NONE));
+    nir_store_var(b, result, blend_src, ~0);
+ 
+    nir_push_else(b, if_blending);
+@@ -231,7 +234,17 @@ calc_blend_result(nir_builder *b,
+    nir_store_var(b, dst_rgb, nir_bcsel(b, nir_feq(b, nir_trim_vector(b, fb_def, 3), swizzle(b, fb_def, SWIZZLE_WWWW, 3)), imm3(b, 1.0), nir_fdiv(b, nir_trim_vector(b, fb_def, 3), dst_alpha_def)), ~0);
+    nir_pop_if(b, nif);
+ 
+-   nir_store_var(b, src_alpha, swizzle_w(b, blend_src), ~0);
++   nir_def *source_alpha = swizzle_w(b, blend_src);
++   if (fixed_alpha) {
++      nir_def *unorm = nir_ine_imm(b, nir_iand_imm(b, blend_params, ADVANCED_BLEND_UNORM), 0);
++      nir_def *snorm = nir_ine_imm(b, nir_iand_imm(b, blend_params, ADVANCED_BLEND_SNORM), 0);
++      nir_def *alpha_to_one = nir_ine_imm(b, nir_iand_imm(b, blend_params, ADVANCED_BLEND_ALPHA_TO_ONE), 0);
++      blend_src = nir_bcsel(b, unorm, nir_fsat(b, blend_src), blend_src);
++      blend_src = nir_bcsel(b, snorm, nir_fmin(b, nir_fmax(b, blend_src, imm1(b, -1)), imm1(b, 1)), blend_src);
++      nir_store_var(b, src_alpha, nir_bcsel(b, alpha_to_one, imm1(b, 1), swizzle_w(b, blend_src)), ~0);
++   } else {
++      nir_store_var(b, src_alpha, source_alpha, ~0);
++   }
+    nir_def *src_alpha_def = nir_load_var(b, src_alpha);
+    nif = nir_push_if(b, nir_feq(b, src_alpha_def, imm1(b, 0.0)));
+    nir_store_var(b, src_rgb, imm3(b, 0.0), ~0);
+@@ -248,7 +261,7 @@ calc_blend_result(nir_builder *b,
+    while (choices) {
+       enum pipe_advanced_blend_mode choice = (enum pipe_advanced_blend_mode)u_bit_scan(&choices);
+ 
+-      nir_if *iff = nir_push_if(b, is_mode(b, mode, choice));
++      nir_if *iff = nir_push_if(b, is_mode(b, equation, choice));
+       nir_def *val = NULL;
+ 
+       switch (choice) {
+@@ -340,7 +353,10 @@ calc_blend_result(nir_builder *b,
+    /* WRITEMASK_XYZ */
+    nir_store_var(b, result, nir_pad_vec4(b, nir_fadd(b, nir_fadd(b, nir_fmul(b, nir_load_var(b, factor), nir_load_var(b, p0)), nir_fmul(b, src_rgb_def, nir_load_var(b, p1))), nir_fmul(b, dst_rgb_def, nir_load_var(b, p2)))), 0x7);
+    /* WRITEMASK_W */
+-   nir_def *val = nir_fadd(b, nir_fadd(b, nir_load_var(b, p0), nir_load_var(b, p1)), nir_load_var(b, p2));
++   /* Keep original shader alpha for alpha-to-coverage. The fixed function then
++    * applies alpha-to-one and computes As + Ad * (1 - As). */
++   nir_def *val = fixed_alpha ? source_alpha :
++      nir_fadd(b, nir_fadd(b, nir_load_var(b, p0), nir_load_var(b, p1)), nir_load_var(b, p2));
+    nir_store_var(b, result, nir_vec4(b, val, val, val, val), 0x8);
+ 
+    /* reset cursor to the end of the main function */
+@@ -366,7 +382,7 @@ load_output(nir_builder *b, nir_variable *var)
+ }
+ 
+ bool
+-gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent)
++gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent, bool fixed_alpha)
+ {
+    assert(sh->info.stage == MESA_SHADER_FRAGMENT);
+ 
+@@ -378,6 +394,14 @@ gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent)
+       return nir_no_progress(impl);
+    }
+ 
++   if (fixed_alpha) {
++      nir_foreach_shader_out_variable(var, sh) {
++         if ((var->data.location == FRAG_RESULT_DATA0 || var->data.location == FRAG_RESULT_COLOR) &&
++             glsl_type_is_integer(glsl_without_array(var->type)))
++            return nir_no_progress(impl);
++      }
++   }
++
+    sh->info.fs.uses_sample_shading = true;
+ 
+    nir_builder b = nir_builder_at(nir_after_impl(impl));
+@@ -399,6 +423,7 @@ gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent)
+    mode->state_slots = rzalloc_array(sh, nir_state_slot, 1);
+    mode->num_state_slots = 1;
+    mode->state_slots[0].tokens[0] = STATE_ADVANCED_BLENDING_MODE;
++   mode->state_slots[0].tokens[1] = fixed_alpha;
+ 
+    /* Gather any output variables referring to render target 0.
+     *
+@@ -445,7 +470,7 @@ gl_nir_lower_blend_equation_advanced(nir_shader *sh, bool coherent)
+ 
+    nir_variable *result_dest =
+       calc_blend_result(&b, mode, fb, blend_source,
+-                        sh->info.fs.advanced_blend_modes);
++                        sh->info.fs.advanced_blend_modes, fixed_alpha);
+ 
+    /* Copy the result back to the original values. */
+    for (int i = 0; i < 4; i++) {
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
+--- a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
++++ b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
+@@ -1411,7 +1411,9 @@ get_bare_image_type(struct ntv_context *ctx, struct nir_variable *var, bool is_s
+                                       SpvImageFormatUnknown);
+    }
+ 
+-   if (var->data.fb_fetch_output) {
++   if (var->data.fb_fetch_output && ctx->sinfo->fbfetch_sampled)
++      is_sampler = true;
++   else if (var->data.fb_fetch_output) {
+       spirv_builder_emit_cap(&ctx->builder, SpvCapabilityInputAttachment);
+    } else if (!is_sampler && !var->data.image.format) {
+       if (!(var->data.access & ACCESS_NON_WRITEABLE))
+@@ -1495,11 +1497,11 @@ emit_image(struct ntv_context *ctx, struct nir_variable *var, SpvId image_type)
+ 
+    if (tile_image)
+       spirv_builder_emit_location(&ctx->builder, var_id, var->data.location - FRAG_RESULT_DATA0);
+-   else if (var->data.fb_fetch_output)
++   else if (var->data.fb_fetch_output && !ctx->sinfo->fbfetch_sampled)
+       spirv_builder_emit_input_attachment_index(&ctx->builder, var_id, var->data.index);
+ 
+    _mesa_hash_table_insert(ctx->vars, var, (void *)(intptr_t)var_id);
+-   if (!is_sampler) {
++   if (!is_sampler && !(var->data.fb_fetch_output && ctx->sinfo->fbfetch_sampled)) {
+       emit_access_decorations(ctx, var, var_id);
+    }
+    _mesa_hash_table_insert(&ctx->image_types, var, (void *)(intptr_t)image_type);
+@@ -3214,7 +3216,7 @@ emit_get_ssbo_size(struct ntv_context *ctx, nir_intrinsic_instr *intr)
+ }
+ 
+ static SpvId
+-get_image_coords(struct ntv_context *ctx, const struct glsl_type *type, nir_src *src)
++get_image_coords(struct ntv_context *ctx, const struct glsl_type *type, nir_src *src, bool require_integer)
+ {
+    uint32_t num_coords = glsl_get_sampler_coordinate_components(type);
+    uint32_t src_components = nir_src_num_components(*src);
+@@ -3224,6 +3226,12 @@ get_image_coords(struct ntv_context *ctx, const struct glsl_type *type, nir_src
+ 
+    nir_alu_type atype;
+    SpvId spv = get_src(ctx, src, &atype);
++   if (require_integer && atype == nir_type_float) {
++      /* NIR preserves the integer bits in a float-typed register. OpImageFetch
++       * requires an integer Coordinate operand. */
++      spv = bitcast_to_uvec(ctx, spv, 32, src_components);
++      atype = nir_type_uint;
++   }
+    if (num_coords == src_components)
+       return spv;
+ 
+@@ -3251,7 +3259,7 @@ emit_image_deref_store(struct ntv_context *ctx, nir_intrinsic_instr *intr)
+    nir_variable *var = find_vulkan_deref_var(ctx, deref);
+    const struct glsl_type *type = glsl_without_array(var->type);
+    SpvId base_type = get_glsl_basetype(ctx, glsl_get_sampler_result_type(type));
+-   SpvId coord = get_image_coords(ctx, type, &intr->src[1]);
++   SpvId coord = get_image_coords(ctx, type, &intr->src[1], false);
+    SpvId texel = get_src(ctx, &intr->src[3], &atype);
+    /* texel type must match image type */
+    if (atype != nir_get_nir_type_for_glsl_base_type(glsl_get_sampler_result_type(type)))
+@@ -3320,7 +3328,8 @@ emit_image_deref_load(struct ntv_context *ctx, nir_intrinsic_instr *intr)
+    bool mediump = (var->data.precision == GLSL_PRECISION_MEDIUM || var->data.precision == GLSL_PRECISION_LOW);
+    const struct glsl_type *type = glsl_without_array(var->type);
+    SpvId base_type = get_glsl_basetype(ctx, glsl_get_sampler_result_type(type));
+-   SpvId coord = get_image_coords(ctx, type, &intr->src[1]);
++   const bool sampled_fbfetch = var->data.fb_fetch_output && ctx->sinfo->fbfetch_sampled;
++   SpvId coord = get_image_coords(ctx, type, &intr->src[1], sampled_fbfetch);
+    bool use_sample = glsl_get_sampler_dim(type) == GLSL_SAMPLER_DIM_MS ||
+                      glsl_get_sampler_dim(type) == GLSL_SAMPLER_DIM_SUBPASS_MS;
+    SpvId sample = use_sample ? get_src(ctx, &intr->src[2], &atype) : 0;
+@@ -3335,6 +3344,14 @@ emit_image_deref_load(struct ntv_context *ctx, nir_intrinsic_instr *intr)
+       result = sample ?
+                spirv_builder_emit_binop(&ctx->builder, SpvOpColorAttachmentReadEXT, dest_type, img, sample) :
+                spirv_builder_emit_unop(&ctx->builder, SpvOpColorAttachmentReadEXT, dest_type, img);
++   } else if (sampled_fbfetch) {
++      SpvId img = spirv_builder_emit_load(&ctx->builder, find_image_type(ctx, var), img_var, false);
++      struct spriv_tex_src src = {
++         .coord = coord,
++         .sample = sample,
++         .lod = sample ? 0 : emit_uint_const(ctx, 32, 0),
++      };
++      result = spirv_builder_emit_image_fetch(&ctx->builder, dest_type, img, &src);
+    } else if (access & ACCESS_ATOMIC) {
+       assert(!sparse);
+       sample = sample ? sample : emit_uint_const(ctx, 32, 0);
+@@ -3405,7 +3422,7 @@ emit_image_intrinsic(struct ntv_context *ctx, nir_intrinsic_instr *intr)
+    bool is_ms;
+    type_to_dim(glsl_get_sampler_dim(type), &is_ms);
+    SpvId sample = is_ms ? get_src(ctx, &intr->src[2], &atype) : emit_uint_const(ctx, 32, 0);
+-   SpvId coord = get_image_coords(ctx, type, &intr->src[1]);
++   SpvId coord = get_image_coords(ctx, type, &intr->src[1], false);
+    enum glsl_base_type glsl_result_type = glsl_get_sampler_result_type(type);
+    SpvId base_type = get_glsl_basetype(ctx, glsl_result_type);
+    SpvId texel = spirv_builder_emit_image_texel_pointer(&ctx->builder, base_type, img_var, coord, sample);
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
+--- a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
++++ b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
+@@ -59,6 +59,7 @@ struct ntv_info {
+    bool have_shader_output_layer;
+    bool per_vertex_builtin_blocks; /* Arrayed built-ins in a Block (Arm) */
+    bool readonly_vertex_ssbos; /* SSBOs before the rasterizer are NonWritable */
++   bool fbfetch_sampled;
+    bool fbfetch_tile_image; /* Framebuffer fetch reads VK_EXT_shader_tile_image */
+    struct {
+       uint8_t flush_denorms:3; // 16, 32, 64
+diff --git a/src/gallium/drivers/zink/zink_clear.c b/src/gallium/drivers/zink/zink_clear.c
+--- a/src/gallium/drivers/zink/zink_clear.c
++++ b/src/gallium/drivers/zink/zink_clear.c
+@@ -203,6 +203,9 @@ zink_clear(struct pipe_context *pctx,
+                                    x, y, w, h, ctx->render_condition_active);
+    }
+ 
++   if (ctx->in_rp && !ctx->blitting && ctx->xp_sampled_fbfetch && (buffers & PIPE_CLEAR_COLOR0))
++      zink_batch_no_rp(ctx);
++
+    if (ctx->in_rp) {
+       if (buffers & PIPE_CLEAR_DEPTHSTENCIL && (ctx->zsbuf_unused || ctx->zsbuf_readonly)) {
+          /* this will need a layout change */
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -1550,6 +1550,7 @@ zink_screen_init_compiler(struct zink_screen *screen)
+                                                 VK_API_VERSION_MAJOR(screen->info.props.driverVersion) < 47;
+    screen->ntv_info.readonly_vertex_ssbos = !screen->info.feats.features.vertexPipelineStoresAndAtomics;
+    screen->ntv_info.fbfetch_tile_image = screen->xp_fbfetch_tile_image;
++   screen->ntv_info.fbfetch_sampled = screen->xp_fbfetch_sampled;
+    screen->ntv_info.broken_arbitary_type_const = screen->driver_compiler_workarounds.broken_const;
+    screen->ntv_info.have_shader_viewport_index_layer = screen->info.have_EXT_shader_viewport_index_layer;
+    screen->ntv_info.have_shader_output_layer = screen->info.feats12.shaderOutputLayer;
+@@ -1833,10 +1834,51 @@ optimize_nir(struct nir_shader *s, struct zink_shader *zs, bool can_shrink)
+  * - load it as an image
+  * - overwrite the previous load
+  */
++struct fbfetch_options {
++   bool ms;
++   bool sampled;
++   bool arrayed;
++   enum glsl_sampler_dim sampled_dim;
++};
++
++static nir_def *
++load_fbfetch_coords(nir_builder *b, const struct fbfetch_options *options)
++{
++   b->shader->info.inputs_read |= VARYING_BIT_POS;
++   nir_variable *pos = nir_find_variable_with_location(b->shader, nir_var_shader_in, VARYING_SLOT_POS);
++   if (!pos) {
++      pos = nir_variable_create(b->shader, nir_var_shader_in, glsl_vec4_type(), "fbfetch_fragcoord");
++      pos->data.location = VARYING_SLOT_POS;
++   }
++   nir_def *xy = nir_f2i32(b, nir_trim_vector(b, nir_load_var(b, pos), 2));
++   nir_def *layer = NULL;
++   const bool dim_1d = options->sampled_dim == GLSL_SAMPLER_DIM_1D;
++   if (options->arrayed || options->sampled_dim == GLSL_SAMPLER_DIM_3D) {
++      if (b->shader->info.view_mask)
++         layer = nir_load_view_index(b);
++      else {
++         b->shader->info.inputs_read |= VARYING_BIT_LAYER;
++         nir_variable *layer_var = nir_find_variable_with_location(b->shader, nir_var_shader_in, VARYING_SLOT_LAYER);
++         if (!layer_var) {
++            layer_var = nir_variable_create(b->shader, nir_var_shader_in, glsl_int_type(), "fbfetch_layer");
++            layer_var->data.location = VARYING_SLOT_LAYER;
++            layer_var->data.interpolation = INTERP_MODE_FLAT;
++         }
++         layer = nir_load_var(b, layer_var);
++      }
++   }
++
++   nir_def *x = nir_channel(b, xy, 0);
++   nir_def *y = dim_1d ? (layer ? layer : nir_imm_int(b, 0)) : nir_channel(b, xy, 1);
++   nir_def *z = !dim_1d && layer ? layer : nir_imm_int(b, 0);
++   return nir_vec4(b, x, y, z, nir_imm_int(b, 0));
++}
++
+ static bool
+ lower_fbfetch_instr(nir_builder *b, nir_instr *instr, void *data)
+ {
+-   bool ms = data != NULL;
++   const struct fbfetch_options *options = data;
++   bool ms = options->ms;
+    if (instr->type != nir_instr_type_intrinsic)
+       return false;
+    nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
+@@ -1854,20 +1896,23 @@ lower_fbfetch_instr(nir_builder *b, nir_instr *instr, void *data)
+    fbfetch->data.index = 0; /* fix this if more than 1 fbfetch target is supported */
+    fbfetch->data.mode = nir_var_uniform;
+    fbfetch->data.binding = ZINK_FBFETCH_BINDING;
+-   fbfetch->data.binding = ZINK_FBFETCH_BINDING;
++   fbfetch->data.descriptor_set = 0;
+    fbfetch->data.sample = ms;
+    enum glsl_sampler_dim dim = ms ? GLSL_SAMPLER_DIM_SUBPASS_MS : GLSL_SAMPLER_DIM_SUBPASS;
+-   fbfetch->type = glsl_image_type(dim, false, GLSL_TYPE_FLOAT);
++   if (options->sampled)
++      dim = options->sampled_dim;
++   fbfetch->type = glsl_image_type(dim, options->arrayed, GLSL_TYPE_FLOAT);
+    nir_shader_add_variable(b->shader, fbfetch);
+    nir_def *deref = &nir_build_deref_var(b, fbfetch)->def;
+    nir_def *sample = ms ? nir_load_sample_id(b) : nir_undef(b, 1, 32);
+-   nir_def *load = nir_image_deref_load(b, 4, 32, deref, nir_imm_vec4(b, 0, 0, 0, 1), sample, nir_imm_int(b, 0));
++   nir_def *coords = options->sampled ? load_fbfetch_coords(b, options) : nir_imm_vec4(b, 0, 0, 0, 1);
++   nir_def *load = nir_image_deref_load(b, 4, 32, deref, coords, sample, nir_imm_int(b, 0));
+    nir_def_rewrite_uses(&intr->def, load);
+    return true;
+ }
+ 
+ static bool
+-lower_fbfetch(nir_shader *shader, nir_variable **fbfetch, bool ms)
++lower_fbfetch(nir_shader *shader, nir_variable **fbfetch, struct fbfetch_options *options)
+ {
+    nir_foreach_shader_out_variable(var, shader) {
+       if (var->data.fb_fetch_output) {
+@@ -1878,7 +1923,7 @@ lower_fbfetch(nir_shader *shader, nir_variable **fbfetch, bool ms)
+    assert(*fbfetch);
+    if (!*fbfetch)
+       return false;
+-   return nir_shader_instructions_pass(shader, lower_fbfetch_instr, nir_metadata_control_flow, (void*)ms);
++   return nir_shader_instructions_pass(shader, lower_fbfetch_instr, nir_metadata_control_flow, options);
+ }
+ 
+ /*
+@@ -4557,7 +4602,7 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+    bool need_optimize = true;
+    bool inlined_uniforms = false;
+ 
+-   if (nir->info.stage == MESA_SHADER_FRAGMENT && (zink_fs_key_base(key)->force_persample_interp || zink_fs_key_base(key)->fbfetch_ms)) {
++   if (nir->info.stage == MESA_SHADER_FRAGMENT && (zink_fs_key_base(key)->force_persample_interp || zink_fbfetch_multisampled(zink_fs_key_base(key)))) {
+       nir->info.fs.uses_sample_shading = true;
+       NIR_PASS(_, nir, nir_lower_sample_shading);
+       nir_foreach_shader_in_variable(var, nir) {
+@@ -4712,9 +4757,33 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+             NIR_PASS(need_optimize, nir, lower_zs_swizzle_tex, zink_fs_key_base(key)->shadow_needs_shader_swizzle ? extra_data : NULL, true);
+          if (nir->info.fs.uses_fbfetch_output) {
+             nir_variable *fbfetch = NULL;
+-            NIR_PASS(_, nir, lower_fbfetch, &fbfetch,
+-                     zink_fs_key_base(key)->fbfetch_ms ||
+-                     (screen->xp_dual_src_emul && zink_fs_key(key)->xp_blend_ms));
++            const struct zink_fs_key_base *base = zink_fs_key_base(key);
++            const unsigned view = base->fbfetch_view;
++            const bool ms = zink_fbfetch_multisampled(base) ||
++                            (screen->xp_dual_src_emul && zink_fs_key(key)->xp_blend_ms);
++            struct fbfetch_options options = {
++               .ms = ms,
++               .sampled = screen->xp_fbfetch_sampled,
++               .sampled_dim = ms ? GLSL_SAMPLER_DIM_MS : GLSL_SAMPLER_DIM_2D,
++            };
++            switch (view) {
++            case ZINK_FBFETCH_1D_ARRAY:
++               options.arrayed = true;
++               FALLTHROUGH;
++            case ZINK_FBFETCH_1D:
++               options.sampled_dim = GLSL_SAMPLER_DIM_1D;
++               break;
++            case ZINK_FBFETCH_3D:
++               options.sampled_dim = GLSL_SAMPLER_DIM_3D;
++               break;
++            case ZINK_FBFETCH_2D_ARRAY:
++            case ZINK_FBFETCH_2D_MS_ARRAY:
++               options.arrayed = true;
++               break;
++            default:
++               break;
++            }
++            NIR_PASS(_, nir, lower_fbfetch, &fbfetch, &options);
+             need_optimize = true;
+          }
+          nir_foreach_shader_in_variable_safe(var, nir) {
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -2083,6 +2083,10 @@ unbind_shader_image(struct zink_context *ctx, mesa_shader_stage stage, unsigned
+    if (!image_view->base.resource)
+       return;
+ 
++   if (!is_compute && ctx->xp_sampled_fbfetch &&
++       ctx->fb_state.cbufs[0].texture == image_view->base.resource)
++      zink_batch_no_rp(ctx);
++
+    bool is_buffer = image_view->base.resource->target == PIPE_BUFFER;
+    struct zink_resource *res = zink_resource(image_view->base.resource);
+    res->image_binds[stage] &= ~BITFIELD_BIT(slot);
+@@ -2229,6 +2233,8 @@ zink_set_shader_images(struct pipe_context *pctx,
+       struct zink_resource *res = b ? zink_resource(b->resource) : NULL;
+       bool tex2d_from_buf = b && b->access & PIPE_IMAGE_ACCESS_TEX2D_FROM_BUFFER;
+       if (b && b->resource) {
++         if (!is_compute && ctx->xp_sampled_fbfetch && ctx->fb_state.cbufs[0].texture == b->resource)
++            zink_batch_no_rp(ctx);
+          if (!zink_resource_object_init_storage(ctx, res)) {
+             debug_printf("couldn't create storage image!");
+             continue;
+@@ -2363,7 +2369,7 @@ update_feedback_loop_dynamic_state(struct zink_context *ctx)
+    if (!zink_screen(ctx->base.screen)->info.have_EXT_attachment_feedback_loop_dynamic_state)
+       return;
+    VkImageAspectFlags aspects = 0;
+-   if (ctx->feedback_loops & BITFIELD_MASK(PIPE_MAX_COLOR_BUFS))
++   if (ctx->xp_sampled_fbfetch || (ctx->feedback_loops & BITFIELD_MASK(PIPE_MAX_COLOR_BUFS)))
+       aspects |= VK_IMAGE_ASPECT_COLOR_BIT;
+    if (ctx->feedback_loops & BITFIELD_BIT(PIPE_MAX_COLOR_BUFS))
+       aspects |= VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT;
+@@ -2378,7 +2384,7 @@ update_feedback_loop_state(struct zink_context *ctx, unsigned idx, unsigned feed
+          if (ctx->gfx_pipeline_state.feedback_loop_zs)
+             ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+          ctx->gfx_pipeline_state.feedback_loop_zs = false;
+-      } else if (idx < PIPE_MAX_COLOR_BUFS && !zink_screen(ctx->base.screen)->driver_workarounds.always_feedback_loop) {
++      } else if (idx < PIPE_MAX_COLOR_BUFS && !ctx->xp_sampled_fbfetch && !zink_screen(ctx->base.screen)->driver_workarounds.always_feedback_loop) {
+          if (ctx->gfx_pipeline_state.feedback_loop)
+             ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+          ctx->gfx_pipeline_state.feedback_loop = false;
+@@ -2935,22 +2941,6 @@ zink_set_patch_vertices(struct pipe_context *pctx, uint8_t patch_vertices)
+    }
+ }
+ 
+-static void
+-init_null_fbfetch(struct zink_context *ctx)
+-{
+-   struct zink_screen *screen = zink_screen(ctx->base.screen);
+-   ctx->di.null_fbfetch_init = true;
+-   if (zink_descriptor_mode != ZINK_DESCRIPTOR_MODE_DB)
+-      return;
+-   VkDescriptorGetInfoEXT info;
+-   info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_GET_INFO_EXT;
+-   info.pNext = NULL;
+-   info.type = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
+-   info.data.pInputAttachmentImage = &ctx->di.fbfetch;
+-   if (screen->info.db_props.inputAttachmentDescriptorSize)
+-      VKSCR(GetDescriptorEXT)(screen->dev, &info, screen->info.db_props.inputAttachmentDescriptorSize, ctx->di.fbfetch_db);
+-}
+-
+ bool
+ zink_update_fbfetch(struct zink_context *ctx)
+ {
+@@ -2958,12 +2948,41 @@ zink_update_fbfetch(struct zink_context *ctx)
+    if (zink_screen(ctx->base.screen)->xp_fbfetch_tile_image) {
+       if (ctx->gfx_stages[MESA_SHADER_FRAGMENT] &&
+           ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_fbfetch_output) {
+-         bool fbfetch_ms = ctx->fb_state.samples > 1;
+-         if (zink_get_fs_base_key(ctx)->fbfetch_ms != fbfetch_ms)
+-            zink_set_fs_base_key(ctx)->fbfetch_ms = fbfetch_ms;
++         enum zink_fbfetch_view view = ctx->fb_state.samples > 1 ? ZINK_FBFETCH_2D_MS : ZINK_FBFETCH_2D;
++         if (zink_get_fs_base_key(ctx)->fbfetch_view != view)
++            zink_set_fs_base_key(ctx)->fbfetch_view = view;
+       }
+       return false;
+    }
++   struct zink_screen *screen = zink_screen(ctx->base.screen);
++   if (screen->xp_fbfetch_sampled) {
++      const struct pipe_surface *color = &ctx->fb_state.cbufs[0];
++      const struct zink_shader *fs = ctx->gfx_stages[MESA_SHADER_FRAGMENT];
++      const struct zink_blend_state *blend = ctx->gfx_pipeline_state.blend_state;
++      const bool active = color->texture && fs && fs->info.fs.uses_fbfetch_output &&
++                          blend && blend->xp_advanced_blend;
++      if (ctx->xp_sampled_fbfetch == active)
++         return false;
++      zink_batch_no_rp(ctx);
++      ctx->xp_sampled_fbfetch = active;
++      const bool loop = active || (ctx->feedback_loops & BITFIELD_MASK(PIPE_MAX_COLOR_BUFS)) ||
++                        screen->driver_workarounds.always_feedback_loop;
++      if (ctx->gfx_pipeline_state.feedback_loop != loop) {
++         ctx->gfx_pipeline_state.feedback_loop = loop;
++         ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
++      }
++      update_feedback_loop_dynamic_state(ctx);
++      if (!active) {
++         ctx->di.fbfetch.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++         ctx->di.fbfetch.imageView = VK_NULL_HANDLE;
++         if (zink_get_fs_base_key(ctx)->fbfetch_view != ZINK_FBFETCH_2D)
++            zink_set_fs_base_key(ctx)->fbfetch_view = ZINK_FBFETCH_2D;
++         ctx->invalidate_descriptor_state(ctx, MESA_SHADER_FRAGMENT, ZINK_DESCRIPTOR_TYPE_UBO, 0, 1);
++      }
++      ctx->rp_changed = true;
++      return true;
++   }
++
+    const bool had_fbfetch = ctx->di.fbfetch.imageLayout == VK_IMAGE_LAYOUT_GENERAL;
+    if (!ctx->gfx_stages[MESA_SHADER_FRAGMENT] ||
+        !ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_fbfetch_output) {
+@@ -2987,9 +3006,10 @@ zink_update_fbfetch(struct zink_context *ctx)
+       changed |= fbfetch != ctx->di.fbfetch.imageView;
+       ctx->di.fbfetch.imageView = fbfetch;
+ 
+-      bool fbfetch_ms = ctx->fb_state.cbufs[0].texture->nr_samples > 1;
+-      if (zink_get_fs_base_key(ctx)->fbfetch_ms != fbfetch_ms)
+-         zink_set_fs_base_key(ctx)->fbfetch_ms = fbfetch_ms;
++      enum zink_fbfetch_view view = ctx->fb_state.cbufs[0].texture->nr_samples > 1 ?
++                                    ZINK_FBFETCH_2D_MS : ZINK_FBFETCH_2D;
++      if (zink_get_fs_base_key(ctx)->fbfetch_view != view)
++         zink_set_fs_base_key(ctx)->fbfetch_view = view;
+       ctx->dynamic_fb.flags[0].flags |= VK_RENDERING_ATTACHMENT_INPUT_ATTACHMENT_FEEDBACK_BIT_KHR;
+    } else {
+       ctx->di.fbfetch.imageView = VK_NULL_HANDLE;
+@@ -3091,7 +3111,7 @@ update_res_sampler_layouts(struct zink_context *ctx, struct zink_resource *res)
+ }
+ 
+ static bool
+-prep_fb_attachment(struct zink_context *ctx, struct zink_resource *res, unsigned i)
++prep_fb_attachment(struct zink_context *ctx, struct zink_resource *res, unsigned i, bool sampled_fbfetch)
+ {
+    VkAccessFlags access;
+    VkPipelineStageFlags pipeline;
+@@ -3132,7 +3152,22 @@ prep_fb_attachment(struct zink_context *ctx, struct zink_resource *res, unsigned
+          layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+    }
+    struct zink_screen *screen = zink_screen(ctx->base.screen);
+-   if (screen->driver_workarounds.general_layout)
++   if (sampled_fbfetch) {
++      const VkImageUsageFlags required = VK_IMAGE_USAGE_ATTACHMENT_FEEDBACK_LOOP_BIT_EXT | VK_IMAGE_USAGE_SAMPLED_BIT;
++      if ((res->obj->vkusage & required) != required) {
++         mesa_loge("ZINK: advanced blend target lacks Vulkan feedback-loop image usage");
++         return false;
++      }
++      layout = VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT;
++      pipeline |= VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
++      access |= VK_ACCESS_SHADER_READ_BIT;
++      if (res->image_bind_count[0]) {
++         /* Storage descriptors still use GENERAL for the other subresources. */
++         layout = VK_IMAGE_LAYOUT_GENERAL;
++         pipeline |= res->gfx_barrier;
++         access |= res->barrier_access[0];
++      }
++   } else if (screen->driver_workarounds.general_layout)
+       layout = VK_IMAGE_LAYOUT_GENERAL;
+    /*
+       The image subresources for a storage image must be in the VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR or
+@@ -3160,6 +3195,60 @@ prep_fb_attachment(struct zink_context *ctx, struct zink_resource *res, unsigned
+ }
+ 
+ static bool xp_arm_rp(const struct zink_context *ctx);
++static void zink_flush_clears(struct zink_context *ctx);
++
++static bool
++update_sampled_fbfetch_view(struct zink_context *ctx, struct zink_resource *res,
++                            const struct pipe_surface *surface, VkImageView rendering_view)
++{
++   struct pipe_surface templ = *surface;
++   templ.texture = &res->base.b;
++   enum zink_fbfetch_view kind;
++   VkImageView view = zink_sampled_fbfetch_view(ctx, &templ, rendering_view, &kind);
++   if (!view)
++      return false;
++   if (zink_get_fs_base_key(ctx)->fbfetch_view != kind)
++      zink_set_fs_base_key(ctx)->fbfetch_view = kind;
++   const VkImageLayout layout = VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT;
++   if (view == ctx->di.fbfetch.imageView && layout == ctx->di.fbfetch.imageLayout)
++      return true;
++   ctx->di.fbfetch.imageView = view;
++   ctx->di.fbfetch.imageLayout = layout;
++   ctx->invalidate_descriptor_state(ctx, MESA_SHADER_FRAGMENT, ZINK_DESCRIPTOR_TYPE_UBO, 0, 1);
++   return true;
++}
++
++/* Keep Zink's whole-resource layout bookkeeping at GENERAL. The color view
++ * alone has a different layout for the duration of dynamic rendering. */
++static void
++transition_sampled_fbfetch(struct zink_context *ctx, bool begin)
++{
++   const VkImageLayout feedback = VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT;
++   const VkPipelineStageFlags2 attachment_stages =
++      VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
++   const VkAccessFlags2 attachment_access =
++      VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_2_SHADER_SAMPLED_READ_BIT;
++   const VkAccessFlags2 memory_access = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
++   const VkImageMemoryBarrier2 transition = {
++      .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
++      .srcStageMask = begin ? VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT : attachment_stages,
++      .srcAccessMask = begin ? memory_access : attachment_access,
++      .dstStageMask = begin ? attachment_stages : VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
++      .dstAccessMask = begin ? attachment_access : memory_access,
++      .oldLayout = begin ? VK_IMAGE_LAYOUT_GENERAL : feedback,
++      .newLayout = begin ? feedback : VK_IMAGE_LAYOUT_GENERAL,
++      .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
++      .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
++      .image = ctx->xp_fbfetch_split_image,
++      .subresourceRange = ctx->xp_fbfetch_split_range,
++   };
++   const VkDependencyInfo dep = {
++      .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
++      .imageMemoryBarrierCount = 1,
++      .pImageMemoryBarriers = &transition,
++   };
++   VKCTX(CmdPipelineBarrier2)(ctx->bs->cmdbuf, &dep);
++}
+ 
+ static unsigned
+ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+@@ -3371,6 +3460,8 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+       return 0;
+ 
+    zink_batch_no_rp(ctx);
++   VkImage feedback_image = VK_NULL_HANDLE;
++   VkImageSubresourceRange feedback_range = {0};
+    for (int i = 0; i < ctx->fb_state.nr_cbufs; i++) {
+       VkImageView iv = VK_NULL_HANDLE;
+       struct zink_resource *res = zink_resource(ctx->fb_state.cbufs[i].texture);
+@@ -3379,21 +3470,26 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+             res = res->transient;
+             res->unflushed_transient = true;
+          }
++         const bool sampled_fbfetch = i == 0 && ctx->xp_sampled_fbfetch && !ctx->blitting;
++         const bool multisample_resolve = ctx->fb_state.cbufs[i].nr_samples && !has_msrtss;
+          /* swapchain acquire can fail */
+-         if (prep_fb_attachment(ctx, res, i)) {
++         if (prep_fb_attachment(ctx, res, i, sampled_fbfetch && !multisample_resolve)) {
+             struct pipe_surface templ = ctx->fb_state.cbufs[i];
+             templ.texture = &res->base.b;
+             /* swapchain acquire can change this surface */
+             iv = zink_create_fb_surface(&ctx->base, &templ)->image_view;
+          }
+-         if (ctx->fb_state.cbufs[i].nr_samples && !has_msrtss) {
++         if (!iv)
++            return 0;
++         if (multisample_resolve) {
+             ctx->dynamic_fb.attachments[i].resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT;
+             ctx->dynamic_fb.attachments[i].resolveImageView = iv;
+             ctx->dynamic_fb.attachments[i].resolveImageLayout = res->layout;
+ 
+             iv = zink_create_transient_surface(ctx, &ctx->fb_state.cbufs[i], ctx->fb_state.cbufs[i].nr_samples)->image_view;
+             struct zink_resource *transient_res = res->transient;
+-            prep_fb_attachment(ctx, transient_res, i);
++            if (!prep_fb_attachment(ctx, transient_res, i, sampled_fbfetch))
++               return 0;
+             ctx->dynamic_fb.attachments[i].imageLayout = transient_res->layout;
+          } else {
+             ctx->dynamic_fb.attachments[i].imageLayout = res->layout;
+@@ -3404,6 +3500,24 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+          if (!iv)
+             /* dead swapchain */
+             return 0;
++         if (sampled_fbfetch) {
++            const struct pipe_surface *color = &ctx->fb_state.cbufs[i];
++            struct zink_resource *fetch_res = multisample_resolve ? res->transient : res;
++            if (!update_sampled_fbfetch_view(ctx, fetch_res, color, iv))
++               return 0;
++            if (fetch_res->image_bind_count[0]) {
++               const bool is_3d = fetch_res->base.b.target == PIPE_TEXTURE_3D;
++               feedback_image = fetch_res->obj->image;
++               feedback_range = (VkImageSubresourceRange) {
++                  .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
++                  .baseMipLevel = color->level,
++                  .levelCount = 1,
++                  .baseArrayLayer = is_3d ? 0 : color->first_layer,
++                  .layerCount = is_3d ? 1 : color->last_layer - color->first_layer + 1,
++               };
++               ctx->dynamic_fb.attachments[i].imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT;
++            }
++         }
+ 
+       } else {
+          VkRenderingAttachmentInfo *att = &ctx->dynamic_fb.attachments[i];
+@@ -3440,7 +3554,7 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+    }
+    if (ctx->fb_state.zsbuf.texture && zsbuf_used) {
+       struct zink_resource *res = zink_resource(ctx->fb_state.zsbuf.texture);
+-      prep_fb_attachment(ctx, res, ctx->fb_state.nr_cbufs);
++      prep_fb_attachment(ctx, res, ctx->fb_state.nr_cbufs, false);
+       VkImageView iv = zink_create_fb_surface(&ctx->base, &ctx->fb_state.zsbuf)->image_view;
+       if (ctx->fb_state.zsbuf.nr_samples && !has_msrtss) {
+          ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].resolveImageView = iv;
+@@ -3450,7 +3564,7 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+ 
+          iv = zink_create_transient_surface(ctx, &ctx->fb_state.zsbuf, ctx->fb_state.zsbuf.nr_samples)->image_view;
+          struct zink_resource *transient_res = res->transient;
+-         prep_fb_attachment(ctx, transient_res, ctx->fb_state.nr_cbufs);
++         prep_fb_attachment(ctx, transient_res, ctx->fb_state.nr_cbufs, false);
+          ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].imageLayout = transient_res->layout;
+       } else {
+          ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].imageLayout = res->layout;
+@@ -3580,6 +3694,11 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+    };
+    ctx->dynamic_fb.info.pNext = ctx->transient_msrtss && has_msrtss ? &msrtss : NULL;
+ 
++   if (feedback_image) {
++      ctx->xp_fbfetch_split_image = feedback_image;
++      ctx->xp_fbfetch_split_range = feedback_range;
++      transition_sampled_fbfetch(ctx, true);
++   }
+    VKCTX(CmdBeginRendering)(ctx->bs->cmdbuf, &ctx->dynamic_fb.info);
+    ctx->in_rp = true;
+    ctx->can_promote_depth_op = ctx->fb_state.zsbuf.texture && ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].loadOp == VK_ATTACHMENT_LOAD_OP_CLEAR;
+@@ -3658,6 +3777,13 @@ zink_batch_rp(struct zink_context *ctx)
+       ctx->base.clear(&ctx->base, ctx->void_clears, 0xffffffff, 0xff, NULL, &color, 0, 0);
+       ctx->void_clears = 0;
+    }
++   if (ctx->xp_sampled_fbfetch && !ctx->blitting && zink_fb_clear_enabled(ctx, 0)) {
++      bool rp_draw = ctx->rp_draw;
++      zink_batch_no_rp(ctx);
++      zink_flush_clears(ctx);
++      ctx->rp_draw = rp_draw;
++      ctx->rp_changed = true;
++   }
+    if (!ctx->blitting) {
+       if (ctx->rp_tc_info_updated)
+          update_tc_info(ctx);
+@@ -3735,6 +3861,10 @@ zink_batch_no_rp_safe(struct zink_context *ctx)
+          VKCTX(CmdEndRendering)(ctx->bs->cmdbuf);
+       }
+    }
++   if (ctx->xp_fbfetch_split_image) {
++      transition_sampled_fbfetch(ctx, false);
++      ctx->xp_fbfetch_split_image = VK_NULL_HANDLE;
++   }
+    ctx->in_rp = false;
+    for (unsigned i = 0; i < ctx->fb_state.nr_cbufs; i++) {
+       ctx->dynamic_fb.attachments[i].resolveImageView = VK_NULL_HANDLE;
+@@ -4203,7 +4333,7 @@ unbind_fb_surface(struct zink_context *ctx, const struct pipe_surface *surf, uns
+          if (ctx->gfx_pipeline_state.feedback_loop_zs)
+             ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+          ctx->gfx_pipeline_state.feedback_loop_zs = false;
+-      } else if (idx < PIPE_MAX_COLOR_BUFS && !zink_screen(ctx->base.screen)->driver_workarounds.always_feedback_loop) {
++      } else if (idx < PIPE_MAX_COLOR_BUFS && !ctx->xp_sampled_fbfetch && !zink_screen(ctx->base.screen)->driver_workarounds.always_feedback_loop) {
+          if (ctx->gfx_pipeline_state.feedback_loop)
+             ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+          ctx->gfx_pipeline_state.feedback_loop = false;
+@@ -4688,16 +4818,17 @@ static void
+ zink_texture_barrier(struct pipe_context *pctx, unsigned flags)
+ {
+    struct zink_context *ctx = zink_context(pctx);
+-   VkAccessFlags dst = flags == PIPE_TEXTURE_BARRIER_FRAMEBUFFER ?
+-                       VK_ACCESS_INPUT_ATTACHMENT_READ_BIT :
+-                       VK_ACCESS_SHADER_READ_BIT;
++   bool framebuffer = flags == PIPE_TEXTURE_BARRIER_FRAMEBUFFER;
++   bool sampled = zink_screen(ctx->base.screen)->xp_fbfetch_sampled;
++   VkAccessFlags dst = framebuffer && !sampled ? VK_ACCESS_INPUT_ATTACHMENT_READ_BIT :
++                                                 VK_ACCESS_SHADER_READ_BIT;
+ 
+    /* if this is a fb barrier, flush all pending clears */
+-   if (ctx->rp_clears_enabled && dst == VK_ACCESS_INPUT_ATTACHMENT_READ_BIT)
++   if ((ctx->rp_clears_enabled || (sampled && ctx->clears_enabled)) && framebuffer)
+       zink_flush_clears(ctx);
+ 
+-   /* this is not an in-renderpass barrier */
+-   if (!ctx->fbfetch_outputs)
++   /* A sampled read cannot use the dynamic-rendering local-read barrier. */
++   if (!ctx->fbfetch_outputs || sampled)
+       zink_batch_no_rp(ctx);
+ 
+    if (zink_screen(ctx->base.screen)->info.have_KHR_synchronization2) {
+diff --git a/src/gallium/drivers/zink/zink_descriptors.c b/src/gallium/drivers/zink/zink_descriptors.c
+--- a/src/gallium/drivers/zink/zink_descriptors.c
++++ b/src/gallium/drivers/zink/zink_descriptors.c
+@@ -259,7 +259,7 @@ create_gfx_layout(struct zink_context *ctx, struct zink_descriptor_layout_key **
+    }
+    if (fbfetch) {
+       bindings[ZINK_GFX_SHADER_COUNT].binding = ZINK_FBFETCH_BINDING;
+-      bindings[ZINK_GFX_SHADER_COUNT].descriptorType = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
++      bindings[ZINK_GFX_SHADER_COUNT].descriptorType = zink_fbfetch_descriptor_type(screen);
+       bindings[ZINK_GFX_SHADER_COUNT].descriptorCount = 1;
+       bindings[ZINK_GFX_SHADER_COUNT].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+       bindings[ZINK_GFX_SHADER_COUNT].pImmutableSamplers = NULL;
+@@ -998,7 +998,7 @@ create_push_pool(struct zink_screen *screen, struct zink_batch_state *bs, bool i
+       sizes[0].descriptorCount = MAX_LAZY_DESCRIPTORS;
+    else {
+       sizes[0].descriptorCount = ZINK_GFX_SHADER_COUNT * MAX_LAZY_DESCRIPTORS;
+-      sizes[1].type = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
++      sizes[1].type = zink_fbfetch_descriptor_type(screen);
+       sizes[1].descriptorCount = MAX_LAZY_DESCRIPTORS;
+    }
+    pool->pool = create_pool(screen, !is_compute && has_fbfetch ? 2 : 1, sizes, 0);
+@@ -1428,18 +1428,23 @@ zink_descriptors_update(struct zink_context *ctx, enum zink_pipeline_idx pidx)
+             }
+             if (!is_compute && ctx->dd.has_fbfetch) {
+                uint64_t stage_offset = offset + ctx->dd.db_offset[MESA_SHADER_FRAGMENT + 1];
+-               if (pg->dd.fbfetch && screen->info.db_props.inputAttachmentDescriptorSize) {
++               size_t fbfetch_size = zink_fbfetch_descriptor_size(screen);
++               if (pg->dd.fbfetch && fbfetch_size &&
++                   (!screen->xp_fbfetch_sampled || ctx->di.fbfetch.imageView)) {
+                   /* real fbfetch descriptor */
+                   VkDescriptorGetInfoEXT info;
+                   info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_GET_INFO_EXT;
+                   info.pNext = NULL;
+-                  info.type = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
+-                  info.data.pInputAttachmentImage = &ctx->di.fbfetch;
+-                  VKSCR(GetDescriptorEXT)(screen->dev, &info, screen->info.db_props.inputAttachmentDescriptorSize,
++                  info.type = zink_fbfetch_descriptor_type(screen);
++                  if (screen->xp_fbfetch_sampled)
++                     info.data.pSampledImage = &ctx->di.fbfetch;
++                  else
++                     info.data.pInputAttachmentImage = &ctx->di.fbfetch;
++                  VKSCR(GetDescriptorEXT)(screen->dev, &info, fbfetch_size,
+                                                             bs->dd.db_map + stage_offset);
+                } else {
+                   /* reuse cached dummy descriptor */
+-                  memcpy(bs->dd.db_map + stage_offset, ctx->di.fbfetch_db, screen->info.db_props.inputAttachmentDescriptorSize);
++                  memcpy(bs->dd.db_map + stage_offset, ctx->di.fbfetch_db, fbfetch_size);
+                }
+             }
+             bs->dd.cur_db_offset[ZINK_DESCRIPTOR_TYPE_UNIFORMS] = bs->dd.db_offset;
+@@ -1700,7 +1705,7 @@ zink_descriptors_init(struct zink_context *ctx)
+    VkDescriptorUpdateTemplateEntry *entry = &ctx->dd.push_entries[ZINK_GFX_SHADER_COUNT]; //fbfetch
+    entry->dstBinding = ZINK_FBFETCH_BINDING;
+    entry->descriptorCount = 1;
+-   entry->descriptorType = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
++   entry->descriptorType = zink_fbfetch_descriptor_type(screen);
+    entry->offset = offsetof(struct zink_context, di.fbfetch);
+    entry->stride = sizeof(VkDescriptorImageInfo);
+    struct zink_descriptor_layout_key *layout_key;
+@@ -1796,6 +1801,15 @@ zink_descriptor_util_init_fbfetch(struct zink_context *ctx)
+ 
+    if (zink_descriptor_mode == ZINK_DESCRIPTOR_MODE_DB) {
+       VkDeviceSize val;
++      if (screen->xp_fbfetch_sampled && zink_fbfetch_descriptor_size(screen)) {
++         const VkDescriptorImageInfo null_view = {0};
++         const VkDescriptorGetInfoEXT info = {
++            .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_GET_INFO_EXT,
++            .type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
++            .data.pSampledImage = &null_view,
++         };
++         VKSCR(GetDescriptorEXT)(screen->dev, &info, zink_fbfetch_descriptor_size(screen), ctx->di.fbfetch_db);
++      }
+       VKSCR(GetDescriptorSetLayoutSizeEXT)(screen->dev, ctx->dd.push_dsl[0]->layout, &val);
+       ctx->dd.db_size[0] = align64(val, screen->info.db_props.descriptorBufferOffsetAlignment);
+       for (unsigned i = 0; i < ARRAY_SIZE(ctx->dd.db_offset); i++) {
+diff --git a/src/gallium/drivers/zink/zink_descriptors.h b/src/gallium/drivers/zink/zink_descriptors.h
+--- a/src/gallium/drivers/zink/zink_descriptors.h
++++ b/src/gallium/drivers/zink/zink_descriptors.h
+@@ -34,6 +34,20 @@ extern "C" {
+ 
+ #define ZINK_DESCRIPTOR_COMPACT 2
+ 
++static inline VkDescriptorType
++zink_fbfetch_descriptor_type(const struct zink_screen *screen)
++{
++   return screen->xp_fbfetch_sampled ? VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE :
++                                      VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
++}
++
++static inline size_t
++zink_fbfetch_descriptor_size(const struct zink_screen *screen)
++{
++   return screen->xp_fbfetch_sampled ? screen->info.db_props.sampledImageDescriptorSize :
++                                      screen->info.db_props.inputAttachmentDescriptorSize;
++}
++
+ enum zink_pipeline_idx;
+ 
+ 
+diff --git a/src/gallium/drivers/zink/zink_kopper.c b/src/gallium/drivers/zink/zink_kopper.c
+--- a/src/gallium/drivers/zink/zink_kopper.c
++++ b/src/gallium/drivers/zink/zink_kopper.c
+@@ -412,6 +412,11 @@ update_caps(struct zink_screen *screen, struct kopper_displaytarget *cdt)
+ {
+    VkResult error = VKSCR(GetPhysicalDeviceSurfaceCapabilitiesKHR)(screen->pdev, cdt->surface, &cdt->caps);
+    zink_screen_handle_vkresult(screen, error);
++   if (error == VK_SUCCESS && screen->xp_fbfetch_sampled &&
++       !(cdt->caps.supportedUsageFlags & VK_IMAGE_USAGE_ATTACHMENT_FEEDBACK_LOOP_BIT_EXT)) {
++      mesa_loge("ZINK: surface does not support the framebuffer feedback usage reported by xp WSI");
++      return VK_ERROR_FORMAT_NOT_SUPPORTED;
++   }
+    return error;
+ }
+ 
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -2264,7 +2264,7 @@ zink_bind_fs_state(struct pipe_context *pctx,
+          ctx->blend_state_changed = true;
+          ctx->ds3_states |= BITFIELD_BIT(ZINK_DS3_BLEND_A2C);
+       }
+-      if (info->fs.uses_fbfetch_output) {
++      if (info->fs.uses_fbfetch_output && !zink_screen(pctx->screen)->xp_fbfetch_sampled) {
+          if (info->outputs_read & (BITFIELD_BIT(FRAG_RESULT_DEPTH) | BITFIELD_BIT(FRAG_RESULT_STENCIL)))
+             ctx->fbfetch_outputs |= BITFIELD_BIT(PIPE_MAX_COLOR_BUFS);
+          ctx->fbfetch_outputs |= info->outputs_read >> FRAG_RESULT_DATA0;
+diff --git a/src/gallium/drivers/zink/zink_program.h b/src/gallium/drivers/zink/zink_program.h
+--- a/src/gallium/drivers/zink/zink_program.h
++++ b/src/gallium/drivers/zink/zink_program.h
+@@ -424,7 +424,7 @@ zink_can_use_pipeline_libs(const struct zink_context *ctx)
+           !zink_get_fs_base_key(ctx)->shadow_needs_shader_swizzle &&
+           /* TODO: is sample shading even possible to handle with GPL? */
+           !ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_sample_shading &&
+-          !zink_get_fs_base_key(ctx)->fbfetch_ms &&
++          !zink_fbfetch_multisampled(zink_get_fs_base_key(ctx)) &&
+           !ctx->gfx_pipeline_state.force_persample_interp &&
+           !ctx->gfx_pipeline_state.min_samples &&
+           !ctx->fb_state.viewmask &&
+@@ -454,7 +454,7 @@ zink_can_use_pipeline_libs_mesh(const struct zink_context *ctx)
+           !zink_get_fs_base_key(ctx)->shadow_needs_shader_swizzle &&
+           /* TODO: is sample shading even possible to handle with GPL? */
+           !ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_sample_shading &&
+-          !zink_get_fs_base_key(ctx)->fbfetch_ms &&
++          !zink_fbfetch_multisampled(zink_get_fs_base_key(ctx)) &&
+           !ctx->gfx_pipeline_state.force_persample_interp &&
+           !ctx->gfx_pipeline_state.min_samples &&
+           !ctx->fb_state.viewmask;
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -416,8 +416,14 @@ get_image_usage_for_feats(struct zink_screen *screen, VkFormatFeatureFlags2 feat
+    bool is_planar = util_format_get_num_planes(templ->format) > 1;
+    *need_extended = false;
+ 
+-   if (bind & ZINK_BIND_TRANSIENT)
+-         return util_format_is_depth_or_stencil(templ->format) ? VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT : VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
++   if (bind & ZINK_BIND_TRANSIENT) {
++      if (util_format_is_depth_or_stencil(templ->format))
++         return VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
++      usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
++      if (screen->xp_fbfetch_sampled && (feats & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT))
++         usage |= VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_ATTACHMENT_FEEDBACK_LOOP_BIT_EXT;
++      return usage;
++   }
+ 
+    /* sadly, gallium doesn't let us know if it'll ever need this, so we have to assume */
+    if (is_planar || (feats & VK_FORMAT_FEATURE_TRANSFER_SRC_BIT))
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -771,9 +771,11 @@ zink_init_screen_caps(struct zink_screen *screen)
+ #if defined(MVK_VERSION)
+    caps->fbfetch = 0;
+ #else
+-   caps->fbfetch = screen->info.have_KHR_dynamic_rendering_local_read || screen->xp_fbfetch_tile_image;
++   caps->fbfetch = screen->info.have_KHR_dynamic_rendering_local_read ||
++                   screen->xp_fbfetch_tile_image || screen->xp_fbfetch_sampled;
+ #endif
+-   caps->fbfetch_coherent = caps->fbfetch && (screen->info.have_EXT_rasterization_order_attachment_access ||
++   caps->fbfetch_blend_fixed_alpha = screen->xp_fbfetch_sampled;
++   caps->fbfetch_coherent = caps->fbfetch && !screen->xp_fbfetch_sampled && (screen->info.have_EXT_rasterization_order_attachment_access ||
+                                               screen->xp_fbfetch_tile_image);
+ 
+    caps->memobj =
+@@ -2938,6 +2940,30 @@ zink_get_sample_pixel_grid(struct pipe_screen *pscreen, unsigned sample_count,
+    *height = screen->maxSampleLocationGridSize[idx].height;
+ }
+ 
++/* Look at a headless surface before any window exists. This expects a Vulkan layer
++ * that supports the same usage on its headless, Wayland and X11 surfaces. */
++static bool
++xp_feedback_wsi_supported(struct zink_screen *screen)
++{
++   if (!screen->instance_info->have_EXT_headless_surface ||
++       !screen->instance_info->have_KHR_wayland_surface ||
++       !screen->instance_info->have_KHR_xcb_surface)
++      return false;
++
++   const VkHeadlessSurfaceCreateInfoEXT info = {
++      .sType = VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT,
++   };
++   VkSurfaceKHR surface;
++   if (VKSCR(CreateHeadlessSurfaceEXT)(screen->instance, &info, NULL, &surface) != VK_SUCCESS)
++      return false;
++
++   VkSurfaceCapabilitiesKHR caps;
++   VkResult result = VKSCR(GetPhysicalDeviceSurfaceCapabilitiesKHR)(screen->pdev, surface, &caps);
++   VKSCR(DestroySurfaceKHR)(screen->instance, surface, NULL);
++   return result == VK_SUCCESS &&
++          (caps.supportedUsageFlags & VK_IMAGE_USAGE_ATTACHMENT_FEEDBACK_LOOP_BIT_EXT);
++}
++
+ static void
+ init_driver_workarounds(struct zink_screen *screen)
+ {
+@@ -3246,6 +3272,21 @@ init_driver_workarounds(struct zink_screen *screen)
+    screen->xp_fbfetch_tile_image = !screen->info.have_KHR_dynamic_rendering_local_read &&
+                                    screen->info.have_EXT_shader_tile_image &&
+                                    screen->info.tile_image_feats.shaderTileImageColorReadAccess;
++   screen->xp_fbfetch_sampled =
++      zink_driverid(screen) == VK_DRIVER_ID_SAMSUNG_PROPRIETARY &&
++      screen->info.props.driverVersion >= VK_MAKE_VERSION(25, 3, 3) &&
++      !screen->info.have_KHR_dynamic_rendering_local_read &&
++      !screen->xp_fbfetch_tile_image &&
++      screen->info.have_EXT_attachment_feedback_loop_layout &&
++      screen->info.feedback_loop_feats.attachmentFeedbackLoopLayout &&
++      screen->info.feats.features.sampleRateShading &&
++      screen->info.feats.features.geometryShader &&
++      screen->info.have_KHR_synchronization2 &&
++      screen->info.have_EXT_image_2d_view_of_3d &&
++      screen->info.view2d_feats.sampler2DViewOf3D &&
++      !screen->info.have_EXT_multisampled_render_to_single_sampled &&
++      screen->info.db_props.sampledImageDescriptorSize <= ZINK_FBFETCH_DESCRIPTOR_SIZE &&
++      xp_feedback_wsi_supported(screen);
+    screen->xp_dual_src_emul = !screen->info.feats.features.dualSrcBlend && screen->xp_fbfetch_tile_image;
+ 
+    if (!screen->resizable_bar)
+diff --git a/src/gallium/drivers/zink/zink_shader_keys.h b/src/gallium/drivers/zink/zink_shader_keys.h
+--- a/src/gallium/drivers/zink/zink_shader_keys.h
++++ b/src/gallium/drivers/zink/zink_shader_keys.h
+@@ -86,17 +86,33 @@ struct zink_zs_swizzle_key {
+    struct zink_zs_swizzle swizzle[32];
+ };
+ 
++enum zink_fbfetch_view {
++   ZINK_FBFETCH_2D,
++   ZINK_FBFETCH_2D_MS,
++   ZINK_FBFETCH_2D_ARRAY,
++   ZINK_FBFETCH_2D_MS_ARRAY,
++   ZINK_FBFETCH_1D,
++   ZINK_FBFETCH_1D_ARRAY,
++   ZINK_FBFETCH_3D,
++};
++
+ struct zink_fs_key_base {
+    bool point_coord_yinvert : 1;
+    bool samples : 1;
+    bool force_dual_color_blend : 1;
+    bool force_persample_interp : 1;
+-   bool fbfetch_ms : 1;
++   uint8_t fbfetch_view : 3;
+    bool shadow_needs_shader_swizzle : 1; //append zink_zs_swizzle_key after the key data
+-   uint8_t pad : 2;
+    uint8_t coord_replace_bits;
+ };
+ 
++static inline bool
++zink_fbfetch_multisampled(const struct zink_fs_key_base *key)
++{
++   return key->fbfetch_view == ZINK_FBFETCH_2D_MS ||
++          key->fbfetch_view == ZINK_FBFETCH_2D_MS_ARRAY;
++}
++
+ struct zink_fs_key {
+    struct zink_fs_key_base base;
+    /* non-optimal bits after this point */
+diff --git a/src/gallium/drivers/zink/zink_state.c b/src/gallium/drivers/zink/zink_state.c
+--- a/src/gallium/drivers/zink/zink_state.c
++++ b/src/gallium/drivers/zink/zink_state.c
+@@ -315,6 +315,7 @@ zink_create_blend_state(struct pipe_context *pctx,
+    cso->alpha_to_coverage = blend_state->alpha_to_coverage;
+    cso->alpha_to_one = blend_state->alpha_to_one;
+    cso->num_rts = blend_state->max_rt + 1;
++   cso->xp_advanced_blend = zink_screen(pctx->screen)->xp_fbfetch_sampled && blend_state->advanced_blend_func;
+ 
+    for (int i = 0; i < blend_state->max_rt + 1; ++i) {
+       const struct pipe_rt_blend_state *rt = blend_state->rt;
+@@ -323,7 +324,17 @@ zink_create_blend_state(struct pipe_context *pctx,
+ 
+       VkPipelineColorBlendAttachmentState att = {0};
+ 
+-      if (rt->blend_enable) {
++      if (i == 0 && cso->xp_advanced_blend) {
++         /* RGB is already blended by the shader. Preserve alpha-to-coverage
++          * and alpha-to-one, then blend alpha as As + Ad * (1 - As). */
++         att.blendEnable = VK_TRUE;
++         att.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;
++         att.dstColorBlendFactor = VK_BLEND_FACTOR_ZERO;
++         att.colorBlendOp = VK_BLEND_OP_ADD;
++         att.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
++         att.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
++         att.alphaBlendOp = VK_BLEND_OP_ADD;
++      } else if (rt->blend_enable) {
+          att.blendEnable = VK_TRUE;
+          att.srcColorBlendFactor = blend_factor(fix_blendfactor(rt->rgb_src_factor, cso->alpha_to_one));
+          att.dstColorBlendFactor = blend_factor(fix_blendfactor(rt->rgb_dst_factor, cso->alpha_to_one));
+@@ -343,7 +354,7 @@ zink_create_blend_state(struct pipe_context *pctx,
+          att.colorWriteMask |= VK_COLOR_COMPONENT_A_BIT;
+ 
+       cso->wrmask |= (rt->colormask << i);
+-      if (rt->blend_enable)
++      if (att.blendEnable)
+          cso->enables |= BITFIELD_BIT(i);
+ 
+       cso->attachments[i] = att;
+@@ -412,6 +423,8 @@ zink_bind_blend_state(struct pipe_context *pctx, void *cso)
+          zink_set_fs_base_key(ctx)->force_dual_color_blend = force_dual_color_blend;
+       ctx->blend_state_changed = true;
+       zink_update_fs_key_xp_blend(ctx);
++      if (screen->xp_fbfetch_sampled && (blend && blend->xp_advanced_blend) != (old_blend && old_blend->xp_advanced_blend))
++         zink_update_fbfetch(ctx);
+ 
+       if (cso && screen->have_full_ds3) {
+ #define STATE_CHECK(NAME, FLAG) \
+diff --git a/src/gallium/drivers/zink/zink_surface.c b/src/gallium/drivers/zink/zink_surface.c
+--- a/src/gallium/drivers/zink/zink_surface.c
++++ b/src/gallium/drivers/zink/zink_surface.c
+@@ -289,6 +289,46 @@ zink_create_fb_surface(struct pipe_context *pctx,
+    return zink_get_surface(zink_context(pctx), templ, &ivci);
+ }
+ 
++VkImageView
++zink_sampled_fbfetch_view(struct zink_context *ctx, const struct pipe_surface *templ,
++                         VkImageView rendering_view, enum zink_fbfetch_view *kind)
++{
++   struct zink_resource *res = zink_resource(templ->texture);
++   struct pipe_surface view = *templ;
++   struct zink_screen *screen = zink_screen(ctx->base.screen);
++   const bool layered = templ->last_layer != templ->first_layer;
++   VkImageViewCreateInfo ivci = create_fb_ivci(screen, res, templ);
++   const bool dim_1d = ivci.viewType == VK_IMAGE_VIEW_TYPE_1D || ivci.viewType == VK_IMAGE_VIEW_TYPE_1D_ARRAY;
++   const bool ms = res->base.b.nr_samples > 1;
++
++   if (res->base.b.target == PIPE_TEXTURE_3D && layered) {
++      /* Sample a 3D mip with Layer as Z. Only a single 2D slice of a 3D image
++       * may be sampled via a 2D view before maintenance9. */
++      assert(templ->first_layer == 0);
++      view.first_layer = view.last_layer = 0;
++      ivci = create_ivci(screen, res, &view, PIPE_TEXTURE_3D);
++      *kind = ZINK_FBFETCH_3D;
++   } else {
++      VkImageViewType type;
++      if (dim_1d) {
++         type = layered ? VK_IMAGE_VIEW_TYPE_1D_ARRAY : VK_IMAGE_VIEW_TYPE_1D;
++         *kind = layered ? ZINK_FBFETCH_1D_ARRAY : ZINK_FBFETCH_1D;
++      } else if (layered) {
++         type = VK_IMAGE_VIEW_TYPE_2D_ARRAY;
++         *kind = ms ? ZINK_FBFETCH_2D_MS_ARRAY : ZINK_FBFETCH_2D_ARRAY;
++      } else {
++         type = VK_IMAGE_VIEW_TYPE_2D;
++         *kind = ms ? ZINK_FBFETCH_2D_MS : ZINK_FBFETCH_2D;
++      }
++      if (ivci.viewType == type)
++         return rendering_view;
++      ivci.viewType = type;
++   }
++
++   struct zink_surface *surface = zink_get_surface(ctx, &view, &ivci);
++   return surface ? surface->image_view : VK_NULL_HANDLE;
++}
++
+ struct zink_surface *
+ zink_create_transient_surface(struct zink_context *ctx, const struct pipe_surface *psurf, unsigned nr_samples)
+ {
+diff --git a/src/gallium/drivers/zink/zink_surface.h b/src/gallium/drivers/zink/zink_surface.h
+--- a/src/gallium/drivers/zink/zink_surface.h
++++ b/src/gallium/drivers/zink/zink_surface.h
+@@ -47,6 +47,10 @@ struct zink_surface *
+ zink_create_fb_surface(struct pipe_context *pctx,
+                        const struct pipe_surface *templ);
+ 
++VkImageView
++zink_sampled_fbfetch_view(struct zink_context *ctx, const struct pipe_surface *templ,
++                         VkImageView rendering_view, enum zink_fbfetch_view *kind);
++
+ struct zink_surface *
+ zink_create_transient_surface(struct zink_context *ctx, const struct pipe_surface *psurf, unsigned nr_samples);
+ 
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -397,6 +397,7 @@ struct zink_blend_state {
+    bool dual_src_blend;
+    /* Dual-source blending in the shader (zink_screen::xp_dual_src_emul): render target 0's
+     * equation, packed as zink_fs_key::xp_blend_eq */
++   bool xp_advanced_blend;
+    bool xp_dual_emul;
+    uint32_t xp_blend_eq;
+ };
+@@ -1488,6 +1489,7 @@ struct zink_screen {
+    bool optimal_keys;
+    /* Framebuffer fetch through VK_EXT_shader_tile_image (no dynamic_rendering_local_read) */
+    bool xp_fbfetch_tile_image;
++   bool xp_fbfetch_sampled;
+    /* Dual-source blending done in the fragment shader (no dualSrcBlend) */
+    bool xp_dual_src_emul;
+    bool have_full_ds3;
+@@ -1867,6 +1869,9 @@ struct zink_context {
+    uint16_t void_clears;
+    uint16_t fbfetch_outputs;
+    uint16_t feedback_loops;
++   bool xp_sampled_fbfetch;
++   VkImage xp_fbfetch_split_image;
++   VkImageSubresourceRange xp_fbfetch_split_range;
+    struct zink_resource *needs_present;
+ 
+    struct pipe_vertex_buffer vertex_buffers[PIPE_MAX_ATTRIBS];
+diff --git a/src/gallium/include/pipe/p_defines.h b/src/gallium/include/pipe/p_defines.h
+--- a/src/gallium/include/pipe/p_defines.h
++++ b/src/gallium/include/pipe/p_defines.h
+@@ -1002,6 +1002,7 @@ struct pipe_caps {
+    bool prefer_compute_for_multimedia;
+    bool fragment_shader_interlock;
+    bool fbfetch_coherent;
++   bool fbfetch_blend_fixed_alpha;
+    bool atomic_float_minmax;
+    bool fragment_shader_texture_lod;
+    bool fragment_shader_derivatives;
+diff --git a/src/mesa/main/blend.h b/src/mesa/main/blend.h
+--- a/src/mesa/main/blend.h
++++ b/src/mesa/main/blend.h
+@@ -80,9 +80,13 @@ _mesa_advanded_blend_sh_constant_changed(struct gl_context *ctx,
+                                          GLbitfield new_blend_enabled,
+                                          enum pipe_advanced_blend_mode new_mode)
+ {
++   GLbitfield old_blend_enabled = ctx->Color.BlendEnabled;
++   if (ctx->Const.FBFetchBlendFixedAlpha) {
++      new_blend_enabled &= 1;
++      old_blend_enabled &= 1;
++   }
+    return _mesa_get_advanced_blend_sh_constant(new_blend_enabled, new_mode) !=
+-          _mesa_get_advanced_blend_sh_constant(ctx->Color.BlendEnabled,
+-                                               ctx->Color._AdvancedBlendMode);
++          _mesa_get_advanced_blend_sh_constant(old_blend_enabled, ctx->Color._AdvancedBlendMode);
+ }
+ 
+ static inline void
+diff --git a/src/mesa/main/consts_exts.h b/src/mesa/main/consts_exts.h
+--- a/src/mesa/main/consts_exts.h
++++ b/src/mesa/main/consts_exts.h
+@@ -903,6 +903,7 @@ struct gl_constants
+    bool PackedDriverUniformStorage;
+ 
+    bool HasFBFetch;
++   bool FBFetchBlendFixedAlpha;
+ 
+    bool PointSizeFixed;
+ 
+diff --git a/src/mesa/program/prog_statevars.c b/src/mesa/program/prog_statevars.c
+--- a/src/mesa/program/prog_statevars.c
++++ b/src/mesa/program/prog_statevars.c
+@@ -774,10 +774,28 @@ fetch_state(struct gl_context *ctx, const gl_state_index16 state[],
+          val[0].i = ctx->TessCtrlProgram.patch_vertices;
+       return;
+ 
+-   case STATE_ADVANCED_BLENDING_MODE:
+-      val[0].i = _mesa_get_advanced_blend_sh_constant(
+-                   ctx->Color.BlendEnabled, ctx->Color._AdvancedBlendMode);
++   case STATE_ADVANCED_BLENDING_MODE: {
++      GLbitfield enabled = ctx->Color.BlendEnabled;
++      if (state[1])
++         enabled = ctx->Color.ColorLogicOpEnabled ? 0 : enabled & BITFIELD_BIT(0);
++      unsigned mode = _mesa_get_advanced_blend_sh_constant(enabled, ctx->Color._AdvancedBlendMode);
++      if (state[1] && mode != PIPE_ADVANCED_BLEND_NONE) {
++         struct gl_renderbuffer *rb = ctx->DrawBuffer->_ColorDrawBuffers[0];
++         if (!rb || ctx->DrawBuffer->_IntegerDrawBuffers & BITFIELD_BIT(0)) {
++            mode = PIPE_ADVANCED_BLEND_NONE;
++         } else {
++            GLenum datatype = _mesa_get_format_datatype(rb->Format);
++            if (datatype == GL_UNSIGNED_NORMALIZED)
++               mode |= ADVANCED_BLEND_UNORM;
++            else if (datatype == GL_SIGNED_NORMALIZED)
++               mode |= ADVANCED_BLEND_SNORM;
++            if (ctx->Multisample.SampleAlphaToOne && _mesa_is_multisample_enabled(ctx))
++               mode |= ADVANCED_BLEND_ALPHA_TO_ONE;
++         }
++      }
++      val[0].i = mode;
+       return;
++   }
+ 
+    case STATE_ALPHA_REF:
+       value[0] = ctx->Color.AlphaRefUnclamped;
+@@ -923,6 +941,7 @@ _mesa_program_state_flags(const gl_state_index16 state[STATE_LENGTH])
+       return _NEW_PIXEL;
+ 
+    case STATE_ADVANCED_BLENDING_MODE:
++      return _NEW_COLOR | (state[1] ? (_NEW_BUFFERS | _NEW_MULTISAMPLE) : 0);
+    case STATE_ALPHA_REF:
+       return _NEW_COLOR;
+ 
+diff --git a/src/mesa/program/prog_statevars.h b/src/mesa/program/prog_statevars.h
+--- a/src/mesa/program/prog_statevars.h
++++ b/src/mesa/program/prog_statevars.h
+@@ -31,6 +31,14 @@
+ #include <stdint.h>
+ 
+ 
++/* Extra bits in STATE_ADVANCED_BLENDING_MODE for shader RGB + fixed-function alpha. */
++enum {
++   ADVANCED_BLEND_MODE_MASK = 0x0f,
++   ADVANCED_BLEND_ALPHA_TO_ONE = 0x10,
++   ADVANCED_BLEND_SNORM = 0x20,
++   ADVANCED_BLEND_UNORM = 0x40,
++};
++
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+diff --git a/src/mesa/state_tracker/st_atom_blend.c b/src/mesa/state_tracker/st_atom_blend.c
+--- a/src/mesa/state_tracker/st_atom_blend.c
++++ b/src/mesa/state_tracker/st_atom_blend.c
+@@ -273,7 +273,9 @@ st_update_blend( struct st_context *st )
+    }
+    else if (ctx->Color.BlendEnabled &&
+             ctx->Color._AdvancedBlendMode != PIPE_ADVANCED_BLEND_NONE) {
+-      blend->advanced_blend_func = ctx->Color._AdvancedBlendMode;
++      if (!ctx->Const.FBFetchBlendFixedAlpha ||
++          ((ctx->Color.BlendEnabled & BITFIELD_BIT(0)) && !(ctx->DrawBuffer->_IntegerDrawBuffers & BITFIELD_BIT(0))))
++         blend->advanced_blend_func = ctx->Color._AdvancedBlendMode;
+    }
+    else if (ctx->Color.BlendEnabled &&
+             ctx->Color._AdvancedBlendMode == PIPE_ADVANCED_BLEND_NONE) {
+diff --git a/src/mesa/state_tracker/st_extensions.c b/src/mesa/state_tracker/st_extensions.c
+--- a/src/mesa/state_tracker/st_extensions.c
++++ b/src/mesa/state_tracker/st_extensions.c
+@@ -200,6 +200,7 @@ void st_init_limits(struct pipe_screen *screen,
+    c->MaxUniformBlockSize &= ~3;
+ 
+    c->HasFBFetch = screen->caps.fbfetch;
++   c->FBFetchBlendFixedAlpha = screen->caps.fbfetch_blend_fixed_alpha;
+ 
+    c->PointSizeFixed = screen->caps.point_size_fixed != PIPE_POINT_SIZE_LOWER_ALWAYS;
+ 

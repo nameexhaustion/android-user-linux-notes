@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/chrome-frames-one-refresh-late-presentation-times.md
+summary: "Chrome for Linux times its frames by wp_presentation. If those times fall badly within a refresh, every frame waits one more. The compositor can shift them to just before its deadline."
+topics: [linux, wayland, chrome, frame-pacing]
+aliases: ["wp_presentation", "BeginFrame", "input latency", "frame timeline", "vsync phase", "scroll latency"]
+evidence_date: "2026-10-03"
+gallery: none

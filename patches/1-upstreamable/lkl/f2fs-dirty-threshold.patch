@@ -1,0 +1,37 @@
+f2fs: start a checkpoint earlier on LKL
+
+Creating files on F2FS stops for minutes at a time with the little memory
+that the Linux Kernel Library (LKL) often gets, on small volumes too.
+
+The nodes of files are written only by a checkpoint. It starts when 16 or 24
+MiB of them are dirty. With 32 or 64 MiB of memory, the kernel holds back
+programs that write long before that. They wait for the checkpoint that
+runs every 60 seconds.
+
+On LKL, start it when a thirty-second of memory is dirty, if that is less.
+More checkpoints are written.
+
+Tested with lklfuse and 32 MiB of memory for LKL: creating 300,000 files on
+a 200 GB volume passed on an x86-64 Ubuntu VM.
+
+--- a/fs/f2fs/segment.c
++++ b/fs/f2fs/segment.c
+@@ -461,7 +461,17 @@ static inline bool excess_dirty_threshol
+ 	unsigned int imeta = get_pages(sbi, F2FS_DIRTY_IMETA);
+ 	unsigned int threshold =
+ 		SEGS_TO_BLKS(sbi, (factor * DEFAULT_DIRTY_THRESHOLD));
+-	unsigned int global_threshold = threshold * 3 / 2;
++	unsigned int global_threshold;
++
++#ifdef CONFIG_LKL
++	/*
++	 * Only a checkpoint writes the nodes of files. The 16 or 24 MiB above are more
++	 * than may be dirty in LKL's small memory, so writers would wait for the
++	 * checkpoint that runs every 60 seconds.
++	 */
++	threshold = min_t(unsigned int, threshold, totalram_pages() >> 5);
++#endif
++	global_threshold = threshold * 3 / 2;
+ 
+ 	if (dents >= threshold || qdata >= threshold ||
+ 		nodes >= threshold || meta >= threshold ||

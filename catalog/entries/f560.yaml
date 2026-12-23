@@ -1,0 +1,6 @@
+path: linux/system/no-dns-after-changing-wifi-resolv-conf.md
+summary: "After a switch to another network, Linux programs on Android can't look up any name, because /etc/resolv.conf still names the old network's DNS server."
+topics: [linux, android, network, wifi, containers]
+aliases: ["resolv.conf", "nameserver", "DNS", "registerDefaultNetworkCallback", "LinkProperties", "getDnsServers", "Temporary failure in name resolution", "ERR_NAME_NOT_RESOLVED", "proot", "chroot"]
+evidence_date: "2026-10-09"
+gallery: none

@@ -1,0 +1,6 @@
+path: devices/honor/honor-smart-touch-keyboard-drops-ctrl-shift-v.md
+summary: "Ctrl+Shift+V doesn't paste with the HONOR Smart Touch Keyboard, because it never sends the V while Ctrl and Shift are held. Paste another way."
+topics: [android, input, keyboard, magicos]
+aliases: ["Ctrl+Shift+V", "paste", "terminal", "key rollover", "ghosting", "KEY_V", "MagicPad 4"]
+evidence_date: "2026-10-21"
+gallery: none

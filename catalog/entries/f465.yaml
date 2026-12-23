@@ -1,0 +1,6 @@
+path: android/windows-and-input/on-screen-trackpad-stops-when-pointer-passes-under-it.md
+summary: "An on-screen trackpad loses the finger when the virtual mouse's pointer moves over the trackpad's own window."
+topics: [android, mouse, input, windows]
+aliases: ["FLAG_NOT_TOUCHABLE", "virtual mouse", "overlay", "uinput", "setTouchableRegion"]
+evidence_date: "2026-10-23"
+gallery: none

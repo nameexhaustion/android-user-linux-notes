@@ -1,0 +1,6 @@
+path: android/windows-and-input/mouse-button-stays-held-after-dragging-out-of-window.md
+summary: "A mouse button released outside the window sends no ACTION_BUTTON_RELEASE to the view. Release all held buttons on ACTION_UP."
+topics: [android, input, mouse]
+aliases: ["ACTION_BUTTON_RELEASE", "ACTION_UP", "stuck mouse button", "drag outside window", "remote desktop", "getButtonState"]
+evidence_date: "2026-10-16"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/adreno/two-fragment-outputs-same-name-pipeline-fails.md
+summary: "Qualcomm's driver 512.762 refuses a pipeline when two fragment outputs share an OpName. Strip the names from the SPIR-V."
+topics: [adreno, vulkan, zink, firefox]
+aliases: ["OpName", "OpMemberName", "dual-source blending", "VK_ERROR_UNKNOWN", "spirv-opt --strip-debug", "WebRender"]
+evidence_date: "2026-10-03"
+gallery: none

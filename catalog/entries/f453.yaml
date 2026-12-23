@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/choose-threads-for-android-performance-hints.md
+summary: "Pick threads that are busy in short bursts for a performance hint session. Skipped refreshes in Chrome fell from about 8% to 3%."
+topics: [android, cpu, performance]
+aliases: ["ADPF", "APerformanceHint_setThreads", "PerformanceHintManager", "schedstat", "frame drops", "hint session"]
+evidence_date: "2026-10-30"
+gallery: none

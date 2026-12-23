@@ -1,0 +1,6 @@
+path: android/app-sandbox/podman-hangs-after-app-was-killed-stale-locks.md
+summary: "A Linux environment in an app never boots, so old locks in /dev/shm and /run survive when Android kills it, and block Podman."
+topics: [android, linux, containers, processes]
+aliases: ["libpod_lock", "libpod_rootless_lock", "/dev/shm", "podman hangs", "stale pid file"]
+evidence_date: "2026-10-12"
+gallery: none

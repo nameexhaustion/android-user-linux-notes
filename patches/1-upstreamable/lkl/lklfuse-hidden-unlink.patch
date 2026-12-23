@@ -1,0 +1,201 @@
+lklfuse: remove .fuse_hidden files, and sync before a stop
+
+Two faults with files that are open.
+
+1. A deleted file stays on the disk as ".fuse_hidden..." and keeps its
+space. If a file is deleted while a program has it open, libfuse renames it
+and deletes the new name when the program closes it. It does so inside the
+RELEASE request, which carries user and group 0 but not the capabilities of
+a caller. With requests run with the rights of their caller, the deletion
+is refused in any directory that only its owner may write.
+
+Let a deletion of a .fuse_hidden name run with the server's own rights if
+it happens inside a RELEASE request. A flag marks that. lklfuse_loop(),
+which replaces fuse_loop(), clears it before each request, so a request of
+a program never finds it set.
+
+2. SIGTERM loses data that was not yet written if a file is open. The inner
+file system can't be unmounted then, and LKL stops without a sync. libfuse
+also deletes its hidden files only after LKL has stopped.
+
+Unmount FUSE first, let libfuse delete its hidden files, close what is
+still open, unmount the inner file system and then stop LKL. If the unmount
+fails, sync first and say on stderr whether that worked. Signals are held
+back meanwhile.
+
+This needs the change that runs requests with their caller's credentials,
+which is specific to xp. Fault 1 exists only with it. Fault 2 doesn't depend
+on it, and that part could go upstream by itself.
+
+Limits: a directory that holds a hidden file can't be removed until the
+file is closed. Hidden files left by a crash stay. After a signal, the
+mount disappears a moment before everything is stored.
+
+Tested on an arm64 Ubuntu VM with ext4, FAT, exFAT and NTFS: all four kept
+the hidden file before, and none does now. A file that was still open was
+complete after SIGTERM.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -378,6 +378,11 @@ static int xp_creds_get(pid_t pid, int *
+  * This is safe only if the client never sends these pids for a program. The kernel's
+  * FUSE client sends 0 for a caller outside the server's PID namespace.
+  */
++static bool release_pending;	/* in a RELEASE request; see hidden_name() */
++static bool stopping;		/* the loop has ended: only fuse_destroy() still unlinks */
++/* highest LKL descriptor handed out; stop_lkl() closes those up to it */
++static int max_fd = -1;
++
+ #define XP_WRITEBACK_PID	0
+ #define XP_WRITEBACK_FSETID_PID	0x7fffffff
+ 
+@@ -420,6 +425,24 @@ static int enter_caller(bool create)
+ 
+ #define CALLER_SCOPE(create)	do { int caller_err = enter_caller(create); if (caller_err < 0) return caller_err; } while (0)
+ 
++/*
++ * If a file is unlinked while it is open, libfuse renames it to .fuse_hiddenXXXX and
++ * unlinks that name when the last handle is released. It does so inside the RELEASE
++ * request, which doesn't carry the rights of a caller, so the unlink could be
++ * refused and the file stayed on the disk.
++ *
++ * Such an unlink runs with the server's own rights. release_pending marks a RELEASE
++ * request, and lklfuse_loop() clears it before each request, so an unlink sent by a
++ * program never finds it set. After the loop has ended (stopping), the only unlinks
++ * are those of fuse_destroy(), for files that are still open.
++ */
++static bool hidden_name(const char *path)
++{
++	const char *base = strrchr(path, '/');
++
++	return !strncmp(base ? base + 1 : path, ".fuse_hidden", 12);
++}
++
+ static void lklfuse_xlat_stat(const struct lkl_stat *in, struct stat *st)
+ {
+ 	st->st_dev = in->st_dev;
+@@ -494,6 +517,15 @@ static int lklfuse_mkdir(const char *pat
+ 
+ static int lklfuse_unlink(const char *path)
+ {
++	if ((release_pending || stopping) && hidden_name(path)) {
++		/* libfuse removes a file that was unlinked while open */
++		release_pending = false;
++		int ret = reset_caller();
++
++		if (ret < 0)
++			return ret;
++		return lkl_sys_unlink(path);
++	}
+ 	CALLER_SCOPE(false);
+ 	return lkl_sys_unlink(path);
+ }
+@@ -633,6 +665,8 @@ static int lklfuse_open3(const char *pat
+ 		return ret;
+ 
+ 	fi->fh = ret;
++	if (ret > max_fd)
++		max_fd = ret;
+ 
+ 	return 0;
+ }
+@@ -724,6 +758,7 @@ static int lklfuse_flush(const char *pat
+ 
+ static int lklfuse_release(const char *path, struct fuse_file_info *fi)
+ {
++	release_pending = true;
+ 	return lkl_sys_close(fi->fh);
+ }
+ 
+@@ -787,6 +822,8 @@ static int lklfuse_opendir(const char *p
+ 		return err;
+ 
+ 	fi->fh = (uintptr_t)dir;
++	if (lkl_dirfd(dir) > max_fd)
++		max_fd = lkl_dirfd(dir);
+ 
+ 	return 0;
+ }
+@@ -1253,20 +1290,54 @@ static int check_lkl_root(void)
+ 
+ static void stop_lkl(void)
+ {
+-	int ret;
++	int ret, fd;
+ 
+ 	reset_caller();	/* umount and halt need LKL's own credentials */
+ 	ret = lkl_sys_chdir("/");
+ 	if (ret)
+ 		fprintf(stderr, "can't chdir to /: %s\n", lkl_strerror(ret));
++	/* files still open after a signal would make the unmount fail (EBUSY) */
++	for (fd = 0; fd <= max_fd; fd++)
++		lkl_sys_close(fd);
+ 	ret = lkl_sys_umount("/", 0);
+-	if (ret)
++	if (ret) {
+ 		fprintf(stderr, "failed to umount disk: %d: %s\n",
+ 			lklfuse.disk_id, lkl_strerror(ret));
++		/* The halt doesn't sync. Use syncfs(): sync() reports no error. */
++		/* If this fails too, unwritten data is lost. */
++		fd = lkl_sys_open("/", LKL_O_RDONLY | LKL_O_DIRECTORY, 0);
++		ret = fd < 0 ? fd : lkl_sys_syncfs(fd);
++		fprintf(stderr, "xp: lklfuse: umount failed, sync before the halt %s\n", ret ? "failed too" : "done");
++	}
+ 	lkl_sys_halt();
+ }
+ 
+ /*
++ * fuse_loop(), but clears release_pending before each request. It ends as that one
++ * does: when the session ends (unmount or signal) or a receive fails (-1). EINTR is
++ * tried again.
++ */
++static int lklfuse_loop(struct fuse *fuse)
++{
++	struct fuse_session *se = fuse_get_session(fuse);
++	struct fuse_buf fbuf = { .mem = NULL };
++	int res = 0;
++
++	while (!fuse_session_exited(se)) {
++		res = fuse_session_receive_buf(se, &fbuf);
++		if (res == -EINTR)
++			continue;
++		if (res <= 0)
++			break;
++		release_pending = false;
++		fuse_session_process_buf(se, &fbuf);
++	}
++	free(fbuf.mem);
++	fuse_session_reset(se);
++	return res < 0 ? -1 : 0;
++}
++
++/*
+  * Called by the kernel, on one of its threads, when it can't go on for lack of memory
+  * during the mount. Ends the process as a failed mount does. Uses only write() and
+  * _exit(): other threads may hold locks, and nothing is mounted yet.
+@@ -1422,12 +1493,22 @@ int main(int argc, char **argv)
+ 	if (!cli_opts.singlethread)
+ 		fprintf(stderr, "warning: multithreaded mode not supported\n");
+ 
+-	ret = fuse_loop(fuse);
++	ret = lklfuse_loop(fuse);
+ 
+ out_fuse_unmount_stop:
+-	stop_lkl();
+-
++	/*
++	 * Unmount FUSE first. fuse_destroy() then unlinks the hidden names of files
++	 * that are still open, which needs LKL running. stop_lkl() closes what is
++	 * open, unmounts and halts. Signals are held back: one that ended the process
++	 * here would stop LKL in the middle of a write.
++	 */
++	pthread_sigmask(SIG_BLOCK, &hold, NULL);
+ 	fuse_unmount(fuse);
++	fuse_remove_signal_handlers(fuse_get_session(fuse));
++	stopping = true;
++	fuse_destroy(fuse);
++	stop_lkl();
++	goto out_lkl_cleanup;
+ 
+ out_remove_signals:
+ 	fuse_remove_signal_handlers(fuse_get_session(fuse));

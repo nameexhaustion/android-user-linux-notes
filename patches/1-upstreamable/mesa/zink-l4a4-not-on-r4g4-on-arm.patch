@@ -1,0 +1,28 @@
+zink: don't use R4G4 for GL_LUMINANCE4_ALPHA4 on Arm's driver
+
+GL_LUMINANCE4_ALPHA4 textures show luminance and alpha swapped on Arm's
+Mali driver. Zink stores them as R4G4_UNORM_PACK8 with a swizzle, and the
+driver samples that wrongly: 0 0 0 255 reads as 255 255 255 0.
+
+Zink already works around the same fault in NVIDIA's driver (broken_l4a4).
+It reports the format as unsupported, and st/mesa picks another one. Do the
+same for Arm's proprietary driver.
+
+Tested with Mesa 26.0.8 on a Mali-G57 (Lenovo TB336FU, driver r38p1) and a
+Mali-G615 (OPPO PKM110, driver r44p1). Piglit's texwrap failed 27 checks
+for this format before and passes now.
+
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -2968,7 +2968,10 @@ init_driver_workarounds(struct zink_screen *screen)
+                                                         (!(zink_debug & ZINK_DEBUG_GPL) ||
+                                                          screen->info.gpl_props.graphicsPipelineLibraryFastLinking ||
+                                                          screen->is_cpu);
+-   screen->driver_workarounds.broken_l4a4 = zink_driverid(screen) == VK_DRIVER_ID_NVIDIA_PROPRIETARY;
++   /* Arm's driver (r38p1, r44p1) too: GL_LUMINANCE4_ALPHA4 read with luminance and alpha
++    * swapped (piglit texwrap formats) */
++   screen->driver_workarounds.broken_l4a4 = zink_driverid(screen) == VK_DRIVER_ID_NVIDIA_PROPRIETARY ||
++                                            zink_driverid(screen) == VK_DRIVER_ID_ARM_PROPRIETARY;
+    if (zink_driverid(screen) == VK_DRIVER_ID_MESA_TURNIP) {
+       /* performance */
+       screen->info.border_color_feats.customBorderColorWithoutFormat = VK_FALSE;

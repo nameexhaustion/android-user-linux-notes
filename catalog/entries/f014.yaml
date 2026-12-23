@@ -1,0 +1,6 @@
+path: graphics/mesa/linear-filtering-returns-one-texel.md
+summary: "Samsung's driver has no linear filtering for some formats, and Zink offers it anyway. Blending in the shader restores it."
+topics: [vulkan, opengl, zink, xclipse, piglit]
+aliases: ["Xclipse 940", "SPAL 25.3.3", "GL_CLAMP", "R32F", "texwrap", "bilinear", "SPV_KHR_fma"]
+evidence_date: "2026-12-11"
+gallery: reconstruction

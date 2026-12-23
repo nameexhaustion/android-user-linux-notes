@@ -1,0 +1,82 @@
+zink: keep depth and delay the sampling barrier on Arm's driver
+
+Firefox shows black tiles on Arm's Mali driver after the first frame.
+
+Firefox's WebRender draws a page as tiles, each its own image, with one
+depth buffer that it invalidates after each tile. With Zink's render-pass
+tracking, which is on for tiled GPUs, two choices together lose the tiles.
+Each one alone is harmless:
+
+- a tile's pass stores the depth buffer as DONT_CARE, because of the
+  invalidate;
+- the tile moves to SHADER_READ_ONLY as soon as it is unbound, before the
+  next tile's pass.
+
+On Arm's proprietary driver, store the depth and stencil attachment, and
+give a colour attachment its sampling barrier only when a draw samples it.
+The rest of the tracking stays on. XP_ZINK_ARM_RP_STOCK=1 in the
+environment restores the old behaviour.
+
+The cause isn't fully known. A plain Vulkan test of the same pattern draws
+correctly, so something else that WebRender does takes part. The cost is
+the memory bandwidth that storing the depth takes.
+
+Tested with Mesa 26.0.8 on a Mali-G615 (OPPO PKM110, driver r44p1). Of 41
+frames in a recorded Firefox session, 40 differed from llvmpipe before and
+none after.
+
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -3084,6 +3084,8 @@ prep_fb_attachment(struct zink_context *ctx, struct zink_resource *res, unsigned
+    return true;
+ }
+ 
++static bool xp_arm_rp(const struct zink_context *ctx);
++
+ static unsigned
+ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+ {
+@@ -3146,7 +3148,8 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+             ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+ 
+          if (use_tc_info) {
+-            if ((very_legal_and_conformant_msaa_opt && !ctx->fb_state.nr_cbufs) || ctx->dynamic_fb.tc_info.zsbuf_invalidate)
++            if (((very_legal_and_conformant_msaa_opt && !ctx->fb_state.nr_cbufs) || ctx->dynamic_fb.tc_info.zsbuf_invalidate) &&
++                !xp_arm_rp(ctx))
+                ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+             else
+                ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+@@ -3917,6 +3920,23 @@ zink_flush_queue(struct zink_context *ctx)
+    flush_batch(ctx, true);
+ }
+ 
++/* Arm's proprietary driver (r44p1, Mali-G615) with render-pass tracking lost colour
++ * attachments' contents: WebRender's picture-cache tiles, each its own image and all sharing one
++ * depth buffer that each tile's pass discards (glInvalidateFramebuffer, so store DONT_CARE), came
++ * out black once each tile was moved to SHADER_READ_ONLY as soon as it was unbound (before the
++ * next tile's pass). Either alone is fine; both together lose tiles. On that driver the depth
++ * buffer is kept (STORE) and a colour attachment waits for its sampling barrier.
++ * XP_ZINK_ARM_RP_STOCK=1 restores Mesa's behaviour.
++ */
++static bool
++xp_arm_rp(const struct zink_context *ctx)
++{
++   static int stock = -1;
++   if (stock < 0)
++      stock = debug_get_bool_option("XP_ZINK_ARM_RP_STOCK", false);
++   return !stock && zink_driverid(zink_screen(ctx->base.screen)) == VK_DRIVER_ID_ARM_PROPRIETARY;
++}
++
+ static void
+ pre_sync_transfer_barrier(struct zink_context *ctx, struct zink_resource *res, bool unsync)
+ {
+@@ -3977,7 +3997,8 @@ unbind_fb_surface(struct zink_context *ctx, const struct pipe_surface *surf, uns
+    batch_ref_fb_surface(ctx, surf);
+    /* this is called just before the resource loses a reference, so a refcount==1 means the resource will be destroyed */
+    if (!res->fb_bind_count && res->base.b.reference.count > 1) {
+-      if (ctx->track_renderpasses && !ctx->blitting && res->obj->access & VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT) {
++      if (ctx->track_renderpasses && !ctx->blitting && res->obj->access & VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT &&
++          !xp_arm_rp(ctx)) {
+          pre_sync_transfer_barrier(ctx, res, false);
+       }
+       if (!general_layout && res->sampler_bind_count[0]) {

@@ -1,0 +1,6 @@
+path: linux/apps/libreoffice-gtk4-crashes-on-first-start.md
+summary: "LibreOffice's GTK4 plugin crashes on the first start of a new profile, because it writes an invalid Welcome dialog. Start it again, use GTK3, or switch the dialog off."
+topics: [linux, gtk, libreoffice]
+aliases: ["SAL_USE_VCLPLUGIN", "convert3to4", "welcomedialog.ui", "SfxTabDialogController", "WhatsNew", "Unspecified Application Error", "GtkBuilder"]
+evidence_date: "2026-10-06"
+gallery: none

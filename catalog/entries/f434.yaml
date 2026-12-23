@@ -1,0 +1,6 @@
+path: android/app-sandbox/socket-read-timeout-returns-zero-bytes.md
+summary: "Reading a socket through FileInputStream returns 0 on a timeout, and a single-byte read returns a false zero byte."
+topics: [android, network]
+aliases: ["SO_RCVTIMEO", "FileInputStream", "ParcelFileDescriptor", "EAGAIN", "IoBridge", "timeout", "read returns 0"]
+evidence_date: "2026-12-13"
+gallery: none

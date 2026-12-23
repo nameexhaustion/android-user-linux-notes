@@ -1,0 +1,183 @@
+zink: unpack R11G11B10_FLOAT vertices in the shader when the driver can't fetch them
+
+OpenGL 4.4 needs GL_ARB_vertex_type_10f_11f_11f_rev, and Arm's Mali driver
+can't read that vertex format (B10G11R11_UFLOAT_PACK32).
+
+Fetch the attribute as one R32_UINT and decode the three small floats in
+the vertex shader, with w = 1. The decoding uses integer operations only,
+because nir_format_unpack_11f11f10f() emits an instruction that Zink's
+SPIR-V backend doesn't handle.
+
+Depends on the patch that unpacks 2_10_10_10 vertex formats in the shader,
+and extends it. It has the same limit: the screen can't use optimal shader
+keys. Drivers with the format are unchanged.
+
+Tested with Mesa 26.0.8 on a Mali-G615 (OPPO PKM110, driver r44p1): both
+Piglit tests for the extension pass, and OpenGL 4.4 is offered.
+
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -2300,9 +2300,27 @@ decompose_attribs(nir_shader *nir, uint32_t decomposed_attrs, uint32_t decompose
+  */
+ struct packed_attrib_state {
+    nir_variable *var, *packed;
+-   bool sign, norm, bgra;
++   bool sign, norm, bgra, f11;
+ };
+ 
++/* An unsigned small float (5-bit exponent, mbits of mantissa, no sign) as f32 bits, by integer
++ * ops (nir_format_unpack_11f11f10f emits unpack_half_2x16_split, which ntv lacks) */
++static nir_def *
++unpack_ufloat(nir_builder *b, nir_def *x, unsigned mbits)
++{
++   nir_def *e = nir_ushr_imm(b, x, mbits);
++   nir_def *m = nir_iand_imm(b, x, (1u << mbits) - 1);
++   /* normal: rebias the exponent (15 to 127), the mantissa to the top of f32's 23 bits */
++   nir_def *normal = nir_ior(b, nir_ishl_imm(b, nir_iadd_imm(b, e, 127 - 15), 23),
++                             nir_ishl_imm(b, m, 23 - mbits));
++   /* denormal: m * 2^-14 / 2^mbits */
++   nir_def *denorm = nir_fmul_imm(b, nir_u2f32(b, m), 1.0 / (16384.0 * (1u << mbits)));
++   /* infinity or NaN */
++   nir_def *special = nir_ior_imm(b, nir_ishl_imm(b, m, 23 - mbits), 0x7f800000);
++   nir_def *r = nir_bcsel(b, nir_ieq_imm(b, e, 0), denorm, normal);
++   return nir_bcsel(b, nir_ieq_imm(b, e, 31), special, r);
++}
++
+ static bool
+ lower_packed_attrib(nir_builder *b, nir_intrinsic_instr *intr, void *data)
+ {
+@@ -2313,6 +2331,16 @@ lower_packed_attrib(nir_builder *b, nir_intrinsic_instr *intr, void *data)
+    b->cursor = nir_after_instr(&intr->instr);
+    nir_def *v = nir_load_deref(b, nir_build_deref_var(b, state->packed));
+    nir_def *c[4];
++   if (state->f11) {
++      /* R11G11B10_FLOAT: three unsigned small floats, w = 1 */
++      c[0] = unpack_ufloat(b, nir_ubitfield_extract_imm(b, v, 0, 11), 6);
++      c[1] = unpack_ufloat(b, nir_ubitfield_extract_imm(b, v, 11, 11), 6);
++      c[2] = unpack_ufloat(b, nir_ushr_imm(b, v, 22), 5);
++      c[3] = nir_imm_float(b, 1.0);
++      nir_def_rewrite_uses(&intr->def, nir_vec(b, c, intr->def.num_components));
++      nir_instr_remove(&intr->instr);
++      return true;
++   }
+    for (unsigned i = 0; i < 4; i++) {
+       unsigned bits = i == 3 ? 2 : 10;
+       nir_def *x = state->sign ? nir_ibitfield_extract_imm(b, v, i * 10, bits) :
+@@ -2337,7 +2365,7 @@ lower_packed_attrib(nir_builder *b, nir_intrinsic_instr *intr, void *data)
+ }
+ 
+ static bool
+-lower_packed_attribs(nir_shader *nir, uint32_t packed, uint32_t sign, uint32_t norm, uint32_t bgra)
++lower_packed_attribs(nir_shader *nir, uint32_t packed, uint32_t sign, uint32_t norm, uint32_t bgra, uint32_t f11)
+ {
+    bool progress = false;
+    u_foreach_bit(location, packed) {
+@@ -2350,6 +2378,7 @@ lower_packed_attribs(nir_shader *nir, uint32_t packed, uint32_t sign, uint32_t n
+          .sign = sign & BITFIELD_BIT(location),
+          .norm = norm & BITFIELD_BIT(location),
+          .bgra = bgra & BITFIELD_BIT(location),
++         .f11 = f11 & BITFIELD_BIT(location),
+       };
+       nir_variable_set_namef(nir, state.packed, "%s_packed", var->name);
+       state.packed->type = glsl_uint_type();
+@@ -4312,7 +4341,7 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+                NIR_PASS(_, nir, decompose_attribs, decomposed_attrs, decomposed_attrs_without_w);
+             if (packed_attrs)
+                NIR_PASS(_, nir, lower_packed_attribs, packed_attrs, vs_key->u32.packed_signed,
+-                        vs_key->u32.packed_norm, vs_key->u32.packed_bgra);
++                        vs_key->u32.packed_norm, vs_key->u32.packed_bgra, vs_key->u32.packed_11f);
+             break;
+          }
+ 
+
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -1459,7 +1459,7 @@ zink_bind_vertex_elements_state(struct pipe_context *pctx,
+       const struct zink_vs_key *vs = zink_get_vs_key(ctx);
+       const struct zink_vertex_elements_state *ves = ctx->element_state;
+       uint32_t decomposed_attrs = 0, decomposed_attrs_without_w = 0;
+-      uint32_t packed_attrs = 0, packed_signed = 0, packed_norm = 0, packed_bgra = 0;
++      uint32_t packed_attrs = 0, packed_signed = 0, packed_norm = 0, packed_bgra = 0, packed_11f = 0;
+       switch (vs->size) {
+       case 1:
+          decomposed_attrs = vs->u8.decomposed_attrs;
+@@ -1476,12 +1476,14 @@ zink_bind_vertex_elements_state(struct pipe_context *pctx,
+          packed_signed = vs->u32.packed_signed;
+          packed_norm = vs->u32.packed_norm;
+          packed_bgra = vs->u32.packed_bgra;
++         packed_11f = vs->u32.packed_11f;
+          break;
+       }
+       if (ves->decomposed_attrs != decomposed_attrs ||
+           ves->decomposed_attrs_without_w != decomposed_attrs_without_w ||
+           ves->packed_attrs != packed_attrs || ves->packed_signed != packed_signed ||
+-          ves->packed_norm != packed_norm || ves->packed_bgra != packed_bgra) {
++          ves->packed_norm != packed_norm || ves->packed_bgra != packed_bgra ||
++          ves->packed_11f != packed_11f) {
+          unsigned size = MAX2(ctx->element_state->decomposed_attrs_size, ctx->element_state->decomposed_attrs_without_w_size);
+          struct zink_shader_key *key = (struct zink_shader_key *)zink_set_vs_key(ctx);
+          /* The packed masks live in the u32 layout only, which is then hashed whole */
+@@ -1505,6 +1507,7 @@ zink_bind_vertex_elements_state(struct pipe_context *pctx,
+             key->key.vs.u32.packed_signed = ves->packed_signed;
+             key->key.vs.u32.packed_norm = ves->packed_norm;
+             key->key.vs.u32.packed_bgra = ves->packed_bgra;
++            key->key.vs.u32.packed_11f = ves->packed_11f;
+             break;
+          default: break;
+          }
+
+--- a/src/gallium/drivers/zink/zink_format.h
++++ b/src/gallium/drivers/zink/zink_format.h
+@@ -41,6 +41,7 @@ static inline bool
+ zink_vertex_format_is_packed_2_10_10_10(enum pipe_format format)
+ {
+    switch (format) {
++   case PIPE_FORMAT_R11G11B10_FLOAT: /* Arm's driver can't fetch it (GL 4.4's ARB_vertex_type_10f_11f_11f_rev) */
+    case PIPE_FORMAT_R10G10B10A2_UNORM:
+    case PIPE_FORMAT_B10G10R10A2_UNORM:
+    case PIPE_FORMAT_R10G10B10A2_SNORM:
+
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -2323,6 +2323,7 @@ check_vertex_formats(struct zink_screen *screen)
+       PIPE_FORMAT_R10G10B10A2_SNORM, PIPE_FORMAT_B10G10R10A2_SNORM,
+       PIPE_FORMAT_R10G10B10A2_USCALED, PIPE_FORMAT_B10G10R10A2_USCALED,
+       PIPE_FORMAT_R10G10B10A2_SSCALED, PIPE_FORMAT_B10G10R10A2_SSCALED,
++      PIPE_FORMAT_R11G11B10_FLOAT,
+    };
+    for (unsigned i = 0; i < ARRAY_SIZE(packed_list); i++) {
+       if (!(zink_get_format_props(screen, packed_list[i])->bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) &&
+
+--- a/src/gallium/drivers/zink/zink_shader_keys.h
++++ b/src/gallium/drivers/zink/zink_shader_keys.h
+@@ -49,6 +49,7 @@ struct zink_vs_key {
+          uint32_t packed_signed;
+          uint32_t packed_norm;
+          uint32_t packed_bgra;
++         uint32_t packed_11f; /* R11G11B10_FLOAT */
+       } u32;
+       struct {
+          uint16_t decomposed_attrs;
+
+--- a/src/gallium/drivers/zink/zink_state.c
++++ b/src/gallium/drivers/zink/zink_state.c
+@@ -90,6 +90,8 @@ zink_create_vertex_elements_state(struct pipe_context *pctx,
+             ves->packed_norm |= BITFIELD_BIT(i);
+          if (desc->swizzle[0] == PIPE_SWIZZLE_Z)
+             ves->packed_bgra |= BITFIELD_BIT(i);
++         if (elem->src_format == PIPE_FORMAT_R11G11B10_FLOAT)
++            ves->packed_11f |= BITFIELD_BIT(i);
+       } else {
+          enum pipe_format new_format = zink_decompose_vertex_format(elem->src_format);
+          assert(new_format);
+
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -335,6 +335,7 @@ struct zink_vertex_elements_state {
+    uint32_t packed_signed;
+    uint32_t packed_norm;
+    uint32_t packed_bgra;
++   uint32_t packed_11f;
+    struct zink_vertex_elements_hw_state hw_state;
+ };
+ 

@@ -1,0 +1,7 @@
+path: graphics/xclipse/chrome-white-video-mesa-26-2.md
+summary: "Samsung's driver needs the colour plane in its own memory at byte zero. Two separate buffers restored playback."
+topics: [xclipse, vulkan, egl, vaapi, video, chrome, mesa, zink, nv12]
+aliases: ["Xclipse 940", "SPAL 25.3.3", "YouTube", "white video", "dedicated allocation", "dma-buf", "VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT"]
+evidence_date: "2026-12-11"
+controls: [TB336FU, CPH2343, YLE-W09]
+gallery: illustration

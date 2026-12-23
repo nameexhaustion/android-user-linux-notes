@@ -1,0 +1,13 @@
+{
+  "base": "lfdevs/mesa-for-android-container 406c855703729224ee9eb2cbe9334f687167f99d, and the turnip series",
+  "source_sha256": "00cf67dfb00b2b070322ab515eeef07b1cd1175dbad491304a6ecf1055ac9b61",
+  "strip": 1,
+  "patches": [
+    {
+      "file": "3-xp-specific/mesa/turnip-dri-devices.patch",
+      "scope": "xp-specific",
+      "licence": "MIT",
+      "sha256": "b5e77edb4269be31c6a570ea9df88fbc8bec8952b9430ed764466312722bdd3a"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+path: android/app-sandbox/permission-or-fingerprint-prompt-hidden-behind-app-window.md
+summary: "A permission or fingerprint prompt in its own task can open behind the app's window. Start it from the visible Activity and bring it back."
+topics: [android, windows, camera]
+aliases: ["BiometricPrompt", "BIOMETRIC_ERROR_CANCELED", "FLAG_ACTIVITY_NEW_TASK", "moveTaskToFront", "camera permission", "USE_BIOMETRIC", "OBS", "Loading"]
+evidence_date: "2026-10-06"
+gallery: none

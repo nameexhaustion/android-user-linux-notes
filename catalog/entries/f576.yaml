@@ -1,0 +1,6 @@
+path: android/windows-and-input/keyboard-covers-overlay-no-ime-inset-below-floating-window.md
+summary: "An app floating above the soft keyboard gets no keyboard inset, so its overlay stays under the keyboard. Read the inset from a screen-sized window context."
+topics: [android, windows, input, keyboard, zui]
+aliases: ["WindowInsets.Type.ime", "isVisible", "getCurrentWindowMetrics", "createWindowContext", "freeform", "TYPE_APPLICATION_OVERLAY", "docked keyboard"]
+evidence_date: "2026-12-04"
+gallery: none

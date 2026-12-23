@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/finger-taps-do-not-click-x11-apps-xwayland.md
+summary: "Xwayland handles wl_pointer.leave before queued button events, so a tap's release comes after the leave and X11 buttons never fire. Don't send leave when the finger lifts."
+topics: [linux, xwayland, wayland, input, mouse]
+aliases: ["wl_pointer.leave", "touch to pointer", "Tk button", "tkinter", "tap ignored", "touchscreen"]
+evidence_date: "2026-10-06"
+gallery: none

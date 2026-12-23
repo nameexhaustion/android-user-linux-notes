@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-density-override-clips-dock.md
+summary: "A display density of 340 makes MagicOS reserve 120 pixels at the bottom, which cuts off the dock and pushes apps up. Reset it with wm density reset."
+topics: [android, display, scaling, magicos]
+aliases: ["wm density", "display_density_forced", "navigation_bar_height", "sw900dp", "dock", "taskbar", "PC mode", "display size", "MagicPad 4", "dpi"]
+evidence_date: "2026-11-16"
+gallery: illustration

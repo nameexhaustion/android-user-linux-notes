@@ -1,0 +1,213 @@
+egl: support GBM devices of other backends on the GBM platform
+
+EGL's GBM platform refuses a GBM device that isn't from Mesa's own GBM
+backend, because it reuses the DRI screen inside that backend. Xwayland's
+glamor then can't start on such a device, and X11 programs get no
+accelerated GLX through DRI3.
+
+For another backend's device, create a DRI screen on the device's file
+descriptor, as the EGL device platform does. Support pbuffers, surfaceless
+contexts and dma-buf images, and import a GBM buffer object as a dma-buf
+for EGL_NATIVE_PIXMAP_KHR. That covers what glamor needs.
+
+Limits: window surfaces still need Mesa's GBM backend, and the descriptor
+must be a render node with a DRI driver.
+
+Tested with Mesa 26.0.8 and a GBM backend whose buffers wrap Android's
+AHardwareBuffer: Xwayland with glamor, DRI3 and Present, on an Adreno 750
+(Lenovo TB710FU, Qualcomm's driver and Turnip) and a Mali-G615 (OPPO
+PKM110).
+
+diff -ru a/src/egl/drivers/dri2/egl_dri2.c b/src/egl/drivers/dri2/egl_dri2.c
+--- a/src/egl/drivers/dri2/egl_dri2.c
++++ b/src/egl/drivers/dri2/egl_dri2.c
+@@ -999,7 +999,11 @@
+     * the ones from the gbm device. As such the gbm itself is responsible
+     * for the cleanup.
+     */
+-   if (disp->Platform != _EGL_PLATFORM_DRM && dri2_dpy->driver_configs) {
++   bool gbm_configs = disp->Platform == _EGL_PLATFORM_DRM;
++#ifdef HAVE_DRM_PLATFORM
++   gbm_configs = gbm_configs && dri2_dpy->gbm_dri; /* Configs shared with Mesa GBM */
++#endif
++   if (!gbm_configs && dri2_dpy->driver_configs) {
+       for (unsigned i = 0; dri2_dpy->driver_configs[i]; i++)
+          free((struct dri_config *)dri2_dpy->driver_configs[i]);
+       free(dri2_dpy->driver_configs);
+diff -ru a/src/egl/drivers/dri2/egl_dri2.h b/src/egl/drivers/dri2/egl_dri2.h
+--- a/src/egl/drivers/dri2/egl_dri2.h
++++ b/src/egl/drivers/dri2/egl_dri2.h
+@@ -248,6 +248,8 @@
+    int default_swap_interval;
+ #ifdef HAVE_DRM_PLATFORM
+    struct gbm_dri_device *gbm_dri;
++   /* Foreign GBM device served by an EGL-owned screen; gbm_dri is NULL. */
++   struct gbm_device *gbm_foreign;
+ #endif
+ 
+    char *driver_name;
+@@ -575,6 +577,10 @@
+ 
+ EGLBoolean
+ dri2_initialize_device(_EGLDisplay *disp);
++#ifdef HAVE_DRM_PLATFORM
++EGLBoolean
++dri2_initialize_device_gbm(_EGLDisplay *disp);
++#endif
+ static inline void
+ dri2_teardown_device(struct dri2_egl_display *dri2_dpy)
+ { /* noop */
+diff -ru a/src/egl/drivers/dri2/platform_device.c b/src/egl/drivers/dri2/platform_device.c
+--- a/src/egl/drivers/dri2/platform_device.c
++++ b/src/egl/drivers/dri2/platform_device.c
+@@ -44,6 +44,9 @@
+ #include "kopper_interface.h"
+ #include "loader.h"
+ #include "dri_util.h"
++#ifdef HAVE_DRM_PLATFORM
++#include "drm-uapi/drm_fourcc.h"
++#endif
+ 
+ static struct dri_image *
+ device_alloc_image(struct dri2_egl_display *dri2_dpy,
+@@ -370,3 +373,107 @@
+ cleanup:
+    return _eglError(EGL_NOT_INITIALIZED, err);
+ }
++
++#ifdef HAVE_DRM_PLATFORM
++/* EGL_NATIVE_PIXMAP_KHR on a foreign GBM device (dri2_initialize_drm) is the bo's dma-buf. */
++static _EGLImage *
++device_gbm_create_image_khr(_EGLDisplay *disp, _EGLContext *ctx, EGLenum target,
++                            EGLClientBuffer buffer, const EGLint *attr_list)
++{
++   static const EGLint plane_attrs[4][5] = {
++      {EGL_DMA_BUF_PLANE0_FD_EXT, EGL_DMA_BUF_PLANE0_OFFSET_EXT, EGL_DMA_BUF_PLANE0_PITCH_EXT,
++       EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT, EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT},
++      {EGL_DMA_BUF_PLANE1_FD_EXT, EGL_DMA_BUF_PLANE1_OFFSET_EXT, EGL_DMA_BUF_PLANE1_PITCH_EXT,
++       EGL_DMA_BUF_PLANE1_MODIFIER_LO_EXT, EGL_DMA_BUF_PLANE1_MODIFIER_HI_EXT},
++      {EGL_DMA_BUF_PLANE2_FD_EXT, EGL_DMA_BUF_PLANE2_OFFSET_EXT, EGL_DMA_BUF_PLANE2_PITCH_EXT,
++       EGL_DMA_BUF_PLANE2_MODIFIER_LO_EXT, EGL_DMA_BUF_PLANE2_MODIFIER_HI_EXT},
++      {EGL_DMA_BUF_PLANE3_FD_EXT, EGL_DMA_BUF_PLANE3_OFFSET_EXT, EGL_DMA_BUF_PLANE3_PITCH_EXT,
++       EGL_DMA_BUF_PLANE3_MODIFIER_LO_EXT, EGL_DMA_BUF_PLANE3_MODIFIER_HI_EXT},
++   };
++   struct gbm_bo *bo = (struct gbm_bo *)buffer;
++   EGLint attrs[6 + 4 * 10 + 1];
++   int fds[4], planes, n = 0;
++   uint64_t modifier;
++   _EGLImage *img;
++
++   if (target != EGL_NATIVE_PIXMAP_KHR)
++      return dri2_create_image_khr(disp, ctx, target, buffer, attr_list);
++
++   planes = bo ? gbm_bo_get_plane_count(bo) : 0;
++   if (planes < 1 || planes > 4) {
++      _eglError(EGL_BAD_PARAMETER, "eglCreateImageKHR");
++      return NULL;
++   }
++   modifier = gbm_bo_get_modifier(bo);
++   attrs[n++] = EGL_WIDTH;
++   attrs[n++] = gbm_bo_get_width(bo);
++   attrs[n++] = EGL_HEIGHT;
++   attrs[n++] = gbm_bo_get_height(bo);
++   attrs[n++] = EGL_LINUX_DRM_FOURCC_EXT;
++   attrs[n++] = gbm_bo_get_format(bo);
++   for (int p = 0; p < planes; p++) {
++      fds[p] = gbm_bo_get_fd_for_plane(bo, p);
++      attrs[n++] = plane_attrs[p][0];
++      attrs[n++] = fds[p];
++      attrs[n++] = plane_attrs[p][1];
++      attrs[n++] = gbm_bo_get_offset(bo, p);
++      attrs[n++] = plane_attrs[p][2];
++      attrs[n++] = gbm_bo_get_stride_for_plane(bo, p);
++      if (modifier != DRM_FORMAT_MOD_INVALID) {
++         attrs[n++] = plane_attrs[p][3];
++         attrs[n++] = (EGLint)(modifier & 0xffffffff);
++         attrs[n++] = plane_attrs[p][4];
++         attrs[n++] = (EGLint)(modifier >> 32);
++      }
++   }
++   attrs[n++] = EGL_NONE;
++   img = dri2_create_image_khr(disp, NULL, EGL_LINUX_DMA_BUF_EXT, NULL, attrs);
++   for (int p = 0; p < planes; p++)
++      if (fds[p] >= 0)
++         close(fds[p]);
++   return img;
++}
++
++static const struct dri2_egl_display_vtbl dri2_device_gbm_display_vtbl = {
++   .create_pbuffer_surface = dri2_device_create_pbuffer_surface,
++   .destroy_surface = device_destroy_surface,
++   .create_image = device_gbm_create_image_khr,
++   .get_dri_drawable = dri2_surface_get_dri_drawable,
++};
++
++/* The GBM platform on a device of another GBM backend (dri2_initialize_drm): fd_display_gpu
++ * is the device's fd, which must be a render node with a DRI driver. */
++EGLBoolean
++dri2_initialize_device_gbm(_EGLDisplay *disp)
++{
++   struct dri2_egl_display *dri2_dpy = dri2_egl_display(disp);
++
++   dri2_dpy->fd_render_gpu = dri2_dpy->fd_display_gpu;
++   dri2_dpy->driver_name = loader_get_driver_for_fd(dri2_dpy->fd_render_gpu);
++   if (!dri2_dpy->driver_name)
++      return EGL_FALSE;
++
++   dri2_detect_swrast_kopper(disp);
++   if (dri2_dpy->swrast)
++      return EGL_FALSE;
++   dri2_dpy->loader_extensions = image_loader_extensions;
++
++   if (!dri2_setup_device(disp, false))
++      return EGL_FALSE;
++   if (!dri2_create_screen(disp))
++      return EGL_FALSE;
++
++   dri2_setup_screen(disp);
++#ifdef HAVE_WAYLAND_PLATFORM
++   dri2_dpy->device_name =
++      loader_get_device_name_for_fd(dri2_dpy->fd_render_gpu);
++#endif
++   dri2_set_WL_bind_wayland_display(disp);
++
++   dri2_add_pbuffer_configs_for_visuals(disp);
++   disp->Extensions.KHR_image_pixmap = EGL_TRUE;
++
++   dri2_dpy->vtbl = &dri2_device_gbm_display_vtbl;
++   return EGL_TRUE;
++}
++#endif
+diff -ru a/src/egl/drivers/dri2/platform_drm.c b/src/egl/drivers/dri2/platform_drm.c
+--- a/src/egl/drivers/dri2/platform_drm.c
++++ b/src/egl/drivers/dri2/platform_drm.c
+@@ -665,6 +665,19 @@
+          goto cleanup;
+       }
+    }
++   /* A foreign GBM device cannot share a DRI screen. Create one on its fd,
++    * as on the device platform. This supports pbuffers, surfaceless contexts
++    * and images, including GBM buffer objects imported as pixmaps.
++    * Xwayland's glamor needs no window surfaces on this path. */
++   if (strcmp(gbm_device_get_backend_name(gbm), "drm") != 0) {
++      dri2_dpy->gbm_foreign = gbm;
++      if (!dri2_initialize_device_gbm(disp)) {
++         err = "DRI2: no driver for the gbm device of another backend";
++         goto cleanup;
++      }
++      return EGL_TRUE;
++   }
++
+    dri2_dpy->gbm_dri = gbm_dri_device(gbm);
+    if (!dri2_dpy->gbm_dri->software) {
+       dri2_dpy->fd_render_gpu =
+@@ -732,6 +745,8 @@
+ void
+ dri2_teardown_drm(struct dri2_egl_display *dri2_dpy)
+ {
+-   if (dri2_dpy->own_device)
++   if (dri2_dpy->own_device && dri2_dpy->gbm_foreign)
++      gbm_device_destroy(dri2_dpy->gbm_foreign);
++   else if (dri2_dpy->own_device)
+       gbm_device_destroy(&dri2_dpy->gbm_dri->base);
+ }

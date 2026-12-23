@@ -1,0 +1,33 @@
+pipewire: build without gettext on Android
+
+Android's C library has no gettext and no libintl.h, so pipewire.c doesn't
+compile there. On Android, replace the four gettext calls it uses with macros
+that return the original text.
+
+Limits: messages stay in English on Android. A build check for gettext would
+suit upstream better than a check for Android. Other systems are unaffected.
+
+Tested: built with the Android NDK for API 33 (arm64), and a server with this
+change runs inside an Android app on a Lenovo TB710FU.
+
+Upstream: master still included libintl.h unconditionally on 2026-12-22.
+
+diff --git a/src/pipewire/pipewire.c b/src/pipewire/pipewire.c
+--- a/src/pipewire/pipewire.c
++++ b/src/pipewire/pipewire.c
+@@ -16,7 +16,15 @@
+ #include <pthread.h>
+ 
+ #include <locale.h>
++#ifdef __ANDROID__
++/* bionic has no gettext: messages stay untranslated */
++#define dgettext(d, m) ((const char *)(m))
++#define dngettext(d, m, mp, n) ((const char *)((n) == 1 ? (m) : (mp)))
++#define bindtextdomain(d, dir) ((void)(d), (void)(dir))
++#define bind_textdomain_codeset(d, c) ((void)(d), (void)(c))
++#else
+ #include <libintl.h>
++#endif
+ 
+ #include <valgrind/valgrind.h>
+ 

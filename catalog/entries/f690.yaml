@@ -1,0 +1,6 @@
+path: linux/system/pipewire-clients-hang-no-access-module.md
+summary: "Every program hangs when it connects to a PipeWire server with a reduced configuration, because no module grants it permissions. Load module-access or grant them yourself."
+topics: [linux, pipewire, audio, containers]
+aliases: ["libpipewire-module-access", "check_access", "pw_context_connect", "access.socket", "access.legacy", "pw_impl_client_update_permissions", "PW_PERM_ALL", "pipewire minimal config"]
+evidence_date: "2026-10-01"
+gallery: none

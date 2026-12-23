@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-desk-bars-stay-over-full-screen-overlay.md
+summary: "In ZUI's Desk mode the status bar and taskbar stay above full-screen overlays. Use a normal window and the title bar's full-screen button."
+topics: [android, windows, zui]
+aliases: ["mForciblyShowingTypes", "TYPE_APPLICATION_OVERLAY", "WindowInsetsController", "systemBars", "immersive", "black screen", "requestFullscreenMode", "PC mode"]
+evidence_date: "2026-12-04"
+gallery: illustration

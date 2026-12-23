@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/firefox-video-20-fps-frame-callback-clock.md
+summary: "Firefox shows 30 fps video at about 20 fps when a Wayland compositor's frame callback times don't come from CLOCK_MONOTONIC. Send monotonic milliseconds."
+topics: [linux, wayland, firefox, video, frame-pacing]
+aliases: ["wl_surface.frame", "wl_callback", "WaylandVsyncSource", "VisibleWindowCallback", "CLOCK_MONOTONIC", "choppy video", "judder", "requestVideoFrameCallback"]
+evidence_date: "2026-09-30"
+gallery: none

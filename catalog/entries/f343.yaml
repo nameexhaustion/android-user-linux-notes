@@ -1,0 +1,6 @@
+path: graphics/video-codecs/chrome-software-encoding-mediatek-h264-vbr-only.md
+summary: "MediaTek's H.264 encoder offers only a variable bitrate and Chrome wants a constant one. A VA-API driver can offer CBR and run VBR with a higher QP limit."
+topics: [android, video, chrome, mediatek, va-api]
+aliases: ["c2.mtk.avc.encoder", "VA_RC_CBR", "VBR", "CBR", "video-qp-max", "operating-rate", "AcceleratedVideoEncoder", "WebRTC", "WebCodecs", "bitrateMode", "MediaCodec", "Dimensity 8350"]
+evidence_date: "2026-10-05"
+gallery: none

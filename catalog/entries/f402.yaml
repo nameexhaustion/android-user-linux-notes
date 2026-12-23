@@ -1,0 +1,6 @@
+path: linux/system/systemctl-user-fails-without-logind.md
+summary: "Without logind, systemd's user manager lacks its runtime folder, hides or replaces existing sockets and doesn't join the session bus."
+topics: [linux, android, systemd, containers, pipewire]
+aliases: ["XDG_RUNTIME_DIR is not set", "Failed to connect to user scope bus", "user-runtime-dir@.service", "user@.service", "systemd-run --user", "pam_systemd", "dbus-update-activation-environment", "org.freedesktop.systemd1"]
+evidence_date: "2026-11-12"
+gallery: none

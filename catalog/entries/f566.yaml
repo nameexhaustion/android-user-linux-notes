@@ -1,0 +1,6 @@
+path: android/app-sandbox/local-server-socket-stops-accepting-localsocket-collected.md
+summary: "A LocalServerSocket made from a LocalSocket's file descriptor dies when the LocalSocket is garbage collected. Keep a reference to it."
+topics: [android, network, lifecycle]
+aliases: ["LocalServerSocket", "LocalSocket", "getFileDescriptor", "garbage collection", "EBADF", "unix socket", "finalize"]
+evidence_date: "2026-10-04"
+gallery: none

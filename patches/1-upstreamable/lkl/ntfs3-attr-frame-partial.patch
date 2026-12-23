@@ -1,0 +1,92 @@
+fs/ntfs3: keep the data of a partly allocated unit in a sparse file
+
+NTFS allocates sparse files in units of 16 clusters. If a unit has only
+some of its clusters, for example 15, and a write reaches a missing one,
+the data in the others is lost. It reads as zeros after a remount, and the
+old clusters stay marked as used. Drives can have such units because
+earlier versions of ntfs3 leave them behind.
+
+attr_data_get_block() takes the whole unit for a hole and allocates and
+zeroes 16 new clusters.
+
+Read the runs of the whole unit first, then allocate only the hole around
+the cluster that is written. Compressed files are left as they are: a
+partly allocated unit is normal there, and means compressed data.
+
+This needs the change that completes a unit when the limit on fragments
+stops within it, and adapts that code.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library on an arm64 Ubuntu
+VM, with random writes to sparse, compressed and ordinary files on
+fragmented and nearly full NTFS images.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -1047,6 +1047,46 @@ int attr_data_get_block(struct ntfs_inod
+ 			fr = clst_per_frame;
+ 		zero = true;
+ 
++		/*
++		 * A frame of a sparse file may already have some of its clusters,
++		 * for example 15 of 16. Allocate only the hole around vcn0, not the
++		 * whole frame over them. In a compressed file such a frame is
++		 * compressed data, which was handled above.
++		 */
++		if (!(attr_b->flags & ATTR_FLAG_COMPRESSED)) {
++			CLST c, n, l, lo = vcn0, hi = vcn0, tend = vcn + to_alloc;
++			size_t idx;
++
++			if (tend > asize)
++				tend = asize;
++			/* Load the runs of the whole frame. */
++			for (c = vcn; c < tend; c += n) {
++				if (!run_lookup_entry(run, c, &l, &n, NULL)) {
++					err = attr_load_runs_vcn(ni, ATTR_DATA,
++								 NULL, 0, run, c);
++					if (err)
++						goto out;
++					if (!run_lookup_entry(run, c, &l, &n,
++							      NULL)) {
++						err = -EINVAL;
++						goto out;
++					}
++				}
++			}
++			while (hi < tend && run_lookup_entry(run, hi, &l, &n, NULL) &&
++			       l == SPARSE_LCN)
++				hi += n;
++			if (hi > tend)
++				hi = tend;
++			while (lo > vcn && run_lookup_entry(run, lo - 1, &l, &n, &idx) &&
++			       l == SPARSE_LCN && run_get_entry(run, idx, &c, &l, &n))
++				lo = max(c, vcn);
++			if (hi > vcn0) {
++				vcn = lo;
++				to_alloc = hi - lo;
++			}
++		}
++
+ 		/* Check if 'vcn' and 'vcn0' in different attribute segments. */
+ 		if (vcn < svcn || evcn1 <= vcn) {
+ 			struct ATTRIB *attr2;
+@@ -1094,14 +1134,14 @@ int attr_data_get_block(struct ntfs_inod
+ 		 * stores, so allocate the rest too.
+ 		 */
+ 		CLST mask = (1u << attr_b->nres.c_unit) - 1, alen2, h2 = 0;
++		CLST top = vcn + alen, rest = ((top + mask) & ~mask) - top;
+ 
+-		if (alen & mask) {
+-			if (!run_lookup_entry(run, vcn + alen - 1, &h2, NULL,
+-					      NULL))
++		if (rest > vcn + to_alloc - top)
++			rest = vcn + to_alloc - top;
++		if (top & mask) {
++			if (!run_lookup_entry(run, top - 1, &h2, NULL, NULL))
+ 				h2 = -1;
+-			err = attr_allocate_clusters(sbi, run, vcn + alen,
+-						     h2 + 1,
+-						     (mask + 1) - (alen & mask),
++			err = attr_allocate_clusters(sbi, run, top, h2 + 1, rest,
+ 						     NULL, ALLOCATE_ZERO, &alen2,
+ 						     0, NULL, NULL);
+ 			if (err) {

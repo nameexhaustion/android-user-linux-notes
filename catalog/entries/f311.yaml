@@ -1,0 +1,6 @@
+path: android/windows-and-input/sogou-keyboard-pops-up-with-physical-keyboard.md
+summary: "The Sogou keyboard on an OPPO phone shows itself on every text or cursor change despite a physical keyboard, and bobs up and down in apps that hide it."
+topics: [android, input, keyboard, coloros]
+aliases: ["requestShowSelf", "SHOW_SOFT_INPUT_FROM_IME", "show_ime_with_hard_keyboard", "FLAG_ALT_FOCUSABLE_IM", "IME", "soft keyboard", "hardware keyboard", "terminal", "搜狗输入法"]
+evidence_date: "2026-10-29"
+gallery: illustration

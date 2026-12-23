@@ -1,0 +1,6 @@
+path: android/windows-and-input/clicks-do-nothing-without-button-press-event.md
+summary: "A virtual mouse or a touchpad tap clicks without ACTION_BUTTON_PRESS. Apps that wait for that event see no click."
+topics: [android, input, mouse, touchpad, zui]
+aliases: ["ACTION_BUTTON_PRESS", "uinput", "TouchInputMapper", "getButtonState", "TOOL_TYPE_FINGER", "SOURCE_MOUSE", "tap to click", "drawing tablet puck"]
+evidence_date: "2026-11-25"
+gallery: none

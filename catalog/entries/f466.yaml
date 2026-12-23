@@ -1,0 +1,6 @@
+path: android/display-and-capture/turn-tablet-screen-off-while-it-keeps-running.md
+summary: "Turn the built-in screen fully off while the tablet keeps running, on Android 15 and later: cmd display power-off."
+topics: [android, display, adb, power]
+aliases: ["scrcpy --turn-screen-off", "setDisplayPowerMode", "backlight stays on", "screen off", "cmd display power-off"]
+evidence_date: "2026-10-28"
+gallery: none

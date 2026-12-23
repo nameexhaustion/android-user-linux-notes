@@ -1,0 +1,58 @@
+fs/ntfs3: let fsync wait for a busy inode
+
+fsync can return success before the inode is stored. A crash right after
+it can then lose the new size of the file or the place of its data.
+
+ni_write_inode() only tries to take the inode's lock. If another task holds
+it, the inode is marked dirty again and the function returns 0, even when
+the caller asked for the inode to be written now (WB_SYNC_ALL).
+
+Wait for the lock in that case. ntfs_sync_inode() still only tries. It is
+called with locks of the directory held, where waiting could deadlock.
+
+Found by reading the code. The loss was not reproduced. fsync may now take
+longer on a busy file.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -3414,7 +3414,7 @@ int ni_write_inode(struct inode *inode,
+ 	struct ntfs_inode *ni = ntfs_i(inode);
+ 	struct super_block *sb = inode->i_sb;
+ 	struct ntfs_sb_info *sbi = sb->s_fs_info;
+-	bool re_dirty = false;
++	bool re_dirty = false, wait_lock;
+ 	struct ATTR_STD_INFO *std;
+ 	struct rb_node *node, *next;
+ 	struct NTFS_DUP_INFO dup;
+@@ -3425,7 +3425,13 @@ int ni_write_inode(struct inode *inode,
+ 	if (unlikely(ntfs3_forced_shutdown(sb)))
+ 		return -EIO;
+ 
+-	if (!ni_trylock(ni)) {
++	/* sync == 2: the record must be stored (fsync), so wait for the lock */
++	wait_lock = sync > 1;
++	sync = !!sync;
++
++	if (wait_lock) {
++		ni_lock(ni);
++	} else if (!ni_trylock(ni)) {
+ 		/* 'ni' is under modification, skip for now. */
+ 		mark_inode_dirty_sync(inode);
+ 		return 0;
+--- a/fs/ntfs3/inode.c
++++ b/fs/ntfs3/inode.c
+@@ -1027,7 +1027,13 @@ int ntfs_write_end(struct file *file, st
+ 
+ int ntfs3_write_inode(struct inode *inode, struct writeback_control *wbc)
+ {
+-	return _ni_write_inode(inode, wbc->sync_mode == WB_SYNC_ALL);
++	/*
++	 * With WB_SYNC_ALL the record must be written before this returns: 2 makes
++	 * ni_write_inode() wait for ni_lock instead of skipping a busy inode. No
++	 * caller holds ni_lock here. ntfs_sync_inode() is called with locks held
++	 * and still skips.
++	 */
++	return _ni_write_inode(inode, wbc->sync_mode == WB_SYNC_ALL ? 2 : 0);
+ }
+ 
+ int ntfs_sync_inode(struct inode *inode)

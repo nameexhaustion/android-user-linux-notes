@@ -1,0 +1,6 @@
+path: android/display-and-capture/mirrored-monitor-flat-brown-app-overlay.md
+summary: "An app's night-light or dimming overlay on a monitor that mirrors the built-in screen replaces the picture with one flat dark brown. Tint the built-in screen only."
+topics: [android, display, one-ui, zui, colour]
+aliases: ["night light overlay", "blue light filter", "screen dimmer", "TYPE_APPLICATION_OVERLAY", "Screen mirroring", "DeX", "mirror_built_in_display", "external_display_mode", "canHostTasks", "brown screen"]
+evidence_date: "2026-11-30"
+gallery: reconstruction

@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-refresh-rate-setting-changes-by-itself.md
+summary: "With ZUI's refresh rate on Intelligent, the system rewrites peak_refresh_rate, so a 90 Hz limit set with adb doesn't hold."
+topics: [android, zui, display, refresh-rate]
+aliases: ["peak_refresh_rate", "min_refresh_rate", "ZuiPerformanceService", "RefreshRateProvider", "90 Hz", "120 Hz", "144 Hz", "Intelligent", "benchmark"]
+evidence_date: "2026-11-25"
+gallery: none

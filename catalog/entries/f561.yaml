@@ -1,0 +1,6 @@
+path: linux/system/linux-programs-on-android-show-utc-time.md
+summary: "Linux programs on Android show UTC because the image's /etc/localtime says so. Point it at Android's time zone and follow changes."
+topics: [linux, android, containers]
+aliases: ["/etc/localtime", "/etc/timezone", "ACTION_TIMEZONE_CHANGED", "TZ", "tzdata", "wrong time", "UTC", "dpkg-reconfigure tzdata"]
+evidence_date: "2026-10-19"
+gallery: none

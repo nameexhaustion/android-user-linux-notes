@@ -1,0 +1,6 @@
+path: hardware/cpu-and-thermal/build-keeps-cores-it-started-with-cpuset.md
+summary: "Android moves only the app's own process between core groups. A child process keeps the group it was started in, so a job started in the background may stay on the small cores."
+topics: [android, cpu, scheduling, processes, cgroups, performance]
+aliases: ["cpuset", "top-app", "Cpus_allowed_list", "phantom_processes_fix"]
+evidence_date: "2026-09-29"
+gallery: none

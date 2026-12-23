@@ -1,0 +1,7 @@
+path: devices/oppo/oppo-pkm110-misses-5-ghz-networks.md
+summary: "A ColorOS phone doesn't scan 5600, 5620, 5640 and 5720 MHz, so networks there stay invisible."
+topics: [android, wifi, coloros]
+aliases: ["5 GHz", "DFS", "channel 120", "channel 124", "channel 128", "channel 144", "Wi-Fi not found", "wifiscanner"]
+evidence_date: "2026-10-29"
+gallery: none
+controls: [YLE-W09]

@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-wine-runs-no-32-bit-windows-programs.md
+summary: "x86-64 Wine's WoW64 mode makes 32-bit system calls from a 64-bit process, which FEX doesn't support."
+topics: [linux, fex, wine, emulation]
+aliases: ["Trying to execute 32-bit syscall from a 64-bit process", "experimental wow64 mode", "Segmentation fault", "syswow64"]
+evidence_date: "2026-11-05"
+gallery: none

@@ -1,0 +1,5 @@
+path: hardware/displays/gboard-floating-toolbar-drags-at-30-fps.md
+summary: "Dragging Gboard's floating toolbar falls to 30 fps when the app underneath asks for a low refresh rate."
+topics: [android, display, refresh-rate, keyboard, zui]
+aliases: ["Gboard", "floating keyboard", "toolbar", "jerky drag", "IME"]
+evidence_date: "2026-12-11"

@@ -1,0 +1,6 @@
+path: graphics/adreno/shader-or-not-wrong-result-512-800.md
+summary: "Qualcomm driver 512.800 computes a || !b wrongly when b is used elsewhere. Write !(!a && b)."
+topics: [adreno, vulkan, opengl, zink, piglit]
+aliases: ["OpLogicalOr", "OpLogicalNot", "SPIR-V", "switch fall-through", "fs-default-notlast-fallthrough", "De Morgan"]
+evidence_date: "2026-11-25"
+gallery: none

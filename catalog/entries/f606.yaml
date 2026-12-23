@@ -1,0 +1,6 @@
+path: android/storage-and-usb/shared-storage-scripts-symlinks-chmod.md
+summary: "Android's shared storage and SD cards refuse to run scripts directly, refuse symlinks and ignore chmod. Keep programs and projects in private storage."
+topics: [android, storage, fuse]
+aliases: ["Permission denied", "noexec", "EACCES", "/sdcard", "/storage/emulated/0", "symlink", "ln -s", "mkfifo", "scoped storage", "All files access", "MANAGE_EXTERNAL_STORAGE", "MediaProvider", "fuseblk", "microSD", "git clone"]
+evidence_date: "2026-11-27"
+gallery: none

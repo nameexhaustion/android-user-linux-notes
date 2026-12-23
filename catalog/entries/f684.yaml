@@ -1,0 +1,6 @@
+path: android/video/mediacodec-output-size-unknown-before-first-frame.md
+summary: "MediaCodec reports the output size only with the first decoded frame, so a V4L2-style wrapper gives FFmpeg 1920 x 1088 instead of 1080. Read the size from the stream's headers."
+topics: [android, mediacodec, video, v4l2, ffmpeg]
+aliases: ["VIDIOC_G_FMT", "INFO_OUTPUT_FORMAT_CHANGED", "AMediaCodec_getOutputFormat", "1920x1088", "stride -1", "slice-height", "h264_v4l2m2m", "SPS", "crop"]
+evidence_date: "2026-09-29"
+gallery: none

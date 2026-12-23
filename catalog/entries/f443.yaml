@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/termux-terminal-emulator-16-kb-page-size.md
+summary: "libtermux.so in terminal-emulator 0.118.0 is linked for 4 KB pages. Build it with 16 KB alignment and put it in jniLibs."
+topics: [android, build]
+aliases: ["libtermux.so", "16 KB page size", "max-page-size", "terminal-emulator", "PT_LOAD", "jniLibs"]
+evidence_date: "2026-10-07"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/adreno/pipeline-vk-error-unknown-packed-varyings.md
+summary: "Qualcomm's driver refuses pipelines whose stages pack integers and floats, or lone components, into one location. Pass whole vec4s."
+topics: [adreno, vulkan, zink, firefox, piglit]
+aliases: ["VK_ERROR_UNKNOWN", "varying", "Component decoration", "layout(location, component)", "WebRender", "fbo-copyteximage", "vkCreateGraphicsPipelines"]
+evidence_date: "2026-10-19"
+gallery: none

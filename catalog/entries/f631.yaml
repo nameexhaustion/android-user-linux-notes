@@ -1,0 +1,6 @@
+path: android/app-sandbox/chrome-electron-no-usable-sandbox.md
+summary: "Chrome and Electron find neither user namespaces nor a setuid helper in an Android app. What --no-sandbox costs, and what a host app must emulate."
+topics: [android, linux, chrome, chromium, electron, sandbox]
+aliases: ["No usable sandbox!", "--no-sandbox", "Running as root without --no-sandbox is not supported", "chrome-sandbox", "chrome://sandbox"]
+evidence_date: "2026-09-30"
+gallery: none

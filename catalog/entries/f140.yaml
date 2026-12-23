@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-tb522fu-battery-voltage-sensor-reports-shutdown.md
+summary: "The battery voltage sensor carries the Shutdown flag at a healthy 4.465 V."
+topics: [android, thermal, battery, zui]
+aliases: ["vbat", "Thermal HAL", "thermalservice", "THROTTLING_SHUTDOWN", "status 6"]
+evidence_date: "2026-12-07"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/xwayland-clicks-land-off-target.md
+summary: "Clicks in an X11 app land above and to the left of the pointer when the Wayland compositor reports a screen smaller than the window. Make the reported output at least as large as the largest X11 window."
+topics: [linux, xwayland, wayland, mouse, display]
+aliases: ["wl_output", "xdg_output", "X screen size", "pointer clamped", "xev", "Parsec", "external monitor", "freeform"]
+evidence_date: "2026-10-20"
+gallery: reconstruction

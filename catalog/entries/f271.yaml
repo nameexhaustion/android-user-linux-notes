@@ -1,0 +1,6 @@
+path: graphics/mali/vkgetmemoryfdkhr-success-without-fd.md
+summary: "Arm r44p1 returns VK_SUCCESS from vkGetMemoryFdKHR without writing a descriptor. Set it to -1 first and check it."
+topics: [mali, vulkan, zink, chrome]
+aliases: ["vkGetMemoryFdKHR", "VK_KHR_external_memory_fd", "DMA_BUF_IOCTL_EXPORT_SYNC_FILE", "ScopedFD", "double close", "dma-buf"]
+evidence_date: "2026-10-01"
+gallery: none

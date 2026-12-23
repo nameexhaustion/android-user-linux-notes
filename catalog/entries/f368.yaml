@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-desk-mode-reports-maximized-window-wrongly.md
+summary: "ZUI's Desk mode can tell an app that its maximized window is full screen, or shift its bounds by the status bar, and a plain moveTaskToFront doesn't restore a minimized one."
+topics: [android, zui, windows]
+aliases: ["mLastReportedConfigurations", "mWindowingMode", "MinimizedDesk", "moveTaskToFront", "freeform", "getCurrentWindowMetrics", "isInMultiWindowMode", "zui_ov_desktop_mode", "restore button"]
+evidence_date: "2026-12-14"
+gallery: none

@@ -1,0 +1,105 @@
+pulse-server: read several messages with one recv
+
+For each message from a client, the PulseAudio server calls recv once for the
+header and once for the body, and once more to find that the socket is empty.
+
+Read what the socket holds into an 8 KiB buffer for each client, and take the
+messages from there. A read that returns less than was asked for has emptied the
+socket, so the extra call goes away. Bodies of 8 KiB and more are still read
+straight into their message.
+
+Limits: 8 KiB more memory for each client.
+
+Tested on a Lenovo TB710FU with three streams that write every 10 ms and
+PipeWire 1.6.2, together with the patches that shrink the stream buffer and send
+a message at once: the server's main loop used 23% fewer kernel instructions
+over 10 s. The effect of this patch alone wasn't measured, and messages split
+across reads weren't tested on purpose.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/modules/module-protocol-pulse/client.h b/src/modules/module-protocol-pulse/client.h
+--- a/src/modules/module-protocol-pulse/client.h
++++ b/src/modules/module-protocol-pulse/client.h
+@@ -75,6 +75,10 @@ struct client {
+ 	uint32_t out_index;
+ 	struct descriptor desc;
+ 	struct message *message;
++	/* Read staging: one recv per wakeup takes what the socket holds (do_read). */
++	uint8_t rbuf[8192];
++	uint32_t rbuf_off, rbuf_len;
++	unsigned int rbuf_drained:1;
+ 
+ 	struct pw_map streams;
+ 	struct spa_list out_messages;
+diff --git a/src/modules/module-protocol-pulse/server.c b/src/modules/module-protocol-pulse/server.c
+--- a/src/modules/module-protocol-pulse/server.c
++++ b/src/modules/module-protocol-pulse/server.c
+@@ -224,24 +224,52 @@ static int do_read(struct client *client)
+ 		size = client->message->length - idx;
+ 	}
+ 
+-	while (true) {
+-		ssize_t r = recv(client->source->fd, data, size, MSG_DONTWAIT);
+-
+-		if (r == 0 && size != 0) {
+-			res = -EPIPE;
+-			goto exit;
+-		} else if (r < 0) {
+-			if (errno == EINTR)
+-				continue;
+-			res = -errno;
+-			if (res != -EAGAIN && res != -EWOULDBLOCK &&
+-			    res != -EPIPE && res != -ECONNRESET)
+-				pw_log_warn("recv client:%p res %zd: %m", client, r);
++	/* What the socket held is staged in client->rbuf, and messages are taken from there:
++	 * one recv per wakeup instead of one for each header and body, and one more to see
++	 * EAGAIN. After a short read the socket is empty, so the next call says EAGAIN without
++	 * asking (the source is level-triggered: more data wakes the loop again). A body at
++	 * least as big as the staging buffer is read straight into its message. */
++	if (client->rbuf_off == client->rbuf_len) {
++		bool direct = size >= sizeof(client->rbuf);
++		void *dst = direct ? data : (void *)client->rbuf;
++		size_t want = direct ? size : sizeof(client->rbuf);
++
++		if (client->rbuf_drained) {
++			client->rbuf_drained = false;
++			res = -EAGAIN;
+ 			goto exit;
+ 		}
++		while (true) {
++			ssize_t r = recv(client->source->fd, dst, want, MSG_DONTWAIT);
+ 
+-		client->in_index += r;
+-		break;
++			if (r == 0 && want != 0) {
++				res = -EPIPE;
++				goto exit;
++			} else if (r < 0) {
++				if (errno == EINTR)
++					continue;
++				res = -errno;
++				if (res != -EAGAIN && res != -EWOULDBLOCK &&
++				    res != -EPIPE && res != -ECONNRESET)
++					pw_log_warn("recv client:%p res %zd: %m", client, r);
++				goto exit;
++			}
++			client->rbuf_drained = (size_t)r < want;
++			if (direct) {
++				client->in_index += r;
++				size = 0;
++			} else {
++				client->rbuf_off = 0;
++				client->rbuf_len = r;
++			}
++			break;
++		}
++	}
++	if (size > 0 && client->rbuf_off < client->rbuf_len) {
++		size_t n = SPA_MIN(size, (size_t)(client->rbuf_len - client->rbuf_off));
++		memcpy(data, client->rbuf + client->rbuf_off, n);
++		client->rbuf_off += n;
++		client->in_index += n;
+ 	}
+ 
+ 	if (client->in_index == sizeof(client->desc)) {

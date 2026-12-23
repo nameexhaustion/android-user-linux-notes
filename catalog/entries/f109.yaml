@@ -1,0 +1,6 @@
+path: android/display-and-capture/entire-screen-share-misses-extended-monitor.md
+summary: "Sharing the entire screen captures the tablet's own display. With a monitor in Extend mode, choose the monitor in Android 17's share dialog instead."
+topics: [android, display, screen-capture, magicos]
+aliases: ["MediaProjection", "Extend", "Mirror", "External display only", "createConfigForDefaultDisplay", "screen sharing", "second screen", "USB-C monitor"]
+evidence_date: "2026-12-01"
+gallery: none

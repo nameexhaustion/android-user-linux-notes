@@ -1,0 +1,50 @@
+lkl: virtio_blk: offer FLUSH and handle the flush request
+
+An fsync inside LKL returns success before the data is safe: the backing
+file or drive is never asked to flush its cache. A power cut or an
+unplugged drive can then lose writes that a program was told are stored.
+
+virtio_blk offers no features, so the block layer never sends a flush. If
+it did, blk_enqueue() would refuse it: a flush has only a header and a
+status buffer, and the function wants at least three.
+
+Offer VIRTIO_BLK_F_FLUSH and accept a request of two buffers if it is a
+flush. The code that calls the backing device's sync operation and returns
+its result was already there.
+
+Every fsync now costs a real sync of the backing file.
+
+Tested with lklfuse and ext4 on an arm64 Ubuntu VM, with a program that
+counts the flushes reaching the disk: none for two file fsyncs before, and
+some after. An I/O error injected into a flush came back to the program
+that called fsync.
+
+--- a/tools/lkl/lib/virtio_blk.c
++++ b/tools/lkl/lib/virtio_blk.c
+@@ -28,7 +28,7 @@ static int blk_enqueue(struct virtio_dev
+ 	struct virtio_blk_req_trailer *t;
+ 	struct lkl_blk_req lkl_req;
+ 
+-	if (req->buf_count < 3) {
++	if (req->buf_count < 2) {
+ 		lkl_printf("virtio_blk: no status buf\n");
+ 		goto out;
+ 	}
+@@ -50,6 +50,8 @@ static int blk_enqueue(struct virtio_dev
+ 	}
+ 
+ 	lkl_req.type = le32toh(h->type);
++	if (req->buf_count == 2 && lkl_req.type != LKL_DEV_BLK_TYPE_FLUSH)
++		goto out;
+ 	lkl_req.prio = le32toh(h->ioprio);
+ 	lkl_req.sector = le64toh(h->sector);
+ 	lkl_req.buf = &req->buf[1];
+@@ -82,7 +84,7 @@ int lkl_disk_add(struct lkl_disk *disk)
+ 
+ 	dev->dev.device_id = LKL_VIRTIO_ID_BLOCK;
+ 	dev->dev.vendor_id = 0;
+-	dev->dev.device_features = 0;
++	dev->dev.device_features = (1ULL << LKL_VIRTIO_BLK_F_FLUSH);
+ 	dev->dev.config_gen = 0;
+ 	dev->dev.config_data = &dev->config;
+ 	dev->dev.config_len = sizeof(dev->config);

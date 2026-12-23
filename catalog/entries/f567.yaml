@@ -1,0 +1,6 @@
+path: graphics/video-codecs/qualcomm-h264-encoder-stalls-timestamps-too-close.md
+summary: "Qualcomm's H.264 encoder skips a frame when timestamps claim a far higher frame rate than is real, and an app that waits for every frame hangs."
+topics: [android, video, mediacodec, chrome, vaapi]
+aliases: ["c2.qti.avc.encoder", "MediaCodec", "presentationTimeUs", "KEY_BITRATE_MODE", "CBR", "WebRTC", "canvas.captureStream", "frame skip"]
+evidence_date: "2026-10-05"
+gallery: none

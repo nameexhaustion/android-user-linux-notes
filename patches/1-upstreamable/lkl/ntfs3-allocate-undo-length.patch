@@ -1,0 +1,25 @@
+fs/ntfs3: free only the clusters that were found
+
+If memory runs out while clusters are allocated, the undo can free clusters
+that belong to another file.
+
+attr_allocate_clusters() asks for "len" clusters and may get a shorter fragment
+of "flen". When the run can't be added, it frees "len" clusters.
+
+Free "flen".
+
+By reading, Linux 7.4 still has the fault.
+
+Found by reading. The failure itself wasn't produced in a test.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -180,7 +180,7 @@ int attr_allocate_clusters(struct ntfs_s
+ 		/* Add new fragment into run storage. */
+ 		if (!run_add_entry(run, vcn, lcn, flen, opt & ALLOCATE_MFT)) {
+ 			/* Undo last 'ntfs_look_for_free_space' */
+-			mark_as_free_ex(sbi, lcn, len, false);
++			mark_as_free_ex(sbi, lcn, flen, false);
+ 			err = -ENOMEM;
+ 			goto out;
+ 		}

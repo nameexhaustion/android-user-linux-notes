@@ -1,0 +1,6 @@
+path: devices/honor/honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md
+summary: "An ADPF session moved an app's threads to the slowest cores of an Android 17 phone and raised late frames from about 12% to 16.5%."
+topics: [android, scheduling, performance-hints, cpu, magicos]
+aliases: ["ADPF", "PerformanceHintManager", "APerformanceHint", "cpuset", "uclamp", "jank", "slow cores", "dropped frames"]
+evidence_date: "2026-12-11"
+gallery: none

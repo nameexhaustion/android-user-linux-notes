@@ -1,0 +1,6 @@
+path: android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md
+summary: "Files opened with openProxyFileDescriptor can't be shortened: ftruncate returns ENOSYS. vim with backupcopy=yes then leaves old text at the end."
+topics: [android, storage]
+aliases: ["ftruncate", "ENOSYS", "AppFuse", "openProxyFileDescriptor", "backupcopy", "O_APPEND", "fstatfs", "AT_STATX_FORCE_SYNC", "ENOTCONN", "Transport endpoint is not connected"]
+evidence_date: "2026-12-22"
+gallery: none

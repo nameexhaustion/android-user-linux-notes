@@ -1,0 +1,391 @@
+zink: emulate viewport arrays without multiViewport
+
+Zink stops at OpenGL 4.0 on Arm's Mali driver, which has a single viewport.
+OpenGL 4.1 needs GL_ARB_viewport_array. Blender's EEVEE uses viewport
+arrays for its shadows.
+
+Offer 16 viewports when the driver has one. A draw whose last vertex stage
+writes gl_ViewportIndex is recorded once per viewport, each time with that
+viewport and scissor. A push constant holds a mask of the viewport indices
+the pass is for, and the shader moves a vertex with another index outside
+the clip volume, so its primitive is clipped away. Each primitive is
+therefore rasterized once, with its own viewport, depth range and scissor.
+Viewports with the same transform and scissor share a pass, unless the
+fragment shader reads gl_ViewportIndex.
+
+Limits: the vertex work runs once per distinct viewport. Queries for
+generated primitives then count a primitive once per pass, when a vertex
+shader writes the index. While transform feedback is active the draw isn't
+repeated, and every primitive goes to viewport 0. Drivers with
+multiViewport are unchanged.
+
+Tested with Mesa 26.0.8 on a Mali-G615 (OPPO PKM110, driver r44p1): all 13
+Piglit tests for GL_ARB_viewport_array and all 14 for
+GL_ARB_fragment_layer_viewport pass, and Blender renders with EEVEE.
+
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -107,6 +107,7 @@ fields[member_idx].offset = offsetof(struct zink_gfx_push_constant, field);
+    PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_LINE_STIPPLE_PATTERN, line_stipple_pattern);
+    PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_VIEWPORT_SCALE, viewport_scale);
+    PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_LINE_WIDTH, line_width);
++   PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_XP_VIEWPORT, xp_viewport);
+ 
+    pushconst = nir_variable_create(nir, nir_var_mem_push_const,
+                                    glsl_struct_type(fields, ZINK_GFX_PUSHCONST_MAX, "struct", false),
+@@ -1017,6 +1018,96 @@ lower_line_smooth_fs(nir_shader *shader, bool lower_stipple)
+    return true;
+ }
+ 
++/* Emulated viewport arrays (zink_viewport_state::split). The draw runs once per viewport,
++ * with the mask of the indices it draws in a push constant; the last vertex stage keeps
++ * gl_ViewportIndex to itself and moves a vertex whose index isn't in the mask outside the clip
++ * volume (x > w, clipped even with depth clamp), so that its primitive is clipped away. ~0: not
++ * split (transform feedback), nothing culled. The fragment shader's gl_ViewportIndex is the
++ * mask's lowest index (such a draw has one index per mask).
++ */
++static nir_def *
++load_xp_viewport(nir_builder *b)
++{
++   nir_intrinsic_instr *load = nir_intrinsic_instr_create(b->shader, nir_intrinsic_load_push_constant_zink);
++   load->src[0] = nir_src_for_ssa(nir_imm_int(b, ZINK_GFX_PUSHCONST_XP_VIEWPORT));
++   load->num_components = 1;
++   nir_def_init(&load->instr, &load->def, 1, 32);
++   nir_builder_instr_insert(b, &load->instr);
++   return &load->def;
++}
++
++static void
++cull_other_viewports(nir_builder *b, nir_variable *vp, nir_variable *pos)
++{
++   nir_def *mask = load_xp_viewport(b);
++   nir_def *idx = nir_umin(b, nir_load_var(b, vp), nir_imm_int(b, 31));
++   nir_push_if(b, nir_ieq_imm(b, nir_iand_imm(b, nir_ushr(b, mask, idx), 1), 0));
++   nir_store_var(b, pos, nir_imm_vec4(b, 2.0, 0.0, 0.0, 1.0), 0xf);
++   nir_pop_if(b, NULL);
++}
++
++static bool
++lower_viewport_split_gs_instr(nir_builder *b, nir_intrinsic_instr *intr, void *data)
++{
++   nir_variable **vars = data;
++   if (intr->intrinsic != nir_intrinsic_emit_vertex_with_counter &&
++       intr->intrinsic != nir_intrinsic_emit_vertex)
++      return false;
++   b->cursor = nir_before_instr(&intr->instr);
++   cull_other_viewports(b, vars[0], vars[1]);
++   return true;
++}
++
++static bool
++lower_viewport_split(nir_shader *nir)
++{
++   nir_variable *vp = nir_find_variable_with_location(nir, nir_var_shader_out, VARYING_SLOT_VIEWPORT);
++   nir_variable *pos = nir_find_variable_with_location(nir, nir_var_shader_out, VARYING_SLOT_POS);
++   if (!vp)
++      return false;
++   vp->data.mode = nir_var_shader_temp;
++   nir_fixup_deref_modes(nir);
++   nir->info.outputs_written &= ~VARYING_BIT_VIEWPORT;
++   if (!pos) {
++      /* nothing is rasterized anyway */
++      nir_shader_preserve_all_metadata(nir);
++      return true;
++   }
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++   nir_builder b = nir_builder_at(nir_before_impl(impl));
++   /* a vertex that doesn't write it goes to viewport 0 */
++   nir_store_var(&b, vp, nir_imm_int(&b, 0), 1);
++   if (nir->info.stage == MESA_SHADER_GEOMETRY) {
++      nir_variable *vars[2] = {vp, pos};
++      nir_shader_intrinsics_pass(nir, lower_viewport_split_gs_instr, nir_metadata_none, vars);
++   } else {
++      NIR_PASS(_, nir, nir_lower_returns);
++      impl = nir_shader_get_entrypoint(nir);
++      b = nir_builder_at(nir_after_impl(impl));
++      cull_other_viewports(&b, vp, pos);
++      nir_progress(true, impl, nir_metadata_none);
++   }
++   return true;
++}
++
++/* The fragment shader's gl_ViewportIndex with emulated viewport arrays: the split's index */
++static bool
++lower_fs_viewport_index(nir_shader *nir)
++{
++   nir_variable *var = nir_find_variable_with_location(nir, nir_var_shader_in, VARYING_SLOT_VIEWPORT);
++   if (!var)
++      return false;
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++   nir_builder b = nir_builder_at(nir_before_impl(impl));
++   nir_def *k = load_xp_viewport(&b);
++   var->data.mode = nir_var_shader_temp;
++   nir_fixup_deref_modes(nir);
++   nir->info.inputs_read &= ~VARYING_BIT_VIEWPORT;
++   nir_store_var(&b, var, nir_find_lsb(&b, k), 1);
++   nir_progress(true, impl, nir_metadata_control_flow);
++   return true;
++}
++
+ static bool
+ lower_dual_blend(nir_shader *shader)
+ {
+@@ -4262,6 +4353,11 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+             if (zink_vs_key_base(key)->push_drawid) {
+                NIR_PASS(_, nir, lower_drawid);
+             }
++            /* Emulated viewport arrays */
++            if (screen->info.props.limits.maxViewports == 1) {
++               NIR_PASS(_, nir, lower_viewport_split);
++               need_optimize = true;
++            }
+          } else {
+             nir->xfb_info = NULL;
+          }
+@@ -4286,6 +4382,10 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+          if (zink_fs_key(key)->robust_access)
+             NIR_PASS(need_optimize, nir, lower_txf_lod_robustness);
+ 
++         /* Emulated viewport arrays */
++         if (screen->info.props.limits.maxViewports == 1)
++            NIR_PASS(need_optimize, nir, lower_fs_viewport_index);
++
+          if (!zink_fs_key_base(key)->samples && zink_shader_uses_samples(zs)) {
+             /* VK will always use gl_SampleMask[] values even if sample count is 0,
+             * so we need to skip this write here to mimic GL's behavior of ignoring it
+diff --git a/src/gallium/drivers/zink/zink_draw.cpp b/src/gallium/drivers/zink/zink_draw.cpp
+--- a/src/gallium/drivers/zink/zink_draw.cpp
++++ b/src/gallium/drivers/zink/zink_draw.cpp
+@@ -300,6 +300,51 @@ zink_rast_prim(const struct zink_context *ctx,
+    return prim_type;
+ }
+ 
++static VkViewport
++zink_vk_viewport(struct zink_context *ctx, unsigned i)
++{
++   VkViewport viewport = {
++      ctx->vp_state.viewport_states[i].translate[0] - ctx->vp_state.viewport_states[i].scale[0],
++      ctx->vp_state.viewport_states[i].translate[1] - ctx->vp_state.viewport_states[i].scale[1],
++      MAX2(ctx->vp_state.viewport_states[i].scale[0] * 2, 1),
++      ctx->vp_state.viewport_states[i].scale[1] * 2,
++      CLAMP(ctx->rast_state->base.clip_halfz ?
++            ctx->vp_state.viewport_states[i].translate[2] :
++            ctx->vp_state.viewport_states[i].translate[2] - ctx->vp_state.viewport_states[i].scale[2],
++            0, 1),
++      CLAMP(ctx->vp_state.viewport_states[i].translate[2] + ctx->vp_state.viewport_states[i].scale[2],
++            0, 1)
++   };
++   if (!ctx->rast_state->base.half_pixel_center) {
++       /* magic constant value from dxvk */
++       float cf = 0.5f - (1.0f / 128.0f);
++       viewport.x += cf;
++       if (viewport.height < 0)
++          viewport.y += cf;
++       else
++          viewport.y -= cf;
++   }
++   return viewport;
++}
++
++static VkRect2D
++zink_vk_scissor(struct zink_context *ctx, unsigned i)
++{
++   VkRect2D scissor;
++   if (ctx->rast_state->base.scissor) {
++      scissor.offset.x = ctx->vp_state.scissor_states[i].minx;
++      scissor.offset.y = ctx->vp_state.scissor_states[i].miny;
++      scissor.extent.width = ctx->vp_state.scissor_states[i].maxx - ctx->vp_state.scissor_states[i].minx;
++      scissor.extent.height = ctx->vp_state.scissor_states[i].maxy - ctx->vp_state.scissor_states[i].miny;
++   } else {
++      scissor.offset.x = 0;
++      scissor.offset.y = 0;
++      scissor.extent.width = ctx->fb_state.width;
++      scissor.extent.height = ctx->fb_state.height;
++   }
++   return scissor;
++}
++
+ template <zink_dynamic_state DYNAMIC_STATE, bool BATCH_CHANGED>
+ ALWAYS_INLINE static void
+ emit_dynamic_state(struct zink_context *ctx, bool pipeline_changed, unsigned num_viewports, bool uses_shobj)
+@@ -311,30 +356,8 @@ emit_dynamic_state(struct zink_context *ctx, bool pipeline_changed, unsigned num
+ 
+    if (BATCH_CHANGED || ctx->vp_state_changed || (DYNAMIC_STATE == ZINK_NO_DYNAMIC_STATE && pipeline_changed)) {
+       VkViewport viewports[PIPE_MAX_VIEWPORTS];
+-      for (unsigned i = 0; i < num_viewports; i++) {
+-         VkViewport viewport = {
+-            ctx->vp_state.viewport_states[i].translate[0] - ctx->vp_state.viewport_states[i].scale[0],
+-            ctx->vp_state.viewport_states[i].translate[1] - ctx->vp_state.viewport_states[i].scale[1],
+-            MAX2(ctx->vp_state.viewport_states[i].scale[0] * 2, 1),
+-            ctx->vp_state.viewport_states[i].scale[1] * 2,
+-            CLAMP(ctx->rast_state->base.clip_halfz ?
+-                  ctx->vp_state.viewport_states[i].translate[2] :
+-                  ctx->vp_state.viewport_states[i].translate[2] - ctx->vp_state.viewport_states[i].scale[2],
+-                  0, 1),
+-            CLAMP(ctx->vp_state.viewport_states[i].translate[2] + ctx->vp_state.viewport_states[i].scale[2],
+-                  0, 1)
+-         };
+-         if (!ctx->rast_state->base.half_pixel_center) {
+-             /* magic constant value from dxvk */
+-             float cf = 0.5f - (1.0f / 128.0f);
+-             viewport.x += cf;
+-             if (viewport.height < 0)
+-                viewport.y += cf;
+-             else
+-                viewport.y -= cf;
+-         }
+-         viewports[i] = viewport;
+-      }
++      for (unsigned i = 0; i < num_viewports; i++)
++         viewports[i] = zink_vk_viewport(ctx, i);
+       if (DYNAMIC_STATE != ZINK_NO_DYNAMIC_STATE)
+          VKCTX(CmdSetViewportWithCount)(bs->cmdbuf, num_viewports, viewports);
+       else
+@@ -342,21 +365,8 @@ emit_dynamic_state(struct zink_context *ctx, bool pipeline_changed, unsigned num
+    }
+    if (BATCH_CHANGED || ctx->scissor_changed || ctx->vp_state_changed || (DYNAMIC_STATE == ZINK_NO_DYNAMIC_STATE && pipeline_changed)) {
+       VkRect2D scissors[PIPE_MAX_VIEWPORTS];
+-      if (ctx->rast_state->base.scissor) {
+-         for (unsigned i = 0; i < num_viewports; i++) {
+-            scissors[i].offset.x = ctx->vp_state.scissor_states[i].minx;
+-            scissors[i].offset.y = ctx->vp_state.scissor_states[i].miny;
+-            scissors[i].extent.width = ctx->vp_state.scissor_states[i].maxx - ctx->vp_state.scissor_states[i].minx;
+-            scissors[i].extent.height = ctx->vp_state.scissor_states[i].maxy - ctx->vp_state.scissor_states[i].miny;
+-         }
+-      } else {
+-         for (unsigned i = 0; i < num_viewports; i++) {
+-            scissors[i].offset.x = 0;
+-            scissors[i].offset.y = 0;
+-            scissors[i].extent.width = ctx->fb_state.width;
+-            scissors[i].extent.height = ctx->fb_state.height;
+-         }
+-      }
++      for (unsigned i = 0; i < num_viewports; i++)
++         scissors[i] = zink_vk_scissor(ctx, i);
+       if (DYNAMIC_STATE != ZINK_NO_DYNAMIC_STATE)
+          VKCTX(CmdSetScissorWithCount)(bs->cmdbuf, num_viewports, scissors);
+       else
+@@ -873,6 +883,54 @@ zink_draw(struct pipe_context *pctx,
+ 
+    bool needs_drawid = reads_drawid && zink_get_last_vertex_key(ctx)->push_drawid;
+    work_count += num_draws;
++   /* Emulated viewport arrays (zink_viewport_state::split): the draw once per viewport,
++    * with that viewport and scissor, and in a push constant the mask of the viewport indices it
++    * draws; the last vertex stage culls the primitives meant for the others
++    * (lower_viewport_split). Viewports with the same transform and scissor share a draw unless
++    * the fragment shader reads gl_ViewportIndex (the mask's lowest bit). Not with transform
++    * feedback, which would capture every split: there all primitives go to viewport 0 (~0). */
++   unsigned split = have_streamout ? 0 : ctx->vp_state.split;
++   bool fs_reads_vp = ctx->gfx_stages[MESA_SHADER_FRAGMENT] &&
++                      ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.inputs_read & VARYING_BIT_VIEWPORT;
++   uint32_t vp_masks[PIPE_MAX_VIEWPORTS] = {0};
++   if (split) {
++      VkViewport vps[PIPE_MAX_VIEWPORTS];
++      VkRect2D scs[PIPE_MAX_VIEWPORTS];
++      for (unsigned i = 0; i < split; i++) {
++         vps[i] = zink_vk_viewport(ctx, i);
++         scs[i] = zink_vk_scissor(ctx, i);
++         unsigned j = 0;
++         if (!fs_reads_vp) {
++            while (j < i && (memcmp(&vps[j], &vps[i], sizeof(vps[i])) || memcmp(&scs[j], &scs[i], sizeof(scs[i]))))
++               j++;
++         } else {
++            j = i;
++         }
++         vp_masks[j] |= BITFIELD_BIT(i);
++      }
++   } else if (screen->info.props.limits.maxViewports == 1 && (ctx->vp_state.split || fs_reads_vp)) {
++      uint32_t mask = ctx->vp_state.split ? ~0u : 1;
++      VKCTX(CmdPushConstants)(bs->cmdbuf, ctx->curr_program->base.layout, VK_SHADER_STAGE_ALL_GRAPHICS,
++                              offsetof(struct zink_gfx_push_constant, xp_viewport), sizeof(uint32_t), &mask);
++   }
++   for (unsigned vp = 0; vp < MAX2(split, 1); vp++) {
++   if (split) {
++      if (!vp_masks[vp])
++         continue;
++      VKCTX(CmdPushConstants)(bs->cmdbuf, ctx->curr_program->base.layout, VK_SHADER_STAGE_ALL_GRAPHICS,
++                              offsetof(struct zink_gfx_push_constant, xp_viewport), sizeof(uint32_t), &vp_masks[vp]);
++      VkViewport viewport = zink_vk_viewport(ctx, vp);
++      VkRect2D scissor = zink_vk_scissor(ctx, vp);
++      if (DYNAMIC_STATE != ZINK_NO_DYNAMIC_STATE) {
++         VKCTX(CmdSetViewportWithCount)(bs->cmdbuf, 1, &viewport);
++         VKCTX(CmdSetScissorWithCount)(bs->cmdbuf, 1, &scissor);
++      } else {
++         VKCTX(CmdSetViewport)(bs->cmdbuf, 0, 1, &viewport);
++         VKCTX(CmdSetScissor)(bs->cmdbuf, 0, 1, &scissor);
++      }
++      /* the next draw sets viewport 0 again */
++      ctx->vp_state_changed = true;
++   }
+    if (index_size > 0) {
+       if (dindirect && dindirect->buffer) {
+          assert(num_draws == 1);
+@@ -927,6 +985,7 @@ zink_draw(struct pipe_context *pctx,
+          draw<HAS_MULTIDRAW>(ctx, dinfo, draws, num_draws, drawid_offset, needs_drawid);
+       }
+    }
++   }
+ 
+    if (unlikely(zink_tracing))
+       zink_cmd_debug_marker_end(ctx, bs->cmdbuf, marker);
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -2153,6 +2153,10 @@ bind_last_vertex_stage(struct zink_context *ctx, mesa_shader_stage stage, struct
+          ctx->vp_state.num_viewports = 1;
+       }
+       ctx->vp_state_changed |= num_viewports != ctx->vp_state.num_viewports;
++      /* Emulated viewport arrays (zink_viewport_state::split) */
++      ctx->vp_state.split = screen->info.props.limits.maxViewports == 1 && ctx->last_vertex_stage &&
++                            (ctx->last_vertex_stage->info.outputs_written & VARYING_BIT_VIEWPORT) ?
++                            PIPE_MAX_VIEWPORTS : 0;
+       if (!screen->info.have_EXT_extended_dynamic_state) {
+          if (ctx->gfx_pipeline_state.dyn_state1.num_viewports != ctx->vp_state.num_viewports)
+             ctx->gfx_pipeline_state.dirty = true;
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -1032,6 +1032,11 @@ zink_init_screen_caps(struct zink_screen *screen)
+ 
+    caps->max_viewports =
+       MIN2(screen->info.props.limits.maxViewports, PIPE_MAX_VIEWPORTS);
++   /* Without multiViewport (Arm's Mali driver), GL's viewport arrays are emulated: a draw
++    * whose last vertex stage writes gl_ViewportIndex is drawn once per viewport
++    * (zink_viewport_state::split) */
++   if (screen->info.props.limits.maxViewports == 1)
++      caps->max_viewports = PIPE_MAX_VIEWPORTS;
+ 
+    caps->image_load_formatted =
+       screen->info.feats.features.shaderStorageImageReadWithoutFormat;
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -984,6 +984,8 @@ struct zink_gfx_push_constant {
+    uint32_t line_stipple_pattern;
+    float viewport_scale[2];
+    float line_width;
++   /* The viewport indices a split draw draws (zink_draw.cpp, vp_state.split) */
++   uint32_t xp_viewport;
+ };
+ 
+ /* The order of the enums MUST match the order of the zink_gfx_push_constant
+@@ -998,6 +1000,7 @@ enum zink_gfx_push_constant_member {
+    ZINK_GFX_PUSHCONST_LINE_STIPPLE_PATTERN,
+    ZINK_GFX_PUSHCONST_VIEWPORT_SCALE,
+    ZINK_GFX_PUSHCONST_LINE_WIDTH,
++   ZINK_GFX_PUSHCONST_XP_VIEWPORT,
+    ZINK_GFX_PUSHCONST_MAX
+ };
+ 
+@@ -1674,6 +1677,10 @@ struct zink_viewport_state {
+    struct pipe_scissor_state scissor_states[PIPE_MAX_VIEWPORTS];
+    uint8_t num_viewports;
+    uint8_t mesh_num_viewports;
++   /* Without multiViewport, a draw whose last vertex stage writes gl_ViewportIndex is
++    * drawn once per viewport, each time with that viewport and scissor; the shader culls the
++    * primitives meant for the other viewports (zink_compiler.c, lower_viewport_split) */
++   uint8_t split;
+ };
+ 
+ struct zink_descriptor_db_info {

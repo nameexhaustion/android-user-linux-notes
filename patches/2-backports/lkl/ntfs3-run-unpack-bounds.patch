@@ -1,0 +1,30 @@
+fs/ntfs3: reject a run that wraps past the end of the volume
+
+A damaged or crafted volume can pass the check that a file's clusters lie
+inside the volume.
+
+run_unpack() compares lcn + len with the size of the volume. Both are 64-bit
+values read from the disk, so the sum can wrap around and look small.
+
+Check that the start is inside the volume and that the length fits behind it.
+
+Fixed in Linux 7.1 by 984a415f0195 ("ntfs3: fix integer overflow in
+run_unpack() volume boundary check", Tobias Gaertner), also in 6.12.86 and
+6.18.27. That commit checks the sum for an overflow, with the same effect.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library on an arm64 Ubuntu
+VM. No crash from this was seen.
+
+--- a/fs/ntfs3/run.c
++++ b/fs/ntfs3/run.c
+@@ -1011,7 +1011,9 @@ int run_unpack(struct runs_tree *run, st
+ 			return -EOPNOTSUPP;
+ 		}
+ #endif
+-		if (lcn != SPARSE_LCN64 && lcn + len > sbi->used.bitmap.nbits) {
++		if (lcn != SPARSE_LCN64 &&
++		    (lcn >= sbi->used.bitmap.nbits ||
++		     len > sbi->used.bitmap.nbits - lcn)) {
+ 			/* LCN range is out of volume. */
+ 			return -EINVAL;
+ 		}

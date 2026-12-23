@@ -1,0 +1,6 @@
+path: android/display-and-capture/screen-share-black-one-time-code-notification.md
+summary: "Android 15 and later hide all windows of an app from a screen share when one of its notifications looks like a one-time code."
+topics: [android, screen-sharing, screen-capture, magicos]
+aliases: ["App content hidden from screen share for security", "SensitiveContentProtectionManagerService", "mSensitiveContent", "OTP", "MediaProjection", "Disable screen share protections"]
+evidence_date: "2026-10-28"
+gallery: illustration

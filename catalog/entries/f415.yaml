@@ -1,0 +1,6 @@
+path: graphics/mesa/patched-mesa-loses-gpu-after-distribution-update.md
+summary: "A patched Mesa that replaces some of the distribution's files breaks at the next update. Ship a renamed set and select it through glvnd."
+topics: [linux, mesa, packaging, opengl, chrome]
+aliases: ["glvnd", "50_mesa.json", "egl_vendor.d", "libgallium", "dpkg-divert", "error 12289", "Failed to get system egl display", "drirc", "dri_driver", "kernel_driver"]
+evidence_date: "2026-12-10"
+gallery: none

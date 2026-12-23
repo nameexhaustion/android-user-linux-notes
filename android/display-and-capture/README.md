@@ -1,0 +1,40 @@
+[Field guide](../../README.md) / [Android](../README.md)
+
+# Display and capture: sharing, mirroring and how windows are drawn
+
+Faults in what Android shows, and in what it hands to screen sharing and mirroring apps.
+
+## Sharing and mirroring
+
+| Symptom | Devices | Fix |
+|---|---|---|
+| [A screen share looks orange](screen-share-tinted-by-night-light.md) | TB710FU | In the capture app: measure the tint and apply its inverse. **Workarounds for users:** turn Night Light off while you share |
+| [A screen share turns black: "App content hidden from screen share for security"](screen-share-black-one-time-code-notification.md) | YLE-W09 | In the app: keep words that look like codes out of lasting notifications. **Workarounds for users:** dismiss the notification and share again |
+| [A screen share goes blank when the same app starts a second one](second-screen-share-freezes-first-one.md) | TB710FU | In the app: end the first share yourself (not tested for this case). **Workarounds for users:** stop sharing, then share again |
+| [Sharing the entire screen shows the tablet instead of the extended monitor](entire-screen-share-misses-extended-monitor.md) | YLE-W09 | In the app: let the user choose the screen. **Workarounds for users:** pick the monitor in Android's share dialog, or use Mirror mode |
+| [A mirrored monitor shows one flat dark brown](mirrored-monitor-flat-brown-app-overlay.md) | SM-S731B, TB522FU | In the app: never add an overlay to a mirroring display. **Workarounds for users:** turn off the app that tints the screen, or stop mirroring |
+| [A mirroring tool misses display changes on Android 17](display-listener-misses-changes-android-17.md) | YLE-W09, TB522FU | In the tool: look up the listener's event constants by name |
+| [A tint or overlay stays on the screen after its adb tool was killed](overlay-layer-stays-after-shell-tool-was-killed.md) | YLE-W09 | In the tool: attach only a mirror of a container without a parent. **Workarounds for users:** restart the device |
+| [Turn a tablet's own screen off while it keeps running, without the backlight staying on](turn-tablet-screen-off-while-it-keeps-running.md) | TB336FU | On Android 15 and later: `cmd display power-off` |
+| [Android asks twice for permission when Chrome for Linux shares once](two-capture-dialogs-one-chrome-share.md) | CPH2343, TB710FU | In the portal: keep the first capture for 10 seconds and hand it over |
+
+## Picture on the device
+
+| Symptom | Devices | Fix |
+|---|---|---|
+| [The whole window gets brighter while an HDR video plays](hdr-video-brightens-whole-window.md) | TB710FU | In the app: report a current ratio of 1.0 |
+| [Chrome's text is blurry on a monitor while Firefox is sharp](blurry-window-surfacecontrol-destination-frame.md) | TB710FU | In the app: place the layer with a position and a crop |
+| [Black blocks and old frames in Chrome for Linux](black-blocks-old-frames-missing-acquire-fence.md) | TB710FU, SM-X610 | In the compositor: pass on the buffer's fence |
+| [The camera preview is a quarter turn out, or an app gets the wrong screen size, while a monitor has focus](screen-size-and-rotation-follow-focused-screen.md) | YLE-W09 | In the app: ask through a window context (not confirmed). **Workarounds for users:** click a window on the tablet (not tried) |
+| [`dumpsys SurfaceFlinger` shows `CLIENT` for a window](surfaceflinger-client-composition.md) | CPH2343, SM-S731B, SM-X610, TB336FU, YLE-W09 | In the app: compare with a native app first. Often there is nothing to fix |
+| [Frames submitted in time never appear, about 3% of a fling](frames-dropped-acquire-fence-still-pending.md) | TB522FU | In the app: name the next frame timeline while the buffer's fence is pending |
+| [A `SurfaceView` app uses 30–90 MB of graphics memory per window that nobody sees](surfaceview-app-uses-extra-window-buffers.md) | TB336FU, YLE-W09 | In the app: take the window's surface with `takeSurface()` |
+| [Small CPU updates to an `AHardwareBuffer` take 3.5 ms](ahardwarebuffer-cpu-writes-slow-write-often.md) | CPH2343 | In the app: allocate it with `CPU_WRITE_RARELY` |
+| [A window that redraws every frame costs far more GPU time](window-buffers-uncompressed-more-gpu-work.md) | PKM110, TB710FU | In the compositor: allocate compressed buffers and send their modifier |
+| [A small floating window dims the whole screen](floating-window-dims-whole-screen-screenbrightness.md) | Not recorded | In the app: set `screenBrightness` only at full screen (not tested on a device) |
+| [A Vulkan program in `MAILBOX` mode runs at a tenth of its speed](vulkan-mailbox-ten-times-slower-buffers-return-late.md) | TB710FU, CPH2343 | In the Vulkan window-system layer: create at least 7 images, and hand out those the display still holds last |
+| [OpenGL ES draws black without an error after a uniform lookup without a context](gl-black-uniform-location-without-context.md) | TB336FU | In the app: look up locations while the context is current |
+
+See also [refresh rates and monitors](../../hardware/displays/README.md) and [video](../video/README.md). Mirroring over adb that
+stays black with a NullPointerException is [a Samsung page](../../devices/samsung/samsung-nullpointerexception-getdisplayinfo-shell-tool.md),
+and MagicOS has [mirroring faults of its own](../../devices/honor/README.md).

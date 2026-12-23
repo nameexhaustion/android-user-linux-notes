@@ -1,0 +1,131 @@
+zink: use a plain array for shared memory on Qualcomm's driver
+
+Compute shaders that use atomics on shared memory crash the program on
+Qualcomm's proprietary Adreno driver, or their pipeline fails to compile.
+Blender crashes when it renders with EEVEE.
+
+The driver has VK_KHR_workgroup_memory_explicit_layout, so Zink puts shared
+memory in one aliased block per bit size. The driver's compiler can't do
+atomics on an array inside such a block: it prints an LLVM call
+(llvm.qgpu.atomic.umax) and the process dies. Without the extension Zink
+still wraps the array in a struct, and that fails too. A plain array
+compiles.
+
+On that driver, declare a plain array when a shader accesses shared memory
+in one bit size only.
+
+Limits: a shader that mixes bit sizes keeps the aliased blocks, which it
+needs, so atomics in it can still fail. Other drivers are unchanged.
+
+Tested with Mesa 26.0.8 on an Adreno 750 (Lenovo TB710FU, driver 512.762):
+Blender 5.0 renders with EEVEE.
+
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
+--- a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
++++ b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
+@@ -92,6 +92,8 @@ struct ntv_context {
+    SpvId loop_break, loop_cont;
+ 
+    SpvId shared_block_var[5]; //8, 16, 32, unused, 64
++   bool shared_explicit_layout; /* Shared memory as aliased Blocks */
++   bool shared_plain;           /* Else as plain arrays, not in a struct */
+    SpvId shared_block_arr_type[5]; //8, 16, 32, unused, 64
+    SpvId scratch_block_var[5]; //8, 16, 32, unused, 64
+    SpvId task_block_arr_type[5]; //8, 16, 32, unused, 64
+@@ -752,11 +754,12 @@ create_shared_block(struct ntv_context *ctx, unsigned bit_size)
+    }
+ 
+    ctx->shared_block_arr_type[idx] = array;
+-   if (ctx->sinfo->have_workgroup_memory_explicit_layout)
++   if (ctx->shared_explicit_layout)
+       spirv_builder_emit_array_stride(&ctx->builder, array, bit_size / 8);
+ 
+-   /* Create wrapper struct for Block, Offset and Aliased decorations. */
+-   SpvId block = spirv_builder_type_struct(&ctx->builder, &array, 1);
++   /* Omit the wrapper on the plain-array path: Qualcomm's compiler fails
++    * atomics on arrays wrapped in structs in Workgroup memory. */
++   SpvId block = ctx->shared_plain ? array : spirv_builder_type_struct(&ctx->builder, &array, 1);
+ 
+    SpvId ptr_type = spirv_builder_type_pointer(&ctx->builder,
+                                                SpvStorageClassWorkgroup,
+@@ -767,7 +770,7 @@ create_shared_block(struct ntv_context *ctx, unsigned bit_size)
+       ctx->entry_ifaces[ctx->num_entry_ifaces++] = ctx->shared_block_var[idx];
+    }
+    /* Alias our shared memory blocks */
+-   if (ctx->sinfo->have_workgroup_memory_explicit_layout) {
++   if (ctx->shared_explicit_layout) {
+       spirv_builder_emit_member_offset(&ctx->builder, block, 0, 0);
+       spirv_builder_emit_decoration(&ctx->builder, block, SpvDecorationBlock);
+       spirv_builder_emit_decoration(&ctx->builder, ctx->shared_block_var[idx], SpvDecorationAliased);
+@@ -780,7 +783,9 @@ get_shared_block(struct ntv_context *ctx, unsigned bit_size)
+    unsigned idx = bit_size >> 4;
+    if (!ctx->shared_block_var[idx])
+       create_shared_block(ctx, bit_size);
+-   if (ctx->sinfo->have_workgroup_memory_explicit_layout) {
++   if (ctx->shared_plain)
++      return ctx->shared_block_var[idx];
++   if (ctx->shared_explicit_layout) {
+       spirv_builder_emit_extension(&ctx->builder, "SPV_KHR_workgroup_memory_explicit_layout");
+       spirv_builder_emit_cap(&ctx->builder, SpvCapabilityWorkgroupMemoryExplicitLayoutKHR);
+       if (ctx->shared_block_var[0])
+@@ -5278,6 +5283,34 @@ nir_to_spirv(struct nir_shader *s, const struct ntv_info *sinfo)
+ 
+    ctx.stage = s->info.stage;
+    ctx.sinfo = sinfo;
++   ctx.shared_explicit_layout = sinfo->have_workgroup_memory_explicit_layout;
++   if (ctx.shared_explicit_layout && sinfo->workgroup_layout_only_mixed) {
++      /* The bit sizes the shader accesses shared memory in */
++      unsigned sizes = 0;
++      nir_foreach_function_impl(impl, s) {
++         nir_foreach_block(block, impl) {
++            nir_foreach_instr(instr, block) {
++               if (instr->type != nir_instr_type_intrinsic)
++                  continue;
++               nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
++               switch (intr->intrinsic) {
++               case nir_intrinsic_store_shared:
++                  sizes |= nir_src_bit_size(intr->src[0]);
++                  break;
++               case nir_intrinsic_load_shared:
++               case nir_intrinsic_shared_atomic:
++               case nir_intrinsic_shared_atomic_swap:
++                  sizes |= intr->def.bit_size;
++                  break;
++               default:
++                  break;
++               }
++            }
++         }
++      }
++      ctx.shared_explicit_layout &= !util_is_power_of_two_or_zero(sizes);
++   }
++   ctx.shared_plain = !ctx.shared_explicit_layout && sinfo->workgroup_layout_only_mixed;
+    ctx.GLSL_std_450 = spirv_builder_import(&ctx.builder, "GLSL.std.450");
+    ctx.explicit_lod = true;
+    spirv_builder_emit_source(&ctx.builder, SpvSourceLanguageUnknown, 0);
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
+--- a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
++++ b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
+@@ -49,6 +49,9 @@ struct ntv_info {
+    bool have_vulkan_memory_model;
+    bool have_workgroup_memory_explicit_layout;
+    bool have_float_controls2;
++   /* Explicit layout (one aliased Block per bit size) only when a shader accesses shared
++    * memory in more than one bit size; else one plain array */
++   bool workgroup_layout_only_mixed;
+    bool broken_arbitary_type_const;
+    bool has_demote_to_helper;
+    bool is_native_vulkan; //ignore zink-isms
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -1363,6 +1363,9 @@ zink_screen_init_compiler(struct zink_screen *screen)
+ 
+    screen->ntv_info.have_vulkan_memory_model = screen->info.have_KHR_vulkan_memory_model;
+    screen->ntv_info.have_workgroup_memory_explicit_layout = screen->info.have_KHR_workgroup_memory_explicit_layout;
++   /* Qualcomm's compiler (512.762) fails shared-memory atomics on a Block's array (it prints
++    * the LLVM call and the process dies), as Blender's EEVEE compute shaders have */
++   screen->ntv_info.workgroup_layout_only_mixed = zink_driverid(screen) == VK_DRIVER_ID_QUALCOMM_PROPRIETARY;
+    screen->ntv_info.has_demote_to_helper = screen->info.have_EXT_shader_demote_to_helper_invocation;
+    /* Arm's compiler before r47p0 crashes on bare arrayed built-ins (erratum 3787459) */
+    screen->ntv_info.per_vertex_builtin_blocks = screen->info.driver_props.driverID == VK_DRIVER_ID_ARM_PROPRIETARY &&

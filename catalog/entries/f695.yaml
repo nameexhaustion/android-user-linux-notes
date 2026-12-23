@@ -1,0 +1,6 @@
+path: android/display-and-capture/two-capture-dialogs-one-chrome-share.md
+summary: "Chrome opens the desktop portal's capture twice for one share, so a portal built on MediaProjection asks the user twice. Keep the first capture for a few seconds and hand it over by its restore token."
+topics: [android, screen-capture, screen-sharing, portal, chrome]
+aliases: ["restore_token", "persist_mode", "MediaProjection.createVirtualDisplay", "org.freedesktop.portal.ScreenCast", "SecurityException", "createScreenCaptureIntent", "consent dialog"]
+evidence_date: "2026-10-05"
+gallery: none

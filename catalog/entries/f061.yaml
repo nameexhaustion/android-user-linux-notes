@@ -1,0 +1,7 @@
+path: graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md
+summary: "Chrome submits pictures faster than the decoder takes them, so old surfaces are drawn after a seek."
+topics: [android, video, chrome, av1, vaapi, mediatek]
+aliases: ["YouTube", "seek", "stale frames", "vaEndPicture", "vaSyncSurface", "c2.mtk"]
+evidence_date: "2026-12-09"
+controls: [TB522FU]
+gallery: illustration

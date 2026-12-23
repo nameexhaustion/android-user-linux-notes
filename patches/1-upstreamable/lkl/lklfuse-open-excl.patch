@@ -1,0 +1,28 @@
+lklfuse: pass O_EXCL on when a file is created
+
+open() with O_CREAT and O_EXCL must fail if the file exists. Programs rely
+on that for lock files, such as Git's index.lock. lklfuse_open3() drops
+O_EXCL, so if several programs create the same file at the same time, more
+than one can succeed.
+
+Set LKL_O_EXCL as well. LKL then checks and creates in one step.
+
+The FUSE client of the Linux kernel usually keeps such calls apart by
+itself. A client that sends them at the same time shows the fault: with
+four processes on ext4, two or more succeeded in 235 of 300 rounds.
+
+Tested on arm64 Ubuntu. Through the kernel's FUSE client, eight processes
+created one file in 32 rounds, and exactly one succeeded each time, with
+the patch and without it.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -633,6 +633,8 @@ static int lklfuse_open3(const char *pat
+ 	 */
+ 	if (create)
+ 		flags |= LKL_O_CREAT;
++	if (create && (fi->flags & O_EXCL))
++		flags |= LKL_O_EXCL;
+ 	if (fi->flags & O_TRUNC)
+ 		flags |= LKL_O_TRUNC;
+ 	if (fi->flags & O_APPEND)

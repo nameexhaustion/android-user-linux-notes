@@ -1,0 +1,6 @@
+path: android/windows-and-input/gboard-takes-ctrl-shift-v-shortcut.md
+summary: "Gboard takes Ctrl+Shift+V from a physical keyboard before the app sees it. Handle such shortcuts in dispatchKeyEventPreIme."
+topics: [android, input, keyboard, gboard, terminal]
+aliases: ["dispatchKeyEventPreIme", "Ctrl+Shift+V", "paste", "KEYCODE_V", "input method", "physical keyboard shortcut"]
+evidence_date: "2026-10-19"
+gallery: none

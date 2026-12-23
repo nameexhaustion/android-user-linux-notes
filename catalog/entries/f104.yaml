@@ -1,0 +1,6 @@
+path: linux/apps/chrome-opens-wrong-camera.md
+summary: "Chrome for Linux opens the front camera even when a site asks for the rear one, because the browser's own camera order wins. Reorder the cameras in Chrome's settings, or request an exact device ID."
+topics: [linux, chrome, camera]
+aliases: ["getUserMedia", "facingMode", "deviceId exact", "user_preference_ranking", "Discord", "webcam", "V4L2", "chrome://settings/content/camera"]
+evidence_date: "2026-10-29"
+gallery: none

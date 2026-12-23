@@ -1,0 +1,6 @@
+path: android/app-sandbox/apps-killed-overnight-during-backup.md
+summary: "About 60 processes of unrelated apps were killed within seven seconds overnight, along with three apps that had foreground services. The timing points to a backup pass."
+topics: [android, backup, lifecycle, zui]
+aliases: [SIGKILL, SIGNALED, exit-info, allowBackup, foreground service, Auto Backup, BackupAgentConnectionManager, bmgr backupnow, apps closed overnight, apps killed at night]
+evidence_date: "2026-10-17"
+gallery: none

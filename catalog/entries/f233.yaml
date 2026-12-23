@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-empty-proc-breaks-chrome-in-x86-rootfs.md
+summary: "Empty proc, sys and dev folders in FEX's x86 root filesystem hide the real ones, so x86 Chrome dies. Remove the folders."
+topics: [linux, fex, emulation, chrome]
+aliases: ["thread_helpers.cc", "self/task", "zygote", "RootFS", "x86-64"]
+evidence_date: "2026-10-14"
+gallery: none

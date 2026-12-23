@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-see-through-window-no-title-bar.md
+summary: "On Honor's MagicOS in PC mode, a maximized window whose only activity is translucent gets no title bar, so nothing restores or closes it. Make it opaque while maximized."
+topics: [android, magicos, windows]
+aliases: ["caption", "setTranslucent", "windowIsTranslucent", "FLAG_SHOW_WALLPAPER", "is_hn_desktop_mode", "restore button", "minimize", "PC mode"]
+evidence_date: "2026-10-21"
+gallery: illustration

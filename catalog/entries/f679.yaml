@@ -1,0 +1,6 @@
+path: graphics/video-codecs/decoder-size-limit-lower-than-vendor-xml.md
+summary: "A Snapdragon 695 phone's decoders take at most 1920 x 1920, though the vendor's codec file lists 4096 x 2176. A 4K decoder is created and then fails with -10000. Ask MediaCodecInfo."
+topics: [android, mediacodec, video, qualcomm, hevc, vp9]
+aliases: ["AMEDIA_ERROR_UNKNOWN", "-10000", "media_codecs.xml", "MediaCodecInfo.VideoCapabilities", "isSizeSupported", "4K", "c2.qti.avc.decoder", "BUFFER_FLAG_END_OF_STREAM"]
+evidence_date: "2026-09-29"
+gallery: none

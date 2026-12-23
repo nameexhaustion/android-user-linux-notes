@@ -1,0 +1,113 @@
+fs/ntfs3: report errors when a directory is read
+
+If a part of a directory can't be read, for lack of memory or after an I/O
+error, listing it ends early and looks complete. rmdir even removes such a
+directory with the files in it.
+
+ntfs_readdir() moves the position to the end of the directory after any
+error. The caller gets the names found so far, and the next call says that
+there are no more. dir_is_empty() ignores the error of its scan, and a scan
+that found nothing means "empty".
+
+Leave the position at the block or entry that failed. The next call then
+returns the error, and a later try goes on from there. Let dir_is_empty()
+return the error, so that rmdir fails.
+
+A program that ignores errors of readdir() still sees a short list.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library on an arm64 Ubuntu
+VM, with an NTFS image that was cut short to cause read errors. Before,
+rmdir removed a directory with 20 files.
+
+--- a/fs/ntfs3/dir.c
++++ b/fs/ntfs3/dir.c
+@@ -359,6 +359,10 @@ static int ntfs_read_hdr(struct ntfs_sb_
+ 	u32 off = le32_to_cpu(hdr->de_off);
+ 
+ 	for (;; off += e_size) {
++		/* If this entry fails, the next call starts with it. */
++		if (vbo + off >= pos)
++			ctx->pos = vbo + off;
++
+ 		if (off + sizeof(struct NTFS_DE) > end)
+ 			return -EINVAL;
+ 
+@@ -471,6 +475,11 @@ static int ntfs_readdir(struct file *fil
+ 			goto out;
+ 		}
+ 
++		/*
++		 * If the block can't be read, the position stays here. The caller
++		 * gets the entries before it now, and the error with the next call.
++		 */
++		ctx->pos = max_t(u64, pos, vbo + sbi->record_size);
+ 		err = indx_used_bit(&ni->dir, ni, &bit);
+ 		if (err)
+ 			goto out;
+@@ -486,6 +495,7 @@ static int ntfs_readdir(struct file *fil
+ 			goto out;
+ 		}
+ 
++		ctx->pos = max_t(u64, pos, vbo + sbi->record_size);
+ 		err = indx_read(&ni->dir, ni, bit << ni->dir.idx2vbn_bits,
+ 				&node);
+ 		if (err)
+@@ -511,9 +521,9 @@ out:
+ 		err = 0;
+ 		ctx->pos = pos;
+ 	} else if (err < 0) {
++		/* ctx->pos is still where the error occurred. */
+ 		if (err == -EINVAL)
+ 			ntfs_inode_err(dir, "directory corrupted");
+-		ctx->pos = eod;
+ 	}
+ 
+ 	return err;
+@@ -609,13 +619,13 @@ out:
+ 	return err;
+ }
+ 
+-bool dir_is_empty(struct inode *dir)
++/* Returns 1 if empty, 0 if not, or an error if that can't be told. */
++int dir_is_empty(struct inode *dir)
+ {
+ 	bool is_empty = false;
++	int err = ntfs_dir_count(dir, &is_empty, NULL, NULL);
+ 
+-	ntfs_dir_count(dir, &is_empty, NULL, NULL);
+-
+-	return is_empty;
++	return err ? err : is_empty;
+ }
+ 
+ // clang-format off
+--- a/fs/ntfs3/inode.c
++++ b/fs/ntfs3/inode.c
+@@ -1784,9 +1784,13 @@ int ntfs_unlink_inode(struct inode *dir,
+ 
+ 	ni_lock(ni);
+ 
+-	if (S_ISDIR(inode->i_mode) && !dir_is_empty(inode)) {
+-		err = -ENOTEMPTY;
+-		goto out;
++	if (S_ISDIR(inode->i_mode)) {
++		err = dir_is_empty(inode);
++		if (err <= 0) {
++			if (!err)
++				err = -ENOTEMPTY;
++			goto out;
++		}
+ 	}
+ 
+ 	err = fill_name_de(sbi, de, &dentry->d_name, NULL);
+--- a/fs/ntfs3/ntfs_fs.h
++++ b/fs/ntfs3/ntfs_fs.h
+@@ -502,7 +502,7 @@ int ntfs_nls_to_utf16(struct ntfs_sb_inf
+ 		      enum utf16_endian endian);
+ struct inode *dir_search_u(struct inode *dir, const struct cpu_str *uni,
+ 			   struct ntfs_fnd *fnd);
+-bool dir_is_empty(struct inode *dir);
++int dir_is_empty(struct inode *dir);
+ extern const struct file_operations ntfs_dir_operations;
+ extern const struct file_operations ntfs_legacy_dir_operations;
+ 

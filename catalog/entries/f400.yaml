@@ -1,0 +1,6 @@
+path: linux/system/installing-flatpak-or-polkit-pulls-in-systemd.md
+summary: "polkitd depends on logind, so Flatpak and GNOME Software bring in systemd or lose polkit. An empty package that provides logind avoids both."
+topics: [linux, systemd, flatpak, containers, packaging]
+aliases: ["polkitd", "default-logind", "libpam-systemd", "systemd-standalone-sysusers", "gnome-software", "PackageKit", "Error getting system bus"]
+evidence_date: "2026-10-24"
+gallery: none

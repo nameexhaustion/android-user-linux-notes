@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-split-screen-second-window-of-same-app.md
+summary: "ZUI's split-screen picker lists each app once and does nothing for an app that is already on screen. The app can offer its own list of windows."
+topics: [android, zui, windows]
+aliases: ["com.lenovo.screensplit", "FLAG_ACTIVITY_LAUNCH_ADJACENT", "split screen", "multi-instance", "getReusableTask", "two windows of one app"]
+evidence_date: "2026-10-04"
+gallery: none

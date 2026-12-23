@@ -1,0 +1,97 @@
+zink: ask the compositor for the layout of a video plane on Samsung's driver
+
+Specific to xp, an Android app that runs Linux programs. It needs that
+app's Vulkan library (libxp_vk.so) and compositor, and does nothing without
+them.
+
+Chromium imports the two planes of an NV12 video frame one at a time and
+leaves out the format modifier. On Samsung's Xclipse 940 the chroma plane's
+real offset can then be lost, and a WebRTC call shows a picture of a single
+colour. Zink refuses such an import, because it can't know that the plane
+is linear.
+
+The compositor that made the buffer does know. The Vulkan library exports a
+function that asks it whether the buffer has exactly this plane layout.
+When a single R8 or GR88 plane arrives without a modifier, look the
+function up in the library, which the Vulkan loader has already loaded, and
+treat the plane as linear if the answer is yes.
+
+Limits: Samsung's driver only, and only 2D images with one level, one layer
+and one sample. Without the library or the function, the import is refused
+as before.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B) with WebRTC in
+Chrome.
+
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -53,8 +53,11 @@
+ #endif
+
+ #if defined(ZINK_USE_DMABUF) && !defined(_WIN32)
+ #include "drm-uapi/drm_fourcc.h"
++#if defined(__linux__)
++#include <dlfcn.h>
++#endif
+ #else
+ /* these won't actually be used */
+ #define DRM_FORMAT_MOD_INVALID 0
+ #define DRM_FORMAT_MOD_LINEAR 0
+@@ -2028,8 +2031,45 @@
+    }
+    return true;
+ }
+
++/* Chromium omits modifier attributes when it imports video planes individually.
++ * Only the compositor that made the buffer can confirm its exact layout. */
++static bool
++xp_nv12_plane_is_linear(struct zink_screen *screen, const struct pipe_resource *templ,
++                        const struct winsys_handle *whandle)
++{
++#if defined(__linux__) && defined(ZINK_USE_DMABUF)
++   if (screen->info.driver_props.driverID != VK_DRIVER_ID_SAMSUNG_PROPRIETARY ||
++       !screen->info.have_EXT_image_drm_format_modifier ||
++       whandle->type != WINSYS_HANDLE_TYPE_FD || whandle->plane ||
++       templ->target != PIPE_TEXTURE_2D || templ->depth0 != 1 || templ->array_size != 1 ||
++       templ->last_level || templ->nr_samples > 1)
++      return false;
++
++   uint32_t format;
++   if (templ->format == PIPE_FORMAT_R8_UNORM)
++      format = DRM_FORMAT_R8;
++   else if (templ->format == PIPE_FORMAT_R8G8_UNORM)
++      format = DRM_FORMAT_GR88;
++   else
++      return false;
++
++   /* The Vulkan loader has loaded the ICD locally, outside RTLD_DEFAULT. */
++   void *icd = dlopen("libxp_vk.so", RTLD_LAZY | RTLD_NOLOAD);
++   if (!icd)
++      return false;
++   int (*check)(int, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) =
++      dlsym(icd, "xp_vk_check_nv12_plane");
++   bool linear = check && check(whandle->handle, format, templ->width0, templ->height0,
++                                whandle->offset, whandle->stride);
++   dlclose(icd);
++   return linear;
++#else
++   return false;
++#endif
++}
++
+ static struct pipe_resource *
+ zink_resource_from_handle(struct pipe_screen *pscreen,
+                  const struct pipe_resource *templ,
+                  struct winsys_handle *whandle,
+@@ -2051,9 +2091,10 @@
+    } else {
+       if (whandle->modifier != DRM_FORMAT_MOD_INVALID)
+          modifier = whandle->modifier;
+       else {
+-         if (!zink_screen(pscreen)->driver_workarounds.can_do_invalid_linear_modifier) {
++         if (!zink_screen(pscreen)->driver_workarounds.can_do_invalid_linear_modifier &&
++             !xp_nv12_plane_is_linear(zink_screen(pscreen), &templ2, whandle)) {
+             mesa_loge("zink: display server doesn't support DRI3 modifiers and driver can't handle INVALID<->LINEAR!");
+             return NULL;
+          }
+          whandle->modifier = modifier;

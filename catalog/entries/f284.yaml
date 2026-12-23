@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-refused-maximize-black-strips.md
+summary: "After MagicOS refuses Maximize, Chrome on Wayland draws 18 pixels too small and leaves black strips. Answer with a size of 0 x 0."
+topics: [android, windows, magicos, wayland, chrome]
+aliases: ["black border", "black edges", "xdg_toplevel", "set_maximized", "configure", "requestFullscreenMode", "Fullscreen request denied by system policy", "is_hn_desktop_mode"]
+evidence_date: "2026-12-14"
+gallery: illustration

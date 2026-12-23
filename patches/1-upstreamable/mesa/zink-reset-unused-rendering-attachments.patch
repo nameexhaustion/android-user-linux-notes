@@ -1,0 +1,52 @@
+zink: reset unused colour attachments before rendering
+
+A framebuffer that leaves a gap between its colour buffers can crash the
+driver. Drawing to attachments 0 and 2 but not 1 is an example.
+
+begin_rendering() only cleared the resolve mode of an attachment that isn't
+used. The rest of its state could be left from an earlier pass: the layout,
+the load and store operations and the resolve target.
+
+Reset all of it, and give the gap an undefined format in the pipeline, so
+that both agree that nothing is there.
+
+Tested with Mesa 26.0.8 on an Xclipse 940 (Samsung SM-S731B): eight Piglit
+draw-buffer tests crashed before and no longer do.
+
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -3406,7 +3406,13 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+             return 0;
+ 
+       } else {
+-         ctx->dynamic_fb.attachments[i].resolveMode = VK_RESOLVE_MODE_NONE;
++         VkRenderingAttachmentInfo *att = &ctx->dynamic_fb.attachments[i];
++         att->imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++         att->loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
++         att->storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
++         att->resolveMode = VK_RESOLVE_MODE_NONE;
++         att->resolveImageView = VK_NULL_HANDLE;
++         att->resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+       }
+       ctx->dynamic_fb.attachments[i].imageView = iv;
+ 
+@@ -3579,7 +3585,8 @@ begin_rendering(struct zink_context *ctx, bool check_attachment_shadow)
+    ctx->can_promote_depth_op = ctx->fb_state.zsbuf.texture && ctx->dynamic_fb.attachments[PIPE_MAX_COLOR_BUFS].loadOp == VK_ATTACHMENT_LOAD_OP_CLEAR;
+    if (formats_changed) {
+       for (unsigned i = 0; i < ctx->fb_state.nr_cbufs; i++)
+-         ctx->fb_state.cbufs[i].format = pformats[i];
++         if (ctx->fb_state.cbufs[i].texture)
++            ctx->fb_state.cbufs[i].format = pformats[i];
+    }
+    ctx->rp_counter++;
+    return clear_buffers;
+@@ -4371,7 +4378,7 @@ zink_set_framebuffer_state(struct pipe_context *pctx,
+    for (int i = 0; i < ctx->fb_state.nr_cbufs; i++) {
+       const struct pipe_surface *psurf = &ctx->fb_state.cbufs[i];
+       struct zink_resource *res = zink_resource(psurf->texture);
+-      ctx->fb_formats[i] = zink_get_format(screen, ctx->fb_state.cbufs[i].format);
++      ctx->fb_formats[i] = res ? zink_get_format(screen, psurf->format) : VK_FORMAT_UNDEFINED;
+       if (res) {
+          ctx->has_swapchain |= zink_is_swapchain(res);
+          if (framebuffer_surface_needs_mutable(psurf->texture, psurf)) {

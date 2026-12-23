@@ -1,0 +1,132 @@
+fs/ntfs3: take the compression buffers from host memory on LKL
+
+Writing to a compressed file can fail with ENOMEM on the Linux Kernel
+Library (LKL). Compressing LZNT1 needs a block of 128 KiB in one piece, and
+each frame buffer one of 64 KiB. LKL has little memory of its own and can't
+move pages together, so such blocks run out.
+
+Take both from the memory of the host process, through LKL's allocator for
+large tables, which has a limit per process. They are reused as before, and
+freed when a larger one is needed or the volume is unmounted. Other kernels
+aren't affected.
+
+This needs the change that adds that allocator (lkl_host_table_zalloc) and
+the one that makes compressed files work without an MMU.
+
+Tested with 32 and 128 MiB of memory for LKL on an arm64 Ubuntu VM: a
+compressed file could be written at 4 GiB, but the next extension failed
+with ENOMEM. With the patch it works.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -2546,12 +2546,16 @@ static void *ntfs_frame_map(struct ntfs_
+ 
+ 	buf = sbi->compress.bounce[slot];
+ 	if (buf && sbi->compress.bounce_order[slot] < order) {
+-		free_pages((unsigned long)buf, sbi->compress.bounce_order[slot]);
++		ntfs_bounce_free(buf, sbi->compress.bounce_order[slot]);
+ 		sbi->compress.bounce[slot] = buf = NULL;
+ 	}
+ 	if (!buf) {
++#ifdef CONFIG_LKL
++		buf = bytes ? lkl_host_table_zalloc(PAGE_SIZE << order) : NULL;
++#else
+ 		buf = (void *)__get_free_pages(
+ 			GFP_NOFS | __GFP_RETRY_MAYFAIL | __GFP_NOWARN, order);
++#endif
+ 		if (!buf) {
+ 			if (!slot)
+ 				mutex_unlock(&sbi->compress.mtx_bounce);
+@@ -2997,7 +3001,7 @@ int ni_write_frame(struct ntfs_inode *ni
+ 	compr_size = compress_lznt(frame_mem, frame_size, frame_ondisk,
+ 				   frame_size, sbi->compress.lznt);
+ 	mutex_unlock(&sbi->compress.mtx_lznt);
+-	kfree(lznt);
++	put_lznt_ctx(lznt);
+ 
+ 	if (compr_size + sbi->cluster_size > frame_size) {
+ 		/* Frame is not compressed. */
+--- a/fs/ntfs3/lznt.c
++++ b/fs/ntfs3/lznt.c
+@@ -299,15 +299,29 @@ next:
+  */
+ struct lznt *get_lznt_ctx(int level)
+ {
+-	struct lznt *r = kzalloc(level ? offsetof(struct lznt, hash) :
+-					 sizeof(struct lznt),
+-				 GFP_NOFS);
++	size_t size = level ? offsetof(struct lznt, hash) : sizeof(struct lznt);
++	struct lznt *r;
++
++#if defined(CONFIG_LKL) && !defined(CONFIG_MMU)
++	r = lkl_host_table_zalloc(size);
++#else
++	r = kzalloc(size, GFP_NOFS);
++#endif
+ 
+ 	if (r)
+ 		r->std = !level;
+ 	return r;
+ }
+ 
++void put_lznt_ctx(struct lznt *ctx)
++{
++#if defined(CONFIG_LKL) && !defined(CONFIG_MMU)
++	lkl_host_table_free(ctx);
++#else
++	kfree(ctx);
++#endif
++}
++
+ /*
+  * compress_lznt - Compresses @unc into @cmpr
+  *
+--- a/fs/ntfs3/ntfs_fs.h
++++ b/fs/ntfs3/ntfs_fs.h
+@@ -896,8 +896,26 @@ extern const struct xattr_handler *const
+ int ntfs_save_wsl_perm(struct inode *inode, __le16 *ea_size);
+ void ntfs_get_wsl_perm(struct inode *inode);
+ 
++#if defined(CONFIG_LKL) && !defined(CONFIG_MMU)
++void *lkl_host_table_zalloc(size_t size);
++void lkl_host_table_free(const void *p);
++#endif
++
++#ifndef CONFIG_MMU
++static inline void ntfs_bounce_free(void *buf, unsigned int order)
++{
++#ifdef CONFIG_LKL
++	lkl_host_table_free(buf);
++#else
++	if (buf)
++		free_pages((unsigned long)buf, order);
++#endif
++}
++#endif
++
+ /* globals from lznt.c */
+ struct lznt *get_lznt_ctx(int level);
++void put_lznt_ctx(struct lznt *ctx);
+ size_t compress_lznt(const void *uncompressed, size_t uncompressed_size,
+ 		     void *compressed, size_t compressed_size,
+ 		     struct lznt *ctx);
+--- a/fs/ntfs3/super.c
++++ b/fs/ntfs3/super.c
+@@ -632,14 +632,10 @@ static void ntfs3_free_sbi(struct ntfs_s
+ 	kfree(sbi->new_rec);
+ 	kvfree(ntfs_put_shared(sbi->upcase));
+ 	kvfree(sbi->def_table);
+-	kfree(sbi->compress.lznt);
++	put_lznt_ctx(sbi->compress.lznt);
+ #ifndef CONFIG_MMU
+-	if (sbi->compress.bounce[0])
+-		free_pages((unsigned long)sbi->compress.bounce[0],
+-			   sbi->compress.bounce_order[0]);
+-	if (sbi->compress.bounce[1])
+-		free_pages((unsigned long)sbi->compress.bounce[1],
+-			   sbi->compress.bounce_order[1]);
++	ntfs_bounce_free(sbi->compress.bounce[0], sbi->compress.bounce_order[0]);
++	ntfs_bounce_free(sbi->compress.bounce[1], sbi->compress.bounce_order[1]);
+ #endif
+ #ifdef CONFIG_NTFS3_LZX_XPRESS
+ 	xpress_free_decompressor(sbi->compress.xpress);

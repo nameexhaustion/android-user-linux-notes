@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-tb336fu-tap-during-maximize-loses-keyboard-focus.md
+summary: "Tapping a floating window while it maximizes leaves the Lenovo TB336FU without keyboard focus."
+topics: [android, windows, keyboard, zui]
+aliases: ["isn't responding", "mCurrentFocus", "keyboard dead", "maximize"]
+evidence_date: "2026-12-13"
+gallery: none

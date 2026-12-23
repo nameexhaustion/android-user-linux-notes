@@ -1,0 +1,6 @@
+path: android/windows-and-input/keyboard-arrow-keys-act-as-gamepad-d-pad.md
+summary: "The arrow keys of a physical keyboard are sent to the game controller, because Android uses the same key codes for a D-pad."
+topics: [android, keyboard, input]
+aliases: ["KEYCODE_DPAD_UP", "SOURCE_GAMEPAD", "ABS_HAT0X", "arrow keys do nothing"]
+evidence_date: "2026-11-30"
+gallery: none

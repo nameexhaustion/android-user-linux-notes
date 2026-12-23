@@ -1,0 +1,6 @@
+path: graphics/xclipse/video-green-magenta-stripes.md
+summary: "Samsung's driver ignores a video plane's offset and row length, so browsers read colour from the brightness data."
+topics: [xclipse, vulkan, egl, vaapi, video, chrome, firefox, nv12]
+aliases: ["Samsung SPAL 25.3.3", "Xclipse 940", "dma-buf", "AV1", "green video", "magenta stripes", "row pitch", "0x3003"]
+evidence_date: "2026-12-11"
+gallery: reconstruction

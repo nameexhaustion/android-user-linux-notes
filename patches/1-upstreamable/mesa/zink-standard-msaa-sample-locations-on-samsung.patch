@@ -1,0 +1,196 @@
+zink: set the sample-location switch in the pipeline on Samsung's driver
+
+Multisampled edges aren't smoothed on Samsung's Xclipse 940. Mesa 26.2
+makes sampleLocationsEnable dynamic, and when Zink turns it off that way
+this driver tests every sample at the pixel's centre.
+
+Fix the switch in the pipeline on this driver. Ordinary draws use a
+pipeline without custom locations and get the hardware's own. A draw with
+programmed locations, or with multisampling turned off in OpenGL, uses a
+pipeline with them on, and the locations themselves stay dynamic. The
+pipeline is looked up again when the framebuffer, the rasterizer state or
+the locations change. This costs a second pipeline for programs that use
+both.
+
+Apply it after the patch for dual-source blending on Xclipse, which changes the
+lines beside it.
+
+Tested with Mesa 26.2.4 on an Xclipse 940 (Samsung SM-S731B, driver
+25.3.3). A triangle's edge has 16 partly covered pixels with the standard
+locations, none with all samples at the centre or with multisampling off,
+and 16 again after switching back.
+
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -4210,6 +4210,25 @@ equals_rendering_state(const void *a, const void *b)
+           !memcmp(ai->pColorAttachmentFormats, bi->pColorAttachmentFormats, sizeof(VkFormat) * ai->colorAttachmentCount);
+ }
+ 
++void
++zink_update_static_sample_locations(struct zink_context *ctx)
++{
++   const struct zink_screen *screen = zink_screen(ctx->base.screen);
++   if (!zink_has_static_sample_location_enable(screen))
++      return;
++
++   const unsigned samples = ctx->gfx_pipeline_state.rast_samples + 1;
++   const bool programmed = ctx->sample_locations_enabled ||
++      (samples > 1 && ctx->rast_state && !ctx->rast_state->base.multisample);
++   const bool enabled = programmed &&
++      (screen->info.sample_locations_props.sampleLocationSampleCounts & samples);
++   if (ctx->gfx_pipeline_state.custom_sample_locations != enabled) {
++      ctx->gfx_pipeline_state.custom_sample_locations = enabled;
++      ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
++      ctx->sample_locations_changed = true;
++   }
++}
++
+ void
+ zink_init_vk_sample_locations(struct zink_context *ctx, VkSampleLocationsInfoEXT *loc)
+ {
+@@ -4794,6 +4813,7 @@ zink_set_framebuffer_state(struct pipe_context *pctx,
+          ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+    }
+    ctx->gfx_pipeline_state.rast_samples = rast_samples;
++   zink_update_static_sample_locations(ctx);
+    zink_update_fs_key_xp_blend(ctx);
+ 
+    /* this is an ideal time to oom flush since it won't split a renderpass */
+@@ -4850,6 +4870,7 @@ zink_set_sample_locations(struct pipe_context *pctx, size_t size, const uint8_t
+ 
+    if (locations)
+       memcpy(ctx->sample_locations, locations, size);
++   zink_update_static_sample_locations(ctx);
+ }
+ 
+ static void
+diff --git a/src/gallium/drivers/zink/zink_context.h b/src/gallium/drivers/zink/zink_context.h
+--- a/src/gallium/drivers/zink/zink_context.h
++++ b/src/gallium/drivers/zink/zink_context.h
+@@ -172,6 +172,9 @@ void
+ zink_synchronization_init(struct zink_screen *screen);
+ void
+ zink_update_descriptor_refs(struct zink_context *ctx, bool compute);
++void
++zink_update_static_sample_locations(struct zink_context *ctx);
++
+ void
+ zink_init_vk_sample_locations(struct zink_context *ctx, VkSampleLocationsInfoEXT *loc);
+ 
+diff --git a/src/gallium/drivers/zink/zink_draw.cpp b/src/gallium/drivers/zink/zink_draw.cpp
+--- a/src/gallium/drivers/zink/zink_draw.cpp
++++ b/src/gallium/drivers/zink/zink_draw.cpp
+@@ -425,8 +425,12 @@ emit_dynamic_state(struct zink_context *ctx, bool pipeline_changed, unsigned num
+    }
+ 
+    if ((BATCH_CHANGED && (screen->base.caps.programmable_sample_locations || uses_shobj)) || ctx->sample_locations_changed) {
+-      bool enabled = ctx->sample_locations_enabled || (!rast_state->base.multisample && ctx->gfx_pipeline_state.rast_samples);
+-      VKCTX(CmdSetSampleLocationsEnableEXT)(bs->cmdbuf, enabled);
++      bool enabled = ctx->sample_locations_enabled ||
++                     (!rast_state->base.multisample && ctx->gfx_pipeline_state.rast_samples);
++      if (!uses_shobj && zink_has_static_sample_location_enable(screen))
++         enabled = ctx->gfx_pipeline_state.custom_sample_locations;
++      else
++         VKCTX(CmdSetSampleLocationsEnableEXT)(bs->cmdbuf, enabled);
+       if (enabled) {
+          VkSampleLocationsInfoEXT loc;
+          zink_init_vk_sample_locations(ctx, &loc);
+@@ -1120,9 +1124,10 @@ zink_draw_mesh_tasks(struct pipe_context *pctx, const struct pipe_grid_info *inf
+    if (BATCH_CHANGED)
+       zink_update_descriptor_refs(ctx, false);
+ 
+-   bool pipeline_changed = need_rp_update || ctx->mesh_dirty || ctx->dirty_mesh_stages || BATCH_CHANGED ?
+-                           update_mesh_pipeline<BATCH_CHANGED>(ctx, bs) :
+-                           false;
++   const bool static_mesh_pipeline_dirty = ctx->gfx_pipeline_state.mesh_dirty &&
++      zink_has_static_sample_location_enable(screen) && ctx->mesh_program && !ctx->mesh_program->base.uses_shobj;
++   bool pipeline_changed = need_rp_update || ctx->mesh_dirty || ctx->dirty_mesh_stages || BATCH_CHANGED ||
++                           static_mesh_pipeline_dirty ? update_mesh_pipeline<BATCH_CHANGED>(ctx, bs) : false;
+ 
+    emit_dynamic_state<ZINK_DYNAMIC_STATE3, BATCH_CHANGED>(ctx, pipeline_changed, ctx->vp_state.mesh_num_viewports, ctx->mesh_program->base.uses_shobj);
+ 
+diff --git a/src/gallium/drivers/zink/zink_pipeline.c b/src/gallium/drivers/zink/zink_pipeline.c
+--- a/src/gallium/drivers/zink/zink_pipeline.c
++++ b/src/gallium/drivers/zink/zink_pipeline.c
+@@ -272,7 +272,17 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+       if (screen->info.dynamic_state3_feats.extendedDynamicState3RepresentativeFragmentTestEnable)
+          dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_REPRESENTATIVE_FRAGMENT_TEST_ENABLE_NV;
+    }
+-   if (screen->base.caps.programmable_sample_locations) {
++   VkPipelineSampleLocationsStateCreateInfoEXT static_locations = {
++      .sType = VK_STRUCTURE_TYPE_PIPELINE_SAMPLE_LOCATIONS_STATE_CREATE_INFO_EXT,
++      .sampleLocationsEnable = VK_TRUE,
++      .sampleLocationsInfo.sType = VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT,
++   };
++   if (zink_has_static_sample_location_enable(screen)) {
++      if (state->custom_sample_locations) {
++         dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_EXT;
++         ms_state.pNext = &static_locations;
++      }
++   } else if (screen->base.caps.programmable_sample_locations) {
+       dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_EXT;
+       dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_ENABLE_EXT;
+    }
+@@ -544,7 +554,17 @@ zink_create_gfx_pipeline_output(struct zink_screen *screen, struct zink_gfx_pipe
+    if (screen->info.have_EXT_color_write_enable)
+       dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_COLOR_WRITE_ENABLE_EXT;
+ 
+-   if (screen->base.caps.programmable_sample_locations) {
++   VkPipelineSampleLocationsStateCreateInfoEXT static_locations = {
++      .sType = VK_STRUCTURE_TYPE_PIPELINE_SAMPLE_LOCATIONS_STATE_CREATE_INFO_EXT,
++      .sampleLocationsEnable = VK_TRUE,
++      .sampleLocationsInfo.sType = VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT,
++   };
++   if (zink_has_static_sample_location_enable(screen)) {
++      if (state->custom_sample_locations) {
++         dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_EXT;
++         ms_state.pNext = &static_locations;
++      }
++   } else if (screen->base.caps.programmable_sample_locations) {
+       dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_EXT;
+       dynamicStateEnables[state_count++] = VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_ENABLE_EXT;
+    }
+diff --git a/src/gallium/drivers/zink/zink_screen.h b/src/gallium/drivers/zink/zink_screen.h
+--- a/src/gallium/drivers/zink/zink_screen.h
++++ b/src/gallium/drivers/zink/zink_screen.h
+@@ -141,6 +141,15 @@ zink_driverid(const struct zink_screen *screen)
+    return screen->info.vk_layered_driver_props.driverID;
+ }
+ 
++/* Disabling dynamic sample locations uses pixel-centre coverage on Samsung.
++ * Keep the default hardware locations in pipelines for ordinary draws. */
++static inline bool
++zink_has_static_sample_location_enable(const struct zink_screen *screen)
++{
++   return screen->base.caps.programmable_sample_locations &&
++          zink_driverid(screen) == VK_DRIVER_ID_SAMSUNG_PROPRIETARY;
++}
++
+ static inline bool
+ zink_driver_is_venus(const struct zink_screen *screen)
+ {
+diff --git a/src/gallium/drivers/zink/zink_state.c b/src/gallium/drivers/zink/zink_state.c
+--- a/src/gallium/drivers/zink/zink_state.c
++++ b/src/gallium/drivers/zink/zink_state.c
+@@ -755,6 +755,8 @@ zink_bind_rasterizer_state(struct pipe_context *pctx, void *cso)
+          ctx->vp_state_changed = true;
+       }
+       ctx->sample_locations_changed |= screen->base.caps.programmable_sample_locations && (multisample != ctx->rast_state->base.multisample);
++      if (!prev_state || multisample != ctx->rast_state->base.multisample)
++         zink_update_static_sample_locations(ctx);
+ 
+       if (screen->info.have_EXT_extended_dynamic_state3) {
+ #define STATE_CHECK(NAME, FLAG) \
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -900,7 +900,7 @@ struct zink_gfx_pipeline_state {
+    uint32_t feedback_loop : 1;
+    uint32_t feedback_loop_zs : 1;
+    uint32_t rast_attachment_order : 1;
+-   uint32_t pad : 1;
++   uint32_t custom_sample_locations : 1;
+    uint32_t rp_state : 16;
+    VkSampleMask sample_mask;
+    uint32_t blend_id;

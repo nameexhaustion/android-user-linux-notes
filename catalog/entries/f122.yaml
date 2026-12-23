@@ -1,0 +1,7 @@
+path: devices/lenovo/lenovo-zui-window-blur-not-drawn.md
+summary: "On the Lenovo TB710FU, isCrossWindowBlurEnabled() returns true but no blur is drawn behind app windows. Use a more opaque background on ZUI."
+topics: [android, display, zui, surfaceflinger]
+controls: [TB336FU]
+aliases: [background blur, setBackgroundBlurRadius, FLAG_BLUR_BEHIND, ZuiDynamicBlur, supports_background_blur, translucent terminal]
+evidence_date: "2026-11-12"
+gallery: illustration

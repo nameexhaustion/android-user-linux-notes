@@ -1,0 +1,6 @@
+path: android/display-and-capture/display-listener-misses-changes-android-17.md
+summary: "Tools that register a hidden display listener with a fixed mask miss display changes on Android 17."
+topics: [android, display, external-display, adb]
+aliases: ["DisplayManagerGlobal", "registerDisplayListener", "INTERNAL_EVENT_FLAG_DISPLAY_BASIC_CHANGED", "app_process"]
+evidence_date: "2026-11-30"
+gallery: none

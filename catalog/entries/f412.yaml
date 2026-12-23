@@ -1,0 +1,6 @@
+path: graphics/video-codecs/mediatek-encoder-no-codec-config-prepend.md
+summary: "MediaTek's encoder sends no codec configuration buffer when prepend-sps-pps-to-idr-frames is set. Add the headers in the app instead."
+topics: [android, video, mediatek, mediacodec]
+aliases: ["BUFFER_FLAG_CODEC_CONFIG", "prepend-sps-pps-to-idr-frames", "KEY_PREPEND_HEADER_TO_SYNC_FRAMES", "SPS", "PPS", "csd-0", "MediaMuxer"]
+evidence_date: "2026-10-01"
+gallery: none

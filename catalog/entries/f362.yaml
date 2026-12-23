@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-icon-on-other-screen-restarts-app.md
+summary: "Tapping a running app's icon on the screen that doesn't show it makes ZUI's launcher force-stop the app. Tap the icon on the screen where its windows are."
+topics: [android, zui, lifecycle, display]
+aliases: ["com.zui.launcher", "FORCE STOP", "reason=10 subreason=21", "force-stop", "app restarts", "external monitor", "setLaunchDisplayId", "Desk mode"]
+evidence_date: "2026-12-01"
+gallery: none

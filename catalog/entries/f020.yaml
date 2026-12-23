@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-maximize-shows-old-content.md
+summary: "While a window is maximized on a Lenovo TB336FU, its old picture stays in the top left corner of a black window for 75 to 89 ms. Report the redraw as finished only when the new-size picture is ready."
+topics: [android, zui, windows]
+aliases: ["GNOME Calculator", "black flash", "maximize", "snapshot", "surfaceRedrawNeededAsync", "requestFullscreenMode", "drawingFinished", "SurfaceView"]
+evidence_date: "2026-12-14"
+gallery: illustration

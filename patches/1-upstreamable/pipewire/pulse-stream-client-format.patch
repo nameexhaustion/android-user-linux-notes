@@ -1,0 +1,38 @@
+pulse-server: publish the client's sample format and channels
+
+A PulseAudio stream's node usually has ports in the format of the graph (32-bit
+float, one channel each). So nobody can see from the node which format its
+client sends or records.
+
+Publish the client's own values as the stream properties audio.format and
+audio.channels, for playback and recording.
+
+Limits: they are set when the stream is made.
+
+Tested on Linux: a client with 16-bit stereo sound showed up as that.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/modules/module-protocol-pulse/pulse-server.c b/src/modules/module-protocol-pulse/pulse-server.c
+--- a/src/modules/module-protocol-pulse/pulse-server.c
++++ b/src/modules/module-protocol-pulse/pulse-server.c
+@@ -1790,6 +1790,9 @@ static int do_create_playback_stream(struct client *client, uint32_t command, ui
+ 		struct channel_map mfix = map;
+ 
+ 		ss_rate = ss.rate;
++		/* Publish the client format. In DSP mode the ports describe the graph format. */
++		pw_properties_setf(props, PW_KEY_AUDIO_CHANNELS, "%u", ss.channels);
++		pw_properties_set(props, PW_KEY_AUDIO_FORMAT, format_id2name(ss.format));
+ 		sample_spec_fix(&sfix, &mfix, &fix_ss, &fix_map, &props->dict);
+ 		rate = sfix.rate;
+ 
+@@ -2077,6 +2080,9 @@ static int do_create_record_stream(struct client *client, uint32_t command, uint
+ 		struct channel_map mfix = map;
+ 
+ 		ss_rate = ss.rate;
++		/* Publish the client format. In DSP mode the ports describe the graph format. */
++		pw_properties_setf(props, PW_KEY_AUDIO_CHANNELS, "%u", ss.channels);
++		pw_properties_set(props, PW_KEY_AUDIO_FORMAT, format_id2name(ss.format));
+ 		sample_spec_fix(&sfix, &mfix, &fix_ss, &fix_map, &props->dict);
+ 		rate = sfix.rate;
+ 

@@ -1,0 +1,6 @@
+path: hardware/displays/mirrored-screen-stuck-at-60-hz.md
+summary: "Android draws a mirroring virtual display at 60 Hz unless the tool requests the panel's rate."
+topics: [android, display, screen-capture, refresh-rate]
+aliases: ["setRequestedRefreshRate", "VirtualDisplayConfig", "createVirtualDisplay", "scrcpy", "max-fps-to-encoder", "repeat-previous-frame-after"]
+evidence_date: "2026-11-12"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/storage-and-usb/usb-drive-has-no-public-path.md
+summary: "A mounted USB stick has no folder under /storage and is reachable only through Android's file picker."
+topics: [android, usb, storage, zui]
+aliases: ["Storage Access Framework", "ACTION_OPEN_DOCUMENT_TREE", "vold", "media_rw", "flash drive", "OTG", "microSD"]
+evidence_date: "2026-11-30"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/video/remote-screen-stays-blurry-key-frame-never-comes.md
+summary: "A mirrored still screen stays blurry after packet loss, because the encoder makes a key frame only from its next input."
+topics: [android, video, mediacodec, screen-sharing]
+aliases: ["PARAMETER_KEY_REQUEST_SYNC_FRAME", "request-sync", "key frame", "repeat-previous-frame-after", "scrcpy"]
+evidence_date: "2026-10-29"
+gallery: none

@@ -1,0 +1,85 @@
+gallium: forward evaluate_depth_buffer through the threaded and trace contexts
+
+glEvaluateDepthValuesARB() crashes with a driver that implements it, such
+as Zink. The threaded context and the trace driver sit between the state
+tracker and the driver, and neither fills in the evaluate_depth_buffer
+callback, so the call goes to a null pointer.
+
+Forward it in both. The threaded context queues it in order, after the
+draws that wrote the depth.
+
+Tested with Mesa 26.2.4 and Zink on an Xclipse 940 (Samsung SM-S731B), with
+Gallium's threading on and off. The trace driver wasn't tested.
+
+diff --git a/src/gallium/auxiliary/driver_trace/tr_context.c b/src/gallium/auxiliary/driver_trace/tr_context.c
+--- a/src/gallium/auxiliary/driver_trace/tr_context.c
++++ b/src/gallium/auxiliary/driver_trace/tr_context.c
+@@ -1094,6 +1094,17 @@ trace_context_set_sample_locations(struct pipe_context *_pipe,
+    trace_dump_call_end();
+ }
+ 
++static void
++trace_context_evaluate_depth_buffer(struct pipe_context *_pipe)
++{
++   struct trace_context *tr_ctx = trace_context(_pipe);
++   struct pipe_context *pipe = tr_ctx->pipe;
++   trace_dump_call_begin("pipe_context", "evaluate_depth_buffer");
++   trace_dump_arg(ptr, pipe);
++   pipe->evaluate_depth_buffer(pipe);
++   trace_dump_call_end();
++}
++
+ 
+ static struct pipe_sampler_view *
+ trace_context_create_sampler_view(struct pipe_context *_pipe,
+@@ -2597,6 +2608,7 @@ trace_context_create(struct trace_screen *tr_scr,
+    TR_CTX_INIT(set_viewport_states);
+    TR_CTX_INIT(set_sampler_views);
+    TR_CTX_INIT(set_sample_locations);
++   TR_CTX_INIT(evaluate_depth_buffer);
+    TR_CTX_INIT(create_sampler_view);
+    TR_CTX_INIT(sampler_view_destroy);
+    TR_CTX_INIT(sampler_view_release);
+diff --git a/src/gallium/auxiliary/util/u_threaded_context.c b/src/gallium/auxiliary/util/u_threaded_context.c
+--- a/src/gallium/auxiliary/util/u_threaded_context.c
++++ b/src/gallium/auxiliary/util/u_threaded_context.c
+@@ -1830,6 +1830,20 @@ tc_set_sample_locations(struct pipe_context *_pipe, size_t size, const uint8_t *
+    memcpy(p->slot, locations, size);
+ }
+ 
++static uint16_t ALWAYS_INLINE
++tc_call_evaluate_depth_buffer(struct pipe_context *pipe, void *call)
++{
++   pipe->evaluate_depth_buffer(pipe);
++   return call_size(tc_call_base);
++}
++
++static void
++tc_evaluate_depth_buffer(struct pipe_context *_pipe)
++{
++   struct threaded_context *tc = threaded_context(_pipe);
++   tc_add_call(tc, TC_CALL_evaluate_depth_buffer, tc_call_base);
++}
++
+ struct tc_scissors {
+    struct tc_call_base base;
+    uint8_t start, count;
+@@ -5753,6 +5767,7 @@ threaded_context_create(struct pipe_context *pipe,
+    CTX_INIT(set_framebuffer_state);
+    CTX_INIT(set_polygon_stipple);
+    CTX_INIT(set_sample_locations);
++   CTX_INIT(evaluate_depth_buffer);
+    CTX_INIT(set_scissor_states);
+    CTX_INIT(set_viewport_states);
+    CTX_INIT(set_window_rectangles);
+diff --git a/src/gallium/auxiliary/util/u_threaded_context_calls.h b/src/gallium/auxiliary/util/u_threaded_context_calls.h
+--- a/src/gallium/auxiliary/util/u_threaded_context_calls.h
++++ b/src/gallium/auxiliary/util/u_threaded_context_calls.h
+@@ -63,6 +63,7 @@ CALL(get_query_result_resource)
+ CALL(render_condition)
+ CALL(set_inlinable_constants)
+ CALL(set_sample_locations)
++CALL(evaluate_depth_buffer)
+ CALL(set_scissor_states)
+ CALL(set_window_rectangles)
+ CALL(transfer_flush_region)

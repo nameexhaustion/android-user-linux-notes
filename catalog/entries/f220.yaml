@@ -1,0 +1,6 @@
+path: linux/file-systems/copying-many-files-to-usb-stick-slow-vfat-flush.md
+summary: "Copying many small files to a FAT USB stick waits 0.1 s for every file closed, because of the flush mount option that udisks sets. Mount without flush, then unmount before unplugging."
+topics: [linux, filesystems, usb, performance]
+aliases: ["fat_file_release", "io_schedule_timeout", "vfat", "FAT32", "udisks2", "flash drive"]
+evidence_date: "2026-12-17"
+gallery: none

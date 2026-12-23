@@ -1,0 +1,6 @@
+path: linux/apps/chrome-share-picker-shows-only-tabs.md
+summary: "Chrome's screen-share picker on Wayland lists only tabs when libpipewire isn't installed. Install it with pipewire-bin."
+topics: [linux, chrome, pipewire, screen-sharing]
+aliases: ["getDisplayMedia", "libpipewire-0.3.so.0", "client.conf", "pw_context_new", "Entire screen", "Discord Go Live", "WebRTC"]
+evidence_date: "2026-10-17"
+gallery: illustration

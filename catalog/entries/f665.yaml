@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/no-keyboard-input-after-x11-dialog-closes.md
+summary: "After an X11 program closes a dialog it focused itself, the keyboard focus stays on the root window. The window manager must give it back."
+topics: [linux, x11, xwayland, keyboard, windows, libreoffice]
+aliases: ["RevertToParent", "SetInputFocus", "FocusIn"]
+evidence_date: "2026-10-08"
+gallery: none

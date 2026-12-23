@@ -1,0 +1,6 @@
+path: linux/apps/electron-x11-window-shrunk-after-monitor-change.md
+summary: "Electron on X11 keeps its minimum window size in the old scale's pixels after a move to a monitor, so a window manager that fits windows shrinks it."
+topics: [linux, display, scaling, xwayland, electron]
+aliases: ["WM_NORMAL_HINTS", "minimum size", "size hints", "ChatGPT", "HDMI", "tiny text", "56%", "X11", "Xft.dpi", "PMinSize"]
+evidence_date: "2026-11-26"
+gallery: illustration

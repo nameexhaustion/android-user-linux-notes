@@ -1,0 +1,28 @@
+fs/ntfs3: don't warn about large run lists on LKL
+
+Shortening a file with 100,000 fragments prints 36 call traces.
+
+run_add_entry() warns each time the list of a file's clusters grows past
+64 KiB. A list that is loaded completely can be larger than that.
+
+Leave the warning out on the Linux Kernel Library (LKL). It is meant for
+the kernel's own memory, and LKL takes such lists from the host process.
+
+This needs the change that takes large run lists from host memory. Other
+kernels still warn.
+
+Tested on an arm64 Ubuntu VM with a file of 100,000 fragments.
+
+--- a/fs/ntfs3/run.c
++++ b/fs/ntfs3/run.c
+@@ -387,7 +387,10 @@ requires_new_range:
+ 				bytes = run->allocated + (16 * PAGE_SIZE);
+ 			}
+ 
++#if !defined(CONFIG_LKL) || defined(CONFIG_MMU)
++			/* not on LKL, where ntfs_big_zalloc() takes the array from the host */
+ 			WARN_ON(!is_mft && bytes > NTFS3_RUN_MAX_BYTES);
++#endif
+ 
+ 			new_ptr = ntfs_big_zalloc(bytes, GFP_KERNEL);
+ 

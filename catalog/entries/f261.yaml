@@ -1,0 +1,6 @@
+path: android/audio/echo-in-calls-wrong-microphone-preset.md
+summary: "Android's echo canceller runs for the VOICE_COMMUNICATION preset. Calls recorded with the generic preset echo."
+topics: [android, audio, discord]
+aliases: ["AAUDIO_INPUT_PRESET_VOICE_COMMUNICATION", "AcousticEchoCanceler", "AudioRecord", "echo", "static"]
+evidence_date: "2026-10-15"
+gallery: none

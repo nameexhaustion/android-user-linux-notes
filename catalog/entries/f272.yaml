@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-monospace-text-proportional.md
+summary: "ZUI draws monospace text in its own proportional font, so terminal letters are stretched or squeezed. Load the font file instead."
+topics: [android, zui, fonts]
+aliases: ["Typeface.MONOSPACE", "ZUKChinese.ttf", "DroidSansMono.ttf", "fonts.xml", "Termux", "terminal font"]
+evidence_date: "2026-10-18"
+gallery: illustration

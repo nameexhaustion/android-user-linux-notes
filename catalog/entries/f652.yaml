@@ -1,0 +1,6 @@
+path: android/app-sandbox/ss-netstat-lsof-show-no-sockets.md
+summary: "Android refuses apps the socket list: both NETLINK_SOCK_DIAG and /proc/net. The adb shell can still read it with netstat."
+topics: [android, network, selinux, sockets, linux]
+aliases: ["NETLINK_SOCK_DIAG", "/proc/net/tcp", "Cannot open netlink socket"]
+evidence_date: "2026-12-05"
+gallery: none

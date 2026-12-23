@@ -1,0 +1,6 @@
+path: android/audio/bluetooth-headset-microphone-moves-music-to-call-quality.md
+summary: "When an app records from a Bluetooth headset, Android moves all playback to the headset's call link, so music drops to call quality. Use the device's own microphone to keep stereo."
+topics: [android, audio, bluetooth, chrome, pipewire]
+aliases: ["A2DP", "HFP", "SCO", "hands-free", "WebRTC", "setCommunicationDevice", "MODE_IN_COMMUNICATION", "TOZO NC3", "headset", "mono music"]
+evidence_date: "2026-10-21"
+gallery: none

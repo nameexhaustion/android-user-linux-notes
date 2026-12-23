@@ -1,0 +1,358 @@
+f2fs: take the tables that grow with the volume from host memory on LKL
+
+A large F2FS volume can't be mounted with the Linux Kernel Library (LKL).
+At 200 GB the mount fails with ENOMEM.
+
+F2FS keeps tables of all segments and nodes in memory. One of them needs 22
+MiB for 200 GiB. Without an MMU, kvzalloc() is kzalloc(). It needs
+contiguous pages and gives at most 4 MiB, and much less once memory is
+fragmented.
+
+Add an allocator to LKL that takes memory from the host process,
+lkl_host_table_zalloc(), and use it for these tables. It gives out at most
+512 MiB per process. Other kernels use kvzalloc() as before.
+
+The memory is really used, as F2FS touches every table when it mounts:
+about 115 MiB for each TiB. A volume of 4 TiB can be mounted. One of 8 TiB
+fails with ENOMEM because of the limit.
+
+Tested with lklfuse and 32 MiB for LKL on an x86-64 Ubuntu VM: creating
+300,000 files on a 200 GB volume, "chown -R" twice, writing 2 GiB and
+deleting everything passed, and fsck found no errors. This also needs a
+lower limit for F2FS's dirty nodes.
+
+--- a/arch/lkl/mm/bootmem.c
++++ b/arch/lkl/mm/bootmem.c
+@@ -2,6 +2,7 @@
+ #include <linux/memblock.h>
+ #include <linux/mm.h>
+ #include <linux/swap.h>
++#include <linux/atomic.h>
+ #include <asm/host_ops.h>
+ 
+ unsigned long memory_start, memory_end;
+@@ -79,3 +80,59 @@ void free_mem(void)
+ 	else
+ 		lkl_ops->mem_free(_memory_start);
+ }
++
++#ifndef CONFIG_MMU
++/*
++ * Memory from the host process for tables that grow with a volume. Without an MMU,
++ * kvmalloc() is kmalloc(): it needs contiguous pages of LKL's own memory and gives at
++ * most 4 MiB (MAX_PAGE_ORDER). F2FS alone needs 22 MiB in one piece for 200 GiB.
++ *
++ * At most LKL_HOST_TABLE_LIMIT bytes per process. F2FS uses about 115 MiB per TiB, so a
++ * volume of more than about 4 TiB fails to mount with -ENOMEM. F2FS touches every table
++ * when it mounts, so a host calloc() would save nothing.
++ */
++#define LKL_HOST_TABLE_LIMIT	(512UL << 20)
++static atomic_long_t lkl_host_table_bytes;
++
++struct lkl_host_table_hdr {
++	unsigned long size;
++	unsigned long pad;	/* keeps the table aligned to 16 bytes */
++};
++
++void *lkl_host_table_zalloc(size_t size)
++{
++	struct lkl_host_table_hdr *h;
++	size_t total;
++
++	/* size is array_size(): SIZE_MAX on overflow */
++	if (size > LKL_HOST_TABLE_LIMIT)
++		goto fail;
++	if (atomic_long_add_return(size, &lkl_host_table_bytes) > LKL_HOST_TABLE_LIMIT) {
++		atomic_long_sub(size, &lkl_host_table_bytes);
++		goto fail;
++	}
++	total = size + sizeof(*h);
++	h = lkl_ops->mem_alloc(total);
++	if (!h) {
++		atomic_long_sub(size, &lkl_host_table_bytes);
++		goto fail;
++	}
++	memset(h, 0, total);
++	h->size = size;
++	return h + 1;
++fail:
++	pr_err("lkl: no host memory for a %zu byte table (limit %lu)\n", size, LKL_HOST_TABLE_LIMIT);
++	return NULL;
++}
++
++void lkl_host_table_free(const void *p)
++{
++	struct lkl_host_table_hdr *h;
++
++	if (!p)
++		return;
++	h = (struct lkl_host_table_hdr *)p - 1;
++	atomic_long_sub(h->size, &lkl_host_table_bytes);
++	lkl_ops->mem_free(h);
++}
++#endif
+--- a/fs/f2fs/f2fs.h
++++ b/fs/f2fs/f2fs.h
+@@ -3454,6 +3454,25 @@ static inline void *f2fs_kvzalloc(struct
+ 	return f2fs_kvmalloc(sbi, size, flags | __GFP_ZERO);
+ }
+ 
++/*
++ * Tables and bitmaps that grow with the volume (SIT, segment maps, NAT caches). On LKL
++ * they come from the host process (arch/lkl/mm/bootmem.c).
++ */
++#if defined(CONFIG_LKL) && !defined(CONFIG_MMU)
++void *lkl_host_table_zalloc(size_t size);
++void lkl_host_table_free(const void *p);
++static inline void *f2fs_table_zalloc(struct f2fs_sb_info *sbi, size_t size)
++{
++	if (time_to_inject(sbi, FAULT_KVMALLOC))
++		return NULL;
++	return lkl_host_table_zalloc(size);
++}
++#define f2fs_table_free(p)	lkl_host_table_free(p)
++#else
++#define f2fs_table_zalloc(sbi, size)	f2fs_kvzalloc(sbi, size, GFP_KERNEL)
++#define f2fs_table_free(p)		kvfree(p)
++#endif
++
+ static inline int get_extra_isize(struct inode *inode)
+ {
+ 	return F2FS_I(inode)->i_extra_isize / sizeof(__le32);
+--- a/fs/f2fs/node.c
++++ b/fs/f2fs/node.c
+@@ -3167,8 +3167,8 @@ static int __get_nat_bitmaps(struct f2fs
+ 	block_t nat_bits_addr;
+ 
+ 	nm_i->nat_bits_blocks = F2FS_BLK_ALIGN((nat_bits_bytes << 1) + 8);
+-	nm_i->nat_bits = f2fs_kvzalloc(sbi,
+-			F2FS_BLK_TO_BYTES(nm_i->nat_bits_blocks), GFP_KERNEL);
++	nm_i->nat_bits = f2fs_table_zalloc(sbi,
++			F2FS_BLK_TO_BYTES(nm_i->nat_bits_blocks));
+ 	if (!nm_i->nat_bits)
+ 		return -ENOMEM;
+ 
+@@ -3302,28 +3302,25 @@ static int init_free_nid_cache(struct f2
+ 	int i;
+ 
+ 	nm_i->free_nid_bitmap =
+-		f2fs_kvzalloc(sbi, array_size(sizeof(unsigned char *),
+-					      nm_i->nat_blocks),
+-			      GFP_KERNEL);
++		f2fs_table_zalloc(sbi, array_size(sizeof(unsigned char *),
++						  nm_i->nat_blocks));
+ 	if (!nm_i->free_nid_bitmap)
+ 		return -ENOMEM;
+ 
+ 	for (i = 0; i < nm_i->nat_blocks; i++) {
+-		nm_i->free_nid_bitmap[i] = f2fs_kvzalloc(sbi,
+-			f2fs_bitmap_size(NAT_ENTRY_PER_BLOCK), GFP_KERNEL);
++		nm_i->free_nid_bitmap[i] = f2fs_table_zalloc(sbi,
++			f2fs_bitmap_size(NAT_ENTRY_PER_BLOCK));
+ 		if (!nm_i->free_nid_bitmap[i])
+ 			return -ENOMEM;
+ 	}
+ 
+-	nm_i->nat_block_bitmap = f2fs_kvzalloc(sbi, nm_i->nat_blocks / 8,
+-								GFP_KERNEL);
++	nm_i->nat_block_bitmap = f2fs_table_zalloc(sbi, nm_i->nat_blocks / 8);
+ 	if (!nm_i->nat_block_bitmap)
+ 		return -ENOMEM;
+ 
+ 	nm_i->free_nid_count =
+-		f2fs_kvzalloc(sbi, array_size(sizeof(unsigned short),
+-					      nm_i->nat_blocks),
+-			      GFP_KERNEL);
++		f2fs_table_zalloc(sbi, array_size(sizeof(unsigned short),
++						  nm_i->nat_blocks));
+ 	if (!nm_i->free_nid_count)
+ 		return -ENOMEM;
+ 	return 0;
+@@ -3412,18 +3409,18 @@ void f2fs_destroy_node_manager(struct f2
+ 	}
+ 	f2fs_up_write(&nm_i->nat_tree_lock);
+ 
+-	kvfree(nm_i->nat_block_bitmap);
++	f2fs_table_free(nm_i->nat_block_bitmap);
+ 	if (nm_i->free_nid_bitmap) {
+ 		int i;
+ 
+ 		for (i = 0; i < nm_i->nat_blocks; i++)
+-			kvfree(nm_i->free_nid_bitmap[i]);
+-		kvfree(nm_i->free_nid_bitmap);
++			f2fs_table_free(nm_i->free_nid_bitmap[i]);
++		f2fs_table_free(nm_i->free_nid_bitmap);
+ 	}
+-	kvfree(nm_i->free_nid_count);
++	f2fs_table_free(nm_i->free_nid_count);
+ 
+ 	kvfree(nm_i->nat_bitmap);
+-	kvfree(nm_i->nat_bits);
++	f2fs_table_free(nm_i->nat_bits);
+ #ifdef CONFIG_F2FS_CHECK_FS
+ 	kvfree(nm_i->nat_bitmap_mir);
+ #endif
+--- a/fs/f2fs/segment.c
++++ b/fs/f2fs/segment.c
+@@ -4633,15 +4633,13 @@ static int build_sit_info(struct f2fs_sb
+ 	SM_I(sbi)->sit_info = sit_i;
+ 
+ 	sit_i->sentries =
+-		f2fs_kvzalloc(sbi, array_size(sizeof(struct seg_entry),
+-					      MAIN_SEGS(sbi)),
+-			      GFP_KERNEL);
++		f2fs_table_zalloc(sbi, array_size(sizeof(struct seg_entry),
++						  MAIN_SEGS(sbi)));
+ 	if (!sit_i->sentries)
+ 		return -ENOMEM;
+ 
+ 	main_bitmap_size = f2fs_bitmap_size(MAIN_SEGS(sbi));
+-	sit_i->dirty_sentries_bitmap = f2fs_kvzalloc(sbi, main_bitmap_size,
+-								GFP_KERNEL);
++	sit_i->dirty_sentries_bitmap = f2fs_table_zalloc(sbi, main_bitmap_size);
+ 	if (!sit_i->dirty_sentries_bitmap)
+ 		return -ENOMEM;
+ 
+@@ -4650,7 +4648,7 @@ static int build_sit_info(struct f2fs_sb
+ #else
+ 	bitmap_size = MAIN_SEGS(sbi) * SIT_VBLOCK_MAP_SIZE * (2 + discard_map);
+ #endif
+-	sit_i->bitmap = f2fs_kvzalloc(sbi, bitmap_size, GFP_KERNEL);
++	sit_i->bitmap = f2fs_table_zalloc(sbi, bitmap_size);
+ 	if (!sit_i->bitmap)
+ 		return -ENOMEM;
+ 
+@@ -4680,9 +4678,8 @@ static int build_sit_info(struct f2fs_sb
+ 
+ 	if (__is_large_section(sbi)) {
+ 		sit_i->sec_entries =
+-			f2fs_kvzalloc(sbi, array_size(sizeof(struct sec_entry),
+-						      MAIN_SECS(sbi)),
+-				      GFP_KERNEL);
++			f2fs_table_zalloc(sbi, array_size(sizeof(struct sec_entry),
++							  MAIN_SECS(sbi)));
+ 		if (!sit_i->sec_entries)
+ 			return -ENOMEM;
+ 	}
+@@ -4704,8 +4701,7 @@ static int build_sit_info(struct f2fs_sb
+ 	if (!sit_i->sit_bitmap_mir)
+ 		return -ENOMEM;
+ 
+-	sit_i->invalid_segmap = f2fs_kvzalloc(sbi,
+-					main_bitmap_size, GFP_KERNEL);
++	sit_i->invalid_segmap = f2fs_table_zalloc(sbi, main_bitmap_size);
+ 	if (!sit_i->invalid_segmap)
+ 		return -ENOMEM;
+ #endif
+@@ -4735,12 +4731,12 @@ static int build_free_segmap(struct f2fs
+ 	SM_I(sbi)->free_info = free_i;
+ 
+ 	bitmap_size = f2fs_bitmap_size(MAIN_SEGS(sbi));
+-	free_i->free_segmap = f2fs_kvmalloc(sbi, bitmap_size, GFP_KERNEL);
++	free_i->free_segmap = f2fs_table_zalloc(sbi, bitmap_size);
+ 	if (!free_i->free_segmap)
+ 		return -ENOMEM;
+ 
+ 	sec_bitmap_size = f2fs_bitmap_size(MAIN_SECS(sbi));
+-	free_i->free_secmap = f2fs_kvmalloc(sbi, sec_bitmap_size, GFP_KERNEL);
++	free_i->free_secmap = f2fs_table_zalloc(sbi, sec_bitmap_size);
+ 	if (!free_i->free_secmap)
+ 		return -ENOMEM;
+ 
+@@ -5007,11 +5003,11 @@ static int init_victim_secmap(struct f2f
+ 	struct dirty_seglist_info *dirty_i = DIRTY_I(sbi);
+ 	unsigned int bitmap_size = f2fs_bitmap_size(MAIN_SECS(sbi));
+ 
+-	dirty_i->victim_secmap = f2fs_kvzalloc(sbi, bitmap_size, GFP_KERNEL);
++	dirty_i->victim_secmap = f2fs_table_zalloc(sbi, bitmap_size);
+ 	if (!dirty_i->victim_secmap)
+ 		return -ENOMEM;
+ 
+-	dirty_i->pinned_secmap = f2fs_kvzalloc(sbi, bitmap_size, GFP_KERNEL);
++	dirty_i->pinned_secmap = f2fs_table_zalloc(sbi, bitmap_size);
+ 	if (!dirty_i->pinned_secmap)
+ 		return -ENOMEM;
+ 
+@@ -5037,16 +5033,14 @@ static int build_dirty_segmap(struct f2f
+ 	bitmap_size = f2fs_bitmap_size(MAIN_SEGS(sbi));
+ 
+ 	for (i = 0; i < NR_DIRTY_TYPE; i++) {
+-		dirty_i->dirty_segmap[i] = f2fs_kvzalloc(sbi, bitmap_size,
+-								GFP_KERNEL);
++		dirty_i->dirty_segmap[i] = f2fs_table_zalloc(sbi, bitmap_size);
+ 		if (!dirty_i->dirty_segmap[i])
+ 			return -ENOMEM;
+ 	}
+ 
+ 	if (__is_large_section(sbi)) {
+ 		bitmap_size = f2fs_bitmap_size(MAIN_SECS(sbi));
+-		dirty_i->dirty_secmap = f2fs_kvzalloc(sbi,
+-						bitmap_size, GFP_KERNEL);
++		dirty_i->dirty_secmap = f2fs_table_zalloc(sbi, bitmap_size);
+ 		if (!dirty_i->dirty_secmap)
+ 			return -ENOMEM;
+ 	}
+@@ -5538,7 +5532,7 @@ static void discard_dirty_segmap(struct
+ 	struct dirty_seglist_info *dirty_i = DIRTY_I(sbi);
+ 
+ 	mutex_lock(&dirty_i->seglist_lock);
+-	kvfree(dirty_i->dirty_segmap[dirty_type]);
++	f2fs_table_free(dirty_i->dirty_segmap[dirty_type]);
+ 	dirty_i->nr_dirty[dirty_type] = 0;
+ 	mutex_unlock(&dirty_i->seglist_lock);
+ }
+@@ -5547,8 +5541,8 @@ static void destroy_victim_secmap(struct
+ {
+ 	struct dirty_seglist_info *dirty_i = DIRTY_I(sbi);
+ 
+-	kvfree(dirty_i->pinned_secmap);
+-	kvfree(dirty_i->victim_secmap);
++	f2fs_table_free(dirty_i->pinned_secmap);
++	f2fs_table_free(dirty_i->victim_secmap);
+ }
+ 
+ static void destroy_dirty_segmap(struct f2fs_sb_info *sbi)
+@@ -5565,7 +5559,7 @@ static void destroy_dirty_segmap(struct
+ 
+ 	if (__is_large_section(sbi)) {
+ 		mutex_lock(&dirty_i->seglist_lock);
+-		kvfree(dirty_i->dirty_secmap);
++		f2fs_table_free(dirty_i->dirty_secmap);
+ 		mutex_unlock(&dirty_i->seglist_lock);
+ 	}
+ 
+@@ -5596,8 +5590,8 @@ static void destroy_free_segmap(struct f
+ 	if (!free_i)
+ 		return;
+ 	SM_I(sbi)->free_info = NULL;
+-	kvfree(free_i->free_segmap);
+-	kvfree(free_i->free_secmap);
++	f2fs_table_free(free_i->free_segmap);
++	f2fs_table_free(free_i->free_secmap);
+ 	kfree(free_i);
+ }
+ 
+@@ -5609,18 +5603,18 @@ static void destroy_sit_info(struct f2fs
+ 		return;
+ 
+ 	if (sit_i->sentries)
+-		kvfree(sit_i->bitmap);
++		f2fs_table_free(sit_i->bitmap);
+ 	kfree(sit_i->tmp_map);
+ 
+-	kvfree(sit_i->sentries);
+-	kvfree(sit_i->sec_entries);
+-	kvfree(sit_i->dirty_sentries_bitmap);
++	f2fs_table_free(sit_i->sentries);
++	f2fs_table_free(sit_i->sec_entries);
++	f2fs_table_free(sit_i->dirty_sentries_bitmap);
+ 
+ 	SM_I(sbi)->sit_info = NULL;
+ 	kvfree(sit_i->sit_bitmap);
+ #ifdef CONFIG_F2FS_CHECK_FS
+ 	kvfree(sit_i->sit_bitmap_mir);
+-	kvfree(sit_i->invalid_segmap);
++	f2fs_table_free(sit_i->invalid_segmap);
+ #endif
+ 	kfree(sit_i);
+ }

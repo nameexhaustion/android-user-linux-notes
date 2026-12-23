@@ -1,0 +1,6 @@
+path: android/windows-and-input/forwarded-swipe-scrolls-unevenly-or-does-not-fling.md
+summary: "A swipe forwarded to another program or device scrolls in jerks or loses its fling because the touch times change."
+topics: [android, input]
+aliases: ["requestUnbufferedDispatch", "VelocityTracker", "isResampled", "fling", "jerky scrolling", "remote control"]
+evidence_date: "2026-12-16"
+gallery: none

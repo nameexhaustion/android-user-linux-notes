@@ -1,0 +1,6 @@
+path: linux/system/process-vm-readv-stalls-behind-mmap-lock.md
+summary: "process_vm_readv waits 1-10 ms behind the target's mmap_lock while other threads change its memory map. Inside the same process, read directly."
+topics: [linux, android, syscalls, performance, memory]
+aliases: ["process_vm_readv", "mmap_lock", "mmap_sem", "ptrace", "SIGSYS", "proot", "latency"]
+evidence_date: "2026-10-01"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/system/installing-systemd-breaks-dns-systemd-resolved.md
+summary: "Ubuntu's systemd brings in systemd-resolved, which links /etc/resolv.conf to a file nobody writes where systemd doesn't run."
+topics: [linux, systemd, network, packages, containers, ubuntu]
+aliases: ["Temporary failure in name resolution", "stub-resolv.conf", "/etc/resolv.conf", "systemd-resolved", "no DNS after apt install"]
+evidence_date: "2026-11-11"
+gallery: none

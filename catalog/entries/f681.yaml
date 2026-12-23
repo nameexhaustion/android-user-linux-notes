@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/chrome-hdr-mode-fp16-every-window.md
+summary: "Chrome keeps an HDR screen in HDR mode, or draws every window in 16-bit float, because of the Wayland compositor's color descriptions. Prefer plain SDR until HDR content plays."
+topics: [linux, wayland, chrome, hdr, colour, performance]
+aliases: ["wp_color_manager_v1", "wp_color_management_surface_feedback_v1", "preferred_changed", "get_preferred", "FP16", "RGBA16161616F", "BT.2020 PQ", "HDR headroom", "WaylandWpColorManagerV1"]
+evidence_date: "2026-10-02"
+gallery: none

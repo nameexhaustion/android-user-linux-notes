@@ -1,0 +1,6 @@
+path: linux/apps/chrome-rear-camera-preview-mirrored.md
+summary: "Chrome for Linux mirrors its camera preview even for a rear camera, so text reads backwards. Only the preview is mirrored; people in the call see the picture the right way round."
+topics: [linux, chrome, camera]
+aliases: ["mirrored webcam", "backwards text", "video_stream_view", "facingMode", "Discord", "back camera", "selfie"]
+evidence_date: "2026-10-30"
+gallery: illustration

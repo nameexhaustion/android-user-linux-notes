@@ -1,0 +1,6 @@
+path: android/windows-and-input/cursor-drawn-by-app-hidden-behind-surface-layers.md
+summary: "A pointer drawn in a view overlay lies below the window's SurfaceControl layers. Give it a layer of its own."
+topics: [android, windows, mouse, surfaceflinger, graphics]
+aliases: ["ViewOverlay", "SurfaceControl", "custom cursor"]
+evidence_date: "2026-11-29"
+gallery: illustration

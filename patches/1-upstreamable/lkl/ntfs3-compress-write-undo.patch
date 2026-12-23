@@ -1,0 +1,495 @@
+fs/ntfs3: undo a compressed write that runs out of space
+
+On a full volume, a failed write can damage a compressed file: parts that were
+already synced give I/O errors after a remount, or clusters get two owners.
+This patch fixes three faults, and should be split that way for review.
+
+1. attr_allocate_frame() has no way back. It stores the shortened run list,
+   and then can't get the record that the rest needs.
+
+   Undo the first step if a later one fails. Free the clusters of a frame that
+   gets smaller only when no record refers to them. If the undo isn't possible,
+   mark the inode bad, and let reads, writes, truncate, fallocate and fsync
+   return EIO. al_add_le() and attr_make_nonresident() undo their list changes.
+
+2. ntfs_extend() stores the new size before the data is written. If the write
+   fails or stops short, the file stays too long, and the next append lands
+   behind a tail of zeros. This affects ordinary files too.
+
+   Add ntfs_trim_size(), which sets the size back to i_size.
+
+3. A small compressed file, stored in its record, loses its contents when it
+   first grows. The old bytes go to a dirty page, but nothing writes the dirty
+   pages of a compressed file.
+
+   Write them to the first cluster of the frame.
+
+Limit: when an inode goes bad, clusters that an earlier shrink freed can still
+be in its record on the disk, and may have been used again. chkdsk repairs
+this. Clusters held back stay allocated, which it repairs too.
+
+By reading, Linux 7.4 doesn't undo the first step either.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on NTFS images on an
+arm64 Ubuntu VM.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -239,6 +239,7 @@ int attr_make_nonresident(struct ntfs_in
+ 	bool is_data;
+ 	CLST len, alen;
+ 	char *next;
++	struct MFT_REF le_ref;
+ 	int err;
+ 
+ 	if (attr->non_res) {
+@@ -287,8 +288,17 @@ int attr_make_nonresident(struct ntfs_in
+ 
+ 		if (!rsize) {
+ 			/* Empty resident -> Non empty nonresident. */
+-		} else if (!is_data) {
+-			err = ntfs_sb_write_run(sbi, run, 0, data, rsize, 0);
++		} else if (!is_data || (!page && is_attr_compressed(attr))) {
++			/*
++			 * A compressed file: the page cache of its data is never dirty
++			 * (nothing writes a dirty page back, ntfs_compress_write stores
++			 * whole frames, which first read the old frame from the disk):
++			 * the bytes go to the first cluster, the frame is an uncompressed
++			 * one, read back as it is. Waited for: the frame is read through
++			 * bios, not the buffer cache.
++			 */
++			err = ntfs_sb_write_run(sbi, run, 0, data, rsize,
++						is_data ? 1 : 0);
+ 			if (err)
+ 				goto out2;
+ 		} else if (!page) {
+@@ -315,8 +325,10 @@ int attr_make_nonresident(struct ntfs_in
+ 	memmove(attr, Add2Ptr(attr, asize), used - aoff);
+ 	rec->used = cpu_to_le32(used);
+ 	mi->dirty = true;
+-	if (le)
++	if (le) {
++		le_ref = le->ref;
+ 		al_remove_le(ni, le);
++	}
+ 
+ 	err = ni_insert_nonresident(ni, attr_s->type, attr_name(attr_s),
+ 				    attr_s->name_len, run, 0, alen,
+@@ -342,6 +354,10 @@ out3:
+ 	memcpy(attr, attr_s, asize);
+ 	rec->used = cpu_to_le32(used + asize);
+ 	mi->dirty = true;
++	/* The list entry of the attribute goes back. */
++	if (le && al_add_le(ni, attr_s->type, attr_name(attr_s),
++			    attr_s->name_len, 0, attr_s->id, &le_ref, &le))
++		_ntfs_bad_inode(&ni->vfs_inode);
+ out2:
+ 	/* Undo: do not trim new allocated clusters. */
+ 	run_deallocate(sbi, run, false);
+@@ -1642,7 +1658,15 @@ int attr_allocate_frame(struct ntfs_inod
+ 	struct mft_inode *mi, *mi_b;
+ 	CLST svcn, evcn1, next_svcn, len;
+ 	CLST vcn, end, clst_data;
+-	u64 total_size, valid_size, data_size;
++	u64 total_size, total_size0, valid_size, data_size;
++	CLST grown = 0, svcn_u = 0;
++	/* The clusters a smaller frame gives up, freed once the records no longer hold them. */
++	struct {
++		CLST vcn, lcn, len;
++	} hold[1 << NTFS_LZNT_CUNIT];
++	int nhold = 0, i;
++	bool packed = false;
++	int step = 0;
+ 
+ 	le_b = NULL;
+ 	attr_b = ni_find_attr(ni, NULL, &le_b, ATTR_DATA, NULL, 0, NULL, &mi_b);
+@@ -1693,11 +1717,43 @@ int attr_allocate_frame(struct ntfs_inod
+ 	if (len == clst_data)
+ 		goto out;
+ 
++	total_size0 = total_size + ((u64)clst_data << sbi->cluster_bits);
++	step = 1;
++
+ 	if (len < clst_data) {
+-		err = run_deallocate_ex(sbi, run, vcn + len, clst_data - len,
+-					NULL, true);
+-		if (err)
++		/*
++		 * The clusters are freed only when the records no longer hold
++		 * them (a failed step goes back to the old runs): note them.
++		 */
++		CLST v = vcn + len, n = clst_data - len, lcn, clen, vcn_next;
++		size_t idx;
++
++		if (!run_lookup_entry(run, v, &lcn, &clen, &idx)) {
++			err = -EINVAL;
+ 			goto out;
++		}
++		for (;;) {
++			if (clen > n)
++				clen = n;
++			if (!clen) {
++				err = -EINVAL;
++				goto out;
++			}
++			if (lcn != SPARSE_LCN) {
++				hold[nhold].vcn = v;
++				hold[nhold].lcn = lcn;
++				hold[nhold++].len = clen;
++			}
++			v += clen;
++			n -= clen;
++			if (!n)
++				break;
++			if (!run_get_entry(run, ++idx, &vcn_next, &lcn, &clen) ||
++			    vcn_next != v) {
++				err = -EINVAL;
++				goto out;
++			}
++		}
+ 
+ 		if (!run_add_entry(run, vcn + len, SPARSE_LCN, clst_data - len,
+ 				   false)) {
+@@ -1722,6 +1778,7 @@ int attr_allocate_frame(struct ntfs_inod
+ 		if (err)
+ 			goto out;
+ 
++		grown = alen;
+ 		end = vcn + len;
+ 		/* Run contains updated range [vcn + clst_data : end). */
+ 	}
+@@ -1729,9 +1786,12 @@ int attr_allocate_frame(struct ntfs_inod
+ 	total_size += (u64)len << sbi->cluster_bits;
+ 
+ repack:
++	/* The segment undo1 repacks. */
++	svcn_u = svcn;
+ 	err = mi_pack_runs(mi, attr, run, max(end, evcn1) - svcn);
+ 	if (err)
+-		goto out;
++		goto undo1;
++	packed = true;
+ 
+ 	attr_b->nres.total_size = cpu_to_le64(total_size);
+ 	inode_set_bytes(&ni->vfs_inode, total_size);
+@@ -1750,15 +1810,22 @@ repack:
+ 		}
+ 		/* Add new segment [next_svcn : evcn1 - next_svcn). */
+ 		if (!ni->attr_list.size) {
++			u32 used = le32_to_cpu(ni->mi.mrec->used);
++
+ 			err = ni_create_attr_list(ni);
+-			if (err)
+-				goto out;
++			if (err) {
++				/* A failure part way has moved attributes. */
++				if (le32_to_cpu(ni->mi.mrec->used) != used)
++					step = 2;
++				goto undo1;
++			}
+ 			/* Layout of records is changed. */
+ 			le_b = NULL;
+ 			attr_b = ni_find_attr(ni, NULL, &le_b, ATTR_DATA, NULL,
+ 					      0, NULL, &mi_b);
+ 			if (!attr_b) {
+ 				err = -ENOENT;
++				step = 2;
+ 				goto out;
+ 			}
+ 
+@@ -1779,6 +1846,16 @@ repack:
+ 			sbi, le64_to_cpu(attr_b->nres.alloc_size));
+ 		CLST evcn = le64_to_cpu(attr->nres.evcn);
+ 
++		/*
++		 * The next segments change: no way back. A record and a cluster for the
++		 * runs and the list that follow them are checked for first.
++		 */
++		if (!ntfs_check_for_free_space(sbi, 1, 1)) {
++			err = -ENOSPC;
++			goto undo1;
++		}
++		step = 2;
++
+ 		if (end < next_svcn)
+ 			end = next_svcn;
+ 		while (end > evcn) {
+@@ -1796,8 +1873,11 @@ repack:
+ 				goto ins_ext;
+ 			}
+ 
+-			if (ni_load_mi(ni, le, &mi)) {
++			err = ni_load_mi(ni, le, &mi);
++			if (err) {
++				/* The old segment is gone. */
+ 				attr = NULL;
++				step = 2;
+ 				goto out;
+ 			}
+ 
+@@ -1836,11 +1916,25 @@ ins_ext:
+ 					    next_svcn, evcn1 - next_svcn,
+ 					    attr_b->flags, &attr, &mi, NULL);
+ 		if (err)
+-			goto out;
++			goto undo1;
+ 	}
+ ok:
++	/* The records hold the new runs: what a smaller frame gave up is free. */
++	for (i = 0; i < nhold; i++)
++		mark_as_free_ex(sbi, hold[i].lcn, hold[i].len, true);
+ 	run_truncate_around(run, vcn);
+ out:
++	if (err && step == 2) {
++		/*
++		 * Too complex to restore: the frame is neither the old nor the new one,
++		 * and the memory holds records that must not reach the disk (the inode
++		 * answers EIO from now on). Clusters held back or newly allocated stay
++		 * allocated: a leak chkdsk repairs. Known limit: what earlier shrinks of
++		 * this inode freed, before its record was stored, is still in the record
++		 * on the disk (and may have been reused): chkdsk finds it owned twice.
++		 */
++		_ntfs_bad_inode(&ni->vfs_inode);
++	}
+ 	if (attr_b) {
+ 		if (new_valid > data_size)
+ 			new_valid = data_size;
+@@ -1853,6 +1947,57 @@ out:
+ 	}
+ 
+ 	return err;
++
++undo1:
++	/*
++	 * Undo the first step (nothing was freed): the clusters of a larger frame
++	 * go back, the run is sparse again, a smaller frame's clusters are in it
++	 * again, and the record holds the old runs. The records may have moved
++	 * since (an attribute list was created, attributes made external): find
++	 * the segment again.
++	 */
++	/* The old runs are packed back up to the old end of the segment, not over the next one. */
++	if (step == 1) {
++		struct ATTR_LIST_ENTRY *le_u;
++		struct ATTRIB *attr_u = NULL;
++		struct mft_inode *mi_u = NULL;
++
++		le_b = NULL;
++		attr_b = ni_find_attr(ni, NULL, &le_b, ATTR_DATA, NULL, 0, NULL,
++				      &mi_b);
++		if (attr_b && !svcn_u) {
++			attr_u = attr_b;
++			mi_u = mi_b;
++		} else if (attr_b) {
++			le_u = le_b;
++			attr_u = ni_find_attr(ni, attr_b, &le_u, ATTR_DATA,
++					      NULL, 0, &svcn_u, &mi_u);
++		}
++
++		if (grown &&
++		    (run_deallocate_ex(sbi, run, vcn + clst_data, grown, NULL,
++				       false) ||
++		     !run_add_entry(run, vcn + clst_data, SPARSE_LCN, grown,
++				    false)))
++			attr_u = NULL;
++		for (i = 0; i < nhold; i++)
++			if (!run_add_entry(run, hold[i].vcn, hold[i].lcn,
++					   hold[i].len, false))
++				attr_u = NULL;
++
++		if (attr_u && packed &&
++		    mi_pack_runs(mi_u, attr_u, run, evcn1 - svcn_u))
++			attr_u = NULL;
++
++		if (attr_u) {
++			attr_b->nres.total_size = cpu_to_le64(total_size0);
++			inode_set_bytes(&ni->vfs_inode, total_size0);
++			mi_b->dirty = true;
++		} else {
++			step = 2;
++		}
++	}
++	goto out;
+ }
+ 
+ /*
+--- a/fs/ntfs3/attrlist.c
++++ b/fs/ntfs3/attrlist.c
+@@ -350,8 +350,12 @@ int al_add_le(struct ntfs_inode *ni, enu
+ 	if (attr && attr->non_res) {
+ 		err = ntfs_sb_write_run(ni->mi.sbi, &al->run, 0, al->le,
+ 					al->size, 0);
+-		if (err)
++		if (err) {
++			/* Undo memmove above: the list has no entry for an attribute the caller drops. */
++			memmove(le, Add2Ptr(le, sz), old_size - off);
++			al->size = old_size;
+ 			return err;
++		}
+ 		al->dirty = false;
+ 	}
+ 
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -388,6 +388,23 @@ out:
+ 	return err;
+ }
+ 
++/*
++ * ntfs_trim_size - Set the size on the disk (data and valid size) back to i_size.
++ *
++ * ntfs_extend sets it to the end of the write before the data is written; a write that
++ * fails or stops short would leave a tail of zeros, and the next O_APPEND write behind it.
++ */
++static void ntfs_trim_size(struct inode *inode)
++{
++	struct ntfs_inode *ni = ntfs_i(inode);
++	loff_t size = i_size_read(inode);
++
++	if (ntfs_set_size(inode, size))
++		return;
++	if (ni->i_valid > size)
++		ni->i_valid = size;
++}
++
+ static int ntfs_extend(struct inode *inode, loff_t pos, size_t count,
+ 		       struct file *file)
+ {
+@@ -395,6 +412,7 @@ static int ntfs_extend(struct inode *ino
+ 	struct address_space *mapping = inode->i_mapping;
+ 	loff_t end = pos + count;
+ 	bool extend_init = file && pos > ni->i_valid;
++	bool grown = false;
+ 	int err;
+ 
+ 	if (end <= inode->i_size && !extend_init)
+@@ -404,6 +422,8 @@ static int ntfs_extend(struct inode *ino
+ 	ntfs_set_state(ni->mi.sbi, NTFS_DIRTY_DIRTY);
+ 
+ 	if (end > inode->i_size) {
++		/* A set_size that fails part way leaves a larger size too. */
++		grown = true;
+ 		err = ntfs_set_size(inode, end);
+ 		if (err)
+ 			goto out;
+@@ -471,6 +491,9 @@ static int ntfs_extend(struct inode *ino
+ 	}
+ 
+ out:
++	/* The size on the disk is what the caller will not write: back to the size. */
++	if (err && grown)
++		ntfs_trim_size(inode);
+ 	return err;
+ }
+ 
+@@ -556,6 +579,9 @@ static long ntfs_fallocate(struct file *
+ 	if (!S_ISREG(inode->i_mode))
+ 		return -EOPNOTSUPP;
+ 
++	if (is_bad_inode(inode))
++		return -EIO;
++
+ 	/*
+ 	 * vfs_fallocate checks all possible combinations of mode.
+ 	 * Do additional checks here before ntfs_set_state(dirty).
+@@ -799,7 +825,7 @@ int ntfs_setattr(struct mnt_idmap *idmap
+ 	umode_t mode = inode->i_mode;
+ 	int err;
+ 
+-	if (unlikely(ntfs3_forced_shutdown(inode->i_sb)))
++	if (unlikely(ntfs3_forced_shutdown(inode->i_sb)) || is_bad_inode(inode))
+ 		return -EIO;
+ 
+ 	err = setattr_prepare(idmap, dentry, attr);
+@@ -859,7 +885,8 @@ static int check_read_restriction(struct
+ {
+ 	struct ntfs_inode *ni = ntfs_i(inode);
+ 
+-	if (unlikely(ntfs3_forced_shutdown(inode->i_sb)))
++	/* A bad inode's runs in memory cannot be trusted. */
++	if (unlikely(ntfs3_forced_shutdown(inode->i_sb)) || is_bad_inode(inode))
+ 		return -EIO;
+ 
+ 	if (is_encrypted(ni)) {
+@@ -1217,7 +1244,8 @@ static int check_write_restriction(struc
+ {
+ 	struct ntfs_inode *ni = ntfs_i(inode);
+ 
+-	if (unlikely(ntfs3_forced_shutdown(inode->i_sb)))
++	/* A bad inode is never stored (ni_write_inode): its writes must not succeed. */
++	if (unlikely(ntfs3_forced_shutdown(inode->i_sb)) || is_bad_inode(inode))
+ 		return -EIO;
+ 
+ 	if (is_encrypted(ni)) {
+@@ -1242,6 +1270,8 @@ static ssize_t ntfs_file_write_iter(stru
+ 	struct inode *inode = file_inode(file);
+ 	struct ntfs_inode *ni = ntfs_i(inode);
+ 	ssize_t ret;
++	size_t count;
++	loff_t end, size0;
+ 	int err;
+ 
+ 	err = check_write_restriction(inode);
+@@ -1275,13 +1305,21 @@ static ssize_t ntfs_file_write_iter(stru
+ 		goto out;
+ 	}
+ 
+-	ret = ntfs_extend(inode, iocb->ki_pos, ret, file);
++	count = ret;
++	end = iocb->ki_pos + count;
++	size0 = i_size_read(inode);
++
++	ret = ntfs_extend(inode, iocb->ki_pos, count, file);
+ 	if (ret)
+ 		goto out;
+ 
+ 	ret = is_compressed(ni) ? ntfs_compress_write(iocb, from) :
+ 				  __generic_file_write_iter(iocb, from);
+ 
++	/* A failed or short write leaves the size the data reached, not the end asked for. */
++	if ((ret < 0 || ret < count) && end > size0)
++		ntfs_trim_size(inode);
++
+ out:
+ 	inode_unlock(inode);
+ 
+@@ -1397,6 +1435,14 @@ static ssize_t ntfs_file_splice_write(st
+ 	return iter_file_splice_write(pipe, file, ppos, len, flags);
+ }
+ 
++/* A bad inode's record is never stored, whatever its dirty state: not a success. */
++static int ntfs_file_fsync(struct file *file, loff_t start, loff_t end, int datasync)
++{
++	if (is_bad_inode(file_inode(file)))
++		return -EIO;
++	return generic_file_fsync(file, start, end, datasync);
++}
++
+ // clang-format off
+ const struct inode_operations ntfs_file_inode_operations = {
+ 	.getattr	= ntfs_getattr,
+@@ -1421,7 +1467,7 @@ const struct file_operations ntfs_file_o
+ 	.splice_write	= ntfs_file_splice_write,
+ 	.mmap		= ntfs_file_mmap,
+ 	.open		= ntfs_file_open,
+-	.fsync		= generic_file_fsync,
++	.fsync		= ntfs_file_fsync,
+ 	.fallocate	= ntfs_fallocate,
+ 	.release	= ntfs_file_release,
+ };
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -3423,9 +3423,13 @@ int ni_write_inode(struct inode *inode,
+ 	struct rb_node *node, *next;
+ 	struct NTFS_DUP_INFO dup;
+ 
+-	if (is_bad_inode(inode) || sb_rdonly(sb))
++	if (sb_rdonly(sb))
+ 		return 0;
+ 
++	/* Nothing is stored for a bad inode: fsync reports it. */
++	if (is_bad_inode(inode))
++		return -EIO;
++
+ 	if (unlikely(ntfs3_forced_shutdown(sb)))
+ 		return -EIO;
+ 

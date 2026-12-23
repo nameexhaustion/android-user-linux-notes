@@ -1,0 +1,6 @@
+path: graphics/adreno/firefox-settings-sidebar-white-rectangles-turnip.md
+summary: "White rectangles cover the sidebar of Firefox's settings on Turnip, Mesa's Adreno driver. Starting Firefox with TU_DEBUG=nolrz removes them."
+topics: [graphics, firefox, turnip, adreno, mesa]
+aliases: ["TU_DEBUG=nolrz", "LRZ", "about:preferences", "white boxes", "white patches", "KGSL"]
+evidence_date: "2026-10-07"
+gallery: illustration

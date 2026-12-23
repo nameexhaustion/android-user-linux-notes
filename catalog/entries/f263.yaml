@@ -1,0 +1,6 @@
+path: android/audio/video-silent-during-call-with-monitor.md
+summary: "Media follows the device chosen for a call, so a monitor without speakers silences videos. Prefer the speaker to HDMI."
+topics: [android, audio, display, discord]
+aliases: ["setCommunicationDevice", "HDMI", "MODE_IN_COMMUNICATION", "no sound"]
+evidence_date: "2026-10-22"
+gallery: none

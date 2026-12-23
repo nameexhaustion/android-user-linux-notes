@@ -1,0 +1,6 @@
+path: android/app-sandbox/processes-started-with-run-as-hidden-and-keep-ports.md
+summary: "Programs started with run-as survive an app update and are hidden from the app, but keep its ports. kill(pid, 0) tells hidden from gone."
+topics: [android, adb, selinux, processes]
+aliases: ["run-as", "runas_app", "untrusted_app", "hidepid", "kex_exchange_identification", "address already in use", "EACCES", "adb install -r"]
+evidence_date: "2026-10-29"
+gallery: none

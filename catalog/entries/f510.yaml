@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/emoji-typed-as-keys-show-boxes-in-chrome.md
+summary: "Chrome's Wayland key events hold one 16-bit character, so emoji typed through a virtual keyboard show as boxes. Send them with text-input-v3 commit_string."
+topics: [linux, wayland, chrome, keyboard, input]
+aliases: ["tofu", "zwp_text_input_v3", "commit_string", "emoji", "non-BMP", "ZWJ", "virtual keyboard", "wtype"]
+evidence_date: "2026-10-19"
+gallery: illustration

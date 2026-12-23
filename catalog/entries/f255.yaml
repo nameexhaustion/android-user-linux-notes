@@ -1,0 +1,6 @@
+path: android/display-and-capture/blurry-window-surfacecontrol-destination-frame.md
+summary: "A layer placed with a destination frame is filtered at 1:1 when its buffer is larger than the visible part. Use a position and a crop."
+topics: [android, display, surfaceflinger, chrome]
+aliases: ["ASurfaceTransaction_setGeometry", "setPosition", "setCrop", "sourceCrop", "setDestinationFrame", "blurry text", "wp_viewport"]
+evidence_date: "2026-10-06"
+gallery: reconstruction

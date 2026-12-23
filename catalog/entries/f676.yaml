@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/video-uneven-frame-callbacks-not-on-vsync.md
+summary: "Browser video stutters on a Wayland compositor that sends frame callbacks from its own timer. Drive them from the display's refresh, report the real rate and add wp_presentation."
+topics: [linux, wayland, chrome, firefox, video, frame-pacing]
+aliases: ["wl_surface.frame", "wp_presentation", "wl_output", "AChoreographer_postVsyncCallback", "judder", "choppy video", "stutter", "144 Hz"]
+evidence_date: "2026-09-30"
+gallery: none

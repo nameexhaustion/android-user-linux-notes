@@ -1,0 +1,6 @@
+path: graphics/adreno/blender-solid-objects-missing-glthread.md
+summary: "With Mesa's threaded OpenGL on, Blender's solid view draws only the outline of its objects."
+topics: [blender, opengl, mesa, zink, adreno]
+aliases: ["glthread", "mesa_glthread", "mesa_glthread_app_profile", "drirc", "Workbench", "missing cube"]
+evidence_date: "2026-10-08"
+gallery: illustration

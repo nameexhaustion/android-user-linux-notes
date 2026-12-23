@@ -1,0 +1,6 @@
+path: android/app-sandbox/firefox-tabs-crash-memfd-reopen-eacces.md
+summary: "Apps can't open their own memfds again through /proc/self/fd. Firefox for Linux needs that and crashes in a loop, and Chrome needs the opposite answer."
+topics: [android, selinux, firefox, chrome]
+aliases: ["memfd_create", "/proc/self/fd", "mozilla-ipc", "appdomain_tmpfs", "EACCES", "/dev/shm", "content process crash"]
+evidence_date: "2026-12-17"
+gallery: none

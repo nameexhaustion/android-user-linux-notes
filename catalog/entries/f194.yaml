@@ -1,0 +1,6 @@
+path: android/app-sandbox/close-range-einval-glib-cannot-start-programs.md
+summary: "On an Android phone with Linux 5.4, close_range returns EINVAL instead of ENOSYS, and GLib programs can't start other programs."
+topics: [android, syscalls, glib]
+aliases: ["Failed to close file descriptor for child process", "close_range", "g_spawn", "EINVAL", "xfce4-session"]
+evidence_date: "2026-09-29"
+gallery: none

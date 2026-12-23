@@ -1,0 +1,67 @@
+xfs: write the log when reclaim finds pinned inodes on LKL
+
+An inode whose changes wait in memory for the log is pinned and can't be
+freed. The Linux Kernel Library (LKL) often has so little memory that such
+inodes take up much of it. Reclaim then finds nothing to free, and nothing
+makes XFS write the log.
+
+On LKL, remember that reclaim met a pinned inode, and force the log once at
+the end of the pass. The inodes can be freed once it is written. The reclaiming
+task waits until the changes are formatted into the log, but not for the disk.
+
+Tested with lklfuse and 32 MiB, together with other changes for XFS on LKL,
+on an x86-64 Ubuntu VM: creating 300,000 files on a 200 GB volume, "chown
+-R" twice and deleting everything passed. The effect of this change alone
+was not measured.
+
+--- a/fs/xfs/xfs_icache.c
++++ b/fs/xfs/xfs_icache.c
+@@ -24,6 +24,7 @@
+ #include "xfs_ialloc.h"
+ #include "xfs_ag.h"
+ #include "xfs_log_priv.h"
++#include "xfs_log.h"
+ #include "xfs_health.h"
+ 
+ #include <linux/iversion.h>
+@@ -926,8 +927,12 @@ xfs_reclaim_inode(
+ 		xfs_iflush_shutdown_abort(ip);
+ 		goto reclaim;
+ 	}
+-	if (xfs_ipincount(ip))
++	if (xfs_ipincount(ip)) {
++#ifdef CONFIG_LKL
++		atomic_set(&ip->i_mount->m_reclaim_pinned, 1);
++#endif
+ 		goto out_clear_flush;
++	}
+ 	if (!xfs_inode_clean(ip))
+ 		goto out_clear_flush;
+ 
+@@ -1045,6 +1050,14 @@ xfs_reclaim_inodes_nr(
+ 	xfs_ail_push_all(mp->m_ail);
+ 
+ 	xfs_icwalk(mp, XFS_ICWALK_RECLAIM, &icw);
++#ifdef CONFIG_LKL
++	/*
++	 * An inode with changes in the CIL is pinned until the log is written. LKL has
++	 * little memory and needs these inodes back, so write the log.
++	 */
++	if (atomic_xchg(&mp->m_reclaim_pinned, 0))
++		xfs_log_force(mp, 0);
++#endif
+ 	return 0;
+ }
+ 
+--- a/fs/xfs/xfs_mount.h
++++ b/fs/xfs/xfs_mount.h
+@@ -224,6 +224,9 @@ typedef struct xfs_mount {
+ #endif
+ 	xfs_agnumber_t		m_agfrotor;	/* last ag where space found */
+ 	atomic_t		m_agirotor;	/* last ag dir inode alloced */
++#ifdef CONFIG_LKL
++	atomic_t		m_reclaim_pinned; /* reclaim met a pinned inode */
++#endif
+ 
+ 	/* Memory shrinker to throttle and reprioritize inodegc */
+ 	struct shrinker		*m_inodegc_shrinker;

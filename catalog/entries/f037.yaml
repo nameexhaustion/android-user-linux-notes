@@ -1,0 +1,6 @@
+path: devices/oppo/oppo-wireless-debugging-stops-when-locked.md
+summary: "Locking a ColorOS 13 phone stops Wireless debugging unless USB debugging is also on."
+topics: [android, adb, wifi, usb, coloros]
+aliases: ["Wireless debugging", "ADB", "adbd", "connection refused", "sleep", "USB debugging"]
+evidence_date: "2026-12-12"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/windows-and-input/password-field-shows-clear-text-setsingleline.md
+summary: "A password field built in code shows what is typed if setSingleLine() is called after setInputType(). Call it first."
+topics: [android, input, text]
+aliases: ["setSingleLine", "setInputType", "TYPE_TEXT_VARIATION_PASSWORD", "PasswordTransformationMethod", "EditText", "password visible"]
+evidence_date: "2026-10-08"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/mali/textures-one-colour-zink-fixed-function.md
+summary: "Arm's compiler reads zeros from a fragment input split with a gap, so fixed-function texturing samples one texel everywhere."
+topics: [opengl, mesa, zink, mali]
+aliases: ["0,0", "fbo-copyteximage-simple", "fbo-generatemipmap", "fixed function", "glBegin"]
+evidence_date: "2026-10-24"
+gallery: reconstruction

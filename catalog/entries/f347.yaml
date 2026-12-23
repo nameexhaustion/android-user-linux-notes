@@ -1,0 +1,7 @@
+path: graphics/xclipse/dxvk-no-adapters-found-bc-textures.md
+summary: "DXVK refuses Xclipse and Mali GPUs because their Vulkan drivers have no BC texture compression. Wine's own Direct3D over OpenGL ran on Mali."
+topics: [graphics, xclipse, mali, wine, vulkan, games]
+aliases: ["DXVK", "No adapters found", "Failed to initialize DXVK", "textureCompressionBC", "dualSrcBlend", "robustBufferAccess2", "BC1", "BC7", "S3TC", "DXT", "Direct3D 11", "D3D11", "WineD3D", "Exynos 2400", "Superposition"]
+evidence_date: "2026-11-26"
+gallery: none
+controls: [YLE-W09]

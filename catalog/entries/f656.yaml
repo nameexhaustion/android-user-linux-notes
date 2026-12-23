@@ -1,0 +1,6 @@
+path: android/windows-and-input/overlays-disappear-while-play-protect-dialog-is-open.md
+summary: "Android hides all app overlays while a Play Protect dialog is open, as after adb install. They come back when it closes."
+topics: [android, windows, adb, packages]
+aliases: ["TYPE_APPLICATION_OVERLAY", "mForceHideNonSystemOverlayWindow", "setHideOverlayWindows", "SYSTEM_ALERT_WINDOW"]
+evidence_date: "2026-11-10"
+gallery: illustration

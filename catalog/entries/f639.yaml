@@ -1,0 +1,6 @@
+path: graphics/mesa/flatpak-zink-failed-to-choose-pdev.md
+summary: "Flatpak's runtimes bring their own Mesa, which has no driver for many Android GPUs. How to choose software drawing, or add a driver."
+topics: [android, linux, flatpak, mesa, zink, llvmpipe]
+aliases: ["ZINK: failed to choose pdev", "egl: failed to create dri2 screen", "FLATPAK_GL_DRIVERS", "org.freedesktop.Platform.GL", "LIBGL_ALWAYS_SOFTWARE", "lavapipe"]
+evidence_date: "2026-10-15"
+gallery: none

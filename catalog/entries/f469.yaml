@@ -1,0 +1,6 @@
+path: android/windows-and-input/black-band-when-soft-keyboard-opens-or-closes.md
+summary: "A black band flashes where the soft keyboard opens or closes, because the surface is resized too early or too late."
+topics: [android, keyboard, windows]
+aliases: ["WindowInsetsAnimation", "IME", "SurfaceView resize", "black strip"]
+evidence_date: "2026-12-04"
+gallery: illustration

@@ -1,0 +1,26 @@
+lklfuse: start over when a directory is read from offset 0
+
+A program that lists an open directory a second time, after rewinddir(),
+gets nothing. If the first listing failed, the second returns the same
+error again. Opening the directory anew helps.
+
+lklfuse_readdir() ignores the offset and reads the whole directory from
+where the inner one stands, which is its end after the first listing.
+
+Rewind the inner directory if FUSE asks for offset 0.
+
+Tested on an arm64 Ubuntu VM with ext4: a directory with three entries gave
+three and then none before, and three both times after.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -856,6 +856,9 @@ static int lklfuse_readdir(const char *p
+ 	struct lkl_dir *dir = (struct lkl_dir *)(uintptr_t)fi->fh;
+ 	struct lkl_linux_dirent64 *de;
+ 
++	if (!off)
++		lkl_rewinddir(dir);
++
+ 	while ((de = lkl_readdir(dir))) {
+ 		struct stat st = { 0, };
+ 

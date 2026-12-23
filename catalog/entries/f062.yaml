@@ -1,0 +1,6 @@
+path: android/video/hevc-no-first-frame-after-early-flush.md
+summary: "A flush before the first frame discards the pending output format, which MediaCodec does not send again."
+topics: [android, video, hevc, mediacodec, mediatek]
+aliases: ["MediaCodec.flush", "HEVC Main 10", "output format changed", "no first frame"]
+evidence_date: "2026-10-24"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/video-codecs/av1-screen-share-black-no-order-hints.md
+summary: "An AV1 screen share was black in Meet because a VA-API driver wrote one bit too many into frame headers of streams without order hints. For anyone who rebuilds AV1 headers from VA-API."
+topics: [linux, vaapi, av1, video, chrome, screen-sharing, qualcomm]
+aliases: ["enable_order_hint", "use_ref_frame_mvs", "enable_ref_frame_mvs", "VADecPictureParameterBufferAV1", "c2.qti.av1.decoder", "libaom", "WebRTC", "Google Meet", "Too many frames backed up in the decoder"]
+evidence_date: "2026-11-06"
+gallery: illustration

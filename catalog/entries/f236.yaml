@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-chrome-starts-arm64-chrome.md
+summary: "x86 Chrome under FEX can start an ARM64 Chrome installed at the same path, and their processes then reject each other's messages."
+topics: [linux, fex, emulation, chrome]
+aliases: ["VALIDATION_ERROR_MESSAGE_HEADER_UNKNOWN_METHOD", "content.mojom.ChildProcess", "/proc/self/exe", "mojo"]
+evidence_date: "2026-10-15"
+gallery: none

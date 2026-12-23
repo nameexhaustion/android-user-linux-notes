@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-files-readstring-nosuchmethoderror.md
+summary: "Files.readString compiles and passes lint but throws NoSuchMethodError on an Android 15 tablet. Use readAllBytes."
+topics: [android, java]
+aliases: ["java.nio.file.Files.readString", "NoSuchMethodError", "NewApi", "Path.of", "api-versions.xml", "ZUI"]
+evidence_date: "2026-12-18"
+gallery: none

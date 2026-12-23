@@ -1,0 +1,6 @@
+path: linux/file-systems/cp-copies-zeros-ext2-ext3-sparse-file.md
+summary: "On ext2 and ext3, cp can turn a freshly written sparse file into zeros because SEEK_DATA reports unwritten data as a gap. Fixed in Linux 7.4, 6.18.63 and 6.12.117."
+topics: [linux, filesystems, data-loss, storage]
+aliases: ["SEEK_DATA", "ENXIO", "sparse file", "delayed allocation", "delalloc", "indirect-mapped", "fiemap", "disk image"]
+evidence_date: "2026-12-22"
+gallery: none

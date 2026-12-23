@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-pc-mode-second-internal-display.md
+summary: "PC mode on the Lenovo TB336FU puts the desktop on a second internal display with a new number each time, so taps and captures can go to the hidden display 0. Look up the active display after each switch."
+topics: [android, display, zui]
+aliases: [zui_pc_mode, input -d, Built-in Screen, display 0, extended desktop, scrcpy]
+evidence_date: "2026-12-01"
+gallery: none

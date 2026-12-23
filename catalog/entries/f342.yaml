@@ -1,0 +1,6 @@
+path: devices/samsung/samsung-nullpointerexception-getdisplayinfo-shell-tool.md
+summary: "Samsung's display code needs a configuration that a tool started from the adb shell doesn't have. Give its ActivityThread a ConfigurationController."
+topics: [android, display, screen-capture, adb, one-ui, samsung]
+aliases: ["scrcpy", "app_process", "NullPointerException", "ConfigurationController", "ActivityThread", "CompatSandbox", "applyDisplaySandboxingIfNeeded", "DisplayManagerGlobal", "getDisplayInfo", "black screen", "Galaxy S25 FE"]
+evidence_date: "2026-11-27"
+gallery: none

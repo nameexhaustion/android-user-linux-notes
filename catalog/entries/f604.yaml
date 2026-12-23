@@ -1,0 +1,6 @@
+path: graphics/mali/ahardwarebuffer-first-descriptor-is-not-the-picture.md
+summary: "On MediaTek the first descriptor of an AHardwareBuffer's native handle is gralloc_extra, not the pixels. Choose the first one large enough."
+topics: [mali, mediatek, android, video]
+aliases: ["gralloc_extra", "native handle", "AHardwareBuffer_getNativeHandle", "Cannot allocate memory", "gralloc_shared_memory", "dma-buf"]
+evidence_date: "2026-11-22"
+gallery: none

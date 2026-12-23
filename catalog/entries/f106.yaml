@@ -1,0 +1,6 @@
+path: linux/apps/obsidian-flatpak-stays-light-adwaita-dark-missing.md
+summary: "Obsidian from Flathub stays light after the system returns to dark mode, because the Flatpak runtime has no Adwaita-dark theme for GTK 3. Install the theme for Flatpak."
+topics: [linux, flatpak, gtk, electron, dark-mode]
+aliases: ["Obsidian", "Electron", "Adwaita-dark", "org.gtk.Gtk3theme.Adwaita-dark", "prefers-color-scheme", "nativeTheme", "xdg-desktop-portal", "color-scheme"]
+evidence_date: "2026-11-29"
+gallery: illustration

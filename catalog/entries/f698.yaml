@@ -1,0 +1,6 @@
+path: linux/system/ubuntu-mount-ro-recursive-leaves-submounts-writable.md
+summary: "On Ubuntu, mount -o ro=recursive makes only the top folder read-only and reports success. Mounts inside it stay writable; make each one read-only by itself."
+topics: [linux, filesystems, containers]
+aliases: ["util-linux", "rro", "submount", "mount_setattr", "AT_RECURSIVE", "remount,bind,ro", "fd-based-mount", "findmnt", "read-only bind mount"]
+evidence_date: "2026-12-23"
+gallery: none

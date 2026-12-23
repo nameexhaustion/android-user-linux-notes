@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/adb-server-on-device-open-to-other-apps.md
+summary: "An adb server that runs on the Android device itself listens on localhost, which every app shares. Put it on a private socket, or stop it after use."
+topics: [android, adb, network]
+aliases: ["ADB_SERVER_SOCKET", "localfilesystem", "5037", "adb kill-server", "Termux adb", "adb start-server", "wireless debugging", "localhost"]
+evidence_date: "2026-10-21"
+gallery: none

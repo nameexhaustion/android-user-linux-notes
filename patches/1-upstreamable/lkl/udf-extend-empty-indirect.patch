@@ -1,0 +1,53 @@
+udf: find the last extent before an empty indirect one
+
+Data written to a UDF file after ftruncate() made it longer can be wrong or
+zero after a remount.
+
+udf_delete_aext() can leave an empty indirect extent at the end of the list,
+for example when a file is closed. udf_extend_file() then takes the file for
+one without extents. It appends without rounding up the real last extent, which
+may end inside a block, and everything after it lands at the wrong place.
+
+Look for the last extent before the empty one, and use that.
+
+By reading, Linux 7.4 still has the fault. Files that are already wrong aren't
+repaired.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on UDF images on an
+arm64 Ubuntu VM.
+
+--- a/fs/udf/inode.c
++++ b/fs/udf/inode.c
+@@ -687,6 +687,32 @@
+ 	WARN_ON_ONCE(within_last_ext &&
+ 		     elen > ((loff_t)offset + 1) << inode->i_blkbits);
+ 
++	/*
++	 * An empty last indirect extent (udf_delete_aext() leaves one when
++	 * it takes its only entry) does not mean that the file has no extents.
++	 * The last one, before it, may end inside a block: it must be found and
++	 * rounded up before anything is appended after it.
++	 */
++	if (epos.bh && epos.offset == sizeof(struct allocExtDesc)) {
++		struct extent_position pos = { .block = iinfo->i_location };
++		struct extent_position last = {};
++
++		while ((err = udf_next_aext(inode, &pos, &eloc, &elen, &etype,
++					    1)) > 0) {
++			brelse(last.bh);
++			last = pos;
++			if (last.bh)
++				get_bh(last.bh);
++		}
++		brelse(pos.bh);
++		if (last.offset) {
++			brelse(epos.bh);
++			epos = last;
++		}
++		if (err < 0)
++			goto out;
++	}
++
+ 	if ((!epos.bh && epos.offset == udf_file_entry_alloc_offset(inode)) ||
+ 	    (epos.bh && epos.offset == sizeof(struct allocExtDesc))) {
+ 		/* File has no extents at all or has empty last

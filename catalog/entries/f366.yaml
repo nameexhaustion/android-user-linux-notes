@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-launcher-uses-full-cpu-core-in-desk-mode.md
+summary: "In Desk mode, ZUI's launcher can use a whole CPU core while nothing moves, because a hidden Recents card keeps asking for a layout."
+topics: [android, zui, cpu, performance]
+aliases: ["com.zui.launcher", "100% CPU", "high CPU usage", "user_overview_show_as_grid", "com.android.quickstep.views.r", "DesktopTaskView", "battery drain", "Quickstep"]
+evidence_date: "2026-11-26"
+gallery: none

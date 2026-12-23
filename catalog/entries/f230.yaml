@@ -1,0 +1,6 @@
+path: linux/system/pipewire-audio-crackles-when-system-is-busy.md
+summary: "PulseAudio apps crackle on PipeWire under a process-heavy load, because they keep only one block of sound ready. Raise pulse.min.req."
+topics: [linux, pipewire, audio]
+aliases: ["pulse.min.req", "PULSE_PROP", "underrun", "quantum", "static", "pipewire-pulse"]
+evidence_date: "2026-10-12"
+gallery: none

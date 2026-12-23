@@ -1,0 +1,37 @@
+lklfuse: report how much was stored when a write fails half way
+
+When the disk fills up during a write, lklfuse returns only the error, even
+if part of the data was stored. The program is told that nothing was
+written, but the file has grown. Linux returns the number of bytes stored
+and reports the error on the next write.
+
+lklfuse_write() writes in a loop and returns the last error. Return the
+number of bytes stored if there are any, and the error if there are none.
+
+Tested on an arm64 Ubuntu VM with a full 32 MiB ext4 image and writes of
+128 KiB. In both cases the last write added 65,536 bytes to the file.
+Before, it returned ENOSPC; now it returns 65,536.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -671,7 +671,7 @@ static int lklfuse_write(const char *pat
+ 		       off_t offset, struct fuse_file_info *fi)
+ {
+ 	long ret;
+-	ssize_t orig_size = size;
++	size_t orig_size = size;
+ 
+ 	CALLER_SCOPE(false);
+ 
+@@ -684,7 +684,10 @@ static int lklfuse_write(const char *pat
+ 		buf += ret;
+ 	} while (size > 0);
+ 
+-	return ret < 0 ? ret : orig_size - (ssize_t)size;
++	/* Report what was stored, even if the rest failed. */
++	if (ret < 0 && size == orig_size)
++		return ret;
++	return orig_size - size;
+ }
+ 
+ 

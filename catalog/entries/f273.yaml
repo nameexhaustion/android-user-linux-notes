@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-touchpad-no-events-pointer-capture.md
+summary: "ZUI's touchpad sends no events while an app captures the pointer, so mouse look doesn't work."
+topics: [android, zui, input, touchpad]
+aliases: ["requestPointerCapture", "SOURCE_TOUCHPAD", "SOURCE_MOUSE_RELATIVE", "AXIS_RELATIVE_X", "Minecraft", "mouse look", "pointer lock"]
+evidence_date: "2026-10-11"
+gallery: none

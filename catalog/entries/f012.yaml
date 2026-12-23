@@ -1,0 +1,5 @@
+path: linux/system/pipewire-startup-thread.md
+summary: "An embedded PipeWire server kept a pointer into the startup thread's user record after that thread exited."
+topics: [android, bionic, pipewire, audio]
+aliases: ["SIGSEGV", "strlen", "getpwuid", "pw_get_user_name", "core_hello"]
+evidence_date: "2026-10-03"

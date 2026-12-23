@@ -1,0 +1,6 @@
+path: android/app-sandbox/landlock-enosys-on-android-kernels.md
+summary: "Landlock is missing from Android kernels 5.4, 5.15 and 6.1 on five devices, and present in 6.12 on one. Ask the kernel, not the Android version."
+topics: [android, kernel, sandbox, seccomp, syscalls]
+aliases: ["landlock_create_ruleset", "CONFIG_SECURITY_LANDLOCK", "ENOSYS"]
+evidence_date: "2026-12-01"
+gallery: none

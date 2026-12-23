@@ -1,0 +1,7 @@
+path: graphics/mali/ten-bit-video-codes-too-high.md
+summary: "Ten-bit video sampled on Mali-G615 r44p1 comes out up to three codes too high. Scaling by 1020 instead of 1023 matches software."
+topics: [mali, video, hevc, av1, vp9, vaapi, p010]
+aliases: ["10-bit", "MediaTek", "0x7f000030", "r44p1", "r54p1", "framemd5"]
+evidence_date: "2026-10-24"
+controls: [LDY-AN00]
+gallery: none

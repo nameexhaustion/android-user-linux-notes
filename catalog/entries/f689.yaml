@@ -1,0 +1,6 @@
+path: android/audio/sound-half-speed-graph-driven-by-callback.md
+summary: "Sound played at half speed when an audio graph was run from AAudio's callback: several blocks ran back to back and clients couldn't keep up. Run the graph from its own timer."
+topics: [android, audio, pipewire]
+aliases: ["AAudioStream_dataCallback", "PipeWire driver node", "spa_dll", "underrun", "timerfd", "burst", "half speed", "quantum"]
+evidence_date: "2026-09-30"
+gallery: none

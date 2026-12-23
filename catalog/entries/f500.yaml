@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/chrome-electron-drop-frames-buffer-released-late.md
+summary: "Chrome and Electron drop frames on Wayland if the compositor releases their buffers only after the display's fence. Import the fence into the dma-buf and release at once."
+topics: [linux, wayland, chrome, electron, frame-pacing]
+aliases: ["wl_buffer.release", "DMA_BUF_IOCTL_IMPORT_SYNC_FILE", "swap throttled", "Viz", "janky scrolling", "implicit sync", "chrome_100_percent.pak"]
+evidence_date: "2026-11-25"
+gallery: none

@@ -1,0 +1,6 @@
+path: linux/system/program-crashes-at-exit-after-vulkan-driver-unloaded.md
+summary: "A program that used Vulkan crashes when a thread ends, because the loader has unloaded a driver whose thread cleanup is still registered. Link the driver with -z nodelete."
+topics: [linux, vulkan]
+aliases: ["pthread_key_create", "dlclose", "-z nodelete", "vkDestroyInstance", "SIGSEGV", "thread exit", "__nptl_deallocate_tsd", "JVM crash", "Minecraft"]
+evidence_date: "2026-10-11"
+gallery: none

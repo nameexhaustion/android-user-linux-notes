@@ -1,0 +1,6 @@
+path: linux/system/lsblk-shows-no-filesystem-type-without-udev.md
+summary: "lsblk -f shows no filesystem type, label or UUID where udevd doesn't run, such as in a container. Use --properties-by blkid."
+topics: [linux, filesystems, containers]
+aliases: ["FSTYPE", "LABEL", "UUID", "PARTUUID", "libudev", "util-linux", "chroot"]
+evidence_date: "2026-12-15"
+gallery: none

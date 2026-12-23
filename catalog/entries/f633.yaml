@@ -1,0 +1,6 @@
+path: linux/system/gdbus-error-sending-credentials-not-permitted.md
+summary: "GLib programs can't connect to D-Bus under a layer that invents user IDs, because the kernel checks the ID they send."
+topics: [linux, android, glib, gtk, sockets]
+aliases: ["Error sending credentials: Error sending message: Operation not permitted", "Failed to initialize Xfconf", "SCM_CREDENTIALS", "SO_PEERCRED", "EPERM", "fake root"]
+evidence_date: "2026-09-29"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/display-and-capture/frames-dropped-acquire-fence-still-pending.md
+summary: "SurfaceFlinger skips a buffer whose acquire fence is still pending, so the next frame replaces it. Naming the next frame timeline for such frames cut drops from 2.95% to 0.06%."
+topics: [android, surfaceflinger, frame-pacing, display]
+aliases: ["ASurfaceTransaction_setFrameTimeline", "shouldLatchUnsignaled", "fence unsignaled", "Dropped Frame", "acquire fence", "ASurfaceTransaction_setBuffer", "jank"]
+evidence_date: "2026-12-10"
+gallery: none

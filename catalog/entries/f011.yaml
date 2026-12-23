@@ -1,0 +1,5 @@
+path: graphics/mesa/chromium-slow-scrolling-x11-kopper-copies.md
+summary: "Kopper made 2,717 full-frame copies while a Chromium app scrolled on X11. None of the app's 2,719 reads used one."
+topics: [mesa, zink, kopper, chromium, x11, vulkan]
+aliases: ["XWayland", "ANGLE", "vkCmdCopyImage", "zink_kopper_acquire_readback", "ChatGPT", "slow scrolling"]
+evidence_date: "2026-11-17"

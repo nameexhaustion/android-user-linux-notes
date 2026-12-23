@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/gtk-file-picker-stays-dark-after-switch-to-light.md
+summary: "The GTK file picker of an Electron app stays dark after a switch to the light theme, because GTK 3 reads its dark preference only at start."
+topics: [linux, gtk, electron, dark-mode]
+aliases: ["gtk-application-prefer-dark-theme", "settings.ini", "xdg-desktop-portal-gtk", "Adwaita-dark", "color-scheme", "GSettings", "file chooser"]
+evidence_date: "2026-11-02"
+gallery: illustration

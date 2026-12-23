@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-detect-pc-and-projection-mode.md
+summary: "MagicOS keeps PC mode in is_hn_desktop_mode and Mirror, Extend or External only in external_display_mode. Android's own signals stay the same."
+topics: [android, magicos, display, windows]
+aliases: ["is_hn_desktop_mode", "external_display_mode", "mirror_built_in_display", "canHostTasks", "DisplayListener", "navigation_mode 105", "gesture navigation", "PC mode", "desktop mode", "Extend", "Mirror", "tappableElement", "full-screen video detection"]
+evidence_date: "2026-12-14"
+gallery: none

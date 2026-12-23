@@ -1,0 +1,37 @@
+lklfuse: give LKL 32 MiB of memory by default instead of 64
+
+A choice for small devices, not a fix. Each mount is a process of its own
+and keeps the memory it has once used.
+
+32 MiB is the smallest size that is only a little slower. Writing a file of 512 MiB
+took 0.77 s with it, 0.69 s with 64 MiB and 1.46 s with 16 MiB (ext4,
+arm64 Ubuntu VM). After that, lklfuse held 48 MiB with 32 and 80 MiB with
+64 MiB, with a single malloc arena.
+
+Some file systems need more, for example to replay a large log. "-o mb="
+still sets the size.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -42,7 +42,11 @@ struct lklfuse {
+ 	 * XP_LKLFUSE_CREDS is set */
+ 	int xp_creds;
+ } lklfuse = {
+-	.mb = 64,
++	/*
++	 * Writing 512 MiB took 0.77 s with 32 MiB, 0.69 s with 64 and 1.46 s with
++	 * 16. The process then held 48 MiB with 32 and 80 MiB with 64.
++	 */
++	.mb = 32,
+ };
+ 
+ #define LKLFUSE_OPT(t, p, v) { t, offsetof(struct lklfuse, p), v }
+@@ -81,7 +85,7 @@ static void usage(void)
+ "lklfuse options:\n"
+ "    -o log=FILE            log file\n"
+ "    -o type=fstype         filesystem type\n"
+-"    -o mb=memory           amount of memory to allocate in MB (default: 64)\n"
++"    -o mb=memory           amount of memory to allocate in MB (default: 32)\n"
+ "    -o part=parition       partition to mount\n"
+ "    -o ro                  open block-device read-only\n"
+ "    -o lock=FILE           only mount after taking an exclusive lock on FILE\n"

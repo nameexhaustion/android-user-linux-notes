@@ -1,0 +1,6 @@
+path: android/adb-and-build-tools/vpn-or-ad-blocker-catches-adb-shell-traffic.md
+summary: "A VPN or ad blocker on the device also carries the traffic of tools started over adb, and a guessed public UDP port is then wrong. Measure both ports, or pause it."
+topics: [android, adb, network]
+aliases: ["AdGuard", "VpnService", "tun0", "ip route get", "app_process", "UDP", "scrcpy", "shell uid 2000"]
+evidence_date: "2026-12-20"
+gallery: none

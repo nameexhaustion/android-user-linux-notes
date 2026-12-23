@@ -1,0 +1,6 @@
+path: android/app-sandbox/containers-flatpak-fail-no-namespaces-mount-fuse.md
+summary: "Docker, Podman, Flatpak, bubblewrap, AppImage and loop mounts fail in an Android app: what the kernel lacks, what Android refuses, and what to emulate."
+topics: [android, linux, containers, sandbox, flatpak, fuse, kernel]
+aliases: ["unshare: Invalid argument", "CONFIG_USER_NS", "Creating new namespace failed, likely because the kernel does not support user namespaces", "Can't read /proc/sys/kernel/overflowuid", "AppImages require FUSE to run", "/dev/fuse", "/dev/loop-control", "mount -o loop", "sshfs", "docker", "podman", "bwrap", "snap"]
+evidence_date: "2026-10-12"
+gallery: none

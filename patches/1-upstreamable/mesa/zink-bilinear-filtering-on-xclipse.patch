@@ -1,0 +1,739 @@
+zink: filter 2D textures in the shader on Xclipse when the GPU can't
+
+Some float, normalized and depth formats can be sampled but not filtered
+linearly on Samsung's Xclipse 940. Zink offered them for filtering anyway,
+and the colours came out wrong.
+
+For such a format, sample in the fragment shader: gather the four nearest
+texels with a matching nearest sampler, which keeps the hardware's wrap and
+border handling, and interpolate. The shader key says which slots need it.
+Zink keeps some of the limited custom border colours back for ordinary
+samplers, and now returns one when its sampler is destroyed.
+
+The interpolation uses nir_ffma_weak(). Mesa 26.2 turns the strong form
+into SPV_KHR_fma, which this driver lacks.
+
+Limits: only plain 2D sampling in fragment shaders without mipmap
+filtering, only on Samsung's proprietary driver, and only for the formats
+that it reports as sampled but not filtered.
+
+Depends on the patches for framebuffer fetch through
+VK_EXT_shader_tile_image and for advanced blending on Xclipse 940, whose
+code it sits beside.
+
+It also edits code that the patch for the reference value of emulated fixed-point
+depth adds.
+
+Tested on an Xclipse 940 (Samsung SM-S731B, driver 25.3.3). With Mesa
+26.0.8, 74 of 148 Piglit texwrap subtests failed before and none after.
+With 26.2.4, 13 changes of filtering state in one program drew correctly.
+
+diff --git a/src/gallium/drivers/zink/zink_batch.c b/src/gallium/drivers/zink/zink_batch.c
+--- a/src/gallium/drivers/zink/zink_batch.c
++++ b/src/gallium/drivers/zink/zink_batch.c
+@@ -88,8 +88,10 @@ reset_batch_state_internal(struct zink_screen *screen, struct zink_batch_state *
+    /* samplers are appended to the batch state in which they are destroyed
+     * to ensure deferred deletion without destroying in-use objects
+     */
+-   util_dynarray_foreach(&bs->zombie_samplers, VkSampler, samp) {
+-      VKSCR(DestroySampler)(screen->dev, *samp, NULL);
++   util_dynarray_foreach(&bs->zombie_samplers, struct zink_zombie_sampler, samp) {
++      VKSCR(DestroySampler)(screen->dev, samp->sampler, NULL);
++      if (samp->custom_border_color)
++         p_atomic_dec(&screen->cur_custom_border_color_samplers);
+    }
+    util_dynarray_clear(&bs->zombie_samplers);
+ 
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -4249,10 +4249,10 @@ rewrite_tex_dest(nir_builder *b, nir_tex_instr *tex, nir_variable *var, struct z
+ /* Collect exactly the slots this texture dereference can select. A constant
+  * index narrows its dimension even when another dimension is dynamic. */
+ static uint32_t
+-shadow_compare_slots(nir_tex_instr *tex)
++texture_deref_slots(nir_tex_instr *tex, nir_tex_src_type src_type)
+ {
+-   int src = nir_tex_instr_src_index(tex, nir_tex_src_texture_deref);
+-   if (src < 0 || nir_tex_instr_src_index(tex, nir_tex_src_comparator) < 0)
++   int src = nir_tex_instr_src_index(tex, src_type);
++   if (src < 0)
+       return 0;
+ 
+    nir_deref_instr *deref = nir_def_as_deref(tex->src[src].src.ssa);
+@@ -4290,6 +4290,14 @@ shadow_compare_slots(nir_tex_instr *tex)
+    return offsets << first;
+ }
+ 
++static uint32_t
++shadow_compare_slots(nir_tex_instr *tex)
++{
++   if (nir_tex_instr_src_index(tex, nir_tex_src_comparator) < 0)
++      return 0;
++   return texture_deref_slots(tex, nir_tex_src_texture_deref);
++}
++
+ static bool
+ collect_shadow_compare_slots(nir_builder *b, nir_tex_instr *tex, void *data)
+ {
+@@ -4298,6 +4306,137 @@ collect_shadow_compare_slots(nir_builder *b, nir_tex_instr *tex, void *data)
+    return false;
+ }
+ 
++struct xp_bilinear_slots {
++   uint32_t supported;
++   uint32_t unsupported;
++};
++
++static bool
++xp_can_lower_sample(nir_tex_instr *tex)
++{
++   if (tex->sampler_dim != GLSL_SAMPLER_DIM_2D || tex->is_array ||
++       tex->is_shadow || tex->is_sparse || tex->coord_components != 2 ||
++       tex->dest_type != nir_type_float32 || tex->def.bit_size != 32 ||
++       tex->def.num_components != 4)
++      return false;
++
++   switch (tex->op) {
++   case nir_texop_tex:
++   case nir_texop_txb:
++   case nir_texop_txd:
++   case nir_texop_txl:
++      break;
++   default:
++      return false;
++   }
++
++   for (unsigned i = 0; i < tex->num_srcs; i++) {
++      switch (tex->src[i].src_type) {
++      case nir_tex_src_coord:
++      case nir_tex_src_projector:
++      case nir_tex_src_bias:
++      case nir_tex_src_ddx:
++      case nir_tex_src_ddy:
++      case nir_tex_src_lod:
++      case nir_tex_src_texture_deref:
++      case nir_tex_src_sampler_deref:
++         break;
++      default:
++         return false;
++      }
++   }
++   return true;
++}
++
++static bool
++collect_xp_bilinear_slots(nir_builder *b, nir_tex_instr *tex, void *data)
++{
++   struct xp_bilinear_slots *slots = data;
++   uint32_t texture = texture_deref_slots(tex, nir_tex_src_texture_deref);
++   uint32_t sampler = texture_deref_slots(tex, nir_tex_src_sampler_deref);
++   const int sampler_src = nir_tex_instr_src_index(tex, nir_tex_src_sampler_deref);
++   if (sampler_src < 0)
++      sampler = texture;
++   /* A direct access with an unresolved dereference could alias any slot.
++    * Bindless handles have a separate descriptor table. */
++   if ((!texture || (sampler_src >= 0 && !sampler)) &&
++       nir_tex_instr_src_index(tex, nir_tex_src_texture_handle) < 0)
++      slots->unsupported = UINT32_MAX;
++
++   if (util_bitcount(texture) == 1 && sampler == texture && xp_can_lower_sample(tex))
++      slots->supported |= texture;
++   else
++      slots->unsupported |= texture | sampler;
++   return false;
++}
++
++static nir_def *
++xp_bilinear_tex(nir_builder *b, nir_tex_instr *original, nir_texop op,
++                 nir_def *operand, enum nir_tex_src_type operand_type, unsigned component)
++{
++   const int tex = nir_tex_instr_src_index(original, nir_tex_src_texture_deref);
++   const int samp = op == nir_texop_tg4 ?
++      nir_tex_instr_src_index(original, nir_tex_src_sampler_deref) : -1;
++   assert(tex >= 0);
++   nir_tex_instr *instr = nir_tex_instr_create(b->shader, 2 + (samp >= 0));
++   instr->op = op;
++   instr->sampler_dim = GLSL_SAMPLER_DIM_2D;
++   instr->coord_components = op == nir_texop_tg4 ? 2 : 0;
++   instr->dest_type = op == nir_texop_tg4 ? nir_type_float32 : nir_type_int32;
++   instr->component = component;
++   instr->src[0] = nir_tex_src_for_ssa(nir_tex_src_texture_deref, original->src[tex].src.ssa);
++   instr->src[1] = nir_tex_src_for_ssa(operand_type, operand);
++   if (samp >= 0)
++      instr->src[2] = nir_tex_src_for_ssa(nir_tex_src_sampler_deref, original->src[samp].src.ssa);
++   nir_def_init(&instr->instr, &instr->def, nir_tex_instr_dest_size(instr), 32);
++   nir_builder_instr_insert(b, &instr->instr);
++   return &instr->def;
++}
++
++static nir_def *
++xp_bilinear_mix(nir_builder *b, nir_def *a, nir_def *c, nir_def *weight)
++{
++   /* A + (C - A) * weight can overflow for opposite-sign finite floats. */
++   return nir_ffma_weak(b, c, weight, nir_fmul(b, a, nir_fsub_imm(b, 1.0, weight)));
++}
++
++static bool
++lower_xp_bilinear(nir_builder *b, nir_tex_instr *tex, void *data)
++{
++   const uint32_t mask = *(const uint32_t *)data;
++   if (!(mask & texture_deref_slots(tex, nir_tex_src_texture_deref)) ||
++       !xp_can_lower_sample(tex))
++      return false;
++
++   nir_lower_tex_projector(b, tex);
++   b->cursor = nir_before_instr(&tex->instr);
++   const int coord_index = nir_tex_instr_src_index(tex, nir_tex_src_coord);
++   nir_def *coord = tex->src[coord_index].src.ssa;
++   nir_def *size = nir_i2f32(b, xp_bilinear_tex(b, tex, nir_texop_txs, nir_imm_int(b, 0),
++                                                nir_tex_src_lod, 0));
++   nir_def *texel = nir_fadd_imm(b, nir_fmul(b, coord, size), -0.5f);
++   /* Center the gather footprint before passing coordinates to hardware. */
++   nir_def *mid = nir_fdiv(b, nir_fadd_imm(b, nir_ffloor(b, texel), 1.0f), size);
++   nir_def *weights = nir_ffract(b, texel);
++   nir_def *x = nir_channel(b, weights, 0);
++   nir_def *y = nir_channel(b, weights, 1);
++   unsigned used = nir_def_components_read(&tex->def);
++   nir_def *results[4];
++   for (unsigned i = 0; i < ARRAY_SIZE(results); i++) {
++      if (!(used & BITFIELD_BIT(i))) {
++         results[i] = nir_undef(b, 1, 32);
++         continue;
++      }
++      nir_def *taps = xp_bilinear_tex(b, tex, nir_texop_tg4, mid, nir_tex_src_coord, i);
++      nir_def *top = xp_bilinear_mix(b, nir_channel(b, taps, 3), nir_channel(b, taps, 2), x);
++      nir_def *bottom = xp_bilinear_mix(b, nir_channel(b, taps, 0), nir_channel(b, taps, 1), x);
++      results[i] = xp_bilinear_mix(b, top, bottom, y);
++   }
++   nir_def_rewrite_uses(&tex->def, nir_vec(b, results, 4));
++   nir_instr_remove(&tex->instr);
++   return true;
++}
++
+ /* Bindless handles do not retain the original GL depth format. */
+ static bool
+ clamp_fixed_depth_compare(nir_builder *b, nir_instr *instr, void *data)
+@@ -4912,6 +5051,9 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+          if (zs->fs.legacy_shadow_mask &&
+              !(key->base.needs_zs_shader_swizzle && screen->driver_compiler_workarounds.needs_zs_shader_swizzle))
+             NIR_PASS(need_optimize, nir, lower_zs_swizzle_tex, zink_fs_key_base(key)->shadow_needs_shader_swizzle ? extra_data : NULL, true);
++         if (screen->xp_bilinear && zink_fs_key(key)->xp_bilinear_mask)
++            NIR_PASS(need_optimize, nir, nir_shader_tex_pass, lower_xp_bilinear,
++                     nir_metadata_control_flow, (void *)&zink_fs_key(key)->xp_bilinear_mask);
+          if (nir->info.fs.uses_fbfetch_output) {
+             nir_variable *fbfetch = NULL;
+             const struct zink_fs_key_base *base = zink_fs_key_base(key);
+@@ -6622,6 +6764,11 @@ zink_shader_init(struct zink_screen *screen, struct zink_shader *zs)
+    if (nir->info.stage == MESA_SHADER_FRAGMENT && !screen->optimal_keys &&
+        zink_driverid(screen) == VK_DRIVER_ID_SAMSUNG_PROPRIETARY)
+       nir_shader_tex_pass(nir, collect_shadow_compare_slots, nir_metadata_all, zs);
++   if (nir->info.stage == MESA_SHADER_FRAGMENT && screen->xp_bilinear) {
++      struct xp_bilinear_slots slots = {0};
++      nir_shader_tex_pass(nir, collect_xp_bilinear_slots, nir_metadata_all, &slots);
++      zs->fs.xp_bilinear_mask = slots.supported & ~slots.unsupported;
++   }
+ 
+    if (!nir->info.internal)
+       nir_foreach_shader_out_variable(var, nir)
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -436,9 +436,42 @@ get_border_color(const union pipe_color_union *color, bool is_integer, bool need
+    return need_custom ? VK_BORDER_COLOR_FLOAT_CUSTOM_EXT : VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
+ }
+ 
++static bool
++reserve_sampler(uint32_t *count, uint32_t limit)
++{
++   uint32_t old, actual = p_atomic_read(count);
++   do {
++      old = actual;
++      if (old >= limit)
++         return false;
++      actual = p_atomic_cmpxchg(count, old, old + 1);
++   } while (actual != old);
++   return true;
++}
++
++static VkResult
++create_sampler(struct zink_screen *screen, const VkSamplerCreateInfo *info,
++               VkSampler *sampler, bool xp_clone)
++{
++   const bool counted = screen->xp_bilinear &&
++                        info->borderColor > VK_BORDER_COLOR_INT_OPAQUE_WHITE;
++   if (counted) {
++      const uint32_t limit = screen->info.border_color_props.maxCustomBorderColorSamplers;
++      /* Leave room for another full stage of native bindings. */
++      const uint32_t available = xp_clone ? limit - MIN2(limit, PIPE_MAX_SAMPLERS) : limit;
++      if (!reserve_sampler(&screen->cur_custom_border_color_samplers, available))
++         return VK_ERROR_TOO_MANY_OBJECTS;
++   }
++
++   VkResult result = VKSCR(CreateSampler)(screen->dev, info, NULL, sampler);
++   if (result != VK_SUCCESS && counted)
++      p_atomic_dec(&screen->cur_custom_border_color_samplers);
++   return result;
++}
++
+ static void *
+-zink_create_sampler_state(struct pipe_context *pctx,
+-                          const struct pipe_sampler_state *state)
++zink_create_sampler(struct pipe_context *pctx,
++                    const struct pipe_sampler_state *state, bool xp_clone)
+ {
+    struct zink_screen *screen = zink_screen(pctx->screen);
+    ASSERTED struct zink_context *zink = zink_context(pctx);
+@@ -572,8 +605,10 @@ zink_create_sampler_state(struct pipe_context *pctx,
+          }
+          cbci.pNext = sci.pNext;
+          sci.pNext = &cbci;
+-         UNUSED uint32_t check = p_atomic_inc_return(&screen->cur_custom_border_color_samplers);
+-         assert(check <= screen->info.border_color_props.maxCustomBorderColorSamplers);
++         if (!screen->xp_bilinear) {
++            UNUSED uint32_t check = p_atomic_inc_return(&screen->cur_custom_border_color_samplers);
++            assert(check <= screen->info.border_color_props.maxCustomBorderColorSamplers);
++         }
+       } else
+          sci.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK; // TODO with custom shader if we're super interested?
+    }
+@@ -583,33 +618,53 @@ zink_create_sampler_state(struct pipe_context *pctx,
+       sci.anisotropyEnable = VK_TRUE;
+    }
+ 
+-   struct zink_sampler_state *sampler = CALLOC_STRUCT(zink_sampler_state);
++   const bool xp_can_bilinear = screen->xp_bilinear &&
++      sci.minFilter == VK_FILTER_LINEAR && sci.magFilter == VK_FILTER_LINEAR &&
++      state->min_mip_filter == PIPE_TEX_MIPFILTER_NONE &&
++      !sci.compareEnable && !sci.anisotropyEnable && !sci.unnormalizedCoordinates &&
++      !state->reduction_mode;
++   struct zink_sampler_state *sampler =
++      calloc(1, sizeof(*sampler) + (xp_can_bilinear ? sizeof(*state) : 0));
+    if (!sampler)
+       return NULL;
+ 
+-   VkResult result = VKSCR(CreateSampler)(screen->dev, &sci, NULL, &sampler->sampler);
++   VkResult result = create_sampler(screen, &sci, &sampler->sampler, xp_clone);
+    if (result != VK_SUCCESS) {
+-      mesa_loge("ZINK: vkCreateSampler failed (%s)", vk_Result_to_str(result));
++      if (!xp_clone || result != VK_ERROR_TOO_MANY_OBJECTS)
++         mesa_loge("ZINK: vkCreateSampler failed (%s)", vk_Result_to_str(result));
+       FREE(sampler);
+       return NULL;
+    }
+    if (need_clamped_border_color) {
+       sci.pNext = &cbci_clamped;
+-      result = VKSCR(CreateSampler)(screen->dev, &sci, NULL, &sampler->sampler_clamped);
++      result = create_sampler(screen, &sci, &sampler->sampler_clamped, xp_clone);
+       if (result != VK_SUCCESS) {
+-         mesa_loge("ZINK: vkCreateSampler failed (%s)", vk_Result_to_str(result));
++         if (!xp_clone || result != VK_ERROR_TOO_MANY_OBJECTS)
++            mesa_loge("ZINK: vkCreateSampler failed (%s)", vk_Result_to_str(result));
+          VKSCR(DestroySampler)(screen->dev, sampler->sampler, NULL);
++         if (screen->xp_bilinear && sci.borderColor > VK_BORDER_COLOR_INT_OPAQUE_WHITE)
++            p_atomic_dec(&screen->cur_custom_border_color_samplers);
+          FREE(sampler);
+          return NULL;
+       }
+    }
+-   sampler->custom_border_color = need_custom;
++   sampler->custom_border_color = screen->xp_bilinear ?
++      sci.borderColor > VK_BORDER_COLOR_INT_OPAQUE_WHITE : need_custom;
++   sampler->xp_can_bilinear = xp_can_bilinear;
++   if (xp_can_bilinear)
++      sampler->xp_linear_state[0] = *state;
+    if (!screen->info.have_EXT_non_seamless_cube_map)
+       sampler->emulate_nonseamless = !state->seamless_cube_map;
+ 
+    return sampler;
+ }
+ 
++static void *
++zink_create_sampler_state(struct pipe_context *pctx, const struct pipe_sampler_state *state)
++{
++   return zink_create_sampler(pctx, state, false);
++}
++
+ ALWAYS_INLINE static VkImageLayout
+ get_layout_for_binding(const struct zink_context *ctx, struct zink_resource *res, enum zink_descriptor_type type, bool is_compute)
+ {
+@@ -760,6 +815,60 @@ sampler_surface_needs_clamped(enum pipe_format format)
+           (format == PIPE_FORMAT_Z24_UNORM_S8_UINT && util_format_get_depth_only(format) == PIPE_FORMAT_Z32_FLOAT);
+ }
+ 
++static VkSampler
++sampler_for_view(struct zink_context *ctx, mesa_shader_stage shader, unsigned slot,
++                 enum pipe_format format)
++{
++   struct zink_sampler_state *state = ctx->sampler_states[shader][slot];
++   if (!state)
++      return VK_NULL_HANDLE;
++
++   if (state->xp_nearest && shader == MESA_SHADER_FRAGMENT &&
++       (zink_get_fs_key(ctx)->xp_bilinear_mask & BITFIELD_BIT(slot)))
++      state = state->xp_nearest;
++
++   if (state->sampler_clamped && !zink_screen(ctx->base.screen)->have_D24_UNORM_S8_UINT &&
++       sampler_surface_needs_clamped(format))
++      return state->sampler_clamped;
++   return state->sampler;
++}
++
++void
++zink_update_xp_bilinear_key(struct zink_context *ctx, uint32_t rebound_samplers)
++{
++   struct zink_shader *fs = ctx->gfx_stages[MESA_SHADER_FRAGMENT];
++   uint32_t candidates = ctx->xp_bilinear_views & ctx->xp_bilinear_samplers;
++   uint32_t mask = 0;
++   if (fs && candidates) {
++      util_queue_fence_wait(&fs->precompile.fence);
++      candidates &= fs->fs.xp_bilinear_mask;
++      u_foreach_bit(slot, candidates) {
++         struct zink_sampler_state *state = ctx->sampler_states[MESA_SHADER_FRAGMENT][slot];
++         if (!state->xp_nearest) {
++            struct pipe_sampler_state nearest = state->xp_linear_state[0];
++            nearest.min_img_filter = nearest.mag_img_filter = PIPE_TEX_FILTER_NEAREST;
++            state->xp_nearest = zink_create_sampler(&ctx->base, &nearest, true);
++         }
++         if (state->xp_nearest)
++            mask |= BITFIELD_BIT(slot);
++      }
++   }
++
++   const uint32_t changed = mask ^ zink_get_fs_key(ctx)->xp_bilinear_mask;
++   if (changed)
++      zink_set_fs_key(ctx)->xp_bilinear_mask = mask;
++   /* A new sampler can acquire its first clone while retaining the same
++    * shader specialization. Refresh its handle even when the mask held. */
++   u_foreach_bit(slot, changed | (mask & rebound_samplers)) {
++      const struct pipe_sampler_view *view = ctx->sampler_views[MESA_SHADER_FRAGMENT][slot];
++      VkSampler sampler = sampler_for_view(ctx, MESA_SHADER_FRAGMENT, slot,
++                                           view ? view->format : PIPE_FORMAT_NONE);
++      ctx->di.textures[MESA_SHADER_FRAGMENT][slot].sampler = sampler;
++      ctx->invalidate_descriptor_state(ctx, MESA_SHADER_FRAGMENT,
++                                       ZINK_DESCRIPTOR_TYPE_SAMPLER_VIEW, slot, 1);
++   }
++}
++
+ ALWAYS_INLINE static struct zink_resource *
+ update_descriptor_state_sampler(struct zink_context *ctx, mesa_shader_stage shader, unsigned slot, struct zink_resource *res)
+ {
+@@ -781,12 +890,9 @@ update_descriptor_state_sampler(struct zink_context *ctx, mesa_shader_stage shad
+          struct zink_surface *surface = get_imageview_for_binding(ctx, shader, type, slot, &format);
+          ctx->di.textures[shader][slot].imageLayout = ctx->blitting ? res->layout : get_layout_for_binding(ctx, res, type, shader == MESA_SHADER_COMPUTE);
+          ctx->di.textures[shader][slot].imageView = surface->image_view;
+-         if (!screen->have_D24_UNORM_S8_UINT &&
+-             ctx->sampler_states[shader][slot] && ctx->sampler_states[shader][slot]->sampler_clamped) {
+-            struct zink_sampler_state *state = ctx->sampler_states[shader][slot];
+-            VkSampler sampler = sampler_surface_needs_clamped(format) ?
+-                                state->sampler_clamped :
+-                                state->sampler;
++         const struct zink_sampler_state *state = ctx->sampler_states[shader][slot];
++         if (state && (state->sampler_clamped || state->xp_nearest)) {
++            VkSampler sampler = sampler_for_view(ctx, shader, slot, format);
+             if (ctx->di.textures[shader][slot].sampler != sampler) {
+                ctx->invalidate_descriptor_state(ctx, shader, ZINK_DESCRIPTOR_TYPE_SAMPLER_VIEW, slot, 1);
+                ctx->di.textures[shader][slot].sampler = sampler;
+@@ -869,26 +975,33 @@ zink_bind_sampler_states(struct pipe_context *pctx,
+                          void **samplers)
+ {
+    struct zink_context *ctx = zink_context(pctx);
+-   struct zink_screen *screen = zink_screen(pctx->screen);
++   uint32_t changed = 0;
+    for (unsigned i = 0; i < num_samplers; ++i) {
++      unsigned slot = start_slot + i;
+       struct zink_sampler_state *state = samplers[i];
+-      if (samplers[i] == ctx->sampler_states[shader][start_slot + i])
++      struct zink_sampler_state *previous = ctx->sampler_states[shader][slot];
++      if (state == previous)
+          continue;
+-      ctx->invalidate_descriptor_state(ctx, shader, ZINK_DESCRIPTOR_TYPE_SAMPLER_VIEW, start_slot, 1);
+-      ctx->sampler_states[shader][start_slot + i] = state;
+-      if (state) {
+-         ctx->di.textures[shader][start_slot + i].sampler = state->sampler;
+-         if (state->sampler_clamped && !screen->have_D24_UNORM_S8_UINT) {
+-            enum pipe_format format;
+-            struct zink_surface *surface = get_imageview_for_binding(ctx, shader, ZINK_DESCRIPTOR_TYPE_SAMPLER_VIEW, start_slot + i, &format);
+-            if (surface && sampler_surface_needs_clamped(format))
+-               ctx->di.textures[shader][start_slot + i].sampler = state->sampler_clamped;
+-         }
+-      } else {
+-         ctx->di.textures[shader][start_slot + i].sampler = VK_NULL_HANDLE;
++      ctx->invalidate_descriptor_state(ctx, shader, ZINK_DESCRIPTOR_TYPE_SAMPLER_VIEW, slot, 1);
++      ctx->sampler_states[shader][slot] = state;
++      VkSampler sampler = state ? state->sampler : VK_NULL_HANDLE;
++      if (state && (state->sampler_clamped || state->xp_nearest)) {
++         const struct pipe_sampler_view *view = ctx->sampler_views[shader][slot];
++         sampler = sampler_for_view(ctx, shader, slot, view ? view->format : PIPE_FORMAT_NONE);
++      }
++      ctx->di.textures[shader][slot].sampler = sampler;
++      if (shader == MESA_SHADER_FRAGMENT &&
++          ((state && state->xp_can_bilinear) || (previous && previous->xp_can_bilinear))) {
++         changed |= BITFIELD_BIT(slot);
++         if (state && state->xp_can_bilinear)
++            ctx->xp_bilinear_samplers |= BITFIELD_BIT(slot);
++         else
++            ctx->xp_bilinear_samplers &= ~BITFIELD_BIT(slot);
+       }
+    }
+    ctx->di.num_samplers[shader] = start_slot + num_samplers;
++   if (changed & ctx->xp_bilinear_views)
++      zink_update_xp_bilinear_key(ctx, changed);
+ }
+ 
+ static void
+@@ -928,15 +1041,29 @@ zink_delete_sampler_state(struct pipe_context *pctx,
+                           void *sampler_state)
+ {
+    struct zink_sampler_state *sampler = sampler_state;
+-   struct zink_batch_state *bs = zink_context(pctx)->bs;
+-   /* may be called if context_create fails */
+-   if (bs) {
+-      util_dynarray_append(&bs->zombie_samplers, sampler->sampler);
+-      if (sampler->sampler_clamped)
+-         util_dynarray_append(&bs->zombie_samplers, sampler->sampler_clamped);
++   struct zink_context *ctx = zink_context(pctx);
++   if (sampler->xp_nearest)
++      zink_delete_sampler_state(pctx, sampler->xp_nearest);
++   struct zink_screen *screen = zink_screen(pctx->screen);
++   const bool custom = screen->xp_bilinear && sampler->custom_border_color;
++   const struct zink_zombie_sampler samplers[] = {
++      {sampler->sampler, custom},
++      {sampler->sampler_clamped, custom},
++   };
++   if (!screen->xp_bilinear && sampler->custom_border_color)
++      p_atomic_dec(&screen->cur_custom_border_color_samplers);
++   for (unsigned i = 0; i < ARRAY_SIZE(samplers); i++) {
++      if (!samplers[i].sampler)
++         continue;
++      if (ctx->bs)
++         util_dynarray_append(&ctx->bs->zombie_samplers, samplers[i]);
++      else if (screen->xp_bilinear) {
++         /* Context creation can fail before any batch exists. */
++         VKSCR(DestroySampler)(screen->dev, samplers[i].sampler, NULL);
++         if (samplers[i].custom_border_color)
++            p_atomic_dec(&screen->cur_custom_border_color_samplers);
++      }
+    }
+-   if (sampler->custom_border_color)
+-      p_atomic_dec(&zink_screen(pctx->screen)->cur_custom_border_color_samplers);
+    FREE(sampler);
+ }
+ 
+@@ -1192,6 +1319,57 @@ init_sampler_view(struct zink_context *ctx, struct zink_sampler_view *sv)
+    }
+ }
+ 
++static const VkFormat xp_bilinear_formats[] = {
++   VK_FORMAT_R16_UNORM,
++   VK_FORMAT_R16_SNORM,
++   VK_FORMAT_R16G16_UNORM,
++   VK_FORMAT_R16G16_SNORM,
++   VK_FORMAT_R16G16B16A16_UNORM,
++   VK_FORMAT_R16G16B16A16_SNORM,
++   VK_FORMAT_R32_SFLOAT,
++   VK_FORMAT_R32G32_SFLOAT,
++   VK_FORMAT_R32G32B32A32_SFLOAT,
++   VK_FORMAT_D16_UNORM,
++   VK_FORMAT_D32_SFLOAT,
++   VK_FORMAT_D32_SFLOAT_S8_UINT,
++};
++
++static bool
++xp_bilinear_format_needs_filter(struct zink_screen *screen, VkFormat format)
++{
++   /* Query the actual Vulkan view format, including replacements for legacy GL and depth. */
++   const struct zink_format_props *props = zink_get_format_props(screen, vk_format_to_pipe_format(format));
++   VkFormatFeatureFlags2 features = props->optimalTilingFeatures | props->linearTilingFeatures;
++   return (features & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT) &&
++          !(features & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT);
++}
++
++bool
++zink_xp_bilinear_supported(struct zink_screen *screen)
++{
++   if (screen->optimal_keys || zink_driverid(screen) != VK_DRIVER_ID_SAMSUNG_PROPRIETARY)
++      return false;
++   for (unsigned i = 0; i < ARRAY_SIZE(xp_bilinear_formats); i++) {
++      if (xp_bilinear_format_needs_filter(screen, xp_bilinear_formats[i]))
++         return true;
++   }
++   return false;
++}
++
++static bool
++xp_bilinear_format(struct zink_screen *screen, const VkImageViewCreateInfo *view)
++{
++   if (view->subresourceRange.aspectMask != VK_IMAGE_ASPECT_COLOR_BIT &&
++       view->subresourceRange.aspectMask != VK_IMAGE_ASPECT_DEPTH_BIT)
++      return false;
++
++   for (unsigned i = 0; i < ARRAY_SIZE(xp_bilinear_formats); i++) {
++      if (view->format == xp_bilinear_formats[i])
++         return xp_bilinear_format_needs_filter(screen, view->format);
++   }
++   return false;
++}
++
+ static struct pipe_sampler_view *
+ zink_create_sampler_view(struct pipe_context *pctx, struct pipe_resource *pres,
+                          const struct pipe_sampler_view *state)
+@@ -1236,6 +1414,8 @@ zink_create_sampler_view(struct pipe_context *pctx, struct pipe_resource *pres,
+       ivci = create_ivci(screen, res, &templ, target);
+       ivci.subresourceRange.levelCount = state->is_tex2d_from_buf ? 1 : (state->u.tex.last_level - state->u.tex.first_level + 1);
+       ivci.subresourceRange.aspectMask = util_format_is_depth_or_stencil(state->format) ? sampler_aspect_from_format(state->format) : res->aspect;
++      sampler_view->xp_bilinear = screen->xp_bilinear && !state->is_tex2d_from_buf &&
++         target == PIPE_TEXTURE_2D && res->base.b.nr_samples <= 1 && xp_bilinear_format(screen, &ivci);
+       /* Samsung lacks native D24. A floating-point depth view backing a fixed-point
+        * GL depth texture still needs the fixed-point compare-reference clamp. */
+       sampler_view->fixed_depth_ref = !screen->optimal_keys &&
+@@ -2440,8 +2620,12 @@ unbind_samplerview(struct zink_context *ctx, mesa_shader_stage stage, unsigned s
+    if (!sv || !sv->base.texture)
+       return;
+    struct zink_resource *res = zink_resource(sv->base.texture);
+-   if (stage == MESA_SHADER_FRAGMENT && sv->fixed_depth_ref)
+-      ctx->fixed_depth_ref_views &= ~BITFIELD_BIT(slot);
++   if (stage == MESA_SHADER_FRAGMENT) {
++      if (sv->fixed_depth_ref)
++         ctx->fixed_depth_ref_views &= ~BITFIELD_BIT(slot);
++      if (sv->xp_bilinear)
++         ctx->xp_bilinear_views &= ~BITFIELD_BIT(slot);
++   }
+    unbind_samplerview_res(ctx, stage, slot, res);
+    if (sv->import2d)
+       unbind_samplerview_res(ctx, stage, slot, sv->import2d);
+@@ -2471,6 +2655,7 @@ zink_set_sampler_views(struct pipe_context *pctx,
+    const uint32_t mask = BITFIELD_RANGE(start_slot, num_views);
+    uint32_t shadow_mask = ctx->di.zs_swizzle[shader_type].mask;
+    uint32_t fixed_depth_views = ctx->fixed_depth_ref_views;
++   uint32_t bilinear_views = ctx->xp_bilinear_views;
+    ctx->di.cubes[shader_type] &= ~mask;
+ 
+    bool update = false;
+@@ -2564,6 +2749,10 @@ zink_set_sampler_views(struct pipe_context *pctx,
+             update = true;
+          }
+          if (shader_type == MESA_SHADER_FRAGMENT) {
++            if (b && b->xp_bilinear)
++               ctx->xp_bilinear_views |= BITFIELD_BIT(start_slot + i);
++            else if (a && a->xp_bilinear)
++               ctx->xp_bilinear_views &= ~BITFIELD_BIT(start_slot + i);
+             if (b && b->fixed_depth_ref)
+                ctx->fixed_depth_ref_views |= BITFIELD_BIT(start_slot + i);
+             else if (a && a->fixed_depth_ref)
+@@ -2594,6 +2783,8 @@ zink_set_sampler_views(struct pipe_context *pctx,
+    }
+    if (ctx->fixed_depth_ref_views != fixed_depth_views)
+       zink_update_fixed_depth_ref_key(ctx);
++   if ((ctx->xp_bilinear_views ^ bilinear_views) & ctx->xp_bilinear_samplers)
++      zink_update_xp_bilinear_key(ctx, 0);
+ }
+ 
+ static uint64_t
+diff --git a/src/gallium/drivers/zink/zink_context.h b/src/gallium/drivers/zink/zink_context.h
+--- a/src/gallium/drivers/zink/zink_context.h
++++ b/src/gallium/drivers/zink/zink_context.h
+@@ -294,6 +294,12 @@ zink_component_mapping(enum pipe_swizzle swizzle)
+    }
+ }
+ 
++void
++zink_update_xp_bilinear_key(struct zink_context *ctx, uint32_t rebound_samplers);
++
++bool
++zink_xp_bilinear_supported(struct zink_screen *screen);
++
+ void
+ zink_update_shadow_samplerviews(struct zink_context *ctx, unsigned mask);
+ 
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -2272,6 +2272,8 @@ zink_bind_fs_state(struct pipe_context *pctx,
+    bool writes_cbuf0 = ctx->gfx_stages[MESA_SHADER_FRAGMENT] ? (ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.outputs_written & BITFIELD_BIT(FRAG_RESULT_DATA0)) > 0 : true;
+    unsigned shadow_mask = ctx->gfx_stages[MESA_SHADER_FRAGMENT] ? ctx->gfx_stages[MESA_SHADER_FRAGMENT]->fs.legacy_shadow_mask : 0;
+    bind_gfx_stage(ctx, MESA_SHADER_FRAGMENT, cso);
++   if (ctx->xp_bilinear_views & ctx->xp_bilinear_samplers)
++      zink_update_xp_bilinear_key(ctx, 0);
+    if (ctx->fixed_depth_ref_views)
+       zink_update_fixed_depth_ref_key(ctx);
+    ctx->fbfetch_outputs = 0;
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -3824,6 +3824,7 @@ zink_internal_create_screen(const struct pipe_screen_config *config, int64_t dev
+                         UTIL_QUEUE_INIT_RESIZE_IF_FULL, screen))
+       goto fail;
+    populate_format_props(screen);
++   screen->xp_bilinear = zink_xp_bilinear_supported(screen);
+ 
+    slab_create_parent(&screen->transfer_pool, sizeof(struct zink_transfer), 16);
+ 
+diff --git a/src/gallium/drivers/zink/zink_shader_keys.h b/src/gallium/drivers/zink/zink_shader_keys.h
+--- a/src/gallium/drivers/zink/zink_shader_keys.h
++++ b/src/gallium/drivers/zink/zink_shader_keys.h
+@@ -129,6 +129,7 @@ struct zink_fs_key {
+    uint16_t pad2 : 7;
+    /* rgb func | src << 3 | dst << 8 | alpha func << 13 | src << 16 | dst << 21 | colormask << 26 */
+    uint32_t xp_blend_eq;
++   uint32_t xp_bilinear_mask;
+ };
+ 
+ struct zink_tcs_key {
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -869,6 +869,7 @@ struct zink_shader {
+           */
+          uint32_t legacy_shadow_mask;
+          uint32_t shadow_compare_mask;
++         uint32_t xp_bilinear_mask;
+          nir_variable *fbfetch; //for fs output
+       } fs;
+    };
+@@ -1491,6 +1492,7 @@ struct zink_screen {
+    /* Framebuffer fetch through VK_EXT_shader_tile_image (no dynamic_rendering_local_read) */
+    bool xp_fbfetch_tile_image;
+    bool xp_fbfetch_sampled;
++   bool xp_bilinear;
+    /* Dual-source blending done in the fragment shader (no dualSrcBlend) */
+    bool xp_dual_src_emul;
+    bool have_full_ds3;
+@@ -1623,11 +1625,20 @@ struct zink_surface {
+ 
+ 
+ /** context types */
++struct zink_zombie_sampler {
++   VkSampler sampler;
++   bool custom_border_color;
++};
++
+ struct zink_sampler_state {
+    VkSampler sampler;
+    VkSampler sampler_clamped;
++   struct zink_sampler_state *xp_nearest;
+    bool custom_border_color;
+    bool emulate_nonseamless;
++   bool xp_can_bilinear;
++   /* Only allocated for qualifying Xclipse sampler state. */
++   struct pipe_sampler_state xp_linear_state[];
+ };
+ 
+ struct zink_bufferview_key {
+@@ -1656,6 +1667,7 @@ struct zink_sampler_view {
+    struct zink_surface *zs_view;
+    struct zink_zs_swizzle swizzle;
+    bool fixed_depth_ref;
++   bool xp_bilinear;
+    struct zink_resource *import2d;
+ };
+ 
+@@ -1884,6 +1896,8 @@ struct zink_context {
+    struct zink_sampler_state *sampler_states[MESA_SHADER_MESH_STAGES][PIPE_MAX_SAMPLERS];
+    struct pipe_sampler_view *sampler_views[MESA_SHADER_MESH_STAGES][PIPE_MAX_SAMPLERS];
+    uint32_t fixed_depth_ref_views;
++   uint32_t xp_bilinear_views;
++   uint32_t xp_bilinear_samplers;
+ 
+    struct zink_viewport_state vp_state;
+    bool vp_state_changed;

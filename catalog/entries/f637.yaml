@@ -1,0 +1,6 @@
+path: linux/apps/ubuntu-firefox-no-working-snapd.md
+summary: "Ubuntu's firefox package only installs a snap. Where snapd can't run, take Firefox from Mozilla's apt repository."
+topics: [linux, firefox, ubuntu, packages, containers]
+aliases: ["System doesn't have a working snapd", "1:1snap1", "packages.mozilla.org", "apt install firefox", "snap"]
+evidence_date: "2026-11-29"
+gallery: none

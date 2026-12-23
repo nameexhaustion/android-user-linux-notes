@@ -1,0 +1,6 @@
+path: graphics/adreno/firefox-black-garbled-extended-dynamic-state.md
+summary: "Two Vulkan extensions are broken in Qualcomm's driver 512.762: Firefox is black or garbled with Zink. Hide VK_EXT_extended_dynamic_state."
+topics: [adreno, vulkan, zink, firefox, blender, piglit]
+aliases: ["VK_EXT_extended_dynamic_state", "VK_EXT_color_write_enable", "EDS1", "black window", "garbled icons", "512.762"]
+evidence_date: "2026-11-24"
+gallery: illustration

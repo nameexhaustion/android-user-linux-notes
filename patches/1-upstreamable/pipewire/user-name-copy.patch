@@ -1,0 +1,42 @@
+pipewire: keep a copy of the user name
+
+pw_get_user_name() returns a pointer from getpwuid(). Android's C library keeps
+that result in storage of the calling thread. If the thread that started a
+PipeWire server ends, the pointer is invalid, and the next client to connect
+crashes the server in strlen.
+
+Copy the name into a static buffer the first time and return that.
+
+Limits: names are cut at 255 bytes. The buffer is filled without a lock, so two
+threads that ask for the first time at once can race. For upstream, getpwuid_r
+called once would be better.
+
+Tested: the crash was seen on a Lenovo TB710FU with a server inside an Android
+app, and traced to this pointer. With the copy, clients connect and show the
+right name.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/pipewire/pipewire.c b/src/pipewire/pipewire.c
+--- a/src/pipewire/pipewire.c
++++ b/src/pipewire/pipewire.c
+@@ -718,9 +718,16 @@ SPA_EXPORT
+ const char *pw_get_user_name(void)
+ {
+ 	struct passwd *pw;
+-
+-	if ((pw = getpwuid(getuid())))
+-		return pw->pw_name;
++	static char name[256];
++
++	/* bionic's getpwuid() result lives in the calling thread's TLS: keep a copy, or
++	 * the core info's user name dangles once that thread has exited */
++	if (name[0])
++		return name;
++	if ((pw = getpwuid(getuid()))) {
++		snprintf(name, sizeof(name), "%s", pw->pw_name);
++		return name;
++	}
+ 
+ 	return NULL;
+ }

@@ -1,0 +1,6 @@
+path: android/windows-and-input/virtual-uinput-keyboard-types-nothing-android-13.md
+summary: "A uinput keyboard that declares BTN_TOUCH is taken for a stylus on Android 13 and types nothing."
+topics: [android, keyboard, input, oppo]
+aliases: ["uinput", "BTN_TOUCH", "EventHub", "external stylus", "dumpsys input", "UI_SET_KEYBIT"]
+evidence_date: "2026-11-01"
+gallery: none

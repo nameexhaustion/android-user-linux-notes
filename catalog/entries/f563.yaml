@@ -1,0 +1,6 @@
+path: android/windows-and-input/window-blur-turns-off-when-device-is-hot.md
+summary: "A window's blurred background switches off and on by itself: Android stops blurring at critical thermal status and in battery saver. Fall back to a thicker see-through tint."
+topics: [android, windows, thermal, power]
+aliases: ["addCrossWindowBlurEnabledListener", "isCrossWindowBlurEnabled", "mBlurEnabled", "setBackgroundBlurRadius", "THERMAL_STATUS_CRITICAL", "battery saver", "glass"]
+evidence_date: "2026-10-21"
+gallery: illustration

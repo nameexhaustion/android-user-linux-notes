@@ -1,0 +1,6 @@
+path: android/display-and-capture/ahardwarebuffer-cpu-writes-slow-write-often.md
+summary: "Small CPU writes to an AHardwareBuffer take 3.5 ms with CPU_WRITE_OFTEN and 0.2 ms with CPU_WRITE_RARELY on a Snapdragon phone."
+topics: [android, graphics, performance, memory]
+aliases: ["AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN", "AHardwareBuffer_unlock slow", "gralloc", "cache flush", "ANativeWindow_lock", "ANativeWindow_unlockAndPost"]
+evidence_date: "2026-09-29"
+gallery: none

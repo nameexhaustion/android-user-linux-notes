@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/gtk-flatpak-window-only-close-button.md
+summary: "Started without DBUS_SESSION_BUS_ADDRESS, a Flatpak GTK app can't read the button layout from the portal and shows only a close button."
+topics: [linux, gtk, flatpak, portal, firefox, windows]
+aliases: ["DBUS_SESSION_BUS_ADDRESS", "button-layout", "no minimize button", "no maximize button", "missing title bar buttons", "Cannot autolaunch D-Bus without X11 $DISPLAY", "xdg-desktop-portal-gtk", "gtk-decoration-layout", "chroot"]
+evidence_date: "2026-12-14"
+gallery: illustration

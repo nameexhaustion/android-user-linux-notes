@@ -1,0 +1,6 @@
+path: android/app-sandbox/terminal-programs-fail-glibc-2-42-tcgets2.md
+summary: "glibc 2.42 and later reads terminal settings with TCGETS2, which Android's SELinux policy refuses to apps. The host app can answer with TCGETS."
+topics: [android, selinux, terminal, glibc]
+aliases: ["TCGETS2", "TCSETS2", "termios2", "tcgetattr", "isatty", "not a tty", "unpriv_tty_ioctls", "0x802c542a", "glibc 2.43"]
+evidence_date: "2026-09-30"
+gallery: none

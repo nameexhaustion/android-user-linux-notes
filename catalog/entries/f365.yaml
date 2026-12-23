@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-recents-key-opens-on-monitor.md
+summary: "The Recents key opens Recents on the monitor while the tablet is in use, because ZUI's launcher has an outdated focused screen. Swipe up, or switch the focus there and back."
+topics: [android, zui, input, display]
+aliases: ["KEYCODE_APP_SWITCH", "KEYCODE_RECENT_APPS", "187", "Quickstep", "TouchInteractionService", "focusedDisplayId", "mTopFocusedDisplayId", "am task focus", "overview", "recent apps"]
+evidence_date: "2026-12-20"
+gallery: none

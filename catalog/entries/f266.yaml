@@ -1,0 +1,6 @@
+path: graphics/mesa/zink-26-2-needs-maintenance5.md
+summary: "Mesa 26.2 made VK_KHR_maintenance5 a requirement of Zink. Xclipse 940 and older Mali and Adreno drivers don't offer it."
+topics: [mesa, zink, vulkan, xclipse, mali, adreno]
+aliases: ["VK_KHR_maintenance5", "Mesa 26.2.4", "Zink fails to start", "software rendering"]
+evidence_date: "2026-12-11"
+gallery: none

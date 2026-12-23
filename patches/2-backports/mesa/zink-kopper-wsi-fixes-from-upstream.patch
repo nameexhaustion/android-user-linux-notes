@@ -1,0 +1,397 @@
+zink/kopper: WSI fixes from upstream Mesa (!44865), with three additions, for Mesa 26.2.4
+
+A backport of Mesa merge request !44865 ("zink/kopper: misc wsi fixes"), by Mike
+Blumenkrantz. Mesa 26.3.0 has all ten commits, and 26.2.5
+all but the eighth, 33f0fecca0. The three additions below are in neither.
+
+When the swap interval changes (glXSwapInterval, a game's VSync setting), Kopper rebuilds the swapchain from the
+application's thread, while the driver thread may still record into the old one. It can then use a swapchain that has been
+freed.
+
+xp first took this for the cause of a crash of Minecraft 26.3 at startup. These commits didn't end it: that crash had another cause, the
+threaded context's list of render pass infos that moved while it was in use.
+
+The commits, in merge order:
+
+  66f22a1a65 zink/kopper: fix check for async presents
+  f0e7db92ad zink/kopper: wait on async presents when updating swapchain
+  5bc81ef619 zink/kopper: stop leaking swapchains harder
+  58018b8be8 zink/kopper: do a full glthread/tc sync when setting swap interval
+  82f6db2145 zink/kopper: use the actual current image extent when setting swap interval
+  babbcc1b3e zink: return on flush_frontbuffer if swapchain is kill
+  799bca7647 zink/kopper: fix return value in acquire
+  33f0fecca0 zink: remove extra fence wait in flush_frontbuffer
+  b258e2a051 kopper: move event selection for present into kopperGetSyncValues
+  cf13c40427 zink/kopper: add locking around ANI and QP
+
+On Mesa 26.2.4, old-swapchain list insertion is fixed already. Keep the upstream
+timeline pruning, u64 presents table and deferred swap-interval change, using the
+current swapchain image extent when the change can take effect immediately.
+
+Three additions are not in upstream's main (read on 2026-12-23). Whether upstream needs them
+was not established.
+
+For glXSwapIntervalEXT without a current context for the drawable, apply the
+request at its next swap, with glthread and the threaded context synchronized.
+
+Drain queued presents before retiring a swapchain, and check each retired chain's
+fence.
+
+Drop the worker's final resource reference only after its fence signals.
+
+Tested: 48 resize and swap checks through GLX on Xclipse 940.
+
+diff --git a/src/gallium/drivers/zink/zink_kopper.c b/src/gallium/drivers/zink/zink_kopper.c
+--- a/src/gallium/drivers/zink/zink_kopper.c
++++ b/src/gallium/drivers/zink/zink_kopper.c
+@@ -180,6 +180,7 @@ destroy_swapchain(struct zink_screen *screen, struct kopper_swapchain *cswap)
+       util_dynarray_fini(arr);
+       free(arr);
+    }
++   simple_mtx_destroy(&cswap->lock);
+    _mesa_hash_table_u64_destroy(cswap->presents);
+    VKSCR(DestroySwapchainKHR)(screen->dev, cswap->swapchain, NULL);
+    free(cswap);
+@@ -190,11 +191,14 @@ prune_old_swapchains(struct zink_screen *screen, struct kopper_displaytarget *cd
+ {
+    while (cdt->old_swapchain) {
+       struct kopper_swapchain *cswap = cdt->old_swapchain;
+-      if (cswap->async_presents) {
+-         if (wait)
+-            continue;
+-         return;
++      /* An old swapchain's jobs must finish before replacement. Keep the
++       * fence check local to this chain: deinit has destroyed the current one. */
++      if (!util_queue_fence_is_signalled(&cswap->present_fence)) {
++         if (!wait)
++            return;
++         util_queue_fence_wait(&cswap->present_fence);
+       }
++      assert(!p_atomic_read_relaxed(&cswap->async_presents));
+       struct zink_batch_usage *u = cswap->batch_uses;
+       if (!zink_screen_usage_check_completion(screen, u)) {
+          /* these can't ever be pruned */
+@@ -278,8 +282,6 @@ kopper_CreateSwapchain(struct zink_screen *screen, struct kopper_displaytarget *
+       return NULL;
+    }
+    cswap->last_present_prune = 1;
+-   util_queue_fence_init(&cswap->present_fence);
+-
+    bool has_alpha = cdt->info.has_alpha && (cdt->caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR);
+    if (cdt->swapchain) {
+       cswap->scci = cdt->swapchain->scci;
+@@ -371,6 +373,8 @@ kopper_CreateSwapchain(struct zink_screen *screen, struct kopper_displaytarget *
+        *result = error;
+        return NULL;
+    }
++   util_queue_fence_init(&cswap->present_fence);
++   simple_mtx_init(&cswap->lock, mtx_plain);
+    cswap->last_present = UINT32_MAX;
+ 
+    *result = VK_SUCCESS;
+@@ -417,6 +421,13 @@ update_swapchain(struct zink_screen *screen, struct kopper_displaytarget *cdt, u
+    VkResult error = update_caps(screen, cdt);
+    if (error != VK_SUCCESS)
+       return error;
++   if (cdt->async) {
++      /* Several jobs can share present_fence. Its first signal may precede
++       * later jobs, so drain the queue before retiring this swapchain. */
++      if (p_atomic_read(&cdt->swapchain->async_presents))
++         util_queue_finish(&screen->flush_queue);
++      util_queue_fence_wait(&cdt->swapchain->present_fence);
++   }
+    struct kopper_swapchain *cswap = kopper_CreateSwapchain(screen, cdt, w, h, &error);
+    if (!cswap)
+       return error;
+@@ -619,7 +630,9 @@ kopper_acquire(struct zink_screen *screen, struct zink_resource *res, uint64_t t
+          if (!acquire)
+             return VK_ERROR_OUT_OF_HOST_MEMORY;
+       }
++      simple_mtx_lock(&cdt->swapchain->lock);
+       ret = VKSCR(AcquireNextImageKHR)(screen->dev, cdt->swapchain->swapchain, timeout, acquire, VK_NULL_HANDLE, &res->obj->dt_idx);
++      simple_mtx_unlock(&cdt->swapchain->lock);
+       if (ret != VK_SUCCESS && ret != VK_SUBOPTIMAL_KHR) {
+          if (ret == VK_ERROR_OUT_OF_DATE_KHR) {
+             res->obj->new_dt = true;
+@@ -719,9 +732,8 @@ zink_kopper_acquire(struct zink_context *ctx, struct zink_resource *res, uint64_
+    } else if (is_swapchain_kill(ret)) {
+       kill_swapchain(ctx, res);
+    }
+-   bool is_kill = is_swapchain_kill(ret);
+    zink_batch_usage_set(&cdt->swapchain->batch_uses, ctx->bs);
+-   return !is_kill;
++   return ret == VK_SUCCESS || ret == VK_SUBOPTIMAL_KHR;
+ }
+ 
+ VkSemaphore
+@@ -796,7 +808,9 @@ kopper_present(void *data, void *gdata, int thread_idx)
+       cpi->info.pWaitSemaphores = NULL;
+       cpi->info.waitSemaphoreCount = 0;
+    }
++   simple_mtx_lock(&swapchain->lock);
+    VkResult error2 = VKSCR(QueuePresentKHR)(screen->queue, &cpi->info);
++   simple_mtx_unlock(&swapchain->lock);
+    zink_screen_debug_marker_end(screen, screen->frame_marker_emitted);
+    zink_screen_debug_marker_begin(screen, "frame");
+    simple_mtx_unlock(screen->queue_lock);
+@@ -837,7 +851,7 @@ kopper_present(void *data, void *gdata, int thread_idx)
+       arr = malloc(sizeof(struct util_dynarray));
+       if (!arr) {
+          mesa_loge("ZINK: failed to allocate arr!");
+-         return;
++         goto out;
+       }
+ 
+       *arr = UTIL_DYNARRAY_INIT;
+@@ -845,11 +859,19 @@ kopper_present(void *data, void *gdata, int thread_idx)
+    }
+    util_dynarray_append(arr, cpi->sem);
+ out:
+-   if (thread_idx != -1) {
+-      p_atomic_dec(&swapchain->async_presents);
+-      struct pipe_resource *pres = &cpi->res->base.b;
+-      pipe_resource_reference(&pres, NULL);
+-   }
++   if (thread_idx == -1)
++      free(cpi);
++}
++
++static void
++kopper_present_cleanup(void *data, void *gdata, int thread_idx)
++{
++   struct zink_kopper_present_info *cpi = data;
++   /* The queue has signalled this job's fence. Only now can the last job
++    * or resource reference let another thread destroy the swapchain. */
++   p_atomic_dec(&cpi->swapchain->async_presents);
++   struct pipe_resource *pres = &cpi->res->base.b;
++   pipe_resource_reference(&pres, NULL);
+    free(cpi);
+ }
+ 
+@@ -940,7 +962,7 @@ zink_kopper_present_queue(struct zink_screen *screen, struct zink_resource *res,
+       struct pipe_resource *pres = NULL;
+       pipe_resource_reference(&pres, &res->base.b);
+       util_queue_add_job(&screen->flush_queue, cpi, &cdt->swapchain->present_fence,
+-                         kopper_present, NULL, 0);
++                         kopper_present, kopper_present_cleanup, 0);
+    } else {
+       if (screen->threaded_submit)
+          util_queue_finish(&screen->flush_queue);
+@@ -953,7 +975,8 @@ zink_kopper_present_queue(struct zink_screen *screen, struct zink_resource *res,
+    res->obj->dt_idx = UINT32_MAX;
+    /* pick up pending present mode updates here */
+    if (cdt->present_mode != cdt->swapchain->scci.presentMode) {
+-      VkResult ret = update_swapchain(screen, cdt, cdt->caps.currentExtent.width, cdt->caps.currentExtent.height);
++      VkResult ret = update_swapchain(screen, cdt, cdt->swapchain->scci.imageExtent.width,
++                                     cdt->swapchain->scci.imageExtent.height);
+       if (ret != VK_SUCCESS)
+          mesa_loge("zink: failed to set swap interval!");
+    }
+@@ -1216,14 +1239,16 @@ zink_kopper_check(struct pipe_resource *pres)
+ }
+ 
+ void
+-zink_kopper_set_swap_interval(struct pipe_screen *pscreen, struct pipe_resource *pres, int interval)
++zink_kopper_set_swap_interval(struct pipe_context *pctx, struct pipe_resource *pres, int interval)
+ {
++   struct zink_context *ctx = zink_tc_context_unwrap(pctx);
++   struct zink_screen *screen = zink_screen(ctx->base.screen);
+    struct zink_resource *res = zink_resource(pres);
+-   struct zink_screen *screen = zink_screen(pscreen);
+-   assert(res->obj->dt);
+    struct kopper_displaytarget *cdt = res->obj->dt;
+-   VkPresentModeKHR old_present_mode = cdt->present_mode;
++   if (!cdt || cdt->is_kill)
++      return;
+ 
++   VkPresentModeKHR old_present_mode = cdt->present_mode;
+    zink_kopper_set_present_mode_for_interval(cdt, interval);
+ 
+    if (old_present_mode == cdt->present_mode)
+@@ -1232,7 +1257,7 @@ zink_kopper_set_swap_interval(struct pipe_screen *pscreen, struct pipe_resource
+       /* only update swapchain when there is no current acquire to avoid flickering,
+        * otherwise the update is deferred to the next present
+        */
+-      VkResult ret = update_swapchain(screen, cdt, cdt->caps.currentExtent.width, cdt->caps.currentExtent.height);
++      VkResult ret = update_swapchain(screen, cdt, cdt->swapchain->scci.imageExtent.width, cdt->swapchain->scci.imageExtent.height);
+       if (ret != VK_SUCCESS) {
+          cdt->present_mode = old_present_mode;
+          mesa_loge("zink: failed to set swap interval!");
+diff --git a/src/gallium/drivers/zink/zink_kopper.h b/src/gallium/drivers/zink/zink_kopper.h
+--- a/src/gallium/drivers/zink/zink_kopper.h
++++ b/src/gallium/drivers/zink/zink_kopper.h
+@@ -58,6 +58,8 @@ struct kopper_swapchain {
+    struct kopper_swapchain *next;
+    VkSwapchainKHR swapchain;
+ 
++   simple_mtx_t lock;
++
+    unsigned last_present;
+    unsigned num_images;
+    uint32_t last_present_prune;
+@@ -183,7 +185,7 @@ zink_kopper_fixup_depth_buffer(struct zink_context *ctx);
+ bool
+ zink_kopper_check(struct pipe_resource *pres);
+ void
+-zink_kopper_set_swap_interval(struct pipe_screen *pscreen, struct pipe_resource *pres, int interval);
++zink_kopper_set_swap_interval(struct pipe_context *pctx, struct pipe_resource *pres, int interval);
+ int
+ zink_kopper_query_buffer_age(struct pipe_context *pctx, struct pipe_resource *pres);
+ void
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -1929,7 +1929,8 @@ zink_flush_frontbuffer(struct pipe_screen *pscreen,
+ 
+    if (!zink_kopper_acquired(res->obj->dt, res->obj->dt_idx)) {
+       /* swapbuffers to an undefined surface: acquire and present garbage */
+-      zink_kopper_acquire(ctx, res, UINT64_MAX);
++      if (!zink_kopper_acquire(ctx, res, UINT64_MAX))
++         return;
+       zink_resource_reference(&ctx->needs_present, res);
+       /* set batch usage to submit acquire semaphore */
+       zink_batch_resource_usage_set(ctx->bs, res, true, false);
+@@ -1941,10 +1942,6 @@ zink_flush_frontbuffer(struct pipe_screen *pscreen,
+    if (ctx->swapchain || ctx->needs_present) {
+       ctx->bs->has_work = true;
+       pctx->flush(pctx, NULL, PIPE_FLUSH_END_OF_FRAME);
+-      if (ctx->last_batch_state && screen->threaded_submit) {
+-         struct zink_batch_state *bs = ctx->last_batch_state;
+-         util_queue_fence_wait(&bs->flush_completed);
+-      }
+    }
+    res->use_damage = false;
+ 
+diff --git a/src/gallium/frontends/dri/dri_drawable.h b/src/gallium/frontends/dri/dri_drawable.h
+--- a/src/gallium/frontends/dri/dri_drawable.h
++++ b/src/gallium/frontends/dri/dri_drawable.h
+@@ -94,11 +94,13 @@ struct dri_drawable
+ 
+    /* kopper */
+    struct kopper_loader_info info;
++   int pending_swap_interval; /* 0: none, 1: unsynced, 2: FIFO */
+    struct dri_image   *image; //texture_from_pixmap
+    bool is_window;
+    bool window_valid;
+ #ifdef VK_USE_PLATFORM_XCB_KHR
+    xcb_special_event_t *special_event;
++   uint32_t present_eid;
+ #endif
+ 
+    /* hooks filled in by dri2 & drisw */
+diff --git a/src/gallium/frontends/dri/kopper.c b/src/gallium/frontends/dri/kopper.c
+--- a/src/gallium/frontends/dri/kopper.c
++++ b/src/gallium/frontends/dri/kopper.c
+@@ -28,6 +28,7 @@
+ #include "util/u_inlines.h"
+ #include "util/box.h"
+ #include "util/log.h"
++#include "util/u_atomic.h"
+ #include "pipe/p_context.h"
+ #include "pipe-loader/pipe_loader.h"
+ #include "state_tracker/st_context.h"
+@@ -492,14 +493,10 @@ kopper_init_drawable(struct dri_drawable *drawable, bool isPixmap, int alphaBits
+       VkXcbSurfaceCreateInfoKHR *xcb = (VkXcbSurfaceCreateInfoKHR *)&drawable->info.bos;
+       xcb_connection_t *conn = xcb->connection;
+ 
+-      int32_t eid = xcb_generate_id(conn);
+-      if (drawable->is_window) {
+-         xcb_present_select_input(conn, eid, xcb->window,
+-                                  XCB_PRESENT_EVENT_MASK_COMPLETE_NOTIFY);
+-      }
+-
++      drawable->present_eid = xcb_generate_id(conn);
+       drawable->special_event =
+-         xcb_register_for_special_xge(conn, &xcb_present_id, eid, NULL);
++         xcb_register_for_special_xge(conn, &xcb_present_id,
++                                      drawable->present_eid, NULL);
+    }
+ #endif
+ }
+@@ -519,6 +516,24 @@ kopper_destroy_drawable(struct dri_drawable *drawable)
+ #endif
+ }
+ 
++static void
++kopper_apply_swap_interval(struct dri_context *ctx, struct dri_drawable *drawable)
++{
++   if (!p_atomic_read_relaxed(&drawable->pending_swap_interval))
++      return;
++
++   _mesa_glthread_finish(ctx->st->ctx);
++   struct pipe_resource *ptex = drawable->textures[ST_ATTACHMENT_BACK_LEFT] ?
++                               drawable->textures[ST_ATTACHMENT_BACK_LEFT] :
++                               drawable->textures[ST_ATTACHMENT_FRONT_LEFT];
++   if (!ptex)
++      return;
++
++   int pending = p_atomic_xchg(&drawable->pending_swap_interval, 0);
++   if (pending)
++      zink_kopper_set_swap_interval(ctx->st->pipe, ptex, pending - 1);
++}
++
+ int64_t
+ kopperSwapBuffersWithDamage(struct dri_drawable *drawable, uint32_t flush_flags, int nrects, const int *rects)
+ {
+@@ -528,6 +543,9 @@ kopperSwapBuffersWithDamage(struct dri_drawable *drawable, uint32_t flush_flags,
+    if (!ctx)
+       return 0;
+ 
++   if (ctx->draw == drawable)
++      kopper_apply_swap_interval(ctx, drawable);
++
+    ptex = drawable->textures[ST_ATTACHMENT_BACK_LEFT];
+    if (!ptex)
+       return 0;
+@@ -589,23 +607,16 @@ kopper_swap_buffers(struct dri_drawable *drawable)
+ void
+ kopperSetSwapInterval(struct dri_drawable *drawable, int interval)
+ {
+-   struct dri_screen *screen = drawable->screen;
+-   struct pipe_resource *ptex = drawable->textures[ST_ATTACHMENT_BACK_LEFT] ?
+-                                drawable->textures[ST_ATTACHMENT_BACK_LEFT] :
+-                                drawable->textures[ST_ATTACHMENT_FRONT_LEFT];
+-
+    drawable->info.initial_swap_interval = interval;
+-   /* can't set swap interval on non-windows */
+    if (!drawable->window_valid)
+       return;
+-   /* the conditional is because we can be called before buffer allocation.  If
+-    * we're before allocation, then the initial_swap_interval will be used when
+-    * the swapchain is eventually created.
+-    */
+-   if (ptex) {
+-      struct pipe_screen *pscreen = kopper_get_zink_screen(screen->base.screen);
+-      zink_kopper_set_swap_interval(pscreen, ptex, interval);
+-   }
++
++   /* glXSwapIntervalEXT can target a drawable without a current context.
++    * In that case its next swap can synchronize the context before applying it. */
++   p_atomic_set(&drawable->pending_swap_interval, interval > 0 ? 2 : 1);
++   struct dri_context *ctx = dri_get_current();
++   if (ctx && ctx->draw == drawable)
++      kopper_apply_swap_interval(ctx, drawable);
+ }
+ 
+ int
+@@ -647,6 +658,11 @@ kopperGetSyncValues(struct dri_drawable *drawable, int64_t target_msc, int64_t d
+    VkXcbSurfaceCreateInfoKHR *xcb = (VkXcbSurfaceCreateInfoKHR *)&info->bos;
+    xcb_connection_t *conn = xcb->connection;
+ 
++   if (!drawable->is_window)
++      return 0;
++
++   xcb_present_select_input(conn, drawable->present_eid, xcb->window,
++                            XCB_PRESENT_EVENT_MASK_COMPLETE_NOTIFY);
+    xcb_void_cookie_t cookie =
+       xcb_present_notify_msc(conn, xcb->window, 0, target_msc, divisor, remainder);
+ 
+@@ -680,6 +696,8 @@ kopperGetSyncValues(struct dri_drawable *drawable, int64_t target_msc, int64_t d
+       free(event);
+    }
+ 
++   xcb_present_select_input(conn, drawable->present_eid, xcb->window, 0);
++
+    return ret;
+ #else
+    return 0;

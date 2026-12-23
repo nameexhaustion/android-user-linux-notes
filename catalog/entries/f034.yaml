@@ -1,0 +1,7 @@
+path: hardware/cpu-and-thermal/battery-power-negative-or-zero-watts.md
+summary: "Some devices report battery current with the opposite sign or in milliamps, so monitors show negative power or 0 W while charging."
+topics: [android, power, battery, magicos, zui, coloros]
+aliases: ["BatteryManager", "CURRENT_NOW", "CHARGE_COUNTER", "charging current", "watts", "mA", "microamps", "USB_DCP", "power_supply"]
+evidence_date: "2026-12-13"
+gallery: none
+controls: [SM-S731B]

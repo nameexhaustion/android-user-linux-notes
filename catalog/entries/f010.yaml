@@ -1,0 +1,5 @@
+path: graphics/mesa/llvmpipe-sigill-without-sve.md
+summary: "llvmpipe goes by the CPU's name and emits SVE instructions that the kernel leaves off, which kills Firefox's decoder process. Fixed in Mesa 26.2.5."
+topics: [arm64, linux, mesa, llvmpipe, llvm, firefox, sve]
+aliases: ["AArch64", "SIGILL", "illegal instruction", "MediaSupervisor", "getauxval", "HWCAP_SVE", "Snapdragon 8 Gen 3", "SM8550", "Cortex-X3", "NS_ERROR_DOM_MEDIA_METADATA_ERR"]
+evidence_date: "2026-11-22"

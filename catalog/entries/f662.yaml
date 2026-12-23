@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/libreoffice-double-letters-typed-once-x11.md
+summary: "LibreOffice on X11 takes a release and press of the same key in one millisecond for a held key and drops it. Leave a pause between them."
+topics: [linux, x11, xwayland, keyboard, ime, libreoffice, text]
+aliases: ["X11SalFrame::HandleKeyEvent", "今天天气", "autorepeat"]
+evidence_date: "2026-12-04"
+gallery: none

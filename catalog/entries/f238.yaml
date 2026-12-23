@@ -1,0 +1,6 @@
+path: linux/apps/parsec-no-video-decoder-with-ffmpeg-8.md
+summary: "Parsec for Linux rejects FFmpeg 8 because avcodec_close was removed, so every connection ends without a decoder."
+topics: [linux, video, ffmpeg, parsec]
+aliases: ["avcodec_close", "libavcodec.so.62", "decode_frame", "status -3", "Ubuntu 26.04"]
+evidence_date: "2026-10-19"
+gallery: none

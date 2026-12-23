@@ -1,0 +1,5 @@
+path: graphics/mesa/zink-waits-for-gpu-before-each-frame.md
+summary: "Zink's implicit sync workaround makes the render thread wait for the GPU before each presentation on proprietary Vulkan drivers."
+topics: [mesa, zink, vulkan, firefox, performance, mali]
+aliases: ["implicit_sync", "kopper_present", "vkWaitForFences", "vkQueuePresentKHR", "slow scrolling", "low fps"]
+evidence_date: "2026-12-22"

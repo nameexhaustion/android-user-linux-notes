@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/long-paste-disconnects-wayland-app.md
+summary: "A Wayland client is disconnected when its unread events exceed the server's buffer, which a long text typed as keys can do. Raise the limit and pace the text."
+topics: [linux, wayland, keyboard, input, electron]
+aliases: ["set_default_max_buffer_size", "TIOCOUTQ", "commit_string", "client disconnected", "paste as keystrokes", "Shift+Return", "virtual keyboard"]
+evidence_date: "2026-12-04"
+gallery: none

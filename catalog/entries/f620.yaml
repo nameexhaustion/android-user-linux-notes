@@ -1,0 +1,6 @@
+path: graphics/mesa/turnip-swapchain-out-of-device-memory-dma-heap.md
+summary: "Turnip can't create a swapchain in a container without /dev/dma_heap or /dev/ion, and reports that it is out of memory."
+topics: [mesa, turnip, vulkan, containers, adreno]
+aliases: ["VK_ERROR_OUT_OF_DEVICE_MEMORY", "ErrorOutOfDeviceMemory", "vkCreateSwapchainKHR", "/dev/dma_heap/system", "/dev/ion", "KGSL", "chroot", "vkmark segmentation fault"]
+evidence_date: "2026-09-29"
+gallery: none

@@ -1,0 +1,6 @@
+path: graphics/mali/firefox-page-black-zink-render-pass-tracking.md
+summary: "Zink's render-pass tracking makes Mali lose Firefox's page tiles. ZINK_DEBUG=norp avoids it."
+topics: [mesa, zink, vulkan, mali, firefox]
+aliases: ["WebRender", "black page", "ZINK_DEBUG=norp", "render-pass tracking"]
+evidence_date: "2026-10-24"
+gallery: illustration

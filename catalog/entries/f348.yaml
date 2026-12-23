@@ -1,0 +1,6 @@
+path: devices/oppo/oppo-coloros-adb-installs-and-permissions.md
+summary: "ColorOS 13 refuses pm grant from adb, and installs wait for Play Protect, a fingerprint or ColorOS's install guide. Answer on the phone."
+topics: [android, adb, install, coloros, oppo]
+aliases: ["pm grant", "pm revoke", "POST_NOTIFICATIONS", "adb install hangs", "App scan recommended", "Install without scanning", "Play Protect", "com.oplus.appdetail", "uiautomator", "Reno13"]
+evidence_date: "2026-11-13"
+gallery: none

@@ -1,0 +1,6 @@
+path: android/display-and-capture/screen-size-and-rotation-follow-focused-screen.md
+summary: "Display.getRotation and getRealSize through the application context answer for the process, which can follow a focused monitor. Use a window context for the screen."
+topics: [android, display, camera, windows, magicos]
+aliases: ["sideways camera", "rotated preview", "Google Meet", "getRotation", "getRealSize", "createWindowContext", "getMaximumWindowMetrics", "WindowMetrics", "application context", "external monitor", "ROTATION_90"]
+evidence_date: "2026-11-19"
+gallery: illustration

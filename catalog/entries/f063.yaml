@@ -1,0 +1,6 @@
+path: graphics/adreno/chrome-share-picker-keeps-flashing-back.md
+summary: "Capture buffers freed while Chrome still used them made its window flicker to old content during a share."
+topics: [android, video, chrome, screen-sharing, adreno]
+aliases: ["getDisplayMedia", "share picker", "stale frame", "flicker", "AHardwareBuffer", "dma-buf", "VK_ERROR_INVALID_EXTERNAL_HANDLE"]
+evidence_date: "2026-10-05"
+gallery: reconstruction

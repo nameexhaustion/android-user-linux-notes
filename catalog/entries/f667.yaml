@@ -1,0 +1,6 @@
+path: android/display-and-capture/floating-window-dims-whole-screen-screenbrightness.md
+summary: "screenBrightness sets the brightness of the whole display, even from a small floating window. Ask for it only while the window fills the screen."
+topics: [android, display, windows, zui]
+aliases: ["WindowManager.LayoutParams", "BRIGHTNESS_OVERRIDE_NONE"]
+evidence_date: "2026-12-11"
+gallery: illustration

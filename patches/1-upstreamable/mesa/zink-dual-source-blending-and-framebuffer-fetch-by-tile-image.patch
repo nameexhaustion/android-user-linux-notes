@@ -1,0 +1,563 @@
+zink: framebuffer fetch and dual-source blending through VK_EXT_shader_tile_image
+
+Zink stops at OpenGL 3.2 and OpenGL ES 3.1 on Arm's Mali driver. The driver
+has no dualSrcBlend, which OpenGL 3.3 needs, and no
+VK_KHR_dynamic_rendering_local_read, which Zink's framebuffer fetch needs
+for ES 3.2's advanced blending. It does have VK_EXT_shader_tile_image with
+coherent colour reads.
+
+Framebuffer fetch: without local_read, read the colour attachment as a tile
+image (OpColorAttachmentReadEXT), per sample on a multisampled target. It
+needs no descriptor and no input attachment, and it is coherent.
+
+Dual-source blending: when render target 0 uses a SRC1 factor, turn
+blending off in the pipeline and blend at the end of the fragment shader,
+with the fetched destination and Mesa's own blend equations. The shader key
+holds the equation, the kind of format and whether the target is
+multisampled. The blend constant comes from a push constant.
+
+Limits: with alpha-to-coverage, coverage comes from the blended alpha
+rather than the shader's. The new keys mean the screen can't use optimal
+shader keys. Drivers with dualSrcBlend and local_read are unchanged.
+
+Tested with Mesa 26.0.8 on a Mali-G615 (OPPO PKM110, driver r44p1): all 21
+Piglit tests for GL_ARB_blend_func_extended pass, and OpenGL ES 3.2 is
+offered.
+
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
+--- a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
++++ b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.c
+@@ -1401,6 +1401,16 @@ get_bare_image_type(struct ntv_context *ctx, struct nir_variable *var, bool is_s
+ 
+    bool is_ms;
+ 
++   /* Framebuffer fetch as a tile image (VK_EXT_shader_tile_image) */
++   if (var->data.fb_fetch_output && ctx->sinfo->fbfetch_tile_image) {
++      spirv_builder_emit_extension(&ctx->builder, "SPV_EXT_shader_tile_image");
++      spirv_builder_emit_cap(&ctx->builder, SpvCapabilityTileImageColorReadAccessEXT);
++      return spirv_builder_type_image(&ctx->builder,
++                                      get_glsl_basetype(ctx, glsl_get_sampler_result_type(type)),
++                                      SpvDimTileImageDataEXT, false, false, false, 2,
++                                      SpvImageFormatUnknown);
++   }
++
+    if (var->data.fb_fetch_output) {
+       spirv_builder_emit_cap(&ctx->builder, SpvCapabilityInputAttachment);
+    } else if (!is_sampler && !var->data.image.format) {
+@@ -1468,12 +1478,12 @@ emit_image(struct ntv_context *ctx, struct nir_variable *var, SpvId image_type)
+       var_type = spirv_builder_type_array(&ctx->builder, var_type,
+                                               emit_uint_const(ctx, 32, glsl_get_aoa_size(var->type)));
+    }
+-   SpvId pointer_type = spirv_builder_type_pointer(&ctx->builder,
+-                                                   SpvStorageClassUniformConstant,
+-                                                   var_type);
++   /* A tile image is its own storage class, located like the colour output */
++   bool tile_image = var->data.fb_fetch_output && ctx->sinfo->fbfetch_tile_image;
++   SpvStorageClass sc = tile_image ? SpvStorageClassTileImageEXT : SpvStorageClassUniformConstant;
++   SpvId pointer_type = spirv_builder_type_pointer(&ctx->builder, sc, var_type);
+ 
+-   SpvId var_id = spirv_builder_emit_var(&ctx->builder, pointer_type,
+-                                         SpvStorageClassUniformConstant);
++   SpvId var_id = spirv_builder_emit_var(&ctx->builder, pointer_type, sc);
+ 
+    if (mediump) {
+       spirv_builder_emit_decoration(&ctx->builder, var_id,
+@@ -1483,7 +1493,9 @@ emit_image(struct ntv_context *ctx, struct nir_variable *var, SpvId image_type)
+    if (var->name)
+       spirv_builder_emit_name(&ctx->builder, var_id, var->name);
+ 
+-   if (var->data.fb_fetch_output)
++   if (tile_image)
++      spirv_builder_emit_location(&ctx->builder, var_id, var->data.location - FRAG_RESULT_DATA0);
++   else if (var->data.fb_fetch_output)
+       spirv_builder_emit_input_attachment_index(&ctx->builder, var_id, var->data.index);
+ 
+    _mesa_hash_table_insert(ctx->vars, var, (void *)(intptr_t)var_id);
+@@ -1491,11 +1503,13 @@ emit_image(struct ntv_context *ctx, struct nir_variable *var, SpvId image_type)
+       emit_access_decorations(ctx, var, var_id);
+    }
+    _mesa_hash_table_insert(&ctx->image_types, var, (void *)(intptr_t)image_type);
+-   if (ctx->spirv_1_4_interfaces) {
++   if (ctx->spirv_1_4_interfaces || tile_image) {
+       assert(ctx->num_entry_ifaces < ARRAY_SIZE(ctx->entry_ifaces));
+       ctx->entry_ifaces[ctx->num_entry_ifaces++] = var_id;
+    }
+ 
++   if (tile_image)
++      return var_id;
+    spirv_builder_emit_descriptor_set(&ctx->builder, var_id, var->data.descriptor_set);
+    spirv_builder_emit_binding(&ctx->builder, var_id, var->data.binding);
+    return var_id;
+@@ -3315,7 +3329,13 @@ emit_image_deref_load(struct ntv_context *ctx, nir_intrinsic_instr *intr)
+ 
+    SpvId result;
+    uint32_t access = nir_intrinsic_access(intr);
+-   if (access & ACCESS_ATOMIC) {
++   if (var->data.fb_fetch_output && ctx->sinfo->fbfetch_tile_image) {
++      /* OpColorAttachmentReadEXT, with the sample for a multisampled fetch */
++      SpvId img = spirv_builder_emit_load(&ctx->builder, find_image_type(ctx, var), img_var, false);
++      result = sample ?
++               spirv_builder_emit_binop(&ctx->builder, SpvOpColorAttachmentReadEXT, dest_type, img, sample) :
++               spirv_builder_emit_unop(&ctx->builder, SpvOpColorAttachmentReadEXT, dest_type, img);
++   } else if (access & ACCESS_ATOMIC) {
+       assert(!sparse);
+       sample = sample ? sample : emit_uint_const(ctx, 32, 0);
+       SpvId texel_ptr = spirv_builder_emit_image_texel_pointer(&ctx->builder, base_type, img_var, coord, sample);
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
+--- a/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
++++ b/src/gallium/drivers/zink/nir_to_spirv/nir_to_spirv.h
+@@ -59,6 +59,7 @@ struct ntv_info {
+    bool have_shader_output_layer;
+    bool per_vertex_builtin_blocks; /* Arrayed built-ins in a Block (Arm) */
+    bool readonly_vertex_ssbos; /* SSBOs before the rasterizer are NonWritable */
++   bool fbfetch_tile_image; /* Framebuffer fetch reads VK_EXT_shader_tile_image */
+    struct {
+       uint8_t flush_denorms:3; // 16, 32, 64
+       uint8_t preserve_denorms:3; // 16, 32, 64
+diff --git a/src/gallium/drivers/zink/zink_compiler.c b/src/gallium/drivers/zink/zink_compiler.c
+--- a/src/gallium/drivers/zink/zink_compiler.c
++++ b/src/gallium/drivers/zink/zink_compiler.c
+@@ -38,6 +38,7 @@
+ #include "compiler/nir/nir_builder.h"
+ #include "compiler/nir/nir_serialize.h"
+ #include "compiler/nir/nir_builtin_builder.h"
++#include "compiler/nir/nir_lower_blend.h"
+ 
+ #include "nir/tgsi_to_nir.h"
+ #include "tgsi/tgsi_dump.h"
+@@ -108,6 +109,7 @@ fields[member_idx].offset = offsetof(struct zink_gfx_push_constant, field);
+    PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_VIEWPORT_SCALE, viewport_scale);
+    PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_LINE_WIDTH, line_width);
+    PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_XP_VIEWPORT, xp_viewport);
++   PUSHCONST_MEMBER(ZINK_GFX_PUSHCONST_XP_BLEND_COLOR, xp_blend_color);
+ 
+    pushconst = nir_variable_create(nir, nir_var_mem_push_const,
+                                    glsl_struct_type(fields, ZINK_GFX_PUSHCONST_MAX, "struct", false),
+@@ -1108,6 +1110,91 @@ lower_fs_viewport_index(nir_shader *nir)
+    return true;
+ }
+ 
++/* Dual-source blending without dualSrcBlend (zink_screen::xp_dual_src_emul). With
++ * zink_fs_key::xp_blend, render target 0's colour and the index 1 colour go to temporaries, and
++ * at the end the shader reads the destination by framebuffer fetch (a tile image), blends as
++ * the key's equation says (nir_color_blend, the blend constant from a push constant) and writes
++ * the result; the pipeline has blending off there. Multisampled targets run per sample, as the
++ * fixed-function blend does. Without the key, an index 1 output is dropped: Vulkan takes it
++ * only with dualSrcBlend. Not emulated: alpha-to-coverage then sees the blended alpha.
++ */
++static bool
++lower_blend_const_instr(nir_builder *b, nir_intrinsic_instr *intr, void *data)
++{
++   if (intr->intrinsic != nir_intrinsic_load_blend_const_color_rgba)
++      return false;
++   b->cursor = nir_before_instr(&intr->instr);
++   nir_def *c = nir_load_push_constant_zink(b, 4, 32, nir_imm_int(b, ZINK_GFX_PUSHCONST_XP_BLEND_COLOR));
++   nir_def_replace(&intr->def, c);
++   return true;
++}
++
++static bool
++lower_dual_src_blend(nir_shader *nir, const struct zink_fs_key *key)
++{
++   nir_variable *out0 = NULL, *out1 = NULL;
++   nir_foreach_shader_out_variable(var, nir) {
++      if (var->data.location != FRAG_RESULT_DATA0 || var->data.fb_fetch_output)
++         continue;
++      if (var->data.index)
++         out1 = var;
++      else
++         out0 = var;
++   }
++   if (out1) {
++      out1->data.mode = nir_var_shader_temp;
++      nir_fixup_deref_modes(nir);
++   }
++   if (!key->xp_blend || !out0 || glsl_get_base_type(glsl_without_array(out0->type)) != GLSL_TYPE_FLOAT) {
++      if (out1)
++         NIR_PASS(_, nir, nir_remove_dead_variables, nir_var_shader_temp, NULL);
++      else
++         nir_shader_preserve_all_metadata(nir);
++      return out1 != NULL;
++   }
++
++   /* the shader's colour goes to a temporary; a new output gets the blended one */
++   nir_variable *out = nir_variable_clone(out0, nir);
++   out->type = glsl_vec4_type();
++   nir_shader_add_variable(nir, out);
++   nir_variable *dst = nir_variable_clone(out0, nir);
++   dst->type = glsl_vec4_type();
++   dst->data.fb_fetch_output = true;
++   nir_shader_add_variable(nir, dst);
++   out0->data.mode = nir_var_shader_temp;
++   nir_fixup_deref_modes(nir);
++   nir->info.fs.uses_fbfetch_output = true;
++   nir->info.outputs_read |= BITFIELD64_BIT(FRAG_RESULT_DATA0);
++
++   NIR_PASS(_, nir, nir_lower_returns);
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++   nir_builder b = nir_builder_at(nir_after_impl(impl));
++   nir_def *src0 = nir_pad_vector(&b, nir_load_var(&b, out0), 4);
++   nir_def *src1 = out1 ? nir_pad_vector(&b, nir_load_var(&b, out1), 4) : nir_imm_zero(&b, 4, 32);
++   if (src0->bit_size != 32)
++      src0 = nir_f2f32(&b, src0);
++   if (src1->bit_size != 32)
++      src1 = nir_f2f32(&b, src1);
++
++   static const enum pipe_format fmts[2][3] = {
++      {PIPE_FORMAT_R8G8B8A8_UNORM, PIPE_FORMAT_R8G8B8A8_SNORM, PIPE_FORMAT_R16G16B16A16_FLOAT},
++      {PIPE_FORMAT_R8G8B8X8_UNORM, PIPE_FORMAT_R8G8B8X8_SNORM, PIPE_FORMAT_R16G16B16X16_FLOAT},
++   };
++   uint32_t eq = key->xp_blend_eq;
++   nir_lower_blend_rt rt = {
++      .format = fmts[key->xp_blend_fmt >> 2][key->xp_blend_fmt & 3],
++      .rgb = { eq & 7, (eq >> 3) & 31, (eq >> 8) & 31 },
++      .alpha = { (eq >> 13) & 7, (eq >> 16) & 31, (eq >> 21) & 31 },
++      .colormask = (eq >> 26) & 15,
++   };
++   nir_def *blended = nir_color_blend(&b, src0, src1, nir_load_var(&b, dst), &rt, false);
++   nir_store_var(&b, out, blended, 0xf);
++   nir_progress(true, impl, nir_metadata_none);
++   nir_shader_intrinsics_pass(nir, lower_blend_const_instr, nir_metadata_control_flow, NULL);
++   NIR_PASS(_, nir, nir_remove_dead_variables, nir_var_shader_temp, NULL);
++   return true;
++}
++
+ static bool
+ lower_dual_blend(nir_shader *shader)
+ {
+@@ -1462,6 +1549,7 @@ zink_screen_init_compiler(struct zink_screen *screen)
+    screen->ntv_info.per_vertex_builtin_blocks = screen->info.driver_props.driverID == VK_DRIVER_ID_ARM_PROPRIETARY &&
+                                                 VK_API_VERSION_MAJOR(screen->info.props.driverVersion) < 47;
+    screen->ntv_info.readonly_vertex_ssbos = !screen->info.feats.features.vertexPipelineStoresAndAtomics;
++   screen->ntv_info.fbfetch_tile_image = screen->xp_fbfetch_tile_image;
+    screen->ntv_info.broken_arbitary_type_const = screen->driver_compiler_workarounds.broken_const;
+    screen->ntv_info.have_shader_viewport_index_layer = screen->info.have_EXT_shader_viewport_index_layer;
+    screen->ntv_info.have_shader_output_layer = screen->info.feats12.shaderOutputLayer;
+@@ -4404,6 +4492,11 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+          if (zink_fs_key_base(key)->force_dual_color_blend && nir->info.outputs_written & BITFIELD64_BIT(FRAG_RESULT_DATA1)) {
+             NIR_PASS(_, nir, lower_dual_blend);
+          }
++         /* Dual-source blending in the shader */
++         if (screen->xp_dual_src_emul) {
++            NIR_PASS(_, nir, lower_dual_src_blend, zink_fs_key(key));
++            need_optimize = true;
++         }
+          if (zink_fs_key_base(key)->coord_replace_bits)
+             NIR_PASS(_, nir, nir_lower_texcoord_replace, zink_fs_key_base(key)->coord_replace_bits, true, false);
+          if (zink_fs_key_base(key)->point_coord_yinvert)
+@@ -4412,7 +4505,9 @@ zink_shader_compile(struct zink_screen *screen, bool can_shobj, struct zink_shad
+             NIR_PASS(need_optimize, nir, lower_zs_swizzle_tex, zink_fs_key_base(key)->shadow_needs_shader_swizzle ? extra_data : NULL, true);
+          if (nir->info.fs.uses_fbfetch_output) {
+             nir_variable *fbfetch = NULL;
+-            NIR_PASS(_, nir, lower_fbfetch, &fbfetch, zink_fs_key_base(key)->fbfetch_ms);
++            NIR_PASS(_, nir, lower_fbfetch, &fbfetch,
++                     zink_fs_key_base(key)->fbfetch_ms ||
++                     (screen->xp_dual_src_emul && zink_fs_key(key)->xp_blend_ms));
+             need_optimize = true;
+          }
+          nir_foreach_shader_in_variable_safe(var, nir) {
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -2951,6 +2951,16 @@ init_null_fbfetch(struct zink_context *ctx)
+ bool
+ zink_update_fbfetch(struct zink_context *ctx)
+ {
++   /* A tile image fetch has no descriptor; the shader only needs to know about MSAA */
++   if (zink_screen(ctx->base.screen)->xp_fbfetch_tile_image) {
++      if (ctx->gfx_stages[MESA_SHADER_FRAGMENT] &&
++          ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_fbfetch_output) {
++         bool fbfetch_ms = ctx->fb_state.samples > 1;
++         if (zink_get_fs_base_key(ctx)->fbfetch_ms != fbfetch_ms)
++            zink_set_fs_base_key(ctx)->fbfetch_ms = fbfetch_ms;
++      }
++      return false;
++   }
+    const bool had_fbfetch = ctx->di.fbfetch.imageLayout == VK_IMAGE_LAYOUT_GENERAL;
+    if (!ctx->gfx_stages[MESA_SHADER_FRAGMENT] ||
+        !ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_fbfetch_output) {
+@@ -4408,6 +4418,7 @@ zink_set_framebuffer_state(struct pipe_context *pctx,
+          ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+    }
+    ctx->gfx_pipeline_state.rast_samples = rast_samples;
++   zink_update_fs_key_xp_blend(ctx);
+ 
+    /* this is an ideal time to oom flush since it won't split a renderpass */
+    if (ctx->oom_flush && !ctx->unordered_blitting)
+diff --git a/src/gallium/drivers/zink/zink_descriptors.c b/src/gallium/drivers/zink/zink_descriptors.c
+--- a/src/gallium/drivers/zink/zink_descriptors.c
++++ b/src/gallium/drivers/zink/zink_descriptors.c
+@@ -508,7 +508,9 @@ zink_descriptor_program_init(struct zink_context *ctx, struct zink_program *pg)
+    else
+       stages = ((struct zink_gfx_program*)pg)->shaders;
+ 
+-   if (!pg->is_compute && stages[MESA_SHADER_FRAGMENT]->info.fs.uses_fbfetch_output) {
++   /* A tile image fetch (zink_screen::xp_fbfetch_tile_image) has no descriptor */
++   if (!pg->is_compute && stages[MESA_SHADER_FRAGMENT]->info.fs.uses_fbfetch_output &&
++       !screen->xp_fbfetch_tile_image) {
+       push_count = 1;
+       pg->dd.fbfetch = true;
+    }
+diff --git a/src/gallium/drivers/zink/zink_device_info.py b/src/gallium/drivers/zink/zink_device_info.py
+--- a/src/gallium/drivers/zink/zink_device_info.py
++++ b/src/gallium/drivers/zink/zink_device_info.py
+@@ -300,6 +300,10 @@ EXTENSIONS = [
+               alias="rast_order_access",
+               features=True,
+               conditions=["$feats.rasterizationOrderColorAttachmentAccess"]),
++    Extension("VK_EXT_shader_tile_image",
++              alias="tile_image",
++              features=True,
++              properties=True),
+     Extension("VK_KHR_shader_float16_int8",
+               alias="shader_float16_int8",
+               features=True),
+diff --git a/src/gallium/drivers/zink/zink_draw.cpp b/src/gallium/drivers/zink/zink_draw.cpp
+--- a/src/gallium/drivers/zink/zink_draw.cpp
++++ b/src/gallium/drivers/zink/zink_draw.cpp
+@@ -794,6 +794,12 @@ zink_draw(struct pipe_context *pctx,
+                         &ctx->tess_levels[0]);
+    }
+ 
++   /* Blending in the shader (zink_fs_key::xp_blend) reads the blend constant from here */
++   if (!screen->optimal_keys && zink_get_fs_key(ctx)->xp_blend)
++      VKCTX(CmdPushConstants)(bs->cmdbuf, ctx->curr_program->base.layout, VK_SHADER_STAGE_ALL_GRAPHICS,
++                              offsetof(struct zink_gfx_push_constant, xp_blend_color), sizeof(float) * 4,
++                              ctx->blend_constants);
++
+    if (!screen->optimal_keys) {
+       if (zink_get_fs_key(ctx)->lower_line_stipple ||
+           zink_get_gs_key(ctx)->lower_gl_point ||
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -2189,6 +2189,38 @@ zink_bind_vs_state(struct pipe_context *pctx,
+  * in GL, samples==1 means ignore gl_SampleMask[]
+  * in VK, gl_SampleMask[] is never ignored
+  */
++/* Dual-source blending in the shader (zink_screen::xp_dual_src_emul): the key carries
++ * render target 0's equation and what of its format the blend needs */
++void
++zink_update_fs_key_xp_blend(struct zink_context *ctx)
++{
++   struct zink_screen *screen = zink_screen(ctx->base.screen);
++   if (!screen->xp_dual_src_emul)
++      return;
++   const struct zink_blend_state *blend = ctx->gfx_pipeline_state.blend_state;
++   const struct pipe_surface *cbuf = &ctx->fb_state.cbufs[0];
++   bool on = blend && blend->xp_dual_emul && ctx->fb_state.nr_cbufs && cbuf->texture &&
++             !util_format_is_pure_integer(cbuf->format);
++   bool ms = false;
++   unsigned fmt = 0;
++   uint32_t eq = 0;
++   if (on) {
++      ms = ctx->fb_state.samples > 1;
++      fmt = util_format_is_float(cbuf->format) ? 2 : util_format_is_snorm(cbuf->format) ? 1 : 0;
++      if (!util_format_has_alpha(cbuf->format))
++         fmt |= 4;
++      eq = blend->xp_blend_eq;
++   }
++   const struct zink_fs_key *key = zink_get_fs_key(ctx);
++   if (key->xp_blend != on || key->xp_blend_ms != ms || key->xp_blend_fmt != fmt || key->xp_blend_eq != eq) {
++      struct zink_fs_key *k = zink_set_fs_key(ctx);
++      k->xp_blend = on;
++      k->xp_blend_ms = ms;
++      k->xp_blend_fmt = fmt;
++      k->xp_blend_eq = eq;
++   }
++}
++
+ void
+ zink_update_fs_key_samples(struct zink_context *ctx)
+ {
+@@ -2238,7 +2270,9 @@ zink_bind_fs_state(struct pipe_context *pctx,
+          ctx->fbfetch_outputs |= info->outputs_read >> FRAG_RESULT_DATA0;
+       }
+       zink_update_fs_key_samples(ctx);
+-      if (zink_screen(pctx->screen)->info.have_EXT_rasterization_order_attachment_access) {
++      /* Tile image reads need no rasterization-order flag (and it needs input attachments) */
++      if (zink_screen(pctx->screen)->info.have_EXT_rasterization_order_attachment_access &&
++          !zink_screen(pctx->screen)->xp_fbfetch_tile_image) {
+          if (ctx->gfx_pipeline_state.rast_attachment_order != info->fs.uses_fbfetch_output)
+             ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+          ctx->gfx_pipeline_state.rast_attachment_order = info->fs.uses_fbfetch_output;
+@@ -2636,7 +2670,8 @@ zink_create_gfx_shader_state(struct pipe_context *pctx, const struct pipe_shader
+    else
+       nir = (struct nir_shader *)shader->ir.nir;
+ 
+-   if (nir->info.stage == MESA_SHADER_FRAGMENT && nir->info.fs.uses_fbfetch_output)
++   if (nir->info.stage == MESA_SHADER_FRAGMENT && nir->info.fs.uses_fbfetch_output &&
++       !screen->xp_fbfetch_tile_image)
+       zink_descriptor_util_init_fbfetch(zink_context(pctx));
+ 
+    struct zink_shader *zs = zink_shader_create(zink_screen(pctx->screen), nir);
+diff --git a/src/gallium/drivers/zink/zink_program.h b/src/gallium/drivers/zink/zink_program.h
+--- a/src/gallium/drivers/zink/zink_program.h
++++ b/src/gallium/drivers/zink/zink_program.h
+@@ -326,6 +326,9 @@ zink_get_tcs_key(const struct zink_context *ctx)
+ void
+ zink_update_fs_key_samples(struct zink_context *ctx);
+ 
++void
++zink_update_fs_key_xp_blend(struct zink_context *ctx);
++
+ void
+ zink_update_gs_key_rectangular_line(struct zink_context *ctx);
+ 
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -770,9 +770,10 @@ zink_init_screen_caps(struct zink_screen *screen)
+ #if defined(MVK_VERSION)
+    caps->fbfetch = 0;
+ #else
+-   caps->fbfetch = screen->info.have_KHR_dynamic_rendering_local_read;
++   caps->fbfetch = screen->info.have_KHR_dynamic_rendering_local_read || screen->xp_fbfetch_tile_image;
+ #endif
+-   caps->fbfetch_coherent = caps->fbfetch && screen->info.have_EXT_rasterization_order_attachment_access;
++   caps->fbfetch_coherent = caps->fbfetch && (screen->info.have_EXT_rasterization_order_attachment_access ||
++                                              screen->xp_fbfetch_tile_image);
+ 
+    caps->memobj =
+       screen->instance_info->have_KHR_external_memory_capabilities &&
+@@ -881,7 +882,7 @@ zink_init_screen_caps(struct zink_screen *screen)
+ 
+    caps->max_dual_source_render_targets =
+       screen->info.feats.features.dualSrcBlend ?
+-      screen->info.props.limits.maxFragmentDualSrcAttachments : 0;
++      screen->info.props.limits.maxFragmentDualSrcAttachments : screen->xp_dual_src_emul;
+ 
+    caps->max_render_targets = screen->info.props.limits.maxColorAttachments;
+ 
+@@ -3233,6 +3234,15 @@ init_driver_workarounds(struct zink_screen *screen)
+    screen->driver_workarounds.static_topology_with_gs =
+       zink_driverid(screen) == VK_DRIVER_ID_ARM_PROPRIETARY;
+ 
++   /* Arm's driver (r44p1) has no dynamic_rendering_local_read, which Zink's framebuffer fetch
++    * uses, but VK_EXT_shader_tile_image: the fetch reads the color attachment as a tile image
++    * (coherent, no descriptor). It also has no dualSrcBlend: dual-source blending is then done
++    * in the fragment shader with that fetch (lower_dual_src_blend). */
++   screen->xp_fbfetch_tile_image = !screen->info.have_KHR_dynamic_rendering_local_read &&
++                                   screen->info.have_EXT_shader_tile_image &&
++                                   screen->info.tile_image_feats.shaderTileImageColorReadAccess;
++   screen->xp_dual_src_emul = !screen->info.feats.features.dualSrcBlend && screen->xp_fbfetch_tile_image;
++
+    if (!screen->resizable_bar)
+       screen->info.have_EXT_host_image_copy = false;
+ 
+@@ -3274,6 +3284,7 @@ static void
+ init_optimal_keys(struct zink_screen *screen)
+ {
+    screen->optimal_keys = !screen->need_decompose_attrs &&
++                          !screen->xp_dual_src_emul &&
+                           screen->info.have_EXT_non_seamless_cube_map &&
+                           screen->info.have_EXT_provoking_vertex &&
+                           !screen->driconf.inline_uniforms &&
+diff --git a/src/gallium/drivers/zink/zink_shader_keys.h b/src/gallium/drivers/zink/zink_shader_keys.h
+--- a/src/gallium/drivers/zink/zink_shader_keys.h
++++ b/src/gallium/drivers/zink/zink_shader_keys.h
+@@ -103,7 +103,14 @@ struct zink_fs_key {
+    bool lower_line_smooth : 1;
+    bool lower_point_smooth : 1;
+    bool robust_access : 1;
+-   uint16_t pad2 : 12;
++   /* Dual-source blending in the shader (lower_dual_src_blend): render target 0 is
++    * multisampled; its format: 0 unorm, 1 snorm, 2 float, | 4 without alpha */
++   bool xp_blend : 1;
++   bool xp_blend_ms : 1;
++   uint8_t xp_blend_fmt : 3;
++   uint16_t pad2 : 7;
++   /* rgb func | src << 3 | dst << 8 | alpha func << 13 | src << 16 | dst << 21 | colormask << 26 */
++   uint32_t xp_blend_eq;
+ };
+ 
+ struct zink_tcs_key {
+diff --git a/src/gallium/drivers/zink/zink_state.c b/src/gallium/drivers/zink/zink_state.c
+--- a/src/gallium/drivers/zink/zink_state.c
++++ b/src/gallium/drivers/zink/zink_state.c
+@@ -357,6 +357,35 @@ zink_create_blend_state(struct pipe_context *pctx,
+    }
+    cso->dual_src_blend = util_blend_state_is_dual(blend_state, 0);
+ 
++   /* Without dualSrcBlend the fragment shader blends render target 0 (lower_dual_src_blend,
++    * from zink_fs_key::xp_blend); the pipeline gets blending off there, and no SRC1 factor on
++    * any attachment (GL allows only one draw buffer with them anyway) */
++   if (cso->dual_src_blend && zink_screen(pctx->screen)->xp_dual_src_emul) {
++      const struct pipe_rt_blend_state *rt = &blend_state->rt[0];
++      cso->xp_dual_emul = true;
++      cso->xp_blend_eq = rt->rgb_func |
++                         fix_blendfactor(rt->rgb_src_factor, cso->alpha_to_one) << 3 |
++                         fix_blendfactor(rt->rgb_dst_factor, cso->alpha_to_one) << 8 |
++                         rt->alpha_func << 13 |
++                         fix_blendfactor(rt->alpha_src_factor, cso->alpha_to_one) << 16 |
++                         fix_blendfactor(rt->alpha_dst_factor, cso->alpha_to_one) << 21 |
++                         rt->colormask << 26;
++      for (unsigned i = 0; i < cso->num_rts; i++) {
++         if (!util_blend_state_is_dual(blend_state, i))
++            continue;
++         VkPipelineColorBlendAttachmentState *att = &cso->attachments[i];
++         att->blendEnable = VK_FALSE;
++         att->srcColorBlendFactor = att->srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
++         att->dstColorBlendFactor = att->dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
++         att->colorBlendOp = att->alphaBlendOp = VK_BLEND_OP_ADD;
++         cso->enables &= ~BITFIELD_BIT(i);
++         cso->ds3.enables[i] = VK_FALSE;
++         cso->ds3.eq[i].srcColorBlendFactor = cso->ds3.eq[i].srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
++         cso->ds3.eq[i].dstColorBlendFactor = cso->ds3.eq[i].dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
++         cso->ds3.eq[i].colorBlendOp = cso->ds3.eq[i].alphaBlendOp = VK_BLEND_OP_ADD;
++      }
++   }
++
+    return cso;
+ }
+ 
+@@ -380,6 +409,7 @@ zink_bind_blend_state(struct pipe_context *pctx, void *cso)
+       if (force_dual_color_blend != zink_get_fs_base_key(ctx)->force_dual_color_blend)
+          zink_set_fs_base_key(ctx)->force_dual_color_blend = force_dual_color_blend;
+       ctx->blend_state_changed = true;
++      zink_update_fs_key_xp_blend(ctx);
+ 
+       if (cso && screen->have_full_ds3) {
+ #define STATE_CHECK(NAME, FLAG) \
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -393,6 +393,10 @@ struct zink_blend_state {
+    uint8_t enables;
+ 
+    bool dual_src_blend;
++   /* Dual-source blending in the shader (zink_screen::xp_dual_src_emul): render target 0's
++    * equation, packed as zink_fs_key::xp_blend_eq */
++   bool xp_dual_emul;
++   uint32_t xp_blend_eq;
+ };
+ 
+ struct zink_depth_stencil_alpha_hw_state {
+@@ -986,6 +990,8 @@ struct zink_gfx_push_constant {
+    float line_width;
+    /* The viewport indices a split draw draws (zink_draw.cpp, vp_state.split) */
+    uint32_t xp_viewport;
++   /* The blend constant for blending in the shader (zink_fs_key::xp_blend) */
++   float xp_blend_color[4];
+ };
+ 
+ /* The order of the enums MUST match the order of the zink_gfx_push_constant
+@@ -1001,6 +1007,7 @@ enum zink_gfx_push_constant_member {
+    ZINK_GFX_PUSHCONST_VIEWPORT_SCALE,
+    ZINK_GFX_PUSHCONST_LINE_WIDTH,
+    ZINK_GFX_PUSHCONST_XP_VIEWPORT,
++   ZINK_GFX_PUSHCONST_XP_BLEND_COLOR,
+    ZINK_GFX_PUSHCONST_MAX
+ };
+ 
+@@ -1477,6 +1484,10 @@ struct zink_screen {
+    struct ntv_info ntv_info;
+ 
+    bool optimal_keys;
++   /* Framebuffer fetch through VK_EXT_shader_tile_image (no dynamic_rendering_local_read) */
++   bool xp_fbfetch_tile_image;
++   /* Dual-source blending done in the fragment shader (no dualSrcBlend) */
++   bool xp_dual_src_emul;
+    bool have_full_ds3;
+    bool have_X8_D24_UNORM_PACK32;
+    bool have_D24_UNORM_S8_UINT;

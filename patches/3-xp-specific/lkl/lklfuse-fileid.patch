@@ -1,0 +1,90 @@
+lklfuse: tell the client which names belong to the same file
+
+Only for one FUSE client, that of xp, an Android app that runs Linux
+programs. It is a private protocol.
+
+The client has to recognise two names of one file (hard links), also after
+a rename. The inode number isn't enough: it is used again after a file was
+deleted, and two subvolumes of btrfs can have the same one.
+
+Return the file handle, which name_to_handle_at() gives, as the extended
+attribute "xp.fileid". The value is the type of the handle, 4 bytes in
+little endian, and then the handle itself. The name can't be set or
+removed, and is refused unless XP_LKLFUSE_CREDS is set.
+
+Limits: a file system that has no file handles returns an error. lklfuse
+has to run with a single thread, as the path could change otherwise. The
+system call is made by its number, because LKL has no wrapper for it.
+
+This needs the change that runs requests with their caller's credentials,
+which adds XP_LKLFUSE_CREDS.
+
+--- a/tools/lkl/lklfuse.c
++++ b/tools/lkl/lklfuse.c
+@@ -773,9 +773,48 @@ static int lklfuse_fsync(const char *pat
+ 		return lkl_sys_fsync(fi->fh);
+ }
+ 
++/*
++ * The file handle of `path`, by which the client recognises names of the same file.
++ * libfuse gives the file's current path, also if it is unlinked and still open.
++ * Requests run one after another, so the path can't change meanwhile.
++ *
++ * Value: the type of the handle (little endian u32), then its bytes. st_ino isn't
++ * enough: it can be reused, and two btrfs subvolumes can have the same.
++ */
++static int xp_fileid(const char *path, char *val, size_t size)
++{
++	struct {
++		uint32_t bytes;
++		int32_t type;
++		unsigned char handle[128]; /* MAX_HANDLE_SZ in LKL's exportfs.h */
++	} id = { .bytes = sizeof(id.handle) };
++	int mount_id;
++	long args[6] = { LKL_AT_FDCWD, (long)path, (long)&id,
++			 (long)&mount_id, LKL_AT_HANDLE_FID, 0 };
++	/* name_to_handle_at() is number 264 in LKL's system call table, and LKL has
++	 * no wrapper for it */
++	long ret = lkl_syscall(264, args);
++	if (ret < 0)
++		return ret;
++	if (ret || !id.bytes || id.bytes > sizeof(id.handle) ||
++	    id.bytes % sizeof(uint32_t) || id.type < 0)
++		return -EIO;
++	size_t len = sizeof(id.type) + id.bytes;
++	if (!size)
++		return len;
++	if (size < len)
++		return -ERANGE;
++	uint32_t type = htole32(id.type);
++	memcpy(val, &type, sizeof(type));
++	memcpy(val + sizeof(type), id.handle, id.bytes);
++	return len;
++}
++
+ static int lklfuse_setxattr(const char *path, const char *name, const char *val,
+ 		   size_t size, int flags)
+ {
++	if (!strcmp(name, "xp.fileid"))
++		return -EOPNOTSUPP;
+ 	if (!strcmp(name, "xp.cred") && lklfuse.xp_creds)
+ 		return xp_creds_set(fuse_get_context()->pid, val, size);
+ 	CALLER_SCOPE(false);
+@@ -797,6 +836,8 @@ static int lklfuse_getxattr(const char *
+ 		return n;
+ 	}
+ 	CALLER_SCOPE(false);
++	if (!strcmp(name, "xp.fileid"))
++		return lklfuse.xp_creds ? xp_fileid(path, val, size) : -EOPNOTSUPP;
+ 	return lkl_sys_getxattr(path, name, val, size);
+ }
+ 
+@@ -809,6 +850,8 @@ static int lklfuse_listxattr(const char
+ static int lklfuse_removexattr(const char *path, const char *name)
+ {
+ 	CALLER_SCOPE(false);
++	if (!strcmp(name, "xp.fileid"))
++		return -EOPNOTSUPP;
+ 	return lkl_sys_removexattr(path, name);
+ }
+ 

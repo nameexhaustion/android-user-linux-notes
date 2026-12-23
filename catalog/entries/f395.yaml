@@ -1,0 +1,6 @@
+path: linux/system/systemd-protectkerneltunables-leaves-sys-writable.md
+summary: "systemd's ProtectKernelTunables=yes left /sys writable. Fixed in 259.12, 260.8, 261.6, 262.3 and 263; BindReadOnlyPaths=/sys works until then."
+topics: [linux, systemd, sandbox]
+aliases: ["ProtectKernelTunables", "sysfs read-only", "ReadOnlyPaths", "BindReadOnlyPaths", "MountAPIVFS", "PrivateNetwork", "hardening"]
+evidence_date: "2026-12-22"
+gallery: none

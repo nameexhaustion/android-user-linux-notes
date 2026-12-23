@@ -1,0 +1,6 @@
+path: android/video/fdsan-abort-aimagereader-acquirelatestimageasync.md
+summary: "AImageReader_acquireLatestImageAsync can return a fence that it also gave to a skipped image, and the app aborts in fdsan."
+topics: [android, video, camera, screen-capture]
+aliases: ["fdsan", "AImageReader_acquireNextImageAsync", "acquire fence", "attempted to close file descriptor"]
+evidence_date: "2026-10-15"
+gallery: none

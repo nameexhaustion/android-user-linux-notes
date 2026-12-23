@@ -1,0 +1,6 @@
+path: linux/system/alsa-programs-silent-without-pipewire-plugin.md
+summary: "ALSA programs are silent or fail with error -6 in a container that uses PipeWire until pipewire-alsa and pipewire-bin are installed."
+topics: [linux, pipewire, audio, alsa, containers]
+aliases: ["libpulse0", "YouTube stalls at 0 seconds", "snd_pcm_open", "error -6", "ENXIO", "No such device or address", "pipewire-alsa", "speaker-test", "systemd-standalone-sysusers"]
+evidence_date: "2026-10-19"
+gallery: none

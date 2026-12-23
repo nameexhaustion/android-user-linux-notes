@@ -1,0 +1,6 @@
+path: graphics/mali/gpu-process-crash-r54p1-instance-dispatch.md
+summary: "Arm r54p1 reads loader data from the first word of VkInstance, so opening the driver without Android's loader crashes it."
+topics: [mali, vulkan, chrome, electron]
+aliases: ["HWVULKAN_DISPATCH_MAGIC", "0x01cdc0de", "hwvulkan", "libGLES_mali.so", "VkInstance", "GPU process", "exit_code=11"]
+evidence_date: "2026-10-24"
+gallery: none

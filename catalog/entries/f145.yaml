@@ -1,0 +1,6 @@
+path: hardware/displays/covered-layers-slow-window-composition.md
+summary: "Layers that are covered, or that the display hardware refuses, made the GPU miss refreshes on two tablets."
+topics: [android, display, surfaceflinger, composition, gpu, zui, one-ui]
+aliases: ["overlay", "HWC", "CLIENT composition", "120 Hz", "40 fps", "desktop mode", "slow scrolling", "gpu_busy"]
+evidence_date: "2026-12-04"
+gallery: none

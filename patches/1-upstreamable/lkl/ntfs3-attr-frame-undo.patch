@@ -1,0 +1,28 @@
+fs/ntfs3: repack only the changed segment when undoing an allocation
+
+On a nearly full volume, a failed write to a sparse file can lose data that was
+already synced, or map clusters twice.
+
+If the new clusters reach into the next segment of the file's run list,
+attr_data_get_block() undoes the allocation up to the end of the frame. The
+first segment's record then covers part of the next one as well.
+
+Repack the first segment up to its old end. The next record hasn't been changed
+at that point.
+
+By reading, Linux 7.4 still has the fault.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, on NTFS images on an
+arm64 Ubuntu VM.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -1282,7 +1282,7 @@ undo1:
+ 
+ 	if (run_deallocate_ex(sbi, run, vcn, alen, NULL, false) ||
+ 	    !run_add_entry(run, vcn, SPARSE_LCN, alen, false) ||
+-	    mi_pack_runs(mi, attr, run, max(end, evcn1) - svcn)) {
++	    mi_pack_runs(mi, attr, run, evcn1 - svcn)) {
+ 		_ntfs_bad_inode(&ni->vfs_inode);
+ 	}
+ 	goto out;

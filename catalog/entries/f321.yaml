@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-ten-bit-window-black.md
+summary: "The MagicPad 4 shows the alpha of opaque 10-bit windows, so Blender's viewport, panels and timeline are black. Use 8-bit window configs."
+topics: [android, magicos, display, opengl, blender, zink]
+aliases: ["allow_rgb10_configs", "RGBA_1010102", "A2B10G10R10", "rgb10a2", "alpha 0", "eglChooseConfig", "black viewport", "black timeline", "opaque layer", "MagicPad 4"]
+evidence_date: "2026-10-19"
+gallery: illustration

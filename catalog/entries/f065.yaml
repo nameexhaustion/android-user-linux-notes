@@ -1,0 +1,7 @@
+path: graphics/video-codecs/chrome-black-video-mediatek-h264-overlay.md
+summary: "With overlay usage requested, the decoder returns a block format that the Mali driver cannot import."
+topics: [android, video, chrome, mediatek, mali]
+aliases: ["H.264", "c2.mtk.avc.decoder", "0x7f000001", "YV12", "COMPOSER_OVERLAY", "VK_ERROR_INVALID_EXTERNAL_HANDLE", "unable to sample with MTK-customized format"]
+evidence_date: "2026-10-29"
+controls: [LDY-AN00]
+gallery: illustration

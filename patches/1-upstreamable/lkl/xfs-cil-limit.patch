@@ -1,0 +1,38 @@
+xfs: limit the log items in memory on LKL
+
+XFS collects changes in memory before it writes them to its log. With a
+large log this can be 32 MiB, which may be all the memory that the Linux
+Kernel Library (LKL) has. It then panics for lack of memory.
+
+On LKL, write them to the log when they reach a sixteenth of memory, if
+that is less than the usual limit. The log is written more often.
+
+This isn't enough for heavy work on large volumes. Buffers of several pages
+can still not be allocated once memory is fragmented.
+
+Tested with lklfuse and 32 MiB on an arm64 Ubuntu VM during "chown -R" over
+300,000 files: these items took 15 KiB instead of 4.3 MiB. With further
+changes for XFS, the whole test passed on an x86-64 Ubuntu VM.
+
+--- a/fs/xfs/xfs_log_priv.h
++++ b/fs/xfs/xfs_log_priv.h
+@@ -374,8 +374,19 @@ struct xfs_cil {
+  * occurred. Hence the simple throttle, and an ASSERT check to tell us that
+  * we've overrun the max size.
+  */
++#ifdef CONFIG_LKL
++/*
++ * On LKL, at most a sixteenth of memory. With a large log, the items in the CIL could
++ * take 32 MiB, which may be all there is.
++ */
++#define XLOG_CIL_SPACE_LIMIT(log)	\
++	((int)min_t(unsigned long,	\
++		min_t(int, (log)->l_logsize >> 3, BBTOB(XLOG_TOTAL_REC_SHIFT(log)) << 4), \
++		(totalram_pages() << PAGE_SHIFT) >> 4))
++#else
+ #define XLOG_CIL_SPACE_LIMIT(log)	\
+ 	min_t(int, (log)->l_logsize >> 3, BBTOB(XLOG_TOTAL_REC_SHIFT(log)) << 4)
++#endif
+ 
+ #define XLOG_CIL_BLOCKING_SPACE_LIMIT(log)	\
+ 	(XLOG_CIL_SPACE_LIMIT(log) * 2)

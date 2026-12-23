@@ -1,0 +1,6 @@
+path: linux/system/go-programs-crash-under-seccomp-sigsys-handler.md
+summary: "Go programs crash on ARM64 inside sandboxes that handle system calls with SIGSYS, because the handler overruns Go's signal stack or changes register x28."
+topics: [linux, arm64, sandbox, go]
+aliases: ["sigaltstack", "seccomp", "SECCOMP_RET_TRAP", "sigtrampgo", "x28", "snapd", "go build", "docker build", "exit 139", "Bad system call"]
+evidence_date: "2026-12-02"
+gallery: none

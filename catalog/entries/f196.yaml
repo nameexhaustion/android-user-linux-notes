@@ -1,0 +1,6 @@
+path: android/app-sandbox/network-change-events-never-arrive-netlink.md
+summary: "An app can join route netlink groups without an error, but link, address and route events never arrive. ConnectivityManager callbacks do."
+topics: [android, network]
+aliases: ["NETLINK_ADD_MEMBERSHIP", "RTMGRP_LINK", "ip monitor", "RTM_NEWADDR", "NetworkCallback", "ConnectivityManager", "VPN"]
+evidence_date: "2026-10-26"
+gallery: none

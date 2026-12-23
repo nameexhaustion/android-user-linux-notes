@@ -1,0 +1,76 @@
+pulse-server: count a client's underruns and overruns on its node
+
+If a PulseAudio client writes or reads too late, its user hears a gap. The
+stream's own part of the graph still runs on time, because it only copies from
+or to a buffer. So the node's xrun count stays at 0, and tools that show it
+don't point at that client.
+
+Add one to the node's count when a playback stream runs dry, and when a
+recording stream has to skip data.
+
+Needs the patch that adds pw_impl_node_add_xrun().
+
+Limits: this works only if the PulseAudio server and the graph run in one
+process and share a context. In a separate pipewire-pulse process, the node
+isn't found and nothing is counted. An unrelated local node with the same number
+could be counted instead.
+
+Tested on Linux with one underrun in each setup: the lookup returned an object
+in the shared process, and none in a separate one. The final count and
+recording overruns weren't checked.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/modules/module-protocol-pulse/pulse-server.c b/src/modules/module-protocol-pulse/pulse-server.c
+--- a/src/modules/module-protocol-pulse/pulse-server.c
++++ b/src/modules/module-protocol-pulse/pulse-server.c
+@@ -30,6 +30,7 @@
+ #include <spa/utils/json.h>
+ 
+ #include <pipewire/pipewire.h>
++#include <pipewire/impl.h>
+ #include <pipewire/extensions/metadata.h>
+ 
+ #include "pulse-server.h"
+@@ -1297,6 +1298,21 @@ struct process_data {
+ 	unsigned int idle:1;
+ };
+ 
++/* Count a Pulse stream underflow or overrun as an xrun on its node, so the
++ * per-node counter also reflects missed deadlines outside graph processing.
++ * The lookup needs the graph's node in this context: the Pulse server and the
++ * graph have to run in one process and share it. */
++static void count_xrun(struct stream *stream)
++{
++	struct pw_global *g;
++
++	if (stream->stream == NULL)
++		return;
++	g = pw_context_find_global(stream->client->impl->context, pw_stream_get_node_id(stream->stream));
++	if (g != NULL && pw_global_is_type(g, PW_TYPE_INTERFACE_Node))
++		pw_impl_node_add_xrun(pw_global_get_object(g), 1);
++}
++
+ static int
+ do_process_done(struct spa_loop *loop,
+ 		bool async, uint32_t seq, const void *data, size_t size, void *user_data)
+@@ -1329,8 +1345,10 @@ do_process_done(struct spa_loop *loop,
+ 			stream->is_underrun = pd->underrun;
+ 			stream->underrun_for = 0;
+ 			stream->playing_for = 0;
+-			if (pd->underrun)
++			if (pd->underrun) {
+ 				stream_send_underflow(stream, stream->read_index);
++				count_xrun(stream);
++			}
+ 			else
+ 				stream_send_started(stream);
+ 		}
+@@ -1392,6 +1410,7 @@ do_process_done(struct spa_loop *loop,
+ 				index += skip;
+ 				stream->read_index += skip;
+ 				avail = stream->attr.fragsize;
++				count_xrun(stream);
+ 			}
+ 			pw_log_trace("avail:%d index:%u", avail, index);
+ 

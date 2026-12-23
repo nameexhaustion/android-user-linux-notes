@@ -1,0 +1,44 @@
+fs/ntfs3: read the attribute's flags before the record changes
+
+When a fragmented file or directory grows, a new part of its attribute can
+be stored with wrong flags. A sparse or compressed file loses that property
+there, and ntfs-3g refused to mount such a volume.
+
+attr_set_size() calls ni_create_attr_list(), which may move the attributes
+of the record. It reads the flags for the new part through the old pointer
+afterwards, and gets whatever is there now.
+
+Save the flags before the call.
+
+Tested with Linux 6.12.0 through the Linux Kernel Library, with random
+writes to fragmented NTFS images on an arm64 Ubuntu VM. A program compared
+the clusters of all files with the volume's bitmap.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -438,6 +438,7 @@ int attr_set_size(struct ntfs_inode *ni,
+ 	bool is_ext, is_bad = false;
+ 	bool dirty = false;
+ 	u32 align;
++	__le16 a_flags;
+ 	struct MFT_REC *rec;
+ 
+ again:
+@@ -641,6 +642,8 @@ pack_runs:
+ 			goto add_alloc_in_same_attr_seg;
+ 		}
+ 
++		/* ni_create_attr_list() may move attr_b, so read its flags before. */
++		a_flags = attr_b->flags;
+ 		attr_b->nres.data_size = attr_b->nres.alloc_size;
+ 		if (new_alloc_tmp < old_valid)
+ 			attr_b->nres.valid_size = attr_b->nres.data_size;
+@@ -672,7 +675,7 @@ pack_runs:
+ 		/* Insert new attribute segment. */
+ 		err = ni_insert_nonresident(ni, type, name, name_len, run,
+ 					    next_svcn, vcn - next_svcn,
+-					    attr_b->flags, &attr, &mi, NULL);
++					    a_flags, &attr, &mi, NULL);
+ 
+ 		/*
+ 		 * Layout of records maybe changed.

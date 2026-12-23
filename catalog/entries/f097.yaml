@@ -1,0 +1,6 @@
+path: devices/lenovo/lenovo-zui-translucent-floating-window-shows-grey.md
+summary: "On Lenovo's ZUI a translucent floating window shows a flat colour behind it instead of the wallpaper or other apps, because ZUI paints the task's background opaque. An app can only choose the colour."
+topics: [android, windows, zui]
+aliases: ["TaskDescription", "setBackgroundColor", "translucent window", "glass", "acrylic", "see-through", "freeform", "ENABLE_OPAQUE_BACKGROUND_FOR_TRANSPARENT_WINDOWS"]
+evidence_date: "2026-11-25"
+gallery: illustration

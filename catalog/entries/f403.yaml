@@ -1,0 +1,6 @@
+path: linux/system/closing-terminal-leaves-programs-running-blocked-read.md
+summary: "Closing a pseudoterminal's master sends no SIGHUP while another thread is blocked reading it. Wake the reader first."
+topics: [linux, android, terminal, processes]
+aliases: ["pty", "SIGHUP", "close", "dup2", "read blocked", "Termux", "terminal-emulator", "IXON", "POLLOUT EAGAIN"]
+evidence_date: "2026-12-10"
+gallery: none

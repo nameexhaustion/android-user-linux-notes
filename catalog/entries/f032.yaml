@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-switches-monitor-refresh-rate.md
+summary: "On MagicOS an external monitor's refresh rate follows the tablet's screen and drops when the camera opens, blanking it briefly. Pausing an app's own refresh-rate requests removes some of the switches."
+topics: [android, display, magicos, refresh-rate, surfaceflinger, camera]
+aliases: [Dynamic, Medium, MagicPad 4, DisplayManager, Extend, USB-C, monitor black flash, 165 Hz, preferredDisplayModeId]
+evidence_date: "2026-12-03"
+gallery: illustration

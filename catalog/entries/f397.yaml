@@ -1,0 +1,6 @@
+path: linux/fex-and-wine/fex-x86-chrome-sandbox-needs-seccomp.md
+summary: "x86 Chrome's sandbox fails under FEX because seccomp() is refused and FEX's own memory counts towards the sandbox's limits."
+topics: [linux, fex, emulation, chrome, sandbox]
+aliases: ["--no-sandbox", "NeedsSeccomp", "V8 process OOM", "RLIMIT_AS", "RLIMIT_DATA", "EINVAL", "seccomp", "chrome://sandbox"]
+evidence_date: "2026-10-15"
+gallery: none
