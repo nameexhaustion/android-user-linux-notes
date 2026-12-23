@@ -20,7 +20,8 @@ fixed_in: "Mesa 26.2.6 and 26.3.0"
 
 ![Eight frames of Chrome while the on-screen keyboard closes. Before the fix, black triangles cover parts of the page in two of them. After the fix the page is always complete.](assets/chrome-keyboard-wedges.svg)
 
-*Illustration. The page, the order of the frames and the places of the triangles are invented.*
+*Illustration. The page and the order of the frames are invented. The triangles are drawn where the
+keyboard was, from memory; their exact size and places are uncertain.*
 
 ## What to do
 
