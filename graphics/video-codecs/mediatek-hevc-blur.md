@@ -18,7 +18,8 @@ status: timing-tested
 
 ![Rows of text are blurred after a window over them closed, while the heading and pointer are sharp. After a key frame all text is sharp.](assets/hevc-remote-text.svg)
 
-*Illustration. The document and the strength of the blur are invented.*
+*Illustration. The document is invented. The blurred rows are a real HEVC encode given too few bytes,
+made with the x265 encoder, not MediaTek's; its strength was chosen by eye.*
 
 ## What to do
 
