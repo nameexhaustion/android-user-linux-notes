@@ -21,6 +21,14 @@ Faults in what Android shows, and in what it hands to screen sharing and mirrori
 
 ## Picture on the device
 
+If your app shows several windows or pictures of its own, such as a Linux display or a remote desktop, three pages belong together:
+
+- [Give each window a layer of its own](anativewindow-lock-slow-use-surface-layers.md), so that the CPU doesn't combine them for every frame.
+- [Take over the app window's own surface](surfaceview-app-uses-extra-window-buffers.md), so that Android doesn't keep several full-size
+  buffers that nobody sees. Full screen and split screen, and some floating windows, still need one transparent buffer to receive touches.
+- [Keep the number of layers small](surfaceflinger-client-composition.md). The display hardware can show only a few directly, and the GPU
+  combines the rest.
+
 | Symptom | Devices | Fix |
 |---|---|---|
 | [The whole window gets brighter while an HDR video plays](hdr-video-brightens-whole-window.md) | TB710FU | In the app: report a current ratio of 1.0 |
