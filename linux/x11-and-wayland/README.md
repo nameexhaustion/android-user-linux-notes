@@ -11,6 +11,7 @@ Faults between programs and the display server, on X11, Xwayland and Wayland.
 | [X11 apps can't open display `:0` on Android](x11-apps-cannot-open-display-0-on-android.md) | TB522FU | In the environment: answer "connection refused". **Workarounds for users:** run the X server on another number, such as `:7` |
 | [X11 apps are oversized](x11-apps-oversized.md) | TB522FU, TB710FU | In the window manager: publish the scale without `GDK_SCALE`. **Workarounds for users:** remove `GDK_SCALE`, or restart the app on the monitor |
 | [Clicks in X11 apps land above and to the left of the pointer](xwayland-clicks-land-off-target.md) | YLE-W09 | In the compositor: report a large enough output. **Workarounds for users:** try a smaller window |
+| [Xwayland exits right after it reports its display number](xwayland-exits-when-displayfd-pipe-closes.md) | Not recorded | In the program that starts it: read up to the line break before you close the `-displayfd` pipe, or keep it open |
 | [A Flatpak app's window has only a close button](gtk-flatpak-window-only-close-button.md) | TB336FU | In the script or launcher: set `DBUS_SESSION_BUS_ADDRESS` |
 | [GTK3 apps ignore the compositor's keymap](gtk3-ignores-compositor-keymap-before-linux-6-7.md) | CPH2343 | In the compositor: seal only the keymap's size. **Workarounds for users:** use Linux 6.7 or later |
 
@@ -23,6 +24,7 @@ Faults between programs and the display server, on X11, Xwayland and Wayland.
 | [VS Code or Discord is blurry with black strips on one monitor](electron-blurry-black-strips-scale-below-one.md) | Not recorded | In the compositor: never send a scale below 1. **Workarounds for users:** choose a larger display size |
 | [Firefox plays 30 fps video at about 20 fps](firefox-video-20-fps-frame-callback-clock.md) | TB710FU | In the compositor: send `CLOCK_MONOTONIC` times in frame callbacks |
 | [Browser video stutters on a compositor with its own frame timer](video-uneven-frame-callbacks-not-on-vsync.md) | TB710FU | In the compositor: follow the screen's refresh, and offer `wp_presentation` |
+| [A compositor uses a whole CPU core while a GTK 3 app is open](gtk3-busy-loop-kde-decoration-request.md) | Not recorded | In the compositor: don't answer a request for a mode you refuse |
 | [Chrome keeps the screen in HDR mode, or uses twice the GPU time](chrome-hdr-mode-fp16-every-window.md) | TB710FU | In the compositor: prefer plain SDR until HDR content plays. **Workarounds for users:** `--disable-features=WaylandWpColorManagerV1` |
 
 ## Compositors: windows and dialogs
@@ -35,6 +37,7 @@ Faults between programs and the display server, on X11, Xwayland and Wayland.
 | [The file picker stays dark after a switch to light](gtk-file-picker-stays-dark-after-switch-to-light.md) | Not recorded | In the theme switch: name the dark theme, don't set GTK's dark preference (not tested). **Workarounds for users:** restart the picker's process (not tried) |
 | [A GTK dialog is a dot or much too tall](gtk-dialog-tiny-or-too-tall-first-configure.md) | Not recorded | In the compositor: send 0×0 first, and decide at the first buffer |
 | [Qt dialogs have no title bar or close button](qt-dialog-without-title-bar-xdg-decoration.md) | Not recorded | In the compositor: answer client-side decorations for dialogs |
+| [LibreOffice's "Document in Use" dialog is hidden behind an empty start window](libreoffice-document-in-use-dialog-hidden.md) | PKM110 | In the compositor: move the dialog onto the window that appears after it |
 | [SDL2 programs stop with "The video driver did not add any displays"](sdl2-video-driver-did-not-add-any-displays.md) | TB710FU | In the compositor: send `wl_output.done` after the xdg-output events |
 | [An X11 program takes no typing after its dialog closes](no-keyboard-input-after-x11-dialog-closes.md) | PKM110 | In the window manager: give the focus back to the active window |
 | [Chrome's "is sharing your screen" bar fills the screen, and Hide does nothing](chrome-sharing-bar-full-screen-window.md) | Not recorded | In the compositor: show it as a dialog, and honour `set_minimized` |

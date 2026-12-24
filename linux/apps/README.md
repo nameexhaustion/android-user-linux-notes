@@ -6,7 +6,8 @@ Faults of single programs, or of the way they use video, cameras and windows.
 
 | Symptom | Devices | Fix |
 |---|---|---|
-| [Two live videos freeze in Chrome or Discord](two-videos-freeze-chromium-vaapi-lock.md) | TB710FU | In the VA-API driver: avoid the shared lock, or don't wait under it |
+| [A Discord stream shows frames out of order](discord-live-stream-frames-out-of-order.md) | TB710FU, TB336FU | In the VA-API driver: wait for the frame when it is drawn. **Workarounds for users:** turn off hardware decoding (not tested) |
+| [Two live videos freeze in Chrome or Discord](two-videos-freeze-chromium-vaapi-lock.md) | TB710FU | In the VA-API driver: don't wait inside a call, wait when the frame is drawn |
 | [Chrome uses about 630 MB more graphics memory for a 4K video](chrome-4k-video-graphics-memory.md) | PKM110 | None known. **Workarounds for users:** start Chrome with `--disable-accelerated-video-decode`, at the cost of CPU time |
 | [LibreOffice with GTK4 crashes the first time it starts](libreoffice-gtk4-crashes-on-first-start.md) | PKM110, TB710FU | In LibreOffice: fix the dialog converter (not tried). **Workarounds for users:** start it again, or use the GTK3 interface |
 | [Chrome never loads a page with a new profile](chrome-stuck-loading-hidden-keyring-dialog.md) | PKM110 | In the window manager: keep the keyring's prompt on top. **Workarounds for users:** find the hidden dialog and answer or cancel it |

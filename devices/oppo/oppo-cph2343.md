@@ -38,6 +38,7 @@ Worst first.
 - **Video:** [a 4K decoder fails to start with -10000, though the phone's codec file lists 4K](../../graphics/video-codecs/decoder-size-limit-lower-than-vendor-xml.md) ·
   [video is 1088 lines high instead of 1080](../../android/video/mediacodec-output-size-unknown-before-first-frame.md) ·
   [hardware video decoding still takes most of a CPU core](../../android/video/hardware-decoding-high-cpu-byte-buffers.md) ·
+  [an app that shares the screen stops responding when the phone is rotated](../../android/display-and-capture/app-freezes-when-rotating-during-screen-share.md) ·
   [Android asks twice for permission when Chrome for Linux shares once](../../android/display-and-capture/two-capture-dialogs-one-chrome-share.md)
 - **Input:** [Gboard types 7 instead of &](../../android/windows-and-input/gboard-types-7-instead-of-ampersand.md) ·
   [a whole pane turns grey after a key press](../../android/windows-and-input/focus-highlight-greys-whole-pane.md) ·

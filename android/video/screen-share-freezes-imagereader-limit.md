@@ -15,7 +15,7 @@ status: workaround-tested
 - **Fix:** in the capture app: let the callback only signal that an image is ready. Let the worker acquire the
   newest image when it has room for one.
 
-![Numbered frames of a share. In the first row the picture stops changing after frame 2, in the second it changes in every frame.](assets/discord-share-freeze.svg)
+![Numbered frames of a share that shows a balloon sinking at sunset. In the first row the picture stops changing after frame 2, in the second the sun and the balloon go on sinking until the moon is out.](assets/discord-share-freeze.svg)
 
 *Illustration. The scene and the moment of the freeze are invented.*
 

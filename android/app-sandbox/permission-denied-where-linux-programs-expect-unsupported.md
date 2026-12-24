@@ -30,6 +30,8 @@ status: workaround-tested
 | A BitTorrent client using libtorrent finds no trackers or peers | `if_nametoindex`, which asks on an `AF_UNIX` socket | ask again on an `AF_INET` socket |
 | `docker run`: `failed to update /proc/self/oom_score_adj: Permission denied` | the write, when the value is lower than Android allows | success. Remember the value for later reads |
 | Podman, when a container gets `/dev` | `stat` on names in `/dev/dma_heap`, which the folder does list | leave these names out of the listing |
+| `systemd-detect-virt --vm`: `Permission denied` | reading `/proc/device-tree/hypervisor/compatible`, opening `/proc/device-tree`, and `/sys/hypervisor` | `ENOENT` for all three. It then says `none` |
+| Flatpak: `Not sharing /sys/dev with sandbox: Permission denied`. Its apps then [draw without the GPU](../../graphics/mesa/flatpak-zink-failed-to-choose-pdev.md) | `access` with `R_OK` on `/sys/dev` and `/sys/devices` | success, for these two folders only. Listing them can still fail |
 | `sudo`, which checks for SELinux | using `/sys/fs/selinux`, which exists | `ENOENT`, and no such line in `/proc/self/mounts` and `mountinfo` |
 
 Four refusals have no such simple answer:
@@ -65,9 +67,12 @@ Each case was seen while xp ran the program:
 | `sudo`, `sshd`, `link()`, files in `/proc` | CPH2343 |
 | `runc` and the keyring, `prlimit`, `docker run` | YLE-W09 |
 | `FICLONE` | YLE-W09, PKM110 |
+| `systemd-detect-virt --vm` | YLE-W09 |
+| Flatpak and `/sys/dev` | PKM110 |
 | `if_nametoindex`, Podman with `/dev` | device not recorded |
 
-The answer for `docker build` was tested on the two phones only. Other Android versions may refuse more or less.
+The answer for `docker build` was tested on the two phones only. The one for Flatpak was tested on the PKM110 and the TB336FU: with a
+GPU driver supplied as well, a test inside the sandbox drew on the GPU. Other Android versions may refuse more or less.
 
 ## References
 

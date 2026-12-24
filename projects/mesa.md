@@ -195,6 +195,7 @@ get the extension, and it has to be carried and rebased by whoever uses it. The 
 | [White boxes in Firefox's settings](../graphics/adreno/firefox-settings-sidebar-white-rectangles-turnip.md) | Turnip; model not recorded | `TU_DEBUG=nolrz` removes them | Not tested on a newer Mesa |
 | [A file descriptor that isn't the driver's is used and closed](../graphics/mali/vkgetmemoryfdkhr-success-without-fd.md) | Zink's two calls of `vkGetMemoryFdKHR`; Arm r44p1 | The driver returns success and writes nothing, and Zink's `fd` is uninitialized. Start it at -1 and check it | Not fixed: 26.2.4 and main have the same code |
 | [Discord's icons are solid squares](../graphics/mesa/discord-icons-solid-squares.md) | Threaded context | The driver thread used the previous pass's info after an upload | Fixed in 26.2.0, [!42222](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/42222), with a follow-up in 26.2.5 |
+| [WebRTC video from a canvas is stuck at 640×360 in Chrome](../graphics/mesa/chrome-webrtc-stuck-at-360p-invalid-linear-modifier.md) | `init_driver_workarounds()`; Arm's and Qualcomm's own drivers | Zink refuses a dma-buf without a modifier unless the driver is on a list. The refusal was deliberate | Fixed in 26.1.0 for Arm, [`d5ce03fa`](https://gitlab.freedesktop.org/mesa/mesa/-/commit/d5ce03fa2119), and in 26.2.0 for Qualcomm, [`0752d8b0`](https://gitlab.freedesktop.org/mesa/mesa/-/commit/0752d8b08d17) |
 | [Unigine Heaven is white in Wine](../graphics/mesa/unigine-heaven-white-scene-extension-directive.md) | `00-mesa-defaults.conf`; Zink on PKM110 | The exception names `heaven.exe`, the program was `Heaven.exe`. `allow_glsl_extension_directive_midshader=true` helps | The likely reason, read in source on 2026-12-23 |
 
 **In Mesa or the driver, not known which:**
@@ -215,6 +216,9 @@ get the extension, and it has to be carried and rebased by whoever uses it. The 
   512.762. Zink gives both outputs of dual-source blending the same name.
 - [Nothing is drawn with `VK_EXT_extended_dynamic_state`](../graphics/mali/chrome-firefox-black-windows-dynamic-state.md), Arm r38p1.
 - [An input read in two pieces with a gap comes out as zeros](../graphics/mali/textures-one-colour-zink-fixed-function.md), Arm r44p1 and r54p1.
+- [Zink doesn't start without `nullDescriptor`](../graphics/mali/zink-software-rendering-no-null-descriptor.md), Arm r38p1 and r44p1. Mesa requires it on purpose since 25.2.0.
+- [OpenGL ES stops at 2.0 without `VK_EXT_vertex_attribute_divisor`](../graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md), Arm r44p1.
+- [Video frames aren't imported when a plane doesn't start at offset 0](../graphics/mali/video-frames-fail-nonzero-plane-offset.md), Arm r44p1.
 - [Chrome's video is white since Mesa 26.2](../graphics/xclipse/chrome-white-video-mesa-26-2.md), Samsung SPAL 25.3.3. Zink now asks for dma-buf alone,
   as Vulkan requires, and the driver then wants dedicated memory.
 

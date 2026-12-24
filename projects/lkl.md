@@ -83,6 +83,9 @@ measuring for other sizes.
 With the F2FS tables on the host, a 4 TiB volume mounted. An 8 TiB one fails with `ENOMEM`, because it goes over the
 limit of 512 MiB.
 
+**EROFS:** LKL [panics when it mounts any image](../linux/file-systems/lkl-erofs-mount-panics-compression.md) if EROFS compression is built in. xp has no patch
+for that and turns `CONFIG_EROFS_FS_ZIP` off.
+
 ## ntfs3 inside LKL
 
 | What goes wrong | Where | What the patch changes | State |

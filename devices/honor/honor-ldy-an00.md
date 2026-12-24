@@ -25,6 +25,7 @@ Worst first.
 | [An app shows 32 GB of memory on a 16 GB phone](honor-ram-shown-as-32-gb.md) | In the app: use `totalMem`, rounded up (not tested on the phone) |
 | An app doesn't get `ACTION_USER_PRESENT` after unlocking if its receiver is registered with `RECEIVER_NOT_EXPORTED`. SystemUI sends it here, under its own user ID | In the app: register the receiver as exported; only the system may send this broadcast. Not checked on the phone |
 | Traffic monitors count too much: `hnifb0` repeats incoming traffic, and with a VPN `tun0` repeats what `wlan0` carries | Leave both out of the total |
+| An app that waits for the navigation bar to hide doesn't notice full-screen video: the bar is 0 pixels high here | In the app: if the bar takes no room, check that the status bar and the navigation bar are both hidden (tried with YouTube) |
 
 ## Also affects it
 

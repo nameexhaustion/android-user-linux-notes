@@ -14,6 +14,8 @@ status: workaround-tested
   Both use one socket name that isn't tied to a folder, so they collide.
 - **Fix:** in FEX: build it without the abstract socket, so that it uses only the socket file in `/tmp`.
   - **Workarounds for users:** stop the other environment's x86 programs and wait for its FEXServer to end.
+- **Also:** a FEX built that way shows the same error
+  [after `/tmp` was emptied](#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp).
 
 ## What to do
 
@@ -22,9 +24,31 @@ Linux system with user 1000 collide. A `chroot` shares the name with the system 
 
 **In FEX,** build it without the abstract socket. It then uses only the socket file in `/tmp`, which must be
 separate for each environment. Always use `/tmp`, whatever `XDG_RUNTIME_DIR` says, or programs of the same
-environment can miss each other's server.
+environment can miss each other's server. Better still, put a socket next to FEX's lock as well
+([below](#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp)).
 
 A network namespace of its own should also separate a container. That wasn't tested.
+
+### After `/tmp` was emptied, or in a sandbox with its own `/tmp`
+
+FEX's server keeps a lock in FEX's data folder, but its socket file is only in `/tmp`. If someone empties `/tmp` while an x86
+program is open, the lock is still held and the socket is gone. The next x86 program can't start a second server and can't
+find the first. It gives up after about 5 seconds, until the old server ends. The same happens to a program that has a `/tmp` of its
+own, for example through systemd's `PrivateTmp=`.
+
+- **For users:** don't empty `/tmp` while an x86 program runs. If it has happened, close all x86 programs and start again. This
+  follows from the cause and wasn't tested.
+- **In FEX:** the socket needs a place next to the lock, so that whoever finds the lock also finds the socket. `/tmp` is still
+  needed as a second place, for paths over 107 bytes and for file systems that can't hold a socket.
+
+FEX as published also has the abstract socket, which doesn't depend on `/tmp`. According to the source, it is affected only where
+that name can't be reached, as in a sandbox with a network namespace of its own. That wasn't tested.
+
+### Several programs started at once
+
+If no server runs yet, each program starts one, and all but one of them end at the lock. A program that asks before the remaining
+server listens prints the error and waits a whole second before it tries again, up to five times. It then starts normally, only
+late. Trying again every 10 ms within the same 5 seconds removed the errors and the wait.
 
 ### apt in a chroot
 
@@ -59,4 +83,8 @@ the socket file only, x86 programs started in 34 to 49 ms while the other enviro
 ## Tested on
 
 - FEX-2610 in two copies of xp. The change is in xp's own FEX build.
-- Later FEX versions were not checked for a fix.
+- An emptied `/tmp`, and 8 programs started at once with a server that was slow to listen: xp's build of FEX-2612 on an ARM64 Linux
+  computer, 23 December 2026. Before the change, the first failed and all 8 printed errors. After it, neither happened. The emptied
+  `/tmp` was also tried in xp's Linux environment there. It wasn't tried on an Android device.
+- On 24 December 2026, FEX's main branch still tried the abstract name first and `/tmp` second, and waited 1 second between
+  attempts. This was read in the source, not run.

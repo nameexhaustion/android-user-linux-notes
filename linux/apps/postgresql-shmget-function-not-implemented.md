@@ -27,7 +27,10 @@ An emulation for PostgreSQL needs:
 - **A correct `shm_nattch`,** the number of processes attached. PostgreSQL keeps a small segment, 56 bytes here, to
   notice that a server still uses the data folder. A count that is wrong could let two servers write to the same
   folder. Count down when a process exits or is killed, too, and up when it forks.
-- **`IPC_RMID` that waits** until the last process has detached.
+- **`IPC_RMID` that waits** until the last process has detached. Until then, `shmat` must still accept the segment's id, also
+  from a process that attaches for the first time. PostgreSQL doesn't need this, but X11 programs do: the cairo library removes
+  its segment first and then passes the id to the X server (`XShmAttach`). With an emulation that dropped the id at once,
+  LibreOffice's X11 interface aborted with `BadAccess`.
 
 `shared_memory_type=mmap` doesn't help. It changes where the large buffer lives, but the small segment stays.
 
@@ -44,5 +47,7 @@ prints `# CONFIG_SYSVIPC is not set`.
 - PostgreSQL 18 on Ubuntu 26.04 in xp, 6 October 2026. After shared memory was emulated, `initdb` and the server ran
   on the CPH2343. A second server on the same folder was refused, and `pgbench` completed 14,467 transactions in 20
   seconds without a failure.
+- The `BadAccess` was seen with LibreOffice (`SAL_USE_VCLPLUGIN=gen`) on a tablet whose model wasn't recorded, also on 6 October
+  2026. The document opened once the id stayed valid. The emulation was compared with a Linux kernel in a test.
 - The missing calls were seen with a small test program on both phones. The configuration of a third device, a Lenovo
   TB710FU, says the same. Other Android kernels weren't checked.

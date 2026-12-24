@@ -1,0 +1,6 @@
+path: linux/system/fusermount3-lvresize-fail-without-etc-mtab.md
+summary: "fusermount3 -u and lvresize -r read /etc/mtab, which Ubuntu's base image lacks when no systemd runs. Link it to ../proc/self/mounts."
+topics: [linux, containers, fuse, lvm, systemd]
+aliases: ["failed to open /etc/mtab", "fusermount3 -u", "fusermount", "lvresize -r", "lvm exit status 5", "setmntent", "mtab missing", "ubuntu-base", "/proc/self/mounts"]
+evidence_date: "2026-12-16"
+gallery: none

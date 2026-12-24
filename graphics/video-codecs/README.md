@@ -10,7 +10,7 @@ programs use Android's video hardware.
 | [Screen mirroring stays black, the HEVC encoder says `NO_MEMORY`](hevc-encoder-no-memory-at-high-refresh-rate.md) | SM-X610, TB336FU | In the app: check size and frame rate together. **Workarounds for users:** choose a smaller size or a lower frame rate |
 | [Black blocks over a remote desktop in Firefox](firefox-black-blocks-qualcomm-av1-minimum-size.md) | YLE-W09, TB710FU | In the video driver or web app: decode regions below the decoder's minimum in software |
 | [H.264 video is black in Chrome on a MediaTek device](chrome-black-video-mediatek-h264-overlay.md) | TB336FU | In the video driver: leave out overlay output |
-| [Some videos on a page turn green in Firefox](firefox-video-green-hardware-decoder-sessions.md) | YLE-W09 | In the video driver: three separate fixes. **Workarounds for users:** set `media.hardware-video-decoding.enabled` to `false` |
+| [Some videos on a page turn green in Firefox](firefox-video-green-hardware-decoder-sessions.md) | YLE-W09, TB710FU | In the video driver: three separate fixes. **Workarounds for users:** set `media.hardware-video-decoding.enabled` to `false` |
 | [Shared text stays blurry after a window closes or a page scrolls](mediatek-hevc-blur.md) | TB336FU | In the sending app: request a key frame during the change |
 | [Chrome flashes between old and new scenes after seeking](chrome-old-frames-after-seeking-mediatek.md) | LDY-AN00 | In the video driver: hold back work while pictures are still being decoded |
 | [Chrome for Linux doesn't use the hardware H.264 encoder on a MediaTek phone](chrome-software-encoding-mediatek-h264-vbr-only.md) | PKM110 | In the VA-API driver: offer CBR |

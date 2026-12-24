@@ -1,6 +1,6 @@
 path: graphics/video-codecs/firefox-video-green-hardware-decoder-sessions.md
 summary: "Refused decoder sessions, freed frames and wrong row spacing each turn hardware-decoded video green in Firefox."
 topics: [android, video, firefox, vaapi]
-aliases: ["green video", "H.264", "MediaCodec", "media.hardware-video-decoding.enabled", "EGL_BAD_ALLOC", "c2.qti"]
+aliases: ["green video", "H.264", "MediaCodec", "media.hardware-video-decoding.enabled", "EGL_BAD_ALLOC", "c2.qti", "/dev/udmabuf", "/dev/dma_heap", "DRM_IOCTL_MODE_CREATE_DUMB", "RDD sandbox"]
 evidence_date: "2026-11-18"
 gallery: reconstruction

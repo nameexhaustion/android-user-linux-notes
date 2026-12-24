@@ -16,7 +16,7 @@ status: workaround-tested
 - **Fix:** in the VA-API driver: produce a hidden frame as soon as it is decoded.
   - **Workarounds for users:** play the video without hardware decoding, or in Firefox; both were in order.
 
-![Eight numbered frames of a balloon drifting to the right. Before the fix it jumps far ahead in frame 2 and far back in frame 4, while the player's progress bar moves evenly. After the fix it drifts steadily.](assets/vaapi-av1-frames-out-of-order.svg)
+![Eight numbered frames of a balloon that drifts to the right and sinks while the sun sets. Before the fix the video jumps far ahead to a moonlit night in frame 2 and far back to a blue afternoon sky in frame 4, while the player's progress bar moves evenly. After the fix the sun and the balloon go down steadily.](assets/vaapi-av1-frames-out-of-order.svg)
 
 *Illustration. The scene and the order of the frames are invented.*
 
@@ -61,7 +61,8 @@ still appear.
 VP9 also has hidden frames. libvpx doesn't show them this way, so no fault was seen with it.
 
 If old pictures flash only after you seek, see
-[old frames after seeking](../../graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md).
+[old frames after seeking](../../graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md). If a live stream jumps
+back by a few frames, see [a Discord stream out of order](discord-live-stream-frames-out-of-order.md).
 
 ## Tested on
 

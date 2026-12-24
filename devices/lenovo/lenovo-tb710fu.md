@@ -71,7 +71,8 @@ Worst first.
 | [Black triangles in Chrome after the keyboard closes](../../graphics/mesa/chrome-black-wedges-zink-pipeline.md) | Update Mesa to 26.2.6 |
 | [Chrome's share picker keeps flashing back](../../graphics/adreno/chrome-share-picker-keeps-flashing-back.md) | In the compatibility layer: keep the Android buffer alive as long as its dma-buf |
 | [A Discord screen share freezes](../../android/video/screen-share-freezes-imagereader-limit.md) | In the app: acquire an image only when there is room for one |
-| [Two live videos freeze in Chrome or Discord](../../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | In the VA-API driver: make it thread safe |
+| [A Discord stream shows frames out of order](../../linux/apps/discord-live-stream-frames-out-of-order.md) | In the VA-API driver: wait for the frame when it is drawn. **Workarounds for users:** turn off hardware decoding (not tested) |
+| [Two live videos freeze in Chrome or Discord](../../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | In the VA-API driver: don't wait inside a call, wait when the frame is drawn |
 | [AV1 video in Chrome jumps back and forth](../../linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md) | Turn hardware decoding off, or use Firefox |
 | [Black blocks in Firefox in a remote desktop](../../graphics/video-codecs/firefox-black-blocks-qualcomm-av1-minimum-size.md) | In the decoder's client: decode small streams in software |
 | [Firefox tiles flash solid or show old content](../../graphics/adreno/firefox-stale-tiles-zink-norp.md) | Remove `norp` from `ZINK_DEBUG` |
@@ -85,6 +86,7 @@ Worst first.
 | [Browser video stutters on a compositor with its own frame timer](../../linux/x11-and-wayland/video-uneven-frame-callbacks-not-on-vsync.md) | In the compositor: follow the screen's refresh, and offer `wp_presentation` |
 | [Chrome keeps the screen in HDR mode, or uses twice the GPU time](../../linux/x11-and-wayland/chrome-hdr-mode-fp16-every-window.md) | In the compositor: prefer plain SDR until HDR content plays. **Workarounds for users:** `--disable-features=WaylandWpColorManagerV1` |
 | [A VA-API driver works in FFmpeg but fails in Chrome](../../graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md) | In the VA-API driver: accept buffers in any order, and don't rely on `vaSyncSurface` |
+| [Firefox's hardware-decoded video is green when a driver can't open `/dev/dma_heap` in the sandbox](../../graphics/video-codecs/firefox-video-green-hardware-decoder-sessions.md) | In the VA-API driver: use memory that the sandbox allows and the compositor can import |
 | [Firefox for Linux doesn't use the hardware video encoder](../../linux/apps/firefox-no-hardware-video-encoding.md) | None known. **Workarounds for users:** use Chrome where the load of a call matters |
 | [HDR video looks like SDR in Firefox for Linux](../../linux/apps/firefox-hdr-video-looks-sdr-pref.md) | None needed. **Workarounds for users:** set `gfx.color_management.hdr` to `true` (not tested under this name) |
 

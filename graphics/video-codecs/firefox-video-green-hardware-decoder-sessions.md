@@ -1,12 +1,13 @@
 ---
-devices: [YLE-W09]
+devices: [YLE-W09, TB710FU]
 component: Firefox hardware video decoding on a Qualcomm decoder
 status: workaround-tested
 ---
 
 # Some videos on a page turn solid green in Firefox with hardware decoding
 
-▤ Honor YLE-W09 · Android 16 · Snapdragon 8 Gen 5 · Adreno 829, driver 512.842
+▤ Honor YLE-W09 · Android 16 · Snapdragon 8 Gen 5 · Adreno 829, driver 512.842<br>
+▤ Lenovo TB710FU · only [every video green in Firefox's sandbox](#how-to-check)
 
 - **Symptom:** on a page with several H.264 videos, some of those further down are solid green.
   Playing a green one again sometimes brings the picture back.
@@ -45,6 +46,14 @@ status: workaround-tested
 A video that is green or a window that is black from the first frame, with a single video, points to
 [missing buffer import on Qualcomm's driver](../adreno/chrome-black-firefox-green-video-no-dma-buf-import.md).
 
+If every hardware-decoded video is green, also with one on the page, the driver may have no memory it can share.
+Firefox's sandbox for decoding lets a VA-API driver open the render node in `/dev/dri`, but not `/dev/dma_heap`. It
+allows `/dev/udmabuf` only for Vulkan video. A driver that takes its buffers from those two falls back to ordinary
+memory, which the compositor can't import.
+
+xp allocates on the render node instead, with `DRM_IOCTL_MODE_CREATE_DUMB`. That works only because xp's node is
+emulated: a real render node refuses this request.
+
 ## Details
 
 The page had six looping, muted clips from 1080p to 4K. With six to eight decoders live, several of
@@ -65,3 +74,6 @@ With all three fixes the page showed no green, and the logs had no failed import
 - The final run used the page's smaller mobile clips. It never reached the session limit and did not
   include the 1080p to 4K clips, so the first fix was not exercised in Firefox.
 - The codec's exact session limit is unknown.
+- The sandbox's effect on buffers was seen on a Lenovo TB710FU with one H.264 1080p clip, 30 September 2026. The
+  video was green, and right with the sandbox turned off or with buffers from the render node. Firefox 157's rules were
+  read in its source.

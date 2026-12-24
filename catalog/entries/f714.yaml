@@ -1,0 +1,6 @@
+path: android/display-and-capture/app-freezes-when-rotating-during-screen-share.md
+summary: "Rotating an OPPO phone during a screen share can freeze the sharing app's main thread. Cause unknown; a separate thread keeps the share following the rotation."
+topics: [android, screen-sharing, screen-capture, surfaceflinger]
+aliases: ["ANR", "application not responding", "isn't responding", "HardwareRenderer.setStopped", "nSetStopped", "BLASTBufferQueue", "flushAndWaitForFreeBuffer", "RenderThread", "eglSwapBuffers", "MediaProjection", "VirtualDisplay", "rotation", "wrong aspect ratio", "ColorOS"]
+evidence_date: "2026-12-01"
+gallery: none

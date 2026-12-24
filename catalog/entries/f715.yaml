@@ -1,0 +1,6 @@
+path: android/windows-and-input/view-stays-visible-after-interrupted-fade.md
+summary: "A Fade that is cancelled leaves its view visible although the app set it to GONE. Set the visibility again when the transition ends or is cancelled."
+topics: [android, windows]
+aliases: ["TransitionManager", "beginDelayedTransition", "android.transition", "setTransitionVisibility", "setTransitionAlpha", "View.GONE", "onTransitionCancel", "stretched row", "blank space", "collapsed section", "animation interrupted"]
+evidence_date: "2026-12-08"
+gallery: none

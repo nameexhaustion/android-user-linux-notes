@@ -1,0 +1,6 @@
+path: linux/apps/discord-live-stream-frames-out-of-order.md
+summary: "Chrome doesn't wait for VA-API surfaces, so a live stream shows older frames. Waiting in vaEndPicture fixes it on a fast decoder and freezes a 60 fps stream on a slow one."
+topics: [linux, video, vaapi, chrome, discord, mediatek]
+aliases: ["frames out of order", "out-of-order playback", "stream jumps back", "Go Live", "livestream", "stale frames", "vaEndPicture", "vaSyncSurface", "implicit sync", "vkGetMemoryFdKHR", "c2.mtk.avc.decoder", "low-latency", "WebRTC", "stutter"]
+evidence_date: "2026-11-01"
+gallery: illustration

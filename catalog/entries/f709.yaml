@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/gtk3-busy-loop-kde-decoration-request.md
+summary: "GTK 3 repeats its KDE decoration request after every refusal, about 10,000 times a second. The compositor must leave a refused request unanswered."
+topics: [linux, wayland, gtk, firefox, performance]
+aliases: ["org_kde_kwin_server_decoration", "request_mode", "feedback loop", "kwin_server_decoration_mode_set", "busy loop", "100% CPU", "server-side decorations"]
+evidence_date: "2026-09-30"
+gallery: none

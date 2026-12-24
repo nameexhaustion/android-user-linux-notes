@@ -34,6 +34,7 @@ Worst first.
   [some textures look blocky](../../graphics/mesa/linear-filtering-returns-one-texel.md) ·
   [brightness and transparency are swapped](../../graphics/mesa/luminance4-alpha4-swapped.md) ·
   [Zink doesn't start with Mesa 26.2](../../graphics/mesa/zink-26-2-needs-maintenance5.md) ·
+  [Vulkan fails in a Flatpak or bubblewrap sandbox](../../graphics/xclipse/vulkan-incompatible-driver-inside-sandbox.md) ·
   [Chrome loses the GPU after a Mesa update when a patched Mesa replaced only some files](../../graphics/mesa/patched-mesa-loses-gpu-after-distribution-update.md)
 - **Video:** [white video in Chrome with Mesa 26.2](../../graphics/xclipse/chrome-white-video-mesa-26-2.md) ·
   [green and magenta stripes](../../graphics/xclipse/video-green-magenta-stripes.md)

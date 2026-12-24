@@ -1,0 +1,6 @@
+path: graphics/mali/video-frames-fail-nonzero-plane-offset.md
+summary: "Arm's r44p1 refuses an image with an explicit modifier whose first plane doesn't start at offset 0. Create it at 0 and bind it further into the memory."
+topics: [android, vulkan, mesa, zink, mali, video, chrome]
+aliases: ["VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT", "VkImageDrmFormatModifierExplicitCreateInfoEXT", "VK_EXT_image_drm_format_modifier", "NV12", "dma-buf", "chroma plane", "memoryOffset", "VA-API"]
+evidence_date: "2026-10-01"
+gallery: none

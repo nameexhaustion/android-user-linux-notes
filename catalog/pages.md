@@ -74,6 +74,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 
 - [Small CPU updates to an AHardwareBuffer take 3.5 ms instead of 0.2 ms](<../android/display-and-capture/ahardwarebuffer-cpu-writes-slow-write-often.md>) · CPH2343 · timing-tested · 2026-09-29
 - [Drawing a window with ANativeWindow_lock costs 6–10 ms of CPU per frame, even for a small change](<../android/display-and-capture/anativewindow-lock-slow-use-surface-layers.md>) · CPH2343, PKM110 · timing-tested · 2026-09-29
+- [An app that shares the screen stops responding (ANR) when the phone is rotated](<../android/display-and-capture/app-freezes-when-rotating-during-screen-share.md>) · CPH2343 · reproduced · 2026-12-01
 - [Black blocks and old frames in Chrome for Linux when its buffers go to Android without a fence](<../android/display-and-capture/black-blocks-old-frames-missing-acquire-fence.md>) · TB710FU, SM-X610 · workaround-tested · 2026-10-08
 - [Chrome's text looks blurry on an external monitor while Firefox is sharp](<../android/display-and-capture/blurry-window-surfacecontrol-destination-frame.md>) · TB710FU · workaround-tested · 2026-10-06
 - [A mirroring tool misses display changes on Android 17 because its listener mask means something else](<../android/display-and-capture/display-listener-misses-changes-android-17.md>) · YLE-W09, TB522FU · workaround-tested · 2026-11-30
@@ -158,6 +159,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [An app's floating overlay disappears after adb install, while a Play Protect dialog is open](<../android/windows-and-input/overlays-disappear-while-play-protect-dialog-is-open.md>) · TB336FU · workaround-tested · 2026-11-10
 - [A password field shows the typed password in clear text](<../android/windows-and-input/password-field-shows-clear-text-setsingleline.md>) · no device recorded · observed · 2026-10-08
 - [The previous app flashes when a full-screen panel closes onto another window](<../android/windows-and-input/previous-app-flashes-when-panel-closes.md>) · YLE-W09 · workaround-tested · 2026-10-21
+- [After recreate(), an edge-to-edge app is padded by the system bars again (first Android 15 release)](<../android/windows-and-input/recreate-brings-back-system-bar-padding-android-15.md>) · TB336FU · workaround-tested · 2026-11-03
 - [Remote control clicks land on the monitor, or no mouse pointer shows there](<../android/windows-and-input/remote-mouse-clicks-go-to-monitor.md>) · SM-S731B, TB522FU · workaround-tested · 2026-12-10
 - [App crashes with SecurityException when it reads mouse_reverse_vertical_scrolling on Android 16](<../android/windows-and-input/securityexception-reading-mouse-settings-android-16.md>) · no device recorded · observed · 2026-11-25
 - [The Sogou keyboard bobs up and down while you type on a physical keyboard](<../android/windows-and-input/sogou-keyboard-pops-up-with-physical-keyboard.md>) · PKM110 · observed · 2026-10-29
@@ -167,6 +169,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [An overlay window that lets touches through looks faded](<../android/windows-and-input/touch-through-overlay-looks-faded.md>) · no device recorded · observed · 2026-10-22
 - [A window's caption turns black when an app makes it transparent on Lenovo's ZUI or Samsung DeX](<../android/windows-and-input/transparent-caption-turns-black.md>) · TB522FU, SM-S731B, SM-X610 · workaround-tested · 2026-12-04
 - [A two-finger touchpad swipe selects text instead of scrolling](<../android/windows-and-input/two-finger-swipe-selects-text.md>) · TB710FU, TB522FU · workaround-tested · 2026-11-25
+- [A view set to GONE stays visible after a Fade transition is cut short](<../android/windows-and-input/view-stays-visible-after-interrupted-fade.md>) · TB522FU · observed · 2026-12-08
 - [A virtual keyboard made with uinput types nothing on Android 13](<../android/windows-and-input/virtual-uinput-keyboard-types-nothing-android-13.md>) · CPH2343 · reproduced · 2026-11-01
 - [A window's blurred background turns opaque and back by itself](<../android/windows-and-input/window-blur-turns-off-when-device-is-hot.md>) · YLE-W09 · observed · 2026-10-21
 - [A window jumps to another place in DeX when its app brings it to the front](<../android/windows-and-input/window-jumps-when-app-raises-it-desktop-mode.md>) · SM-S731B · workaround-tested · 2026-12-10
@@ -289,6 +292,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [An AHardwareBuffer reads as garbage on a MediaTek phone because it is compressed (AFBC)](<../graphics/mali/ahardwarebuffer-afbc-read-as-linear.md>) · PKM110 · workaround-tested · 2026-11-22
 - [Importing an AHardwareBuffer's first file descriptor fails on a MediaTek phone](<../graphics/mali/ahardwarebuffer-first-descriptor-is-not-the-picture.md>) · PKM110 · workaround-tested · 2026-11-22
 - [Chrome and Firefox open black windows on Mali-G68](<../graphics/mali/chrome-firefox-black-windows-dynamic-state.md>) · SM-X610 · workaround-tested · 2026-10-21
+- [Chrome's GPU process exits with "Requested version is not supported" on Mali with Zink](<../graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md>) · PKM110 · workaround-tested · 2026-10-01
 - [Firefox's page goes black under a working toolbar on Mali](<../graphics/mali/firefox-page-black-zink-render-pass-tracking.md>) · PKM110, LDY-AN00 · workaround-tested · 2026-10-24
 - [GPU process crashes at once on Mali r54p1 when the driver is loaded without Android's Vulkan loader](<../graphics/mali/gpu-process-crash-r54p1-instance-dispatch.md>) · LDY-AN00 · workaround-tested · 2026-10-24
 - [HDR video makes the whole browser flash on Mali-G615](<../graphics/mali/hdr-video-browser-flicker.md>) · PKM110 · workaround-tested · 2026-10-05
@@ -296,16 +300,19 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Ten-bit video differs slightly from software decoding on Mali-G615](<../graphics/mali/ten-bit-video-codes-too-high.md>) · PKM110 · workaround-tested · 2026-10-24
 - [Tessellated shapes are missing in OpenGL programs on Mali with Mesa Zink](<../graphics/mali/tessellation-draws-nothing-zink.md>) · PKM110, LDY-AN00 · reproduced · 2026-10-24
 - [Old OpenGL programs draw textures in one colour on Mali with Mesa Zink](<../graphics/mali/textures-one-colour-zink-fixed-function.md>) · TB336FU, PKM110, LDY-AN00 · workaround-tested · 2026-10-24
+- [Every video frame fails to import on Mali r44p1: VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT](<../graphics/mali/video-frames-fail-nonzero-plane-offset.md>) · PKM110 · workaround-tested · 2026-10-01
 - [vkGetMemoryFdKHR reports success on Mali r44p1 but returns no file descriptor](<../graphics/mali/vkgetmemoryfdkhr-success-without-fd.md>) · PKM110 · workaround-tested · 2026-10-01
 - [textureLod picks a mip level that is too small on Mali r54p1 with a negative LOD and a LOD bias](<../graphics/mali/wrong-mip-level-negative-lod-with-bias.md>) · LDY-AN00 · observed · 2026-10-24
+- [OpenGL runs on the CPU (llvmpipe) on a Mali GPU: Zink needs nullDescriptor](<../graphics/mali/zink-software-rendering-no-null-descriptor.md>) · PKM110, TB336FU · workaround-tested · 2026-10-21
 
 ## graphics/mesa/
 
 - [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>) · TB522FU, YLE-W09, CPH2343 · fixed-upstream · 2026-12-17
 - [Black triangles cover part of Chrome after the on-screen keyboard closes, with Mesa Zink](<../graphics/mesa/chrome-black-wedges-zink-pipeline.md>) · TB710FU · workaround-tested · 2026-10-03
+- [WebRTC video from a canvas is stuck at 640×360 in Chrome: "driver can't handle INVALIDLINEAR!"](<../graphics/mesa/chrome-webrtc-stuck-at-360p-invalid-linear-modifier.md>) · PKM110 · fixed-upstream · 2026-10-05
 - [Chromium apps scroll slowly on X11 because Mesa Zink copies every frame](<../graphics/mesa/chromium-slow-scrolling-x11-kopper-copies.md>) · YLE-W09 · workaround-tested · 2026-11-17
 - [Discord's channel icons turn into solid squares with Mesa Zink](<../graphics/mesa/discord-icons-solid-squares.md>) · TB710FU · fixed-upstream · 2026-12-11
-- [Flatpak apps print "ZINK: failed to choose pdev" and "egl: failed to create dri2 screen" on an Android device](<../graphics/mesa/flatpak-zink-failed-to-choose-pdev.md>) · CPH2343, TB710FU, PKM110 · workaround-tested · 2026-10-15
+- [Flatpak apps print "ZINK: failed to choose pdev" and "egl: failed to create dri2 screen" on an Android device](<../graphics/mesa/flatpak-zink-failed-to-choose-pdev.md>) · CPH2343, TB710FU, PKM110 · workaround-tested · 2026-11-21
 - [Some textures look blocky instead of smooth on Xclipse 940](<../graphics/mesa/linear-filtering-returns-one-texel.md>) · SM-S731B · workaround-tested · 2026-12-11
 - [Firefox's hardware video stops with SIGILL in llvmpipe on ARM64](<../graphics/mesa/llvmpipe-sigill-without-sve.md>) · TB710FU · fixed-upstream · 2026-11-22
 - [GL_LUMINANCE4_ALPHA4 textures swap brightness and transparency on Mali and Xclipse](<../graphics/mesa/luminance4-alpha4-swapped.md>) · TB336FU, PKM110, SM-S731B · workaround-tested · 2026-11-26
@@ -329,7 +336,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A 4K hardware decoder fails to start with -10000, although the phone's codec file lists 4K](<../graphics/video-codecs/decoder-size-limit-lower-than-vendor-xml.md>) · CPH2343 · workaround-tested · 2026-09-29
 - [FFmpeg's h264_v4l2m2m encoder loses the last frames of a video](<../graphics/video-codecs/ffmpeg-v4l2m2m-encoder-loses-last-frames.md>) · PKM110 · workaround-tested · 2026-10-01
 - [Black blocks in Firefox when a WebCodecs AV1 region is smaller than Qualcomm's decoder accepts](<../graphics/video-codecs/firefox-black-blocks-qualcomm-av1-minimum-size.md>) · YLE-W09, TB710FU · observed · 2026-10-20
-- [Some videos on a page turn solid green in Firefox with hardware decoding](<../graphics/video-codecs/firefox-video-green-hardware-decoder-sessions.md>) · YLE-W09 · workaround-tested · 2026-11-18
+- [Some videos on a page turn solid green in Firefox with hardware decoding](<../graphics/video-codecs/firefox-video-green-hardware-decoder-sessions.md>) · YLE-W09, TB710FU · workaround-tested · 2026-11-18
 - [Screen mirroring stays black because the HEVC encoder fails with NO_MEMORY at full size and refresh rate](<../graphics/video-codecs/hevc-encoder-no-memory-at-high-refresh-rate.md>) · SM-X610, TB336FU · workaround-tested · 2026-10-31
 - [AV1 hardware decoding in FFmpeg or Firefox is slower than software on a MediaTek phone](<../graphics/video-codecs/mediatek-av1-slow-one-frame-at-a-time.md>) · PKM110 · timing-tested · 2026-09-30
 - [MediaTek's encoder never sends the codec configuration when headers are added to key frames](<../graphics/video-codecs/mediatek-encoder-no-codec-config-prepend.md>) · PKM110 · reproduced · 2026-10-01
@@ -344,6 +351,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [White video and thumbnails in Chrome on Xclipse 940 with Mesa 26.2](<../graphics/xclipse/chrome-white-video-mesa-26-2.md>) · SM-S731B · workaround-tested · 2026-12-11
 - ["DXVK: No adapters found": Windows games don't start on Xclipse and Mali GPUs](<../graphics/xclipse/dxvk-no-adapters-found-bc-textures.md>) · SM-S731B, PKM110 · observed · 2026-11-26
 - [Green and magenta stripes in Chrome and Firefox video on Xclipse 940](<../graphics/xclipse/video-green-magenta-stripes.md>) · SM-S731B · workaround-tested · 2026-12-11
+- [VK_ERROR_INCOMPATIBLE_DRIVER in a Flatpak or bubblewrap sandbox on Samsung's Xclipse](<../graphics/xclipse/vulkan-incompatible-driver-inside-sandbox.md>) · SM-S731B · workaround-tested · 2026-11-26
 
 ## hardware/cpu-and-thermal/
 
@@ -368,7 +376,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A monitor goes black for a moment whenever an app starts or stops drawing](<../hardware/displays/monitor-goes-black-when-app-sets-display-mode.md>) · no device recorded · observed · 2026-10-19
 - [External monitor turns off when an Android tablet gets hot and stays off after it cools](<../hardware/displays/monitor-stays-off-after-heat.md>) · YLE-W09 · reproduced · 2026-11-13
 - [The mouse pointer moves at 30 Hz while the app under it doesn't draw](<../hardware/displays/mouse-pointer-moves-at-30-hz-over-still-window.md>) · TB710FU · timing-tested · 2026-10-03
-- [A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures](<../hardware/displays/video-locks-panel-at-30-hz.md>) · TB710FU · workaround-tested · 2026-10-02
+- [A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures](<../hardware/displays/video-locks-panel-at-30-hz.md>) · TB710FU · workaround-tested · 2026-10-12
 
 ## linux/apps/
 
@@ -384,6 +392,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A virtual webcam looks too dark in Chrome on Linux: dark areas turn black and bright ones white](<../linux/apps/chrome-webcam-dark-areas-black-full-range.md>) · no device recorded · observed · 2026-10-19
 - [Text has coloured fringes in Linux apps on a tablet or its monitor](<../linux/apps/coloured-fringes-around-text-rotating-screen.md>) · TB710FU · workaround-tested · 2026-10-17
 - [A Discord call has no call volume, because its sound isn't marked as a call](<../linux/apps/discord-call-plays-as-media-no-role.md>) · YLE-W09 · observed · 2026-12-21
+- [A Discord stream in Chrome shows frames out of order: the picture jumps back for a moment](<../linux/apps/discord-live-stream-frames-out-of-order.md>) · TB710FU, TB336FU · workaround-tested · 2026-11-01
 - [Discord's screen share button does nothing: "Unavailable cursor mode 2"](<../linux/apps/discord-share-button-does-nothing-cursor-mode.md>) · TB710FU · workaround-tested · 2026-10-15
 - [Programs started by an Electron app keep its old window buffers in memory](<../linux/apps/electron-child-processes-keep-window-buffers.md>) · YLE-W09 · observed · 2026-11-04
 - [An X11 Electron window stays shrunk after it moves to a monitor with a lower scale](<../linux/apps/electron-x11-window-shrunk-after-monitor-change.md>) · TB522FU · observed · 2026-11-26
@@ -394,7 +403,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Obsidian from Flathub stays light after the system switches back to dark](<../linux/apps/obsidian-flatpak-stays-light-adwaita-dark-missing.md>) · TB522FU · workaround-tested · 2026-11-29
 - [Parsec for Linux disconnects at once with decode_frame\[341\] = -17 on FFmpeg 8](<../linux/apps/parsec-no-video-decoder-with-ffmpeg-8.md>) · no device recorded · observed · 2026-10-19
 - [PostgreSQL on Android fails: "could not create shared memory segment: Function not implemented"](<../linux/apps/postgresql-shmget-function-not-implemented.md>) · CPH2343, PKM110 · workaround-tested · 2026-10-06
-- [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>) · TB710FU · workaround-tested · 2026-10-15
+- [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>) · TB710FU · workaround-tested · 2026-12-24
 - [apt install firefox installs no browser in a container or Android app: "System doesn't have a working snapd"](<../linux/apps/ubuntu-firefox-no-working-snapd.md>) · no device recorded · workaround-tested · 2026-11-29
 
 ## linux/fex-and-wine/
@@ -402,7 +411,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [x86 Discord or Slack can't find libffmpeg.so under FEX](<../linux/fex-and-wine/fex-app-cannot-find-its-own-library-through-link.md>) · YLE-W09 · workaround-tested · 2026-12-19
 - [x86 Electron apps get VK_ERROR_INCOMPATIBLE_DRIVER under FEX](<../linux/fex-and-wine/fex-bundled-vulkan-loader-finds-no-driver.md>) · PKM110 · workaround-tested · 2026-10-15
 - [x86 Chrome fails and ls /proc is empty under FEX](<../linux/fex-and-wine/fex-empty-proc-breaks-chrome-in-x86-rootfs.md>) · TB710FU, PKM110 · workaround-tested · 2026-10-14
-- [x86 programs exit at start: "Couldn't connect to FEXServer socket"](<../linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md>) · YLE-W09 · workaround-tested · 2026-10-20
+- [x86 programs exit at start: "Couldn't connect to FEXServer socket"](<../linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md>) · YLE-W09 · workaround-tested · 2026-12-23
 - [x86 Discord or Parsec quits, loses screen sharing or has no sound under FEX](<../linux/fex-and-wine/fex-x86-apps-missing-egl-pipewire-alsa-packages.md>) · TB710FU · workaround-tested · 2026-10-19
 - [x86 apps show boxes instead of emoji and Chinese, Japanese or Korean text under FEX](<../linux/fex-and-wine/fex-x86-apps-show-boxes-instead-of-emoji.md>) · TB710FU · workaround-tested · 2026-10-15
 - [x86 Chrome runs only with --no-sandbox under FEX](<../linux/fex-and-wine/fex-x86-chrome-sandbox-needs-seccomp.md>) · TB710FU · workaround-tested · 2026-10-15
@@ -426,6 +435,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [setxattr doesn't update a file's change time (ctime) on f2fs, so caches keep old attributes](<../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md>) · CPH2343 · workaround-tested · 2026-10-08
 - [Data is gone after a power cut although fsync succeeded, on ext2 or on ext4 without a journal](<../linux/file-systems/fsync-loses-data-ext2-ext4-without-journal.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [.fuse_hidden files stay on a drive after an open file is deleted](<../linux/file-systems/fuse-hidden-files-stay-after-deleting-open-file.md>) · no device recorded · workaround-tested · 2026-12-17
+- [lklfuse panics when it mounts an EROFS image, even an uncompressed one](<../linux/file-systems/lkl-erofs-mount-panics-compression.md>) · no device recorded · workaround-tested · 2026-12-10
 - [Files on an NTFS drive lose data after writing with Linux's ntfs3](<../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md>) · no device recorded · reproduced · 2026-12-24
 - [Linux's ntfs3 mounts a hibernated Windows drive for writing](<../linux/file-systems/ntfs3-writes-to-hibernated-windows-drive.md>) · no device recorded · observed · 2026-12-23
 - [Small files on a UDF drive lose their contents when they grow](<../linux/file-systems/udf-inline-file.md>) · no device recorded · fixed-upstream · 2026-12-22
@@ -437,6 +447,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Programs keep running after a terminal tab closes, because another thread is still reading the terminal](<../linux/system/closing-terminal-leaves-programs-running-blocked-read.md>) · TB336FU · workaround-tested · 2026-12-10
 - [Flatpak installs fail without FUSE: "Could not unmount revokefs-fuse filesystem"](<../linux/system/flatpak-could-not-unmount-revokefs-fuse.md>) · PKM110 · workaround-tested · 2026-10-15
 - [Flatpak apps take 25 seconds to open: RealtimeKit never answers](<../linux/system/flatpak-pipewire-apps-start-25-seconds-late-rtkit.md>) · PKM110 · workaround-tested · 2026-10-15
+- [fusermount3 -u fails with "failed to open /etc/mtab", or lvresize -r stops without a message, in a container](<../linux/system/fusermount3-lvresize-fail-without-etc-mtab.md>) · PKM110 · observed · 2026-12-16
 - ["Error sending credentials: Error sending message: Operation not permitted": GTK programs can't reach D-Bus](<../linux/system/gdbus-error-sending-credentials-not-permitted.md>) · CPH2343 · workaround-tested · 2026-09-29
 - [Go programs crash on ARM64 in a sandbox that handles system calls with SIGSYS](<../linux/system/go-programs-crash-under-seccomp-sigsys-handler.md>) · YLE-W09, PKM110 · workaround-tested · 2026-12-02
 - [GTK apps abort at their first icon: "Loader process exited early with status '1'"](<../linux/system/gtk-apps-abort-glycin-bwrap-loader-exited-early.md>) · CPH2343 · workaround-tested · 2026-09-29
@@ -474,8 +485,10 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A GTK dialog shows as a dot or much too tall when the compositor sizes it in the first configure](<../linux/x11-and-wayland/gtk-dialog-tiny-or-too-tall-first-configure.md>) · no device recorded · workaround-tested · 2026-09-30
 - [The file picker stays dark after you switch the desktop to the light theme](<../linux/x11-and-wayland/gtk-file-picker-stays-dark-after-switch-to-light.md>) · no device recorded · observed · 2026-11-02
 - [A Flatpak app's window has only a close button, no minimize or maximize](<../linux/x11-and-wayland/gtk-flatpak-window-only-close-button.md>) · TB336FU · workaround-tested · 2026-12-14
+- [A compositor uses a whole CPU core while a GTK 3 app such as Firefox is open](<../linux/x11-and-wayland/gtk3-busy-loop-kde-decoration-request.md>) · no device recorded · observed · 2026-09-30
 - [Text copied in Firefox or another GTK 3 app never reaches the clipboard bridge ("Broken pipe")](<../linux/x11-and-wayland/gtk3-copied-text-lost-broken-pipe.md>) · no device recorded · reproduced · 2026-10-19
 - [GTK3 apps ignore a Wayland compositor's keymap on kernels before 6.7](<../linux/x11-and-wayland/gtk3-ignores-compositor-keymap-before-linux-6-7.md>) · CPH2343 · workaround-tested · 2026-09-29
+- [LibreOffice's "Document in Use" dialog is hidden behind an empty start window](<../linux/x11-and-wayland/libreoffice-document-in-use-dialog-hidden.md>) · PKM110 · workaround-tested · 2026-10-06
 - [LibreOffice drops double letters from text that a tool types ("hello" becomes "helo")](<../linux/x11-and-wayland/libreoffice-double-letters-typed-once-x11.md>) · TB710FU · workaround-tested · 2026-12-04
 - [An app quits when a long text is typed or pasted into it as key events on Wayland](<../linux/x11-and-wayland/long-paste-disconnects-wayland-app.md>) · no device recorded · reproduced · 2026-12-04
 - [LibreOffice takes no typing after its Welcome dialog closes under Xwayland](<../linux/x11-and-wayland/no-keyboard-input-after-x11-dialog-closes.md>) · PKM110 · workaround-tested · 2026-10-08
@@ -488,3 +501,4 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [X11 apps are oversized on a tablet or after moving to a monitor](<../linux/x11-and-wayland/x11-apps-oversized.md>) · TB522FU, TB710FU · workaround-tested · 2026-12-22
 - [An X11 Chromium or Electron window is frozen and takes no input after it is shown again](<../linux/x11-and-wayland/x11-electron-window-frozen-net-wm-state-hidden.md>) · TB522FU · reproduced · 2026-11-28
 - [Clicks in X11 apps land above and to the left of the pointer in a large Xwayland window](<../linux/x11-and-wayland/xwayland-clicks-land-off-target.md>) · YLE-W09 · workaround-tested · 2026-10-20
+- [Xwayland exits right after it reports its display number (-displayfd)](<../linux/x11-and-wayland/xwayland-exits-when-displayfd-pipe-closes.md>) · no device recorded · workaround-tested · 2026-10-06

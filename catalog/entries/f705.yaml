@@ -1,0 +1,6 @@
+path: graphics/mali/zink-software-rendering-no-null-descriptor.md
+summary: "Mesa's Zink requires nullDescriptor since 25.2.0, which Arm's r38p1 and r44p1 don't have, so OpenGL falls back to the CPU. A driver layer can stand in for it."
+topics: [android, opengl, vulkan, mesa, zink, mali, llvmpipe]
+aliases: ["nullDescriptor", "VK_EXT_robustness2", "VK_KHR_robustness2", "Zink requires the nullDescriptor feature of KHR/EXT robustness2", "software rendering", "llvmpipe"]
+evidence_date: "2026-10-21"
+gallery: none

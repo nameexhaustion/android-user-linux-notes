@@ -51,6 +51,7 @@ Faults in how Android and its apps handle windows, keys and pointers.
 |---|---|---|
 | [A window's caption turns black](transparent-caption-turns-black.md) | TB522FU, SM-S731B, SM-X610 | In the app: on DeX, don't ask for a transparent caption. On ZUI, colour the window from its top edge (not tried) |
 | [The status bar turns black when a transparent activity opens over an app](status-bar-black-under-transparent-activity.md) | TB522FU | In the app: a Material-based transparent theme with transparent bars (not run on a device) |
+| [After `recreate()`, an edge-to-edge app is padded by the system bars again](recreate-brings-back-system-bar-padding-android-15.md) | TB336FU | In the app: let the content root pass the insets on. Android's source is repaired from `android-15.0.0_r2` on |
 | [An empty window appears under an app's panel in desktop mode](empty-window-under-translucent-panel-desktop-mode.md) | SM-S731B, TB522FU, YLE-W09 | In the app: show the panel without an activity |
 | [A window jumps to another place in DeX when its app raises it](window-jumps-when-app-raises-it-desktop-mode.md) | SM-S731B | In the app: keep its helper out of desktop windowing |
 | [A window on a monitor still says it has the focus while you use the tablet](app-on-monitor-keeps-focus-while-tablet-is-used.md) | Not recorded | In the app: also check `onTopResumedActivityChanged` |
@@ -59,6 +60,7 @@ Faults in how Android and its apps handle windows, keys and pointers.
 | [Home sent to a second screen opens the launcher on the built-in screen](home-key-sent-to-monitor-acts-on-built-in-screen.md) | Not recorded | In the tool: check that the display has a launcher first |
 | [The previous app flashes when a panel closes](previous-app-flashes-when-panel-closes.md) | YLE-W09 | In the app: keep the panel up until the next window has drawn |
 | [An app flashes black when it opens or comes back](surfaceview-window-flashes-black-on-open.md) | TB522FU | In the app: cover the view until its first frame (not confirmed by eye) |
+| [A view set to `GONE` stays visible after a Fade transition is cut short](view-stays-visible-after-interrupted-fade.md) | TB522FU | In the app: set the visibility again when the transition ends or is cancelled (not tried on the device) |
 | [Overlays vanish after `adb install`, while a Play Protect dialog is open](overlays-disappear-while-play-protect-dialog-is-open.md) | TB336FU | None needed. **Workarounds for users:** answer the dialog |
 | [A drag between two windows of one app is ignored or never ends](drag-between-own-windows-ignored-or-never-ends.md) | TB710FU, SM-S731B | In the app: keep the drag's state for the whole app |
 

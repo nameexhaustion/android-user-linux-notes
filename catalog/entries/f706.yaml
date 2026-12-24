@@ -1,0 +1,6 @@
+path: graphics/mesa/chrome-webrtc-stuck-at-360p-invalid-linear-modifier.md
+summary: "Zink refused dma-bufs without a modifier on Arm's driver, so Chrome's canvas capture failed. Fixed in Mesa 26.1.0, and in 26.2.0 for Qualcomm's driver."
+topics: [linux, mesa, zink, mali, chrome, webrtc, video]
+aliases: ["display server doesn't support DRI3 modifiers", "INVALID<->LINEAR", "can_do_invalid_linear_modifier", "DRM_FORMAT_MOD_INVALID", "DRM_FORMAT_MOD_LINEAR", "captureStream", "dma-buf", "640x360"]
+evidence_date: "2026-10-05"
+gallery: none

@@ -55,6 +55,7 @@ Worst first.
 | [The Back gesture also presses something at the edge of the app](../../android/windows-and-input/back-gesture-also-presses-app-at-screen-edge.md) | In the app: hold back a finger that lands in the gesture zone (not tested) |
 | [A keyboard's arrow keys act as a game controller's D-pad](../../android/windows-and-input/keyboard-arrow-keys-act-as-gamepad-d-pad.md) | In the app: look at the scan code (tested with simulated devices) |
 | [The status bar turns black when a transparent activity opens over an app](../../android/windows-and-input/status-bar-black-under-transparent-activity.md) | In the app: a Material-based transparent theme with transparent bars (not run on a device) |
+| [A closed section of an app stays visible after its fade is cut short](../../android/windows-and-input/view-stays-visible-after-interrupted-fade.md) | In the app: set the visibility again when the transition ends or is cancelled (not tried on the device) |
 | [Clicks from a virtual mouse or a touchpad tap do nothing in one app](../../android/windows-and-input/clicks-do-nothing-without-button-press-event.md) | In the app: take clicks without `ACTION_BUTTON_PRESS` (not tested on a device). **Workarounds for users:** use a real mouse |
 | [A held key keeps repeating after another app opens on the second display](../../android/windows-and-input/held-key-repeats-after-switching-to-app-on-other-display.md) | In the app: release keys in `onTopResumedActivityChanged(false)` (not tested on a device). **Workarounds for users:** go back to the window |
 

@@ -2645,13 +2645,18 @@
         "MediaCodec",
         "media.hardware-video-decoding.enabled",
         "EGL_BAD_ALLOC",
-        "c2.qti"
+        "c2.qti",
+        "/dev/udmabuf",
+        "/dev/dma_heap",
+        "DRM_IOCTL_MODE_CREATE_DUMB",
+        "RDD sandbox"
       ],
       "evidence_date": "2026-11-18",
       "gallery": "reconstruction",
       "id": "f060",
       "devices": [
-        "YLE-W09"
+        "YLE-W09",
+        "TB710FU"
       ],
       "component": "Firefox hardware video decoding on a Qualcomm decoder",
       "status": "workaround-tested",
@@ -2679,6 +2684,10 @@
       ],
       "links": [
         {
+          "title": "every video green in Firefox's sandbox",
+          "url": "graphics/video-codecs/firefox-video-green-hardware-decoder-sessions.md#how-to-check"
+        },
+        {
           "title": "On a page of four videos, one lower down is solid green with hardware decoding. With it off, all four play.",
           "url": "graphics/video-codecs/assets/firefox-green-lower-video.svg"
         },
@@ -2687,7 +2696,7 @@
           "url": "graphics/adreno/chrome-black-firefox-green-video-no-dma-buf-import.md"
         }
       ],
-      "search_text": "Some videos on a page turn solid green in Firefox with hardware decoding # Some videos on a page turn solid green in Firefox with hardware decoding ▤ Honor YLE-W09 · Android 16 · Snapdragon 8 Gen 5 · Adreno 829, driver 512.842 - Symptom: on a page with several H.264 videos, some of those further down are solid green. Playing a green one again sometimes brings the picture back. - Cause: Firefox could not import the decoded picture. Three faults led there: the decoder refused more sessions, a frame's memory was freed while Firefox still showed it, and narrow videos had the wrong row spacing. - Fix: in the video driver: report a refused session at once, keep exported frames alive while anyone holds them, and use the row spacing the GPU expects. - Workarounds for users: set media.hardware-video-decoding.enabled to false in about:config. !On a page of four videos, one lower down is solid green with hardware decoding. With it off, all four play. Illustration. The page and the shade of green are invented. ## What to do In the video driver behind Firefox: 1. Report a refused session at once. When the codec refuses or loses a session, fail every later call on it, so that the browser can fall back instead of feeding a dead decoder. 2. Keep exported frames alive while anyone holds them. Firefox destroys a decoder when a clip loops or scrolls away, but goes on showing its last frame and imports it again. 3. Use the row spacing the GPU expects. Adreno wants rows padded to 64 bytes. Find the GPU in a way that works inside Firefox's sandbox, which hides /dev/kgsl-3d0. As a user, turn off hardware decoding, which removed the green. ## How to check | What you see | Which fault | |---|---| | The codec reports an I/O error, or frames never arrive, with many videos live | Too many sessions | | Decoding works, but the import fails after the decoder is closed | Frame memory freed too early | | Only videos whose width isn't a multiple of 128 are green, each time | Row spacing | A video that is green or a window that is black from the first frame, with a single video, points to missing buffer import on Qualcomm's driver. ## Details The page had six looping, muted clips from 1080p to 4K. With six to eight decoders live, several of them 4K, the codec refused new sessions and some running ones stalled. A session's surfaces started black, so the green came from the failed import and not from the surface. Fixing that alone left green videos. An exported surface could be imported while its decoder lived, and failed once the decoder was destroyed, although the client still held its file descriptor. After both fixes, clips of 752 × 1632 and 800 × 544 were still green: the driver's rows for 800 pixels were 832 bytes long, and the frame had 896. With all three fixes the page showed no green, and the logs had no failed import. ## Tested on - Firefox Developer Edition 160.0b1 was affected. Stable Firefox 158 played the page, for an unknown reason. - The final run used the page's smaller mobile clips. It never reached the session limit and did not include the 1080p to 4K clips, so the first fix was not exercised in Firefox. - The codec's exact session limit is unknown. Refused decoder sessions, freed frames and wrong row spacing each turn hardware-decoded video green in Firefox. f060 graphics workaround-tested unknown Firefox hardware video decoding on a Qualcomm decoder reconstruction green video H.264 MediaCodec media.hardware-video-decoding.enabled EGL_BAD_ALLOC c2.qti android video firefox vaapi YLE-W09"
+      "search_text": "Some videos on a page turn solid green in Firefox with hardware decoding # Some videos on a page turn solid green in Firefox with hardware decoding ▤ Honor YLE-W09 · Android 16 · Snapdragon 8 Gen 5 · Adreno 829, driver 512.842 ▤ Lenovo TB710FU · only every video green in Firefox's sandbox - Symptom: on a page with several H.264 videos, some of those further down are solid green. Playing a green one again sometimes brings the picture back. - Cause: Firefox could not import the decoded picture. Three faults led there: the decoder refused more sessions, a frame's memory was freed while Firefox still showed it, and narrow videos had the wrong row spacing. - Fix: in the video driver: report a refused session at once, keep exported frames alive while anyone holds them, and use the row spacing the GPU expects. - Workarounds for users: set media.hardware-video-decoding.enabled to false in about:config. !On a page of four videos, one lower down is solid green with hardware decoding. With it off, all four play. Illustration. The page and the shade of green are invented. ## What to do In the video driver behind Firefox: 1. Report a refused session at once. When the codec refuses or loses a session, fail every later call on it, so that the browser can fall back instead of feeding a dead decoder. 2. Keep exported frames alive while anyone holds them. Firefox destroys a decoder when a clip loops or scrolls away, but goes on showing its last frame and imports it again. 3. Use the row spacing the GPU expects. Adreno wants rows padded to 64 bytes. Find the GPU in a way that works inside Firefox's sandbox, which hides /dev/kgsl-3d0. As a user, turn off hardware decoding, which removed the green. ## How to check | What you see | Which fault | |---|---| | The codec reports an I/O error, or frames never arrive, with many videos live | Too many sessions | | Decoding works, but the import fails after the decoder is closed | Frame memory freed too early | | Only videos whose width isn't a multiple of 128 are green, each time | Row spacing | A video that is green or a window that is black from the first frame, with a single video, points to missing buffer import on Qualcomm's driver. If every hardware-decoded video is green, also with one on the page, the driver may have no memory it can share. Firefox's sandbox for decoding lets a VA-API driver open the render node in /dev/dri, but not /dev/dma_heap. It allows /dev/udmabuf only for Vulkan video. A driver that takes its buffers from those two falls back to ordinary memory, which the compositor can't import. xp allocates on the render node instead, with DRM_IOCTL_MODE_CREATE_DUMB. That works only because xp's node is emulated: a real render node refuses this request. ## Details The page had six looping, muted clips from 1080p to 4K. With six to eight decoders live, several of them 4K, the codec refused new sessions and some running ones stalled. A session's surfaces started black, so the green came from the failed import and not from the surface. Fixing that alone left green videos. An exported surface could be imported while its decoder lived, and failed once the decoder was destroyed, although the client still held its file descriptor. After both fixes, clips of 752 × 1632 and 800 × 544 were still green: the driver's rows for 800 pixels were 832 bytes long, and the frame had 896. With all three fixes the page showed no green, and the logs had no failed import. ## Tested on - Firefox Developer Edition 160.0b1 was affected. Stable Firefox 158 played the page, for an unknown reason. - The final run used the page's smaller mobile clips. It never reached the session limit and did not include the 1080p to 4K clips, so the first fix was not exercised in Firefox. - The codec's exact session limit is unknown. - The sandbox's effect on buffers was seen on a Lenovo TB710FU with one H.264 1080p clip, 30 September 2026. The video was green, and right with the sandbox turned off or with buffers from the render node. Firefox 157's rules were read in its source. Refused decoder sessions, freed frames and wrong row spacing each turn hardware-decoded video green in Firefox. f060 graphics workaround-tested unknown Firefox hardware video decoding on a Qualcomm decoder reconstruction green video H.264 MediaCodec media.hardware-video-decoding.enabled EGL_BAD_ALLOC c2.qti /dev/udmabuf /dev/dma_heap DRM_IOCTL_MODE_CREATE_DUMB RDD sandbox android video firefox vaapi YLE-W09 TB710FU"
     },
     {
       "summary": "Chrome submits pictures faster than the decoder takes them, so old surfaces are drawn after a seek.",
@@ -2914,7 +2923,7 @@
       ],
       "links": [
         {
-          "title": "Numbered frames of a share. In the first row the picture stops changing after frame 2, in the second it changes in every frame.",
+          "title": "Numbered frames of a share that shows a balloon sinking at sunset. In the first row the picture stops changing after frame 2, in the second the sun and the balloon go on sinking until the moon is out.",
           "url": "android/video/assets/discord-share-freeze.svg"
         },
         {
@@ -2922,7 +2931,7 @@
           "url": "https://developer.android.com/ndk/reference/group/media"
         }
       ],
-      "search_text": "A screen share freezes for good with AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED (-30002) # A screen share freezes for good with AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED (-30002) ▤ Lenovo TB710FU · Android 16 - Symptom: a Discord screen share from Chrome freezes on one picture after seconds to minutes, and never recovers. - Cause: the capture code took every image as it arrived and queued it while the encoder was busy. At the reader's limit on acquired images, AImageReader returned -30002 and stopped calling back. - Fix: in the capture app: let the callback only signal that an image is ready. Let the worker acquire the newest image when it has room for one. !Numbered frames of a share. In the first row the picture stops changing after frame 2, in the second it changes in every frame. Illustration. The scene and the moment of the freeze are invented. ## What to do - Prevent it: never hold more than one waiting image, and release each one before taking another. - Recover a stuck reader: create a new AImageReader for the capture. Detaching the display's surface and attaching it again never revived the old one. Keep the old reader until the new one has sent an image. A share can also go silent without -30002. After a floating window was resized on Android 16, the callbacks stopped and no error came. The device wasn't recorded, and the remedies below are built but not confirmed against this case: - Detach the display's surface with VirtualDisplay.setSurface(null) before resize(), and attach it afterwards. - After about two seconds of silence, detach and attach it again. If that brings nothing, create a new reader. Wait twice as long before each further attempt, because a still screen is silent too. ## How to check Count the images your code holds, and log the reader's last error. If the callbacks end right after -30002 (AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED), this is the fault. A still screen also sends no images, so silence alone proves nothing. ## Details Android's documentation says that the reader returns this error until images are released. Here it did not start calling again. The freeze came more often with a game running beside the share. After the change, a follow-up share ran for 2.5 minutes without a stall. ## Tested on - Discord in Chrome for Linux on the TB710FU, captured by xp. A capture reader that hits its limit on acquired images stops calling back, and the share freezes. f064 android workaround-tested unknown Android AImageReader in a screen-capture app illustration AImageReader ImageReader AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED -30002 maxImages frozen screen share android video screen-sharing discord chrome TB710FU"
+      "search_text": "A screen share freezes for good with AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED (-30002) # A screen share freezes for good with AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED (-30002) ▤ Lenovo TB710FU · Android 16 - Symptom: a Discord screen share from Chrome freezes on one picture after seconds to minutes, and never recovers. - Cause: the capture code took every image as it arrived and queued it while the encoder was busy. At the reader's limit on acquired images, AImageReader returned -30002 and stopped calling back. - Fix: in the capture app: let the callback only signal that an image is ready. Let the worker acquire the newest image when it has room for one. !Numbered frames of a share that shows a balloon sinking at sunset. In the first row the picture stops changing after frame 2, in the second the sun and the balloon go on sinking until the moon is out. Illustration. The scene and the moment of the freeze are invented. ## What to do - Prevent it: never hold more than one waiting image, and release each one before taking another. - Recover a stuck reader: create a new AImageReader for the capture. Detaching the display's surface and attaching it again never revived the old one. Keep the old reader until the new one has sent an image. A share can also go silent without -30002. After a floating window was resized on Android 16, the callbacks stopped and no error came. The device wasn't recorded, and the remedies below are built but not confirmed against this case: - Detach the display's surface with VirtualDisplay.setSurface(null) before resize(), and attach it afterwards. - After about two seconds of silence, detach and attach it again. If that brings nothing, create a new reader. Wait twice as long before each further attempt, because a still screen is silent too. ## How to check Count the images your code holds, and log the reader's last error. If the callbacks end right after -30002 (AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED), this is the fault. A still screen also sends no images, so silence alone proves nothing. ## Details Android's documentation says that the reader returns this error until images are released. Here it did not start calling again. The freeze came more often with a game running beside the share. After the change, a follow-up share ran for 2.5 minutes without a stall. ## Tested on - Discord in Chrome for Linux on the TB710FU, captured by xp. A capture reader that hits its limit on acquired images stops calling back, and the share freezes. f064 android workaround-tested unknown Android AImageReader in a screen-capture app illustration AImageReader ImageReader AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED -30002 maxImages frozen screen share android video screen-sharing discord chrome TB710FU"
     },
     {
       "summary": "With overlay usage requested, the decoder returns a block format that the Mali driver cannot import.",
@@ -6515,7 +6524,11 @@
         "prlimit",
         "FICLONE",
         "cp --reflink",
-        "/proc/stat"
+        "/proc/stat",
+        "systemd-detect-virt",
+        "/proc/device-tree",
+        "/sys/hypervisor",
+        "Not sharing /sys/dev with sandbox"
       ],
       "evidence_date": "2026-12-15",
       "gallery": "none",
@@ -6553,11 +6566,15 @@
       ],
       "links": [
         {
+          "title": "draw without the GPU",
+          "url": "graphics/mesa/flatpak-zink-failed-to-choose-pdev.md"
+        },
+        {
           "title": "issue 147",
           "url": "https://github.com/droidc-dev/droidc/issues/147"
         }
       ],
-      "search_text": "docker build, sudo, runc, sshd or a systemd unit fails with \"Permission denied\" (EACCES) in an Android app # docker build, sudo, runc, sshd or a systemd unit fails with \"Permission denied\" (EACCES) in an Android app ▤ Lenovo TB336FU · Android 15 (ZUI 17) · MediaTek MT6835 · Mali-G57 📱 OPPO PKM110 · Android 16 (ColorOS 16) · Dimensity 8350 · Mali-G615 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Snapdragon 695 · Adreno 619 ▤ Lenovo TB710FU · Android 16 (ZUXOS 1.5) · Snapdragon 8 Gen 3 · Adreno 750 ▤ Honor YLE-W09 · Android 16 (MagicOS 10) · Snapdragon 8 Gen 5 · Adreno 829 - Symptom: a Linux program stops with Permission denied, although it asked only for something optional. - Cause: Android refuses the request with EACCES. These programs go on without the feature when Linux answers \"not supported\" or \"no such file\", but treat EACCES as a real error. - Fix: in an app that hosts Linux programs: change the answer to the one in the table. ## What to do | Program and message | Refused request | Answer that works | |---|---|---| | A systemd unit with StateDirectory=, CacheDirectory= or LogsDirectory= exits with status 238, 239 or 240 | the ioctls FS_IOC_FSGETXATTR and FS_IOC_GETFLAGS | ENOTTY | | docker build: open /proc/pressure/cpu: permission denied | reading /proc/pressure | a file with zeros. ENOENT is tolerated too | | sudo stops at its audit message | an audit netlink socket | EPROTONOSUPPORT | | runc: unable to mod keyring permissions | keyctl(KEYCTL_SETPERM), after joining a session keyring had worked | ENOSYS for the join | | sshd: chmod(/dev/pts/0, 0620) failed, and the session closes. mesg fails too | chmod on the program's own terminal | success | | A BitTorrent client using libtorrent finds no trackers or peers | if_nametoindex, which asks on an AF_UNIX socket | ask again on an AF_INET socket | | docker run: failed to update /proc/self/oom_score_adj: Permission denied | the write, when the value is lower than Android allows | success. Remember the value for later reads | | Podman, when a container gets /dev | stat on names in /dev/dma_heap, which the folder does list | leave these names out of the listing | | sudo, which checks for SELinux | using /sys/fs/selinux, which exists | ENOENT, and no such line in /proc/self/mounts and mountinfo | Four refusals have no such simple answer: - link() in the app's own data folder gives EACCES. dpkg needs hard links, so the host app has to emulate them. - prlimit on another process gives EACCES, even for the caller's own child. runc does this. - cp --reflink=always, which shares a file's data instead of copying it (the ioctl FICLONE), gives EACCES on the device's own F2FS storage. Whether Android's rules or the file system refuse it wasn't found out. Make an ordinary copy after this error too. No program was seen failing because of it. - Files in /proc that describe the whole device can't be read, among them /proc/stat, /proc/uptime, /proc/loadavg, /proc/version and /proc/net/dev. A host app has to supply its own: - stat: idle processors since the start, and the right btime. - uptime: from clock_gettime(CLOCK_BOOTTIME). - loadavg: from sysinfo(), whose load values are 65536 for 1.0. ## How to check The last refusal before the error message is usually the one. ## Tested on Each case was seen while xp ran the program: | Case | Device | |---|---| | systemd directories | TB336FU | | docker build | PKM110, CPH2343, TB710FU | | sudo, sshd, link(), files in /proc | CPH2343 | | runc and the keyring, prlimit, docker run | YLE-W09 | | FICLONE | YLE-W09, PKM110 | | if_nametoindex, Podman with /dev | device not recorded | The answer for docker build was tested on the two phones only. Other Android versions may refuse more or less. ## References - droidc: issue 147 reports Red Hat's sshd refusing logins for the same reason, on the audit socket. docker build, sudo, runc, sshd and systemd units stop on EACCES where they would tolerate \"unsupported\". A table gives the answer each one accepts. f203 android workaround-tested unknown Android's SELinux policy for apps none EACCES Permission denied /proc/pressure/cpu unable to mod keyring permissions KEYCTL_SETPERM FS_IOC_FSGETXATTR StateDirectory status=238 status=239 status=240 EPROTONOSUPPORT if_nametoindex chmod(/dev/pts/0 prlimit FICLONE cp --reflink /proc/stat android selinux containers systemd TB336FU PKM110 CPH2343 TB710FU YLE-W09"
+      "search_text": "docker build, sudo, runc, sshd or a systemd unit fails with \"Permission denied\" (EACCES) in an Android app # docker build, sudo, runc, sshd or a systemd unit fails with \"Permission denied\" (EACCES) in an Android app ▤ Lenovo TB336FU · Android 15 (ZUI 17) · MediaTek MT6835 · Mali-G57 📱 OPPO PKM110 · Android 16 (ColorOS 16) · Dimensity 8350 · Mali-G615 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Snapdragon 695 · Adreno 619 ▤ Lenovo TB710FU · Android 16 (ZUXOS 1.5) · Snapdragon 8 Gen 3 · Adreno 750 ▤ Honor YLE-W09 · Android 16 (MagicOS 10) · Snapdragon 8 Gen 5 · Adreno 829 - Symptom: a Linux program stops with Permission denied, although it asked only for something optional. - Cause: Android refuses the request with EACCES. These programs go on without the feature when Linux answers \"not supported\" or \"no such file\", but treat EACCES as a real error. - Fix: in an app that hosts Linux programs: change the answer to the one in the table. ## What to do | Program and message | Refused request | Answer that works | |---|---|---| | A systemd unit with StateDirectory=, CacheDirectory= or LogsDirectory= exits with status 238, 239 or 240 | the ioctls FS_IOC_FSGETXATTR and FS_IOC_GETFLAGS | ENOTTY | | docker build: open /proc/pressure/cpu: permission denied | reading /proc/pressure | a file with zeros. ENOENT is tolerated too | | sudo stops at its audit message | an audit netlink socket | EPROTONOSUPPORT | | runc: unable to mod keyring permissions | keyctl(KEYCTL_SETPERM), after joining a session keyring had worked | ENOSYS for the join | | sshd: chmod(/dev/pts/0, 0620) failed, and the session closes. mesg fails too | chmod on the program's own terminal | success | | A BitTorrent client using libtorrent finds no trackers or peers | if_nametoindex, which asks on an AF_UNIX socket | ask again on an AF_INET socket | | docker run: failed to update /proc/self/oom_score_adj: Permission denied | the write, when the value is lower than Android allows | success. Remember the value for later reads | | Podman, when a container gets /dev | stat on names in /dev/dma_heap, which the folder does list | leave these names out of the listing | | systemd-detect-virt --vm: Permission denied | reading /proc/device-tree/hypervisor/compatible, opening /proc/device-tree, and /sys/hypervisor | ENOENT for all three. It then says none | | Flatpak: Not sharing /sys/dev with sandbox: Permission denied. Its apps then draw without the GPU | access with R_OK on /sys/dev and /sys/devices | success, for these two folders only. Listing them can still fail | | sudo, which checks for SELinux | using /sys/fs/selinux, which exists | ENOENT, and no such line in /proc/self/mounts and mountinfo | Four refusals have no such simple answer: - link() in the app's own data folder gives EACCES. dpkg needs hard links, so the host app has to emulate them. - prlimit on another process gives EACCES, even for the caller's own child. runc does this. - cp --reflink=always, which shares a file's data instead of copying it (the ioctl FICLONE), gives EACCES on the device's own F2FS storage. Whether Android's rules or the file system refuse it wasn't found out. Make an ordinary copy after this error too. No program was seen failing because of it. - Files in /proc that describe the whole device can't be read, among them /proc/stat, /proc/uptime, /proc/loadavg, /proc/version and /proc/net/dev. A host app has to supply its own: - stat: idle processors since the start, and the right btime. - uptime: from clock_gettime(CLOCK_BOOTTIME). - loadavg: from sysinfo(), whose load values are 65536 for 1.0. ## How to check The last refusal before the error message is usually the one. ## Tested on Each case was seen while xp ran the program: | Case | Device | |---|---| | systemd directories | TB336FU | | docker build | PKM110, CPH2343, TB710FU | | sudo, sshd, link(), files in /proc | CPH2343 | | runc and the keyring, prlimit, docker run | YLE-W09 | | FICLONE | YLE-W09, PKM110 | | systemd-detect-virt --vm | YLE-W09 | | Flatpak and /sys/dev | PKM110 | | if_nametoindex, Podman with /dev | device not recorded | The answer for docker build was tested on the two phones only. The one for Flatpak was tested on the PKM110 and the TB336FU: with a GPU driver supplied as well, a test inside the sandbox drew on the GPU. Other Android versions may refuse more or less. ## References - droidc: issue 147 reports Red Hat's sshd refusing logins for the same reason, on the audit socket. docker build, sudo, runc, sshd and systemd units stop on EACCES where they would tolerate \"unsupported\". A table gives the answer each one accepts. f203 android workaround-tested unknown Android's SELinux policy for apps none EACCES Permission denied /proc/pressure/cpu unable to mod keyring permissions KEYCTL_SETPERM FS_IOC_FSGETXATTR StateDirectory status=238 status=239 status=240 EPROTONOSUPPORT if_nametoindex chmod(/dev/pts/0 prlimit FICLONE cp --reflink /proc/stat systemd-detect-virt /proc/device-tree /sys/hypervisor Not sharing /sys/dev with sandbox android selinux containers systemd TB336FU PKM110 CPH2343 TB710FU YLE-W09"
     },
     {
       "summary": "Android sends SIGINT and then stronger signals to every process with a file open on a drive that is being ejected, a whole app included.",
@@ -7809,9 +7826,13 @@
         "EADDRINUSE",
         "EACCES",
         "abstract socket",
-        "Parsec"
+        "Parsec",
+        "rm -rf /tmp",
+        "PrivateTmp",
+        "empty /tmp",
+        "FEXServer lock"
       ],
-      "evidence_date": "2026-10-20",
+      "evidence_date": "2026-12-23",
       "gallery": "none",
       "id": "f235",
       "devices": [
@@ -7827,6 +7848,14 @@
         {
           "title": "What to do",
           "anchor": "what-to-do"
+        },
+        {
+          "title": "After /tmp was emptied, or in a sandbox with its own /tmp",
+          "anchor": "after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp"
+        },
+        {
+          "title": "Several programs started at once",
+          "anchor": "several-programs-started-at-once"
         },
         {
           "title": "apt in a chroot",
@@ -7845,8 +7874,17 @@
           "anchor": "tested-on"
         }
       ],
-      "links": [],
-      "search_text": "x86 programs exit at start: \"Couldn't connect to FEXServer socket\" # x86 programs exit at start: \"Couldn't connect to FEXServer socket\" ▤ Honor YLE-W09 · Snapdragon 8 Gen 5 - Symptom: under the FEX emulator, x86 programs quit about 5 seconds after starting, at times only on the first try. FEX prints \"Couldn't connect to FEXServer socket after launching the process\". - Cause: a second Linux environment on the same machine already runs a FEXServer for the same user number. Both use one socket name that isn't tied to a folder, so they collide. - Fix: in FEX: build it without the abstract socket, so that it uses only the socket file in /tmp. - Workarounds for users: stop the other environment's x86 programs and wait for its FEXServer to end. ## What to do This needs two environments that share a network namespace. On Android, all apps do, so two apps that each run a Linux system with user 1000 collide. A chroot shares the name with the system around it as well. In FEX, build it without the abstract socket. It then uses only the socket file in /tmp, which must be separate for each environment. Always use /tmp, whatever XDG_RUNTIME_DIR says, or programs of the same environment can miss each other's server. A network namespace of its own should also separate a container. That wasn't tested. ### apt in a chroot To run x86 apt or dpkg inside a chroot of the x86 root filesystem, you don't need to rebuild FEX. Give the chroot a server socket of its own: Set the variable before chroot. Inside, even env is an x86 program and would already look for a server. The chroot also needs /proc, /sys, /dev, /run and /tmp mounted, and FEX able to start in it. If apt can't switch to its download user, add APT::Sandbox::User \"root\"; to its configuration. xp installs x86 packages this way (15 October 2026). Whether the variable also separates two apps wasn't tested. ## How to check @1000.FEXServer.Socket while you run no x86 program means that somebody else holds the name. ## Details FEX tries the abstract name @.FEXServer.Socket first. If another Android app holds it, connecting is refused (EACCES). FEX then starts its own server, which can't take the name (EADDRINUSE). With the socket file only, x86 programs started in 34 to 49 ms while the other environment's server was running. ## Tested on - FEX-2610 in two copies of xp. The change is in xp's own FEX build. - Later FEX versions were not checked for a fix. x86 programs exit at start when another environment with the same user number already runs a FEXServer, because both use one abstract socket name. f235 linux workaround-tested unknown FEX, FEXServer's abstract socket none Couldn't connect to FEXServer socket after launching the process EADDRINUSE EACCES abstract socket Parsec linux android fex emulation YLE-W09"
+      "links": [
+        {
+          "title": "after /tmp was emptied",
+          "url": "linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp"
+        },
+        {
+          "title": "below",
+          "url": "linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp"
+        }
+      ],
+      "search_text": "x86 programs exit at start: \"Couldn't connect to FEXServer socket\" # x86 programs exit at start: \"Couldn't connect to FEXServer socket\" ▤ Honor YLE-W09 · Snapdragon 8 Gen 5 - Symptom: under the FEX emulator, x86 programs quit about 5 seconds after starting, at times only on the first try. FEX prints \"Couldn't connect to FEXServer socket after launching the process\". - Cause: a second Linux environment on the same machine already runs a FEXServer for the same user number. Both use one socket name that isn't tied to a folder, so they collide. - Fix: in FEX: build it without the abstract socket, so that it uses only the socket file in /tmp. - Workarounds for users: stop the other environment's x86 programs and wait for its FEXServer to end. - Also: a FEX built that way shows the same error after /tmp was emptied. ## What to do This needs two environments that share a network namespace. On Android, all apps do, so two apps that each run a Linux system with user 1000 collide. A chroot shares the name with the system around it as well. In FEX, build it without the abstract socket. It then uses only the socket file in /tmp, which must be separate for each environment. Always use /tmp, whatever XDG_RUNTIME_DIR says, or programs of the same environment can miss each other's server. Better still, put a socket next to FEX's lock as well (below). A network namespace of its own should also separate a container. That wasn't tested. ### After /tmp was emptied, or in a sandbox with its own /tmp FEX's server keeps a lock in FEX's data folder, but its socket file is only in /tmp. If someone empties /tmp while an x86 program is open, the lock is still held and the socket is gone. The next x86 program can't start a second server and can't find the first. It gives up after about 5 seconds, until the old server ends. The same happens to a program that has a /tmp of its own, for example through systemd's PrivateTmp=. - For users: don't empty /tmp while an x86 program runs. If it has happened, close all x86 programs and start again. This follows from the cause and wasn't tested. - In FEX: the socket needs a place next to the lock, so that whoever finds the lock also finds the socket. /tmp is still needed as a second place, for paths over 107 bytes and for file systems that can't hold a socket. FEX as published also has the abstract socket, which doesn't depend on /tmp. According to the source, it is affected only where that name can't be reached, as in a sandbox with a network namespace of its own. That wasn't tested. ### Several programs started at once If no server runs yet, each program starts one, and all but one of them end at the lock. A program that asks before the remaining server listens prints the error and waits a whole second before it tries again, up to five times. It then starts normally, only late. Trying again every 10 ms within the same 5 seconds removed the errors and the wait. ### apt in a chroot To run x86 apt or dpkg inside a chroot of the x86 root filesystem, you don't need to rebuild FEX. Give the chroot a server socket of its own: Set the variable before chroot. Inside, even env is an x86 program and would already look for a server. The chroot also needs /proc, /sys, /dev, /run and /tmp mounted, and FEX able to start in it. If apt can't switch to its download user, add APT::Sandbox::User \"root\"; to its configuration. xp installs x86 packages this way (15 October 2026). Whether the variable also separates two apps wasn't tested. ## How to check @1000.FEXServer.Socket while you run no x86 program means that somebody else holds the name. ## Details FEX tries the abstract name @.FEXServer.Socket first. If another Android app holds it, connecting is refused (EACCES). FEX then starts its own server, which can't take the name (EADDRINUSE). With the socket file only, x86 programs started in 34 to 49 ms while the other environment's server was running. ## Tested on - FEX-2610 in two copies of xp. The change is in xp's own FEX build. - An emptied /tmp, and 8 programs started at once with a server that was slow to listen: xp's build of FEX-2612 on an ARM64 Linux computer, 23 December 2026. Before the change, the first failed and all 8 printed errors. After it, neither happened. The emptied /tmp was also tried in xp's Linux environment there. It wasn't tried on an Android device. - On 24 December 2026, FEX's main branch still tried the abstract name first and /tmp second, and waited 1 second between attempts. This was read in the source, not run. x86 programs exit at start when another environment with the same user number already runs a FEXServer, because both use one abstract socket name. f235 linux workaround-tested unknown FEX, FEXServer's abstract socket none Couldn't connect to FEXServer socket after launching the process EADDRINUSE EACCES abstract socket Parsec rm -rf /tmp PrivateTmp empty /tmp FEXServer lock linux android fex emulation YLE-W09"
     },
     {
       "summary": "x86 Chrome under FEX can start an ARM64 Chrome installed at the same path, and their processes then reject each other's messages.",
@@ -8182,7 +8220,7 @@
         "Go Live",
         "Electron"
       ],
-      "evidence_date": "2026-10-15",
+      "evidence_date": "2026-12-24",
       "gallery": "illustration",
       "id": "f250",
       "devices": [
@@ -8218,15 +8256,23 @@
       ],
       "links": [
         {
-          "title": "Numbered frames with two live streams side by side. In the first row both stop after frame 2. In the second row both move on in every frame.",
+          "title": "wait when it is drawn",
+          "url": "linux/apps/discord-live-stream-frames-out-of-order.md"
+        },
+        {
+          "title": "Numbered frames with two live streams side by side, a balloon and a sailing boat at sunset. In the first row both stop after frame 2. In the second row both move on until the moon is out.",
           "url": "linux/apps/assets/two-streams-freeze.svg"
         },
         {
           "title": "vaapi_wrapper.cc",
           "url": "https://chromium.googlesource.com/chromium/src/+/refs/heads/main/media/gpu/vaapi/vaapi_wrapper.cc"
+        },
+        {
+          "title": "the block for older Mesa drivers",
+          "url": "https://github.com/chromium/chromium/commit/1a2701211fa4"
         }
       ],
-      "search_text": "Two live videos freeze in Chrome or Discord because one lock covers every VA-API call # Two live videos freeze in Chrome or Discord because one lock covers every VA-API call ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Adreno 750 - Symptom: in Discord, one Go Live stream plays. Open a second and both freeze. - Cause: Chromium holds one lock around every VA-API call in its GPU process, unless the driver's vendor string says Mesa or Intel iHD. If the driver waits for a frame inside vaEndPicture, all streams take turns behind that lock. - Fix: in the VA-API driver: make it thread safe, then report a vendor string that Chromium accepts, or return from vaEndPicture without waiting for the frame. !Numbered frames with two live streams side by side. In the first row both stop after frame 2. In the second row both move on in every frame. Illustration. The scenes and the moment of the freeze are invented. The second row is the intended result, which was not rechecked in Discord. ## What to do This matters if you write a VA-API driver for a decoder Mesa doesn't cover, such as Android's MediaCodec or V4L2. - Chromium's IsThreadSafeDriver (in vaapi_wrapper.cc) looks for a string that starts with Mesa Gallium driver or Intel iHD driver. The GlobalVaapiLock feature flag can't lift the lock for any other driver. - Claim one of those prefixes only if calls on different contexts really are safe at the same time. - Give the string to Chromium's child processes only. Other programs change their behaviour for Mesa: GStreamer's va plugin picks other H.264 encoding formats, for example. ## How to check Log how long each vaEndPicture takes. Multiply by the frames per second of all streams together. Near one second of waiting per second of video, the lock is full. In Discord, the log of a frozen stream says Too many frames backed up in the decoder, although the decoder itself keeps up. ## Details Each 1080p60 stream was decoded in one FFmpeg process that made Chromium's calls, with and without one lock around them. Ten seconds of video should take about ten seconds: | Streams | One lock | Time in vaEndPicture | 10 s of video took | |---:|---|---:|---:| | 1 | yes | 8.8 ms | 9.6 s | | 2 | yes | 8.0 ms | 9.95–10.4 s | | 3 | yes | 7.4–8.2 ms | 13.8–15.3 s | | 2 | yes, without the wait | 0.1 ms | 9.6 s | | 2 and 4 | no | not measured | 9.7–9.9 s | In Discord a frame took about 13 ms. Two 60 fps streams would need 1.56 s of lock time per second, so each got about 30 fps and WebRTC then dropped its frames. ## Tested on - x86 Discord under FEX in xp, which has its own VA-API driver. The freeze was seen in Discord. The timings come from FFmpeg. - With the lock lifted, two and four streams decoded without errors in FFmpeg. Discord's window wasn't rechecked in the recorded test. - Chromium's code was read in October 2026 and not checked since. ## References - Chromium: vaapi_wrapper.cc (IsThreadSafeDriver) lets only Intel's iHD and Mesa's Gallium drivers run without the lock. Chromium holds one lock around every VA-API call unless the driver says it is Mesa or Intel iHD, so two live streams freeze. f250 linux workaround-tested unknown Chromium's process-wide VA-API lock illustration GlobalVaapiLock IsThreadSafeDriver vaapi_wrapper.cc vaEndPicture Too many frames backed up in the decoder Go Live Electron android video vaapi chrome discord TB710FU"
+      "search_text": "Two live videos freeze in Chrome or Discord because one lock covers every VA-API call # Two live videos freeze in Chrome or Discord because one lock covers every VA-API call ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Adreno 750 - Symptom: in Discord, one Go Live stream plays. Open a second and both freeze. - Cause: Chromium holds one lock around every VA-API call in its GPU process, unless the driver's vendor string says Mesa or Intel iHD. If the driver waits for a frame inside vaEndPicture, all streams take turns behind that lock. - Fix: in the VA-API driver: return from vaEndPicture without waiting for the frame, and wait when it is drawn. !Numbered frames with two live streams side by side, a balloon and a sailing boat at sunset. In the first row both stop after frame 2. In the second row both move on until the moon is out. Illustration. The scenes and the moment of the freeze are invented. The second row is the intended result, which was not rechecked in Discord. ## What to do This matters if you write a VA-API driver for a decoder Mesa doesn't cover, such as Android's MediaCodec or V4L2. - Don't wait inside a VA-API call. Two streams then fit under the lock, as the table below shows. - Chromium's IsThreadSafeDriver (in vaapi_wrapper.cc) lifts the lock only for a vendor string that starts with Mesa Gallium driver or Intel iHD driver. The GlobalVaapiLock feature flag can't lift it for any other driver. - Don't borrow Mesa's name to lift the lock. xp did, and its tests here used that. Since 17 December 2026 Chromium's main branch blocks hardware decoding for Mesa drivers without recent security fixes. A borrowed name without a version is blocked too, and the video is then decoded in software. Don't claim a Mesa version to get past this check. Other programs also change their behaviour for Mesa: GStreamer's va plugin picks other H.264 encoding formats, for example. ## How to check Log how long each vaEndPicture takes. Multiply by the frames per second of all streams together. Near one second of waiting per second of video, the lock is full. In Discord, the log of a frozen stream says Too many frames backed up in the decoder, although the decoder itself keeps up. ## Details Each 1080p60 stream was decoded in one FFmpeg process that made Chromium's calls, with and without one lock around them. Ten seconds of video should take about ten seconds: | Streams | One lock | Time in vaEndPicture | 10 s of video took | |---:|---|---:|---:| | 1 | yes | 8.8 ms | 9.6 s | | 2 | yes | 8.0 ms | 9.95–10.4 s | | 3 | yes | 7.4–8.2 ms | 13.8–15.3 s | | 2 | yes, without the wait | 0.1 ms | 9.6 s | | 2 and 4 | no | not measured | 9.7–9.9 s | In Discord a frame took about 13 ms. Two 60 fps streams would need 1.56 s of lock time per second, so each got about 30 fps and WebRTC then dropped its frames. ## Tested on - x86 Discord under FEX in xp, which has its own VA-API driver. The freeze was seen in Discord. The timings come from FFmpeg. - With the lock lifted, two and four streams decoded without errors in FFmpeg. Discord's window wasn't rechecked in the recorded test. - Chromium's code was read in October 2026, and again on 24 December 2026. ## References - Chromium: vaapi_wrapper.cc (IsThreadSafeDriver) lets only Intel's iHD and Mesa's Gallium drivers run without the lock. - Chromium: the block for older Mesa drivers, 17 December 2026. Chromium holds one lock around every VA-API call unless the driver says it is Mesa or Intel iHD, so two live streams freeze. f250 linux workaround-tested unknown Chromium's process-wide VA-API lock illustration GlobalVaapiLock IsThreadSafeDriver vaapi_wrapper.cc vaEndPicture Too many frames backed up in the decoder Go Live Electron android video vaapi chrome discord TB710FU"
     },
     {
       "summary": "An app that sets the panel to the frame rate it measures can lock a 60 fps video at 30 fps. Take the rate from the decoder.",
@@ -8242,9 +8288,10 @@
         "30 Hz",
         "judder",
         "adaptive refresh rate",
-        "YouTube"
+        "YouTube",
+        "game next to a video"
       ],
-      "evidence_date": "2026-10-02",
+      "evidence_date": "2026-10-12",
       "id": "f251",
       "devices": [
         "TB710FU"
@@ -8274,7 +8321,7 @@
         }
       ],
       "links": [],
-      "search_text": "A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures # A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures ▤ Lenovo TB710FU · Android 16 · 144 Hz panel - Symptom: a 60 fps video sometimes plays at 30 fps from its first second and never recovers. - Cause: the app matched the panel to the frames it counted. Chrome sent 30 frames a second for a moment while the video started, so the panel went to 30 Hz. At 30 Hz no more than 30 frames can be counted, so the app never saw that it was wrong. - Fix: in the app: take the video's rate from the decoder, not from what reaches the screen. Never go below 60 Hz on a count of screen frames alone. ## What to do This applies to a compositor, player or browser that sets preferredDisplayModeId from content. - Count decoded frames. A decoder processes nearly every frame, whether it is shown or not. Chrome decodes in bursts (at 24 fps, 8 frames every 320 ms), so fit a line over about four seconds. - Raise the rate only for a burst, such as four frames within 160 ms. With three frames in 120 ms, a blinking caret plus text that updated ten times a second held the panel at 144 Hz. - Keep a decision for a few seconds. Without that, a YouTube video switched the panel between 60 and 144 Hz every second or two, and each switch turned the picture grey during HDR. - Raise the rate when the user scrolls. A browser draws video and page into one window, and at 60 Hz the page can't show that it wants more. ## How to check While the video plays, run adb shell dumpsys SurfaceFlinger --scheduler and read the active mode. A 30 Hz mode with a 60 fps video is this fault. Start the video several times, since it doesn't happen on every start. ## Details The test was a 60 fps YouTube video at 720p in Chrome for Linux. It locked at 30 Hz in 3 of 13 starts. With the rate taken from the decoder it locked in 0 of 13, and the window drew 61 to 63 fps. A real 30 fps stream still got 30 Hz. At 144 Hz, 60 fps content is shown for two and three refreshes in turn, which is visible as judder. That is the reason to match the panel at all. ## Tested on - xp, which chose the panel's mode itself. This is not a fault in Android's own refresh-rate control. An app that sets the panel to the frame rate it measures can lock a 60 fps video at 30 fps. Take the rate from the decoder. f251 hardware workaround-tested unknown Refresh-rate control that follows the measured video rate preferredDisplayModeId 30 Hz judder adaptive refresh rate YouTube android display refresh-rate video chrome TB710FU"
+      "search_text": "A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures # A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures ▤ Lenovo TB710FU · Android 16 · 144 Hz panel - Symptom: a 60 fps video sometimes plays at 30 fps from its first second and never recovers. - Cause: the app matched the panel to the frames it counted. Chrome sent 30 frames a second for a moment while the video started, so the panel went to 30 Hz. At 30 Hz no more than 30 frames can be counted, so the app never saw that it was wrong. - Fix: in the app: take the video's rate from the decoder, not from what reaches the screen. Never go below 60 Hz on a count of screen frames alone. ## What to do This applies to a compositor, player or browser that sets preferredDisplayModeId from content. - Count decoded frames. A decoder processes nearly every frame, whether it is shown or not. Chrome decodes in bursts (at 24 fps, 8 frames every 320 ms), so fit a line over about four seconds. - Raise the rate only for a burst, such as four frames within 160 ms. With three frames in 120 ms, a blinking caret plus text that updated ten times a second held the panel at 144 Hz. - Keep a decision for a few seconds. Without that, a YouTube video switched the panel between 60 and 144 Hz every second or two, and each switch turned the picture grey during HDR. - Raise the rate when the user scrolls. A browser draws video and page into one window, and at 60 Hz the page can't show that it wants more. - Count keys and captured mouse movement as input too. On the TB710FU a game next to a 30 fps Discord stream ran at 30 Hz until they did, because only the ordinary pointer had counted. ## How to check While the video plays, run adb shell dumpsys SurfaceFlinger --scheduler and read the active mode. A 30 Hz mode with a 60 fps video is this fault. Start the video several times, since it doesn't happen on every start. ## Details The test was a 60 fps YouTube video at 720p in Chrome for Linux. It locked at 30 Hz in 3 of 13 starts. With the rate taken from the decoder it locked in 0 of 13, and the window drew 61 to 63 fps. A real 30 fps stream still got 30 Hz. At 144 Hz, 60 fps content is shown for two and three refreshes in turn, which is visible as judder. That is the reason to match the panel at all. ## Tested on - xp, which chose the panel's mode itself. This is not a fault in Android's own refresh-rate control. An app that sets the panel to the frame rate it measures can lock a 60 fps video at 30 fps. Take the rate from the decoder. f251 hardware workaround-tested unknown Refresh-rate control that follows the measured video rate preferredDisplayModeId 30 Hz judder adaptive refresh rate YouTube game next to a video android display refresh-rate video chrome TB710FU"
     },
     {
       "summary": "A hardware HEVC encoder accepts 2560 x 1600 but fails with NO_MEMORY at 90 fps, past its blocks per second. Try a smaller size.",
@@ -10963,15 +11010,19 @@
       ],
       "links": [
         {
-          "title": "Eight numbered frames of a balloon drifting to the right. Before the fix it jumps far ahead in frame 2 and far back in frame 4, while the player's progress bar moves evenly. After the fix it drifts steadily.",
+          "title": "Eight numbered frames of a balloon that drifts to the right and sinks while the sun sets. Before the fix the video jumps far ahead to a moonlit night in frame 2 and far back to a blue afternoon sky in frame 4, while the player's progress bar moves evenly. After the fix the sun and the balloon go down steadily.",
           "url": "linux/apps/assets/vaapi-av1-frames-out-of-order.svg"
         },
         {
           "title": "old frames after seeking",
           "url": "graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md"
+        },
+        {
+          "title": "a Discord stream out of order",
+          "url": "linux/apps/discord-live-stream-frames-out-of-order.md"
         }
       ],
-      "search_text": "AV1 video in Chrome jumps back and forth through the clip with a VA-API driver # AV1 video in Chrome jumps back and forth through the clip with a VA-API driver ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Chrome for Linux - Symptom: an AV1 video flashes between moments of the clip far apart from each other. Each picture is intact, but shown at the wrong time. - Cause: Chrome never asks the driver whether a picture is finished. This driver waited for that question before it decoded frames that AV1 stores hidden and shows later, so Chrome showed the old contents of the buffer. - Fix: in the VA-API driver: produce a hidden frame as soon as it is decoded. - Workarounds for users: play the video without hardware decoding, or in Firefox; both were in order. !Eight numbered frames of a balloon drifting to the right. Before the fix it jumps far ahead in frame 2 and far back in frame 4, while the player's progress bar moves evenly. After the fix it drifts steadily. Illustration. The scene and the order of the frames are invented. ## What to do In a VA-API driver that sits on another decoder and gets its pictures later, as this one does on Android's MediaCodec: 1. Don't rely on vaSyncSurface or vaQuerySurfaceStatus. In a 25-second trace Chrome called neither. FFmpeg does sync, so tests with FFmpeg pass. 2. When an AV1 frame is hidden but has showable_frame set, ask the decoder to output it right after it is decoded. The stream's later show_existing_frame never reaches the driver. 3. Leave out hidden key frames. Showing one refreshes every reference slot and would change the decoding of what follows. 4. When a surface is reused, mark it unfinished again in vaEndPicture. A frame of the old picture can arrive between vaBeginPicture and vaEndPicture and make it look finished. Drivers for real hardware don't usually need this: Chrome counts on the kernel to hold back a buffer that is still being written. As a user, turn off \"Hardware-accelerated video decode\" in chrome://flags, then restart Chrome. ## How to check Record the screen while you play a clip with a frame number burned into each picture. Read the numbers in order. Steps other than +1 are the fault. Use a clip with hidden frames: an encode by SVT-AV1 had 145 among 300. ## Details | 300-frame AV1 clip, 1080p | Steps between shown frames | |---|---| | Chrome, before | from −290 to +292 | | Chrome, after | 280 of 296 were +1; the rest were where the clip loops | | Chrome, software decoding | the same as after | | Firefox, before and after | in order | A few old frames at the end of a clip or loop have the same root. In an H.264 clip Chrome showed frames 278, 283 and 278 where the last two belonged. Those two were still waiting in the driver and the decoder, and nothing told the driver to fetch them. Step 4 fixed one cause of this; at the time of these tests, one to three old frames could still appear. VP9 also has hidden frames. libvpx doesn't show them this way, so no fault was seen with it. If old pictures flash only after you seek, see old frames after seeking. ## Tested on - xp's own VA-API driver, which passes video from Linux programs to Android's Qualcomm decoder. Mesa's drivers and Intel's were not tested, and nothing here suggests that they have the fault. - Chrome's version was not recorded, and current versions were not checked for a sync call. Chrome never syncs VA-API surfaces, so a driver that produces AV1 hidden frames only on a sync shows pictures from the wrong moment of the clip. f317 linux workaround-tested unknown VA-API drivers used by Chrome, AV1 hidden frames illustration show_existing_frame showable_frame vaSyncSurface vaEndPicture SVT-AV1 alt-ref frames out of order flashing video MediaCodec stale frames linux video vaapi chrome av1 TB710FU"
+      "search_text": "AV1 video in Chrome jumps back and forth through the clip with a VA-API driver # AV1 video in Chrome jumps back and forth through the clip with a VA-API driver ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Chrome for Linux - Symptom: an AV1 video flashes between moments of the clip far apart from each other. Each picture is intact, but shown at the wrong time. - Cause: Chrome never asks the driver whether a picture is finished. This driver waited for that question before it decoded frames that AV1 stores hidden and shows later, so Chrome showed the old contents of the buffer. - Fix: in the VA-API driver: produce a hidden frame as soon as it is decoded. - Workarounds for users: play the video without hardware decoding, or in Firefox; both were in order. !Eight numbered frames of a balloon that drifts to the right and sinks while the sun sets. Before the fix the video jumps far ahead to a moonlit night in frame 2 and far back to a blue afternoon sky in frame 4, while the player's progress bar moves evenly. After the fix the sun and the balloon go down steadily. Illustration. The scene and the order of the frames are invented. ## What to do In a VA-API driver that sits on another decoder and gets its pictures later, as this one does on Android's MediaCodec: 1. Don't rely on vaSyncSurface or vaQuerySurfaceStatus. In a 25-second trace Chrome called neither. FFmpeg does sync, so tests with FFmpeg pass. 2. When an AV1 frame is hidden but has showable_frame set, ask the decoder to output it right after it is decoded. The stream's later show_existing_frame never reaches the driver. 3. Leave out hidden key frames. Showing one refreshes every reference slot and would change the decoding of what follows. 4. When a surface is reused, mark it unfinished again in vaEndPicture. A frame of the old picture can arrive between vaBeginPicture and vaEndPicture and make it look finished. Drivers for real hardware don't usually need this: Chrome counts on the kernel to hold back a buffer that is still being written. As a user, turn off \"Hardware-accelerated video decode\" in chrome://flags, then restart Chrome. ## How to check Record the screen while you play a clip with a frame number burned into each picture. Read the numbers in order. Steps other than +1 are the fault. Use a clip with hidden frames: an encode by SVT-AV1 had 145 among 300. ## Details | 300-frame AV1 clip, 1080p | Steps between shown frames | |---|---| | Chrome, before | from −290 to +292 | | Chrome, after | 280 of 296 were +1; the rest were where the clip loops | | Chrome, software decoding | the same as after | | Firefox, before and after | in order | A few old frames at the end of a clip or loop have the same root. In an H.264 clip Chrome showed frames 278, 283 and 278 where the last two belonged. Those two were still waiting in the driver and the decoder, and nothing told the driver to fetch them. Step 4 fixed one cause of this; at the time of these tests, one to three old frames could still appear. VP9 also has hidden frames. libvpx doesn't show them this way, so no fault was seen with it. If old pictures flash only after you seek, see old frames after seeking. If a live stream jumps back by a few frames, see a Discord stream out of order. ## Tested on - xp's own VA-API driver, which passes video from Linux programs to Android's Qualcomm decoder. Mesa's drivers and Intel's were not tested, and nothing here suggests that they have the fault. - Chrome's version was not recorded, and current versions were not checked for a sync call. Chrome never syncs VA-API surfaces, so a driver that produces AV1 hidden frames only on a sync shows pictures from the wrong moment of the clip. f317 linux workaround-tested unknown VA-API drivers used by Chrome, AV1 hidden frames illustration show_existing_frame showable_frame vaSyncSurface vaEndPicture SVT-AV1 alt-ref frames out of order flashing video MediaCodec stale frames linux video vaapi chrome av1 TB710FU"
     },
     {
       "summary": "MagicOS sets persist.log.tag to S or E, so logcat drops an app's lines. Run setprop log.tag.<tag> V for each tag.",
@@ -13602,7 +13653,13 @@
         "initdb",
         "CONFIG_SYSVIPC",
         "shm_nattch",
-        "proot --sysvipc"
+        "proot --sysvipc",
+        "IPC_RMID",
+        "SHM_DEST",
+        "XShmAttach",
+        "MIT-SHM",
+        "BadAccess",
+        "SAL_USE_VCLPLUGIN=gen"
       ],
       "evidence_date": "2026-10-06",
       "gallery": "none",
@@ -13632,7 +13689,7 @@
         }
       ],
       "links": [],
-      "search_text": "PostgreSQL on Android fails: \"could not create shared memory segment: Function not implemented\" # PostgreSQL on Android fails: \"could not create shared memory segment: Function not implemented\" 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · kernel 5.4 📱 OPPO PKM110 · Android 16 (ColorOS 16) · kernel 6.1 - Symptom: initdb stops with FATAL: could not create shared memory segment: Function not implemented and Failed system call was shmget(…). On Debian and Ubuntu, apt install postgresql shows it. - Cause: these Android kernels are built without System V IPC. shmget, semget and msgget all return ENOSYS. - Fix: in the layer that runs Linux programs on Android: emulate these calls. PostgreSQL has no setting that avoids them. - Workarounds for users: try proot --sysvipc, which emulates them, or Termux's own PostgreSQL package. Neither was tested here. ## What to do An emulation for PostgreSQL needs: - shmget, shmat, shmdt and shmctl, with segments that all of the app's processes can find by key. A file or a memfd can hold the memory. - A correct shm_nattch, the number of processes attached. PostgreSQL keeps a small segment, 56 bytes here, to notice that a server still uses the data folder. A count that is wrong could let two servers write to the same folder. Count down when a process exits or is killed, too, and up when it forks. - IPC_RMID that waits until the last process has detached. shared_memory_type=mmap doesn't help. It changes where the large buffer lives, but the small segment stays. Other programs need the same calls. POSIX shared memory (shm_open) and semaphores (sem_open) are separate from this and don't need System V IPC. ## How to check ls /proc/sysvipc fails on a kernel without it. Where the file is readable, zcat /proc/config.gz | grep SYSVIPC prints # CONFIG_SYSVIPC is not set. ## Tested on - PostgreSQL 18 on Ubuntu 26.04 in xp, 6 October 2026. After shared memory was emulated, initdb and the server ran on the CPH2343. A second server on the same folder was refused, and pgbench completed 14,467 transactions in 20 seconds without a failure. - The missing calls were seen with a small test program on both phones. The configuration of a third device, a Lenovo TB710FU, says the same. Other Android kernels weren't checked. PostgreSQL's initdb fails on Android because these kernels lack System V IPC and shmget returns ENOSYS. f405 linux workaround-tested unknown PostgreSQL on Android kernels without System V shared memory none shmget semget msgget ENOSYS Function not implemented could not create shared memory segment initdb CONFIG_SYSVIPC shm_nattch proot --sysvipc linux android postgresql memory containers CPH2343 PKM110"
+      "search_text": "PostgreSQL on Android fails: \"could not create shared memory segment: Function not implemented\" # PostgreSQL on Android fails: \"could not create shared memory segment: Function not implemented\" 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · kernel 5.4 📱 OPPO PKM110 · Android 16 (ColorOS 16) · kernel 6.1 - Symptom: initdb stops with FATAL: could not create shared memory segment: Function not implemented and Failed system call was shmget(…). On Debian and Ubuntu, apt install postgresql shows it. - Cause: these Android kernels are built without System V IPC. shmget, semget and msgget all return ENOSYS. - Fix: in the layer that runs Linux programs on Android: emulate these calls. PostgreSQL has no setting that avoids them. - Workarounds for users: try proot --sysvipc, which emulates them, or Termux's own PostgreSQL package. Neither was tested here. ## What to do An emulation for PostgreSQL needs: - shmget, shmat, shmdt and shmctl, with segments that all of the app's processes can find by key. A file or a memfd can hold the memory. - A correct shm_nattch, the number of processes attached. PostgreSQL keeps a small segment, 56 bytes here, to notice that a server still uses the data folder. A count that is wrong could let two servers write to the same folder. Count down when a process exits or is killed, too, and up when it forks. - IPC_RMID that waits until the last process has detached. Until then, shmat must still accept the segment's id, also from a process that attaches for the first time. PostgreSQL doesn't need this, but X11 programs do: the cairo library removes its segment first and then passes the id to the X server (XShmAttach). With an emulation that dropped the id at once, LibreOffice's X11 interface aborted with BadAccess. shared_memory_type=mmap doesn't help. It changes where the large buffer lives, but the small segment stays. Other programs need the same calls. POSIX shared memory (shm_open) and semaphores (sem_open) are separate from this and don't need System V IPC. ## How to check ls /proc/sysvipc fails on a kernel without it. Where the file is readable, zcat /proc/config.gz | grep SYSVIPC prints # CONFIG_SYSVIPC is not set. ## Tested on - PostgreSQL 18 on Ubuntu 26.04 in xp, 6 October 2026. After shared memory was emulated, initdb and the server ran on the CPH2343. A second server on the same folder was refused, and pgbench completed 14,467 transactions in 20 seconds without a failure. - The BadAccess was seen with LibreOffice (SAL_USE_VCLPLUGIN=gen) on a tablet whose model wasn't recorded, also on 6 October 2026. The document opened once the id stayed valid. The emulation was compared with a Linux kernel in a test. - The missing calls were seen with a small test program on both phones. The configuration of a third device, a Lenovo TB710FU, says the same. Other Android kernels weren't checked. PostgreSQL's initdb fails on Android because these kernels lack System V IPC and shmget returns ENOSYS. f405 linux workaround-tested unknown PostgreSQL on Android kernels without System V shared memory none shmget semget msgget ENOSYS Function not implemented could not create shared memory segment initdb CONFIG_SYSVIPC shm_nattch proot --sysvipc IPC_RMID SHM_DEST XShmAttach MIT-SHM BadAccess SAL_USE_VCLPLUGIN=gen linux android postgresql memory containers CPH2343 PKM110"
     },
     {
       "summary": "Chrome 156 for Linux ignores the first switch between light and dark, then always shows the opposite. Chrome 158 follows.",
@@ -16600,7 +16657,12 @@
         "xdg_dialog_v1",
         "client_side",
         "qBittorrent",
-        "no close button"
+        "no close button",
+        "GNOME Software",
+        "GTK 4.22",
+        "unset_modal",
+        "set_modal",
+        "Kdenlive Quick Setup"
       ],
       "evidence_date": "2026-11-10",
       "gallery": "illustration",
@@ -16617,6 +16679,10 @@
           "anchor": "what-to-do"
         },
         {
+          "title": "A main window is placed like a dialog",
+          "anchor": "a-main-window-is-placed-like-a-dialog"
+        },
+        {
           "title": "How to check",
           "anchor": "how-to-check"
         },
@@ -16629,9 +16695,17 @@
         {
           "title": "A download program with its About dialog in front, twice. On the left the dialog is a bare box with nothing to close it. On the right it has a title bar with a close button.",
           "url": "linux/x11-and-wayland/assets/qt-dialog-no-title-bar.svg"
+        },
+        {
+          "title": "see below",
+          "url": "linux/x11-and-wayland/qt-dialog-without-title-bar-xdg-decoration.md#a-main-window-is-placed-like-a-dialog"
+        },
+        {
+          "title": "keeps a CPU core busy",
+          "url": "linux/x11-and-wayland/gtk3-busy-loop-kde-decoration-request.md"
         }
       ],
-      "search_text": "Qt dialogs have no title bar or close button on a Wayland compositor # Qt dialogs have no title bar or close button on a Wayland compositor Qt on Wayland · seen with qBittorrent's About window - Symptom: a Qt dialog opens without a title bar, and nothing on it closes it. - Cause: the compositor answers \"server-side decorations\" for every window, so Qt draws none. For dialogs, which it shows inside their parent's window, the compositor draws none either. - Fix: in the compositor: answer client_side for dialogs in zxdg_toplevel_decoration_v1, and answer again when a window becomes a dialog. !A download program with its About dialog in front, twice. On the left the dialog is a bare box with nothing to close it. On the right it has a title bar with a close button. Illustration with an invented program. ## What to do This applies to compositors that leave the title bar to something else, such as Android's own window frame, or that draw none. 1. Treat a toplevel as a dialog if it has a parent, or if it is marked modal through xdg_dialog_v1. 2. For a dialog, send zxdg_toplevel_decoration_v1.configure with client_side. For other windows keep server_side. 3. Check again when the parent or the modal mark changes, and send a new mode with a new xdg_surface.configure. Qt creates the decoration object first and sets the parent afterwards, so the first answer is always for an ordinary window. ## How to check Run the program with WAYLAND_DEBUG=1 and open the dialog. The fault is there if the last mode sent before it appears is 2 (server-side). ## Tested on - xp's compositor, November 2026. A test client covers the late parent and the modal mark. A run with qBittorrent after the change isn't in the record, and the device wasn't recorded. - GTK asks through another protocol, org_kde_kwin_server_decoration, which this doesn't cover. Qt dialogs lose their title bar if a Wayland compositor answers server-side decorations and draws none. Answer client-side for dialogs, again after Qt sets the parent. f508 linux reproduced unknown Wayland compositors that ask for server-side decorations but draw none for dialogs illustration zxdg_toplevel_decoration_v1 xdg-decoration xdg_dialog_v1 client_side qBittorrent no close button linux wayland qt windows"
+      "search_text": "Qt dialogs have no title bar or close button on a Wayland compositor # Qt dialogs have no title bar or close button on a Wayland compositor Qt on Wayland · seen with qBittorrent's About window - Symptom: a Qt dialog opens without a title bar, and nothing on it closes it. - Cause: the compositor answers \"server-side decorations\" for every window, so Qt draws none. For dialogs, which it shows inside their parent's window, the compositor draws none either. - Fix: in the compositor: answer client_side for dialogs in zxdg_toplevel_decoration_v1, and answer again when a window becomes a dialog. !A download program with its About dialog in front, twice. On the left the dialog is a bare box with nothing to close it. On the right it has a title bar with a close button. Illustration with an invented program. ## What to do This applies to compositors that leave the title bar to something else, such as Android's own window frame, or that draw none. 1. Treat a toplevel as a dialog if it has a parent, or if it is marked modal through xdg_dialog_v1. The xdg_dialog_v1 object alone means nothing, see below. 2. For a dialog, send zxdg_toplevel_decoration_v1.configure with client_side. For other windows keep server_side. 3. Check again when the parent or the modal mark changes, and send a new mode with a new xdg_surface.configure. Qt creates the decoration object first and sets the parent afterwards, so the first answer is always for an ordinary window. ### A main window is placed like a dialog GNOME Software 50 opened at its own size in the middle of the screen, with black on both sides. The compositor took every window with an xdg_dialog_v1 object for a dialog. GTK 4.22 creates that object for all its windows and calls unset_modal on main windows. Only set_modal makes a window without a parent a dialog. Keep that rule, because Qt 6.10 shows modal dialogs without a parent. Kdenlive's Quick Setup is one: stretched to the whole window, it drew its contents in a corner. A GTK dialog that isn't modal has a parent, so step 1 still finds it. ## How to check Run the program with WAYLAND_DEBUG=1 and open the dialog. The fault is there if the last mode sent before it appears is 2 (server-side). ## Tested on - xp's compositor, November 2026. A test client covers the late parent and the modal mark. A run with qBittorrent after the change isn't in the record, and the device wasn't recorded. - GNOME Software 50 with GTK 4.22 on a Honor YLE-W09 tablet, 26 October 2026: it fills its window once only the modal mark counts. Kdenlive's Quick Setup was centred on a tablet and on an OPPO CPH2343 on 6 October 2026. It wasn't run again after the later change, which a test client covers. - GTK 3 asks for decorations through another protocol, org_kde_kwin_server_decoration, which this doesn't cover. A compositor that answers it wrongly keeps a CPU core busy. Qt dialogs lose their title bar if a Wayland compositor answers server-side decorations and draws none. Answer client-side for dialogs, again after Qt sets the parent. f508 linux reproduced unknown Wayland compositors that ask for server-side decorations but draw none for dialogs illustration zxdg_toplevel_decoration_v1 xdg-decoration xdg_dialog_v1 client_side qBittorrent no close button GNOME Software GTK 4.22 unset_modal set_modal Kdenlive Quick Setup linux wayland qt windows"
     },
     {
       "summary": "Chromium and Electron draw blurry with black strips if a Wayland compositor sends a fractional scale below 1. Never send a preferred_scale below 120.",
@@ -21021,9 +21095,10 @@
         "FLATPAK_GL_DRIVERS",
         "org.freedesktop.Platform.GL",
         "LIBGL_ALWAYS_SOFTWARE",
-        "lavapipe"
+        "lavapipe",
+        "Not sharing /sys/dev with sandbox"
       ],
-      "evidence_date": "2026-10-15",
+      "evidence_date": "2026-11-21",
       "gallery": "none",
       "id": "f639",
       "devices": [
@@ -21043,6 +21118,10 @@
           "anchor": "what-to-do"
         },
         {
+          "title": "If the driver is there but OpenGL still runs on the CPU",
+          "anchor": "if-the-driver-is-there-but-opengl-still-runs-on-the-cpu"
+        },
+        {
           "title": "How to check",
           "anchor": "how-to-check"
         },
@@ -21053,11 +21132,15 @@
       ],
       "links": [
         {
+          "title": "a hidden /sys/dev",
+          "url": "graphics/mesa/flatpak-zink-failed-to-choose-pdev.md#if-the-driver-is-there-but-opengl-still-runs-on-the-cpu"
+        },
+        {
           "title": "SIGILL in llvmpipe",
           "url": "graphics/mesa/llvmpipe-sigill-without-sve.md"
         }
       ],
-      "search_text": "Flatpak apps print \"ZINK: failed to choose pdev\" and \"egl: failed to create dri2 screen\" on an Android device # Flatpak apps print \"ZINK: failed to choose pdev\" and \"egl: failed to create dri2 screen\" on an Android device 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Snapdragon 695 · Adreno 619 ▤ Lenovo TB710FU · Android 16 (ZUXOS 1.5) · Snapdragon 8 Gen 3 · Adreno 750 📱 OPPO PKM110 · Android 16 (ColorOS 16) · Dimensity 8350 · Mali-G615 - Symptom: Flathub apps print ZINK: failed to choose pdev and egl: failed to create dri2 screen. They open, but draw without the GPU, although other Linux programs on the device use it. - Cause: a Flatpak app doesn't use the system's graphics driver. It brings its own Mesa in its runtime, and that one finds no Vulkan driver for the device's GPU. - Fix: in the Linux environment: supply the GPU driver as a Flatpak GL extension. Until then, choose software drawing yourself. - Workarounds for users: set two variables for all Flatpak apps, as below. The messages stop, but the GPU stays unused. ## What to do Choose software drawing for apps that were installed for the whole system: For apps installed with --user, run flatpak override --user with the same settings. They ignored the system-wide ones here. If apps then close with SIGILL, the processor's name promises more than its kernel allows. See SIGILL in llvmpipe. To use the GPU, build a driver as an extension of org.freedesktop.Platform.GL. Flatpak finds it by its name in the variable FLATPAK_GL_DRIVERS. Build it against the oldest runtime you support: a Mesa built on Ubuntu 26.04 needed a newer glibc than the 25.08 runtime has. xp has such an extension, and apps draw on the GPU with it. ## How to check The second command lists the drivers the app can see. ## Tested on - The messages: GNOME Calculator on the CPH2343, 12 October 2026. - Software drawing: GNOME Text Editor on the TB710FU and the PKM110, 15 October 2026, with no Zink message left. Runtimes: GNOME 50 and 51, Freedesktop 25.08. Flatpak's runtimes bring their own Mesa, which has no driver for many Android GPUs. How to choose software drawing, or add a driver. f639 graphics workaround-tested unknown Mesa in Flatpak's runtimes on Android devices none ZINK: failed to choose pdev egl: failed to create dri2 screen FLATPAK_GL_DRIVERS org.freedesktop.Platform.GL LIBGL_ALWAYS_SOFTWARE lavapipe android linux flatpak mesa zink llvmpipe CPH2343 TB710FU PKM110"
+      "search_text": "Flatpak apps print \"ZINK: failed to choose pdev\" and \"egl: failed to create dri2 screen\" on an Android device # Flatpak apps print \"ZINK: failed to choose pdev\" and \"egl: failed to create dri2 screen\" on an Android device 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Snapdragon 695 · Adreno 619 ▤ Lenovo TB710FU · Android 16 (ZUXOS 1.5) · Snapdragon 8 Gen 3 · Adreno 750 📱 OPPO PKM110 · Android 16 (ColorOS 16) · Dimensity 8350 · Mali-G615 - Symptom: Flathub apps print ZINK: failed to choose pdev and egl: failed to create dri2 screen. They open, but draw without the GPU, although other Linux programs on the device use it. - Cause: a Flatpak app doesn't use the system's graphics driver. It brings its own Mesa in its runtime, and that one finds no Vulkan driver for the device's GPU. With a driver supplied, a hidden /sys/dev can still keep apps off the GPU. - Fix: in the Linux environment: supply the GPU driver as a Flatpak GL extension. Until then, choose software drawing yourself. - Workarounds for users: set two variables for all Flatpak apps, as below. The messages stop, but the GPU stays unused. ## What to do Choose software drawing for apps that were installed for the whole system: For apps installed with --user, run flatpak override --user with the same settings. They ignored the system-wide ones here. If apps then close with SIGILL, the processor's name promises more than its kernel allows. See SIGILL in llvmpipe. To use the GPU, build a driver as an extension of org.freedesktop.Platform.GL. Flatpak finds it by its name in the variable FLATPAK_GL_DRIVERS. Build it against the oldest runtime you support: a Mesa built on Ubuntu 26.04 needed a newer glibc than the 25.08 runtime has. xp has such an extension, and apps draw on the GPU with it. ### If the driver is there but OpenGL still runs on the CPU Start the app with flatpak run -v and look for Not sharing /sys/dev with sandbox: Permission denied. Flatpak passes /sys/dev and /sys/devices on only if it may read them. Android doesn't let an app list either. Mesa's libraries look up the GPU's device node there, don't find it, and EGL falls back to the CPU. In the host app that runs the Linux environment: answer access() and faccessat() for reading on exactly these two folders with success, as Linux does. Listing them can go on failing. The entry /sys/dev/char/: of the render node has to exist below them. ## How to check The second command lists the drivers the app can see. ## Tested on - The messages: GNOME Calculator on the CPH2343, 12 October 2026. - Software drawing: GNOME Text Editor on the TB710FU and the PKM110, 15 October 2026, with no Zink message left. Runtimes: GNOME 50 and 51, Freedesktop 25.08. - The hidden /sys/dev: PKM110, 21 November 2026. With the two folders shared, Zink drew on the Mali-G615 inside the sandbox of apps on Freedesktop 24.08 and 26.08. It also did on a Lenovo TB336FU with 26.08. Both were checked by reading the picture back, not in a window. Flatpak's runtimes bring their own Mesa, which has no driver for many Android GPUs. How to choose software drawing, or add a driver. f639 graphics workaround-tested unknown Mesa in Flatpak's runtimes on Android devices none ZINK: failed to choose pdev egl: failed to create dri2 screen FLATPAK_GL_DRIVERS org.freedesktop.Platform.GL LIBGL_ALWAYS_SOFTWARE lavapipe Not sharing /sys/dev with sandbox android linux flatpak mesa zink llvmpipe CPH2343 TB710FU PKM110"
     },
     {
       "summary": "Wine's own shader compiler lacks features that some Direct3D 11 programs use. Microsoft's d3dcompiler_47.dll works.",
@@ -22890,7 +22973,10 @@
         "slice data without slice parameters",
         "refresh_frame_flags",
         "max_num_reorder_frames",
-        "libva driver"
+        "libva driver",
+        "c2.mtk.av1",
+        "OBU_FRAME",
+        "temporal unit"
       ],
       "evidence_date": "2026-09-30",
       "gallery": "none",
@@ -22928,12 +23014,20 @@
           "url": "graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md"
         },
         {
+          "title": "make the drawing wait",
+          "url": "linux/apps/discord-live-stream-frames-out-of-order.md"
+        },
+        {
           "title": "Write it only with order hints",
           "url": "graphics/video-codecs/av1-screen-share-black-no-order-hints.md"
         },
         {
           "title": "a lock of its own",
           "url": "linux/apps/two-videos-freeze-chromium-vaapi-lock.md"
+        },
+        {
+          "title": "slowly",
+          "url": "graphics/video-codecs/mediatek-av1-slow-one-frame-at-a-time.md"
         },
         {
           "title": "av1_vaapi_video_decoder_delegate.cc",
@@ -22944,7 +23038,7 @@
           "url": "https://github.com/intel/libva/blob/master/va/va_dec_av1.h"
         }
       ],
-      "search_text": "A VA-API video driver works in FFmpeg but fails in Chrome # A VA-API video driver works in FFmpeg but fails in Chrome ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 - Symptom: a driver decodes everything correctly in FFmpeg. In Chrome, AV1 fails at the first picture, or a window shows a frame before it has been decoded. - Cause: Chrome uses VA-API differently. It sends AV1's data before the tiles' parameters, and it doesn't call vaSyncSurface for the video it shows. - Fix: in the VA-API driver: accept the buffers of a picture in any order, and make a frame's completion visible without vaSyncSurface. This page is for people who write such drivers. xp has one on top of Android's MediaCodec. ## What to do 1. Collect first, check later. For each AV1 picture, Chrome sends the picture parameters, one data buffer, then one parameter buffer for each tile. FFmpeg sends parameters before data. Keep what comes and put it together in vaEndPicture. 2. Don't rely on vaSyncSurface. Chrome expects the kernel to hold back whoever reads the surface until it is finished (implicit sync). If your decoder can't provide that, wait in vaEndPicture. For decoders that return frames in display order, waiting for each frame would block, so limit how far Chrome may run ahead instead. 3. Work out what VA-API leaves out. A driver that rebuilds the stream also needs: | Missing | What to do | |---|---| | How many frames H.264 and HEVC may hold back for reordering | Learn it from the pictures' order numbers. When it grows, restart from the last key frame | | AV1's refresh_frame_flags, which say where a frame is stored | Keep the decoder's 8 slots yourself, and compare each picture's ref_frame_map with the one before | | AV1's enable_ref_frame_mvs | Write it only with order hints | 4. Don't hold one lock while you wait. Chrome already has a lock of its own. ## How to check Test with Chrome as well as FFmpeg, with an AV1 clip that has several tiles and with a live stream. vainfo only shows that the driver loads. ## Tested on - Chrome 154 and FFmpeg 8 with xp's driver, 30 September 2026. After the change in step 1, Chrome decoded H.264, HEVC, VP9 and AV1 at 1080p. - Chrome's order for AV1 was still the same in Chromium's source on 23 December 2026. - Drivers from Mesa and Intel weren't looked at. ## References - Chromium: av1_vaapi_video_decoder_delegate.cc - libva: va_dec_av1.h A VA-API driver that passes FFmpeg can still fail in Chrome: Chrome sends AV1 data before its tile parameters and doesn't wait for finished frames. For driver authors. f683 graphics workaround-tested unknown VA-API drivers built on another decoder API, such as MediaCodec or V4L2 none vaRenderPicture vaEndPicture vaSyncSurface VASliceDataBufferType VASliceParameterBufferAV1 slice data without slice parameters refresh_frame_flags max_num_reorder_frames libva driver linux vaapi chrome video av1 TB710FU"
+      "search_text": "A VA-API video driver works in FFmpeg but fails in Chrome # A VA-API video driver works in FFmpeg but fails in Chrome ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 - Symptom: a driver decodes everything correctly in FFmpeg. In Chrome, AV1 fails at the first picture, or a window shows a frame before it has been decoded. - Cause: Chrome uses VA-API differently. It sends AV1's data before the tiles' parameters, and it doesn't call vaSyncSurface for the video it shows. - Fix: in the VA-API driver: accept the buffers of a picture in any order, and make a frame's completion visible without vaSyncSurface. This page is for people who write such drivers. xp has one on top of Android's MediaCodec. ## What to do 1. Collect first, check later. For each AV1 picture, Chrome sends the picture parameters, one data buffer, then one parameter buffer for each tile. FFmpeg sends parameters before data. Keep what comes and put it together in vaEndPicture. 2. Don't rely on vaSyncSurface. Chrome expects the kernel to hold back whoever reads the surface until it is finished (implicit sync). If your decoder can't provide that, wait in vaEndPicture. For decoders that return frames in display order, waiting for each frame would block, so limit how far Chrome may run ahead instead, or make the drawing wait. 3. Work out what VA-API leaves out. A driver that rebuilds the stream also needs: | Missing | What to do | |---|---| | How many frames H.264 and HEVC may hold back for reordering | Learn it from the pictures' order numbers. When it grows, restart from the last key frame | | AV1's refresh_frame_flags, which say where a frame is stored | Keep the decoder's 8 slots yourself, and compare each picture's ref_frame_map with the one before | | AV1's enable_ref_frame_mvs | Write it only with order hints | 4. Pack rebuilt AV1 the way encoders do. On an OPPO PKM110, MediaTek's AV1 decoder (c2.mtk.av1) gave no frame, or took no more input after 18 frames, until the driver did this: - write each picture as one frame OBU, not as a frame header OBU followed by a tile group OBU; - turn on superres, loop restoration and separate UV delta quantizers in the sequence header only once a frame uses one. Then feed again from the key frame; - put a hidden frame into the same temporal unit as the next shown one, never into a unit of its own. 5. Don't hold one lock while you wait. Chrome already has a lock of its own. ## How to check Test with Chrome as well as FFmpeg, with an AV1 clip that has several tiles and with a live stream. vainfo only shows that the driver loads. ## Tested on - Chrome 154 and FFmpeg 8 with xp's driver, 30 September 2026. After the change in step 1, Chrome decoded H.264, HEVC, VP9 and AV1 at 1080p. - Step 4: the PKM110, 30 September 2026. Repacked like this, a recording of what the driver had sent decoded in full, all 300 frames. Other decoders weren't tried with the old packing. FFmpeg's 1080p AV1 then matched software decoding, but slowly. - Chrome's order for AV1 was still the same in Chromium's source on 23 December 2026. - Drivers from Mesa and Intel weren't looked at. ## References - Chromium: av1_vaapi_video_decoder_delegate.cc - libva: va_dec_av1.h A VA-API driver that passes FFmpeg can still fail in Chrome: Chrome sends AV1 data before its tile parameters and doesn't wait for finished frames. For driver authors. f683 graphics workaround-tested unknown VA-API drivers built on another decoder API, such as MediaCodec or V4L2 none vaRenderPicture vaEndPicture vaSyncSurface VASliceDataBufferType VASliceParameterBufferAV1 slice data without slice parameters refresh_frame_flags max_num_reorder_frames libva driver c2.mtk.av1 OBU_FRAME temporal unit linux vaapi chrome video av1 TB710FU"
     },
     {
       "summary": "MediaCodec reports the output size only with the first decoded frame, so a V4L2-style wrapper gives FFmpeg 1920 x 1088 instead of 1080. Read the size from the stream's headers.",
@@ -23993,6 +24087,936 @@
         }
       ],
       "search_text": "Screen mirroring falls 100–240 ms behind while scrolling: frames wait in the encoder # Screen mirroring falls 100–240 ms behind while scrolling: frames wait in the encoder ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Adreno 750 - Symptom: touches reach the mirrored tablet at once, but the picture follows late while something scrolls. The bitrate also drops to almost nothing, although the network is fine. - Cause: the mirroring tool changes the colours of each frame on the GPU before it encodes it. With that step, the encoder fell behind and frames queued inside it. Why it is slower then isn't known. - Fix: in the mirroring tool: while the encoder holds three frames, keep only the newest one back. Don't count the time in the encoder as network delay. - Workarounds for users: if the tool corrects Night Light's tint, turn Night Light off on the mirrored device (not tried this way; the tests turned the correction off). ## What to do 1. Limit the queue. Count the frames that went into the encoder and haven't come out. At three, hold the next one, and replace it whenever a newer one arrives. Send it when the encoder returns a frame. At more than 60 fps, allow 50 ms of frames instead (not tested). 2. Don't wait for ever. The encoder may drop a frame without a word, so send the next one after a time limit. 3. Measure the encoder's delay separately, from a frame's capture to its output. Subtract it from the delay that the viewer sees before you set the bitrate from it. 4. Space frames evenly if you use max-fps-to-encoder: one frame time less 1 ms. When they came closer together, the encoder threw more of them away. 5. Draw the still picture again when a key frame is asked for. The encoder makes one only from its next frame, and a still screen sends none. ## How to check Log three times for each frame: capture, the end of the GPU work, and the encoder's output. Here the GPU work ended at most 31 ms after capture. Late frames then took another 92–116 ms (median), and up to 238 ms, to leave the encoder and reach the viewer. Don't read pixels back while you measure. That alone raised the delay to 253 ms. ## Details Delay from capture to arrival at the viewer while flinging the app list, above the fastest frame of the same run. Frames that met a Wi-Fi stall are left out: | Run | GPU step | Median | 90% within | Longest | Over 100 ms | |---|---|---|---|---|---| | 1 | Off | 18 ms | 32 ms | 68 ms | 0% | | 2 | On | 45 ms | 147 ms | 179 ms | 20% | | 3 | Off | 15 ms | 27 ms | 52 ms | 0% | | 4 | On | 75 ms | 181 ms | 244 ms | 39% | The tablet grew warmer meanwhile: Android's GPU cooling was at step 3 after runs 1 and 2, and at step 5 after runs 3 and 4. With the GPU step on, before and after the fix: | GPU cooling | Version | Median | 90% within | Longest | Over 100 ms | Frames per second | Bitrate | |---|---|---|---|---|---|---|---| | Step 3 | Before | 53 ms | 123 ms | 224 ms | 16% | 48 | 2.0 Mbit/s | | Step 3 | After | 30 ms | 48 ms | 112 ms | 0% | 43 | 13.4 Mbit/s | | Step 5 | Before | 89 ms | 177 ms | 241 ms | 45% | 48 | 2.6 Mbit/s | | Step 5 | After | 30 ms | 70 ms | 120 ms | 2% | 42 | 3.0 Mbit/s | - More frames were saved later. The even spacing from step 4 came after this table. It cut the frames that the encoder threw away from 22–37 to 3–9 per run, with about the same delay. - The cost is about 5 frames per second while the picture moves. - The bitrate fell because the tool took the encoder's queue for a slow network. In the last run the network really was slow, with 754 ms of its own queue. - What didn't help, in one run each: a high-priority EGL context made it worse, and limiting the GPU to one frame at a time changed nothing. - Wi-Fi was a second cause of delay. The tablet's connection stopped for 100 ms to 1 s now and then. The reason isn't known, and this fix doesn't change it. ## Tested on - xp's remote screen on the TB710FU, HEVC at 3200×2000 and 60 fps, 23 December 2026. The delays come from a test viewer. The new version wasn't measured in the app's own viewer. With a GPU colour step before the encoder, mirrored frames queue 100-240 ms in the encoder during flings. Hold the newest frame while the encoder has three. f701 android timing-tested unknown MediaCodec video encoder behind an OpenGL ES pass none MediaCodec encoder latency scrcpy remote screen lag HEVC max-fps-to-encoder bitrate drops Night Light colour correction backlog android video screen-capture performance TB710FU"
+    },
+    {
+      "summary": "Chrome doesn't wait for VA-API surfaces, so a live stream shows older frames. Waiting in vaEndPicture fixes it on a fast decoder and freezes a 60 fps stream on a slow one.",
+      "topics": [
+        "linux",
+        "video",
+        "vaapi",
+        "chrome",
+        "discord",
+        "mediatek"
+      ],
+      "aliases": [
+        "frames out of order",
+        "out-of-order playback",
+        "stream jumps back",
+        "Go Live",
+        "livestream",
+        "stale frames",
+        "vaEndPicture",
+        "vaSyncSurface",
+        "implicit sync",
+        "vkGetMemoryFdKHR",
+        "c2.mtk.avc.decoder",
+        "low-latency",
+        "WebRTC",
+        "stutter"
+      ],
+      "evidence_date": "2026-11-01",
+      "gallery": "illustration",
+      "id": "f702",
+      "devices": [
+        "TB710FU",
+        "TB336FU"
+      ],
+      "component": "VA-API drivers that get their frames later, with live streams in Chrome",
+      "status": "workaround-tested",
+      "area": "linux",
+      "upstream_fix": "unknown",
+      "path": "linux/apps/discord-live-stream-frames-out-of-order.md",
+      "title": "A Discord stream in Chrome shows frames out of order: the picture jumps back for a moment",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "Eight numbered frames of a live stream at sunset. The sun goes down and a balloon drifts to the right and sinks. Without the wait, frame 3 shows frame 1 again, with the sun and the balloon back up. With the wait both keep going down until the moon is out.",
+          "url": "linux/apps/assets/live-stream-frames-out-of-order.svg"
+        },
+        {
+          "title": "one lock for all videos",
+          "url": "linux/apps/two-videos-freeze-chromium-vaapi-lock.md"
+        },
+        {
+          "title": "far apart in an AV1 clip",
+          "url": "linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md"
+        },
+        {
+          "title": "old scenes after seeking",
+          "url": "graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md"
+        },
+        {
+          "title": "stops for good",
+          "url": "android/video/screen-share-freezes-imagereader-limit.md"
+        }
+      ],
+      "search_text": "A Discord stream in Chrome shows frames out of order: the picture jumps back for a moment # A Discord stream in Chrome shows frames out of order: the picture jumps back for a moment ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 ▤ Lenovo TB336FU · Android 15 (ZUI 17) · MediaTek MT6835 - Symptom: while you watch a live stream, the picture now and then jumps back to a slightly older moment and forward again. Each picture is intact. - Cause: Chrome doesn't ask the VA-API driver whether a frame is finished. The driver returned before the decoder had delivered, so Chrome drew the older frame that the buffer still held. - Fix: in the video driver: make the drawing wait for the frame. Waiting in vaEndPicture is enough on a fast decoder, but froze a 1080p60 stream on a slower one. - Workarounds for users: turn off \"Hardware-accelerated video decode\" in chrome://flags (not tested for this fault). !Eight numbered frames of a live stream at sunset. The sun goes down and a balloon drifts to the right and sinks. Without the wait, frame 3 shows frame 1 again, with the sun and the balloon back up. With the wait both keep going down until the moon is out. Illustration. The scene, the sunset and the order of the frames are invented. Each colour of the sky stands for one moment of the stream. ## What to do This is for drivers that sit on another decoder API, such as Android's MediaCodec or V4L2. Chrome relies on the kernel to hold back a buffer that is still being written (implicit sync), and such a driver has no fence for that. 1. If the decoder returns each frame right after its own data, and does so well within a frame's time, wait in vaEndPicture: - Wait only for live streams. A player that decodes ahead loses speed if every picture waits. - Tell the two apart by the time between vaEndPicture returning and the next call. xp takes a mean of more than 4 ms as live. - Leave out the gaps after a call that had to wait. The wait makes Chrome late, so its next picture is already there and it seems to be decoding ahead. With those gaps counted, a 60 fps stream whose frames took 3–29 ms lost its wait, and the frames were out of order again. - Chrome may hold one lock for all videos during that wait. 2. If the decoder needs several frames in flight to keep up, don't wait in vaEndPicture. Put the wait where the picture is drawn: - Give each surface a counter that both sides can read: the frame due, and the frame delivered. - Before the GPU work that reads the surface is submitted, wait until the due frame is there, with a limit (100 ms in xp). - Do it at every use, not only at the import. Chrome imports each surface of its pool once and draws all later frames from that import. With Mesa's Zink, a Vulkan layer can notice each use: Zink calls vkGetMemoryFdKHR for the buffer whenever a batch takes it back. Skip the requests right after a submit that follow a vkGetSemaphoreFdKHR for one of its signal semaphores: there Zink only attaches its fence, and the next frame may already be due. - Don't wait again for a frame that already ran into the limit. It may never come, for example after packet loss, and every redraw would then pause. ## How to check Watch a 60 fps stream with steady movement, and record the screen. To rule the video hardware in or out, compare with hardware decoding turned off. FFmpeg won't show the fault, because it asks for each frame with vaSyncSurface. To find out which case you have, feed the decoder one picture at a time, wait for each frame, and count frames per second. If that is below the stream's rate, use the second way. ## Details | Step | Device | Result with a Discord stream | |---|---|---| | No wait for the last two frames | TB710FU | jumps back to older frames | | Wait in vaEndPicture for live streams | TB710FU | no jumps reported, until a 60 fps stream was mistaken for decoding ahead | | The same, without the gaps after a wait | not recorded | no result recorded | | The driver waits only with decoders that can use decode order | TB336FU | out of order now and then | | Wait in vaEndPicture there too | TB336FU | the 60 fps stream freezes | | Wait when drawing | TB336FU | not checked with Discord | Why the wait froze the stream: fed one picture at a time, the TB336FU's c2.mtk.avc.decoder returned each 1080p frame 14.7 ms after its data (median), but the whole clip ran at only 33.7 fps. Without the wait, the same stream had not frozen. The decoder held no frames back in streams without B-frames, and low-latency made no difference. | Clip on the TB336FU, one picture at a time | Frames per second | |---|---:| | H.264 720p60, baseline | 42 | | H.264 720p60, baseline, with low-latency | 43 | | H.264 1080p60, High, no B-frames | 33.7 | Three faults look similar: - frames far apart in an AV1 clip; - old scenes after seeking, where Chrome gets hundreds of pictures ahead of the decoder; - a stream that stops for good at the sender. ## Tested on - Discord in Chrome for Linux, with xp's own VA-API driver on Android's decoders, 12 October to 1 November 2026. The versions of Chrome were not recorded. - The decoder was measured on the TB336FU by itself, without Chrome. - The last step was built and reviewed. Whether Discord then plays smoothly on the TB336FU wasn't recorded. - Mesa's and Intel's drivers were not tested, and nothing here suggests that they have the fault. Chrome doesn't wait for VA-API surfaces, so a live stream shows older frames. Waiting in vaEndPicture fixes it on a fast decoder and freezes a 60 fps stream on a slow one. f702 linux workaround-tested unknown VA-API drivers that get their frames later, with live streams in Chrome illustration frames out of order out-of-order playback stream jumps back Go Live livestream stale frames vaEndPicture vaSyncSurface implicit sync vkGetMemoryFdKHR c2.mtk.avc.decoder low-latency WebRTC stutter linux video vaapi chrome discord mediatek TB710FU TB336FU"
+    },
+    {
+      "summary": "Arm's r44p1 lacks VK_EXT_vertex_attribute_divisor, so Zink offers only OpenGL ES 2.0 and Chrome's GPU process exits. A layer can offer the extension with a divisor of 1.",
+      "topics": [
+        "android",
+        "opengl",
+        "vulkan",
+        "mesa",
+        "zink",
+        "mali",
+        "chrome"
+      ],
+      "aliases": [
+        "VK_EXT_vertex_attribute_divisor",
+        "VK_KHR_vertex_attribute_divisor",
+        "GL_ARB_instanced_arrays",
+        "glVertexAttribDivisor",
+        "OpenGL ES 3.0",
+        "OpenGL ES 2.0",
+        "ANGLE",
+        "WebGL"
+      ],
+      "evidence_date": "2026-10-01",
+      "gallery": "none",
+      "id": "f703",
+      "devices": [
+        "PKM110"
+      ],
+      "component": "Arm's Vulkan driver r44p1 under Mesa Zink, VK_EXT_vertex_attribute_divisor",
+      "status": "workaround-tested",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md",
+      "title": "Chrome's GPU process exits with \"Requested version is not supported\" on Mali with Zink",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "nullDescriptor",
+          "url": "graphics/mali/zink-software-rendering-no-null-descriptor.md"
+        },
+        {
+          "title": "missing file descriptors",
+          "url": "graphics/mali/vkgetmemoryfdkhr-success-without-fd.md"
+        },
+        {
+          "title": "plane offsets",
+          "url": "graphics/mali/video-frames-fail-nonzero-plane-offset.md"
+        },
+        {
+          "title": "VK_EXT_vertex_attribute_divisor",
+          "url": "https://registry.khronos.org/vulkan/specs/latest/man/html/VK_EXT_vertex_attribute_divisor.html"
+        },
+        {
+          "title": "zink_screen.c",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.8/src/gallium/drivers/zink/zink_screen.c"
+        }
+      ],
+      "search_text": "Chrome's GPU process exits with \"Requested version is not supported\" on Mali with Zink # Chrome's GPU process exits with \"Requested version is not supported\" on Mali with Zink 📱 OPPO PKM110 · Android 16 · Mali-G615 MC6, Arm driver r44p1 - Symptom: OpenGL programs run on Zink, but only with OpenGL ES 2.0. Chrome's GPU process asks for ES 3.0 and exits with \"Requested version is not supported\". - Cause: the driver doesn't offer the Vulkan extension VK_EXT_vertex_attribute_divisor. Without it, Zink can't offer instanced arrays, which OpenGL ES 3.0 includes. - Fix: in the driver: offer the extension. A driver layer can do it for a divisor of 1, as below. ## What to do In a driver layer between Zink and the driver: 1. List VK_EXT_vertex_attribute_divisor, but only when the driver has neither this name nor VK_KHR_vertex_attribute_divisor. 2. Report vertexAttributeInstanceRateDivisor as supported, with a maxVertexAttribDivisor of 1. That is what plain Vulkan does for per-instance data anyway. 3. Take the extension's structures out of the calls before they reach the driver. The limit: Zink reduces larger divisors to 1. A program that repeats data for every two or more instances (glVertexAttribDivisor above 1) then draws wrongly. ## How to check If Zink doesn't start at all on this driver, nullDescriptor is missing first. ## Tested on - Mesa Zink in xp, 1 October 2026. With the layer, Zink reported OpenGL ES 3.1, and Chrome and Firefox ran WebGL on the GPU. The same build of the layer also worked around two other gaps in this driver: missing file descriptors and plane offsets. - A divisor above 1 wasn't tested. - Arm's r54p1, on a Honor LDY-AN00, lists the extension under its KHR name. Zink's source accepts that name too. ## References - Vulkan: VK_EXT_vertex_attribute_divisor - Mesa: zink_screen.c in 26.0.8, where vertex_element_instance_divisor depends on the extension Arm's r44p1 lacks VK_EXT_vertex_attribute_divisor, so Zink offers only OpenGL ES 2.0 and Chrome's GPU process exits. A layer can offer the extension with a divisor of 1. f703 graphics workaround-tested unknown Arm's Vulkan driver r44p1 under Mesa Zink, VK_EXT_vertex_attribute_divisor none VK_EXT_vertex_attribute_divisor VK_KHR_vertex_attribute_divisor GL_ARB_instanced_arrays glVertexAttribDivisor OpenGL ES 3.0 OpenGL ES 2.0 ANGLE WebGL android opengl vulkan mesa zink mali chrome PKM110"
+    },
+    {
+      "summary": "Arm's r44p1 refuses an image with an explicit modifier whose first plane doesn't start at offset 0. Create it at 0 and bind it further into the memory.",
+      "topics": [
+        "android",
+        "vulkan",
+        "mesa",
+        "zink",
+        "mali",
+        "video",
+        "chrome"
+      ],
+      "aliases": [
+        "VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT",
+        "VkImageDrmFormatModifierExplicitCreateInfoEXT",
+        "VK_EXT_image_drm_format_modifier",
+        "NV12",
+        "dma-buf",
+        "chroma plane",
+        "memoryOffset",
+        "VA-API"
+      ],
+      "evidence_date": "2026-10-01",
+      "gallery": "none",
+      "id": "f704",
+      "devices": [
+        "PKM110"
+      ],
+      "component": "Arm's Vulkan driver r44p1, VK_EXT_image_drm_format_modifier",
+      "status": "workaround-tested",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/mali/video-frames-fail-nonzero-plane-offset.md",
+      "title": "Every video frame fails to import on Mali r44p1: VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "row spacing the driver doesn't take",
+          "url": "graphics/video-codecs/firefox-video-green-hardware-decoder-sessions.md"
+        },
+        {
+          "title": "shows stripes",
+          "url": "graphics/xclipse/video-green-magenta-stripes.md"
+        },
+        {
+          "title": "VkImageDrmFormatModifierExplicitCreateInfoEXT",
+          "url": "https://registry.khronos.org/vulkan/specs/latest/man/html/VkImageDrmFormatModifierExplicitCreateInfoEXT.html"
+        },
+        {
+          "title": "VkBindImageMemoryInfo",
+          "url": "https://registry.khronos.org/vulkan/specs/latest/man/html/VkBindImageMemoryInfo.html"
+        }
+      ],
+      "search_text": "Every video frame fails to import on Mali r44p1: VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT # Every video frame fails to import on Mali r44p1: VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT 📱 OPPO PKM110 · Android 16 · Mali-G615 MC6, Arm driver r44p1 - Symptom: hardware-decoded video loses its frames in Chrome on Mesa Zink. vkCreateImage returns VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT, about 720 times in 25 seconds. - Cause: the driver refuses an image with an explicit modifier unless its first plane starts at offset 0. Zink imports the colour half of an NV12 frame as an image of its own, which starts after the brightness half. - Fix: in your Vulkan code or a driver layer: create the image with offset 0, and bind it that much further into the memory. ## What to do 1. In VkImageDrmFormatModifierExplicitCreateInfoEXT, subtract the first plane's offset from every plane. 2. Create the image, and read its memory requirements. The memory must hold that size plus the offset. 3. Pass the offset as memoryOffset to vkBindImageMemory. A layer that does this for a program above it also has to add the offset to the size it reports, and to the result of vkGetImageSubresourceLayout. When it can't work: - memoryOffset must be a multiple of the image's alignment. If the plane's offset isn't, change how the buffer is laid out. - Vulkan allows only offset 0 for memory that was allocated for one image (a dedicated allocation). ## How to check Create an R8G8_UNORM image with an explicit modifier and an offset of 64. This driver refuses it, also through Android's own Vulkan loader and without Zink. The same error with an offset of 0 has another cause, such as a row spacing the driver doesn't take. ## Tested on - A small Android test program, and Chrome with VA-API video on Mesa Zink in xp, 1 October 2026. With the offset moved into the bind, a 20-second 1080p H.264 clip dropped 11 of 593 frames, and Chrome lost no more frames to failed imports. - Arm's r54p1 and r38p1 weren't checked for this. - Samsung's driver has a different fault with the same offset: it accepts it and shows stripes. ## References - Vulkan: VkImageDrmFormatModifierExplicitCreateInfoEXT and VkBindImageMemoryInfo Arm's r44p1 refuses an image with an explicit modifier whose first plane doesn't start at offset 0. Create it at 0 and bind it further into the memory. f704 graphics workaround-tested unknown Arm's Vulkan driver r44p1, VK_EXT_image_drm_format_modifier none VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT VkImageDrmFormatModifierExplicitCreateInfoEXT VK_EXT_image_drm_format_modifier NV12 dma-buf chroma plane memoryOffset VA-API android vulkan mesa zink mali video chrome PKM110"
+    },
+    {
+      "summary": "Mesa's Zink requires nullDescriptor since 25.2.0, which Arm's r38p1 and r44p1 don't have, so OpenGL falls back to the CPU. A driver layer can stand in for it.",
+      "topics": [
+        "android",
+        "opengl",
+        "vulkan",
+        "mesa",
+        "zink",
+        "mali",
+        "llvmpipe"
+      ],
+      "aliases": [
+        "nullDescriptor",
+        "VK_EXT_robustness2",
+        "VK_KHR_robustness2",
+        "Zink requires the nullDescriptor feature of KHR/EXT robustness2",
+        "software rendering",
+        "llvmpipe"
+      ],
+      "evidence_date": "2026-10-21",
+      "gallery": "none",
+      "id": "f705",
+      "devices": [
+        "PKM110",
+        "TB336FU"
+      ],
+      "component": "Arm's Vulkan drivers r38p1 and r44p1 under Mesa Zink, nullDescriptor",
+      "status": "workaround-tested",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/mali/zink-software-rendering-no-null-descriptor.md",
+      "title": "OpenGL runs on the CPU (llvmpipe) on a Mali GPU: Zink needs nullDescriptor",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "what Mesa 26.2 requires",
+          "url": "graphics/mesa/zink-26-2-needs-maintenance5.md"
+        },
+        {
+          "title": "one more extension",
+          "url": "graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md"
+        },
+        {
+          "title": "commit 0a2c3953",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/commit/0a2c39539488"
+        },
+        {
+          "title": "merge request 35722",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/35722"
+        },
+        {
+          "title": "Zink's requirements",
+          "url": "https://docs.mesa3d.org/drivers/zink.html"
+        }
+      ],
+      "search_text": "OpenGL runs on the CPU (llvmpipe) on a Mali GPU: Zink needs nullDescriptor # OpenGL runs on the CPU (llvmpipe) on a Mali GPU: Zink needs nullDescriptor 📱 OPPO PKM110 · Android 16 · Mali-G615 MC6, Arm driver r44p1 ▤ Lenovo TB336FU · Android 15 · Mali-G57 MC2, Arm driver r38p1 - Symptom: Vulkan programs use the GPU, but OpenGL programs run on the CPU. eglinfo names llvmpipe as the renderer. - Cause: Mesa's Zink needs the Vulkan feature nullDescriptor, from VK_EXT_robustness2 or VK_KHR_robustness2. These drivers don't have it, so Zink doesn't start. - Fix: in the driver: offer the feature. A driver layer can stand in for it, as below. Mesa requires it on purpose, so this isn't a Mesa bug to report. ## What to do In a driver layer, when the driver lacks the feature: 1. List VK_EXT_robustness2 with nullDescriptor only. Leave robustBufferAccess2 and robustImageAccess2 off. 2. Take the extension's structures out of the calls before they reach the driver. 3. Replace each empty handle with a real, unused object: a buffer filled with zeros, a texel view of it, or a view of a 1 × 1 image. Do so in descriptor writes, descriptor update templates and vertex buffer binds. If the driver has push descriptors or descriptor buffers, cover those too. The limit: Vulkan promises zeros for a read through an empty descriptor. With these stand-ins a shader can read something else. Zink leaves empty only what the OpenGL program doesn't use. ## How to check According to Mesa's source, Zink prints \"Zink requires the nullDescriptor feature of KHR/EXT robustness2.\". We didn't record seeing it. ## Details Mesa has required the feature since version 25.2.0. The change removed much of the code that handled drivers without it. Older versions weren't tried. These two drivers also lack what Mesa 26.2 requires. On r44p1, Chrome then needs one more extension. ## Tested on - PKM110, with Mesa Zink in xp, 1 October 2026. With the layer, eglinfo named Zink on the Mali-G615 for OpenGL and OpenGL ES, and es2gears drew correctly. - TB336FU, October 2026: Zink ran with the layer. With the stand-in switched off, a test ran on llvmpipe. - Arm's r54p1, on a Honor LDY-AN00, has the feature. ## References - Mesa: commit 0a2c3953, June 2025, \"zink: require nullDescriptor feature\" (merge request 35722) - Mesa: Zink's requirements Mesa's Zink requires nullDescriptor since 25.2.0, which Arm's r38p1 and r44p1 don't have, so OpenGL falls back to the CPU. A driver layer can stand in for it. f705 graphics workaround-tested unknown Arm's Vulkan drivers r38p1 and r44p1 under Mesa Zink, nullDescriptor none nullDescriptor VK_EXT_robustness2 VK_KHR_robustness2 Zink requires the nullDescriptor feature of KHR/EXT robustness2 software rendering llvmpipe android opengl vulkan mesa zink mali llvmpipe PKM110 TB336FU"
+    },
+    {
+      "summary": "Zink refused dma-bufs without a modifier on Arm's driver, so Chrome's canvas capture failed. Fixed in Mesa 26.1.0, and in 26.2.0 for Qualcomm's driver.",
+      "topics": [
+        "linux",
+        "mesa",
+        "zink",
+        "mali",
+        "chrome",
+        "webrtc",
+        "video"
+      ],
+      "aliases": [
+        "display server doesn't support DRI3 modifiers",
+        "INVALID<->LINEAR",
+        "can_do_invalid_linear_modifier",
+        "DRM_FORMAT_MOD_INVALID",
+        "DRM_FORMAT_MOD_LINEAR",
+        "captureStream",
+        "dma-buf",
+        "640x360"
+      ],
+      "evidence_date": "2026-10-05",
+      "gallery": "none",
+      "id": "f706",
+      "devices": [
+        "PKM110"
+      ],
+      "component": "Mesa Zink before 26.1 on Arm's Vulkan driver, dma-bufs without a modifier",
+      "status": "fixed-upstream",
+      "area": "graphics",
+      "upstream_fix": "Mesa 26.1.0 for Arm's driver (commit d5ce03fa2119), 26.2.0 for Qualcomm's (0752d8b08d17)",
+      "path": "graphics/mesa/chrome-webrtc-stuck-at-360p-invalid-linear-modifier.md",
+      "title": "WebRTC video from a canvas is stuck at 640×360 in Chrome: \"driver can't handle INVALIDLINEAR!\"",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "Zink doesn't start there with 26.2",
+          "url": "graphics/mesa/zink-26-2-needs-maintenance5.md"
+        },
+        {
+          "title": "nullDescriptor",
+          "url": "graphics/mali/zink-software-rendering-no-null-descriptor.md"
+        },
+        {
+          "title": "frames were freed too early",
+          "url": "graphics/adreno/chrome-share-picker-keeps-flashing-back.md"
+        },
+        {
+          "title": "the encoder stalled",
+          "url": "graphics/video-codecs/qualcomm-h264-encoder-stalls-timestamps-too-close.md"
+        },
+        {
+          "title": "commit d5ce03fa",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/commit/d5ce03fa2119"
+        },
+        {
+          "title": "merge request 39736",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/39736"
+        },
+        {
+          "title": "commit 0752d8b0",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/commit/0752d8b08d17"
+        },
+        {
+          "title": "merge request 42116",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/42116"
+        },
+        {
+          "title": "commit 1c3db3e3",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa/-/commit/1c3db3e39a7c"
+        }
+      ],
+      "search_text": "WebRTC video from a canvas is stuck at 640×360 in Chrome: \"driver can't handle INVALIDLINEAR!\" # WebRTC video from a canvas is stuck at 640×360 in Chrome: \"driver can't handle INVALIDLINEAR!\" 📱 OPPO PKM110 · Android 16 · Mali-G615 MC6, Arm driver r44p1 - Symptom: a WebRTC stream that Chrome captures from a canvas stays at 640 × 360 and about 11 kbit/s, and hardly moves. Mesa prints zink: display server doesn't support DRI3 modifiers and driver can't handle INVALIDLINEAR!. - Cause: Chrome passes the frames on as dma-bufs that don't name their layout (no modifier). Zink takes such a buffer as linear only for drivers on a list. Arm's driver wasn't on it, so every import failed. - Fix: fixed upstream. Use Mesa 26.1.0 or later with Arm's driver, or 26.2.0 or later with Qualcomm's own. ## What to do - On a driver without VK_KHR_maintenance5, such as Arm's r44p1, take 26.1 and not 26.2. Zink doesn't start there with 26.2. It also needs nullDescriptor from a driver layer. - To stay on an older Mesa, apply the upstream commit. It adds the driver to a list in init_driver_workarounds(). - If you hand out buffers, in a compositor or a container: name the modifier whenever you know it. A buffer without one has to be linear. If it is compressed, the picture will be wrong instead of missing. ## How to check Start Chrome from a terminal and look for the message. In chrome://webrtc-internals, a healthy stream climbs from 640 × 360 to its full size. ## Details | Mesa 26.0.8 on the PKM110 | Size | Rate | Bit rate | |---|---|---|---| | Unchanged, 530 failed imports | 640 × 360 | not recorded | 11 kbit/s | | Arm's driver added to the list | 1280 × 720 | 26 fps | 834 kbit/s | Mesa refused these buffers on purpose. The check came in 2023, because some drivers drew a broken picture from them. Arm and Qualcomm later added their own drivers to the list. On a Lenovo TB710FU with Qualcomm's driver, the same kind of stream was stuck too, and the change alone didn't cure it. There, frames were freed too early and the encoder stalled. ## Tested on - Chrome 154 in xp, sending a canvas to itself as H.264, 5 October 2026. Mesa was Ubuntu's 26.0.8, with a patch that makes the same change for Arm's driver as the upstream commit. - The stream wasn't measured again on Mesa 26.1 or later. Which releases have the change was read in the source. ## References - Mesa: commit d5ce03fa, February 2026, adds Arm's driver (merge request 39736) - Mesa: commit 0752d8b0, June 2026, adds Qualcomm's (merge request 42116) - Mesa: commit 1c3db3e3, 2023, brought in the refusal Zink refused dma-bufs without a modifier on Arm's driver, so Chrome's canvas capture failed. Fixed in Mesa 26.1.0, and in 26.2.0 for Qualcomm's driver. f706 graphics fixed-upstream Mesa 26.1.0 for Arm's driver (commit d5ce03fa2119), 26.2.0 for Qualcomm's (0752d8b08d17) Mesa Zink before 26.1 on Arm's Vulkan driver, dma-bufs without a modifier none display server doesn't support DRI3 modifiers INVALID<->LINEAR can_do_invalid_linear_modifier DRM_FORMAT_MOD_INVALID DRM_FORMAT_MOD_LINEAR captureStream dma-buf 640x360 linux mesa zink mali chrome webrtc video PKM110"
+    },
+    {
+      "summary": "Samsung's Vulkan driver needs /dev/dri, the GPU's render node and three sysfs entries to create an instance. In a sandbox without them it fails.",
+      "topics": [
+        "android",
+        "linux",
+        "vulkan",
+        "xclipse",
+        "flatpak",
+        "sandbox"
+      ],
+      "aliases": [
+        "VK_ERROR_INCOMPATIBLE_DRIVER",
+        "VK_ERROR_INITIALIZATION_FAILED",
+        "vkCreateInstance",
+        "bubblewrap",
+        "bwrap",
+        "/dev/dri",
+        "device/uevent",
+        "Exynos",
+        "SGPU"
+      ],
+      "evidence_date": "2026-11-26",
+      "gallery": "none",
+      "id": "f707",
+      "devices": [
+        "SM-S731B"
+      ],
+      "component": "Samsung's Vulkan driver SPAL 25.3.3 in a Flatpak or bubblewrap sandbox",
+      "status": "workaround-tested",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/xclipse/vulkan-incompatible-driver-inside-sandbox.md",
+      "title": "VK_ERROR_INCOMPATIBLE_DRIVER in a Flatpak or bubblewrap sandbox on Samsung's Xclipse",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "software drawing for Flatpak apps",
+          "url": "graphics/mesa/flatpak-zink-failed-to-choose-pdev.md#what-to-do"
+        }
+      ],
+      "search_text": "VK_ERROR_INCOMPATIBLE_DRIVER in a Flatpak or bubblewrap sandbox on Samsung's Xclipse # VK_ERROR_INCOMPATIBLE_DRIVER in a Flatpak or bubblewrap sandbox on Samsung's Xclipse 📱 Samsung SM-S731B · Android 17 · Exynos 2400 · Xclipse 940, driver SPAL 25.3.3 - Symptom: Vulkan works on the phone, but vkCreateInstance fails with VK_ERROR_INCOMPATIBLE_DRIVER inside the sandbox. With VK_LOADER_DEBUG=all, the driver itself returns VK_ERROR_INITIALIZATION_FAILED. - Cause: while the instance is created, Samsung's driver lists /dev/dri, then looks for the GPU's device node and its description in /sys. In the sandbox, xp refused that. An ordinary sandbox without these entries should fail the same way (not tried). - Fix: in the sandbox or host app: give the program the GPU's own render node and the entries below. - Workarounds for users: choose software drawing for Flatpak apps. ## What to do The driver needs all of these before it creates an instance: - a listing of the folder /dev/dri; - the real render node of the Samsung GPU, one that answers the driver's own requests. A placeholder with the right name isn't enough; - three entries for that node in /sys: the folder device/drm, the link device/subsystem and the file device/uevent. It doesn't need the display's node or the primary node. Leave those out. A program with the render node can send work to the kernel's GPU driver. Give it only to sandboxes that are meant to use the GPU. In Flatpak that is the permission --device=dri. ## How to check If the driver loads in both places but fails only inside, compare /dev/dri and the three /sys entries. ## Details To find the list, the driver ran outside a sandbox with entries taken away. Without any one of the three /sys entries, no instance was created. With the display's node and the primary node hidden, drawing and compute tests passed. That doesn't show that every other file the driver opens is optional. ## Tested on - xp, 26 November 2026. After the change, GNOME Calculator, Firefox and vkcube from Flatpak used the Xclipse. With the dri permission removed, Vulkan failed again and Calculator still drew in software. - The driver was always loaded through xp's own Vulkan layer, and it was xp that refused the driver the folder /dev/dri in the sandbox. Another way of loading the driver, or an ordinary sandbox without xp, wasn't tried. - Other Xclipse models and driver versions weren't tried. Samsung's Vulkan driver needs /dev/dri, the GPU's render node and three sysfs entries to create an instance. In a sandbox without them it fails. f707 graphics workaround-tested unknown Samsung's Vulkan driver SPAL 25.3.3 in a Flatpak or bubblewrap sandbox none VK_ERROR_INCOMPATIBLE_DRIVER VK_ERROR_INITIALIZATION_FAILED vkCreateInstance bubblewrap bwrap /dev/dri device/uevent Exynos SGPU android linux vulkan xclipse flatpak sandbox SM-S731B"
+    },
+    {
+      "summary": "fusermount3 -u and lvresize -r read /etc/mtab, which Ubuntu's base image lacks when no systemd runs. Link it to ../proc/self/mounts.",
+      "topics": [
+        "linux",
+        "containers",
+        "fuse",
+        "lvm",
+        "systemd"
+      ],
+      "aliases": [
+        "failed to open /etc/mtab",
+        "fusermount3 -u",
+        "fusermount",
+        "lvresize -r",
+        "lvm exit status 5",
+        "setmntent",
+        "mtab missing",
+        "ubuntu-base",
+        "/proc/self/mounts"
+      ],
+      "evidence_date": "2026-12-16",
+      "gallery": "none",
+      "id": "f708",
+      "devices": [
+        "PKM110"
+      ],
+      "component": "libfuse's fusermount3 and LVM without /etc/mtab",
+      "status": "observed",
+      "area": "linux",
+      "upstream_fix": "unknown",
+      "path": "linux/system/fusermount3-lvresize-fail-without-etc-mtab.md",
+      "title": "fusermount3 -u fails with \"failed to open /etc/mtab\", or lvresize -r stops without a message, in a container",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "change of 22 November 2026",
+          "url": "https://gitlab.com/lvmteam/lvm2/-/commit/c28e06f8e3af78a347bd26ddea662c005319d2e7"
+        },
+        {
+          "title": "tmpfiles.d/etc.conf.in",
+          "url": "https://github.com/systemd/systemd/blob/main/tmpfiles.d/etc.conf.in"
+        },
+        {
+          "title": "util/fusermount.c",
+          "url": "https://github.com/libfuse/libfuse/blob/master/util/fusermount.c"
+        }
+      ],
+      "search_text": "fusermount3 -u fails with \"failed to open /etc/mtab\", or lvresize -r stops without a message, in a container # fusermount3 -u fails with \"failed to open /etc/mtab\", or lvresize -r stops without a message, in a container 📱 OPPO PKM110 · Android 16 (ColorOS 16), Ubuntu base system without systemd - Symptom: fusermount3 -u prints failed to open /etc/mtab and leaves the mount in place. LVM's lvresize -r, which also resizes the file system, exits with status 5 and doesn't say why. - Cause: both read /etc/mtab, and the Ubuntu base image has no such file. On an ordinary installation systemd creates it at startup, but many containers and Linux environments on Android run no systemd. - Fix: in the environment: create the link below if nothing has that name. - Workarounds for users: run sudo ln -s ../proc/self/mounts /etc/mtab. ## What to do This is the link that systemd makes, so it does no harm if you install systemd later. Without -f, ln leaves a file that is already there alone. If you build such an environment, check for the name without following links (lstat). A link that leads nowhere may be there on purpose. LVM has since stopped needing the file: a change of 22 November 2026 reads /proc/self/mounts and prints an error if that fails. It isn't in LVM 2.03.44, the newest release on 24 December 2026. ## How to check \"No such file or directory\" means that this page applies. ## Details A program can also unmount with the system call umount2, which doesn't look at /etc/mtab. That worked on the PKM110 while fusermount3 -u failed. ## Tested on - fusermount3 -u failed in xp on the PKM110, 12 November 2026. On a Honor YLE-W09, where /etc/mtab was a link to /proc/self/mounts, it worked. - lvresize -r failed in xp in December 2026. The device and the LVM version weren't recorded. - xp now creates the link, and a test covers that. Neither command is on record as run again on the same system afterwards. ## References - systemd: tmpfiles.d/etc.conf.in creates the link. - libfuse: util/fusermount.c, read on 24 December 2026, still opens /etc/mtab. [lvm]: https://gitlab.com/lvmteam/lvm2/-/commit/c28e06f8e3af78a347bd26ddea662c005319d2e7 fusermount3 -u and lvresize -r read /etc/mtab, which Ubuntu's base image lacks when no systemd runs. Link it to ../proc/self/mounts. f708 linux observed unknown libfuse's fusermount3 and LVM without /etc/mtab none failed to open /etc/mtab fusermount3 -u fusermount lvresize -r lvm exit status 5 setmntent mtab missing ubuntu-base /proc/self/mounts linux containers fuse lvm systemd PKM110"
+    },
+    {
+      "summary": "GTK 3 repeats its KDE decoration request after every refusal, about 10,000 times a second. The compositor must leave a refused request unanswered.",
+      "topics": [
+        "linux",
+        "wayland",
+        "gtk",
+        "firefox",
+        "performance"
+      ],
+      "aliases": [
+        "org_kde_kwin_server_decoration",
+        "request_mode",
+        "feedback loop",
+        "kwin_server_decoration_mode_set",
+        "busy loop",
+        "100% CPU",
+        "server-side decorations"
+      ],
+      "evidence_date": "2026-09-30",
+      "gallery": "none",
+      "id": "f709",
+      "component": "Wayland compositors with KDE's server decoration protocol, and GTK 3",
+      "status": "observed",
+      "area": "linux",
+      "upstream_fix": "unknown",
+      "path": "linux/x11-and-wayland/gtk3-busy-loop-kde-decoration-request.md",
+      "title": "A compositor uses a whole CPU core while a GTK 3 app such as Firefox is open",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "the protocol",
+          "url": "https://invent.kde.org/libraries/plasma-wayland-protocols/-/blob/master/src/protocols/server-decoration.xml"
+        },
+        {
+          "title": "gdkwindow-wayland.c",
+          "url": "https://gitlab.gnome.org/GNOME/gtk/-/blob/gtk-3-24/gdk/wayland/gdkwindow-wayland.c"
+        }
+      ],
+      "search_text": "A compositor uses a whole CPU core while a GTK 3 app such as Firefox is open # A compositor uses a whole CPU core while a GTK 3 app such as Firefox is open GTK 3 on Wayland, with org_kde_kwin_server_decoration · seen with Firefox, device not recorded - Symptom: while a GTK 3 window is open, the app and the compositor exchange about 10,000 requests and answers a second, even when nothing happens. That costs about one CPU core. - Cause: GTK 3 draws its own title bar and asks for client-side decorations. If the compositor answers \"server-side\", GTK asks again at once, and the two never stop. - Fix: in the compositor: don't answer a request for a mode you refuse. ## What to do This applies to compositors that offer org_kde_kwin_server_decoration and insist on server-side decorations. 1. Send the mode event once when the decoration object is created. 2. On request_mode, send mode only if the client asks for the mode already in use. 3. If it asks for another mode, send nothing. The mode from step 1 stays in force. Granting the client's request, as the protocol expects, ends the exchange too. The newer protocol, zxdg_toplevel_decoration_v1, has other rules. xp still answers every request there. ## How to check Run WAYLAND_DEBUG=1 firefox and leave the window alone. The fault is there if request_mode and mode lines for org_kde_kwin_server_decoration keep scrolling past. ## Details GTK 3 repeats its request whenever a mode event differs from what it wants (kwin_server_decoration_mode_set in gdkwindow-wayland.c). The protocol allows that: \"the client can again request a different mode. It's the responsibility of the server to prevent a feedback loop.\" So the fix belongs in the compositor. ## Tested on - Firefox in xp's compositor, 30 September 2026. The device and the Firefox version weren't recorded. - A test client checks that a refused request gets no answer. The message rate and CPU use after the change aren't in the record. - GTK 4 and other GTK 3 programs weren't tested. ## References - KDE: the protocol, with the sentences quoted above. - GTK: gdkwindow-wayland.c in the 3.24 branch, read on 24 December 2026. GTK 3 repeats its KDE decoration request after every refusal, about 10,000 times a second. The compositor must leave a refused request unanswered. f709 linux observed unknown Wayland compositors with KDE's server decoration protocol, and GTK 3 none org_kde_kwin_server_decoration request_mode feedback loop kwin_server_decoration_mode_set busy loop 100% CPU server-side decorations linux wayland gtk firefox performance"
+    },
+    {
+      "summary": "GTK 3 drops a dialog's parent if it isn't shown yet, so LibreOffice's Document in Use question ends up behind its start window. The compositor can join the two.",
+      "topics": [
+        "linux",
+        "wayland",
+        "gtk",
+        "libreoffice",
+        "windows"
+      ],
+      "aliases": [
+        "Document in Use",
+        "set_parent(nil)",
+        "xdg_toplevel.set_parent",
+        "blank start centre",
+        "hidden dialog",
+        "unmapped parent",
+        "soffice"
+      ],
+      "evidence_date": "2026-10-06",
+      "gallery": "none",
+      "id": "f710",
+      "devices": [
+        "PKM110"
+      ],
+      "component": "Wayland compositors that give each window its own screen, and GTK 3",
+      "status": "workaround-tested",
+      "area": "linux",
+      "upstream_fix": "unknown",
+      "path": "linux/x11-and-wayland/libreoffice-document-in-use-dialog-hidden.md",
+      "title": "LibreOffice's \"Document in Use\" dialog is hidden behind an empty start window",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "GTK 4 gives one to every window",
+          "url": "linux/x11-and-wayland/qt-dialog-without-title-bar-xdg-decoration.md#a-main-window-is-placed-like-a-dialog"
+        }
+      ],
+      "search_text": "LibreOffice's \"Document in Use\" dialog is hidden behind an empty start window # LibreOffice's \"Document in Use\" dialog is hidden behind an empty start window 📱 OPPO PKM110 · Android 16 (ColorOS 16) · also seen on a tablet whose model wasn't recorded - Symptom: you open a document that another LibreOffice already has open. Only an empty start window shows. The \"Document in Use\" question is in a window of its own behind it. - Cause: LibreOffice asks before its start window is shown. GTK 3 names a dialog's parent only if that parent is already on screen, and never corrects it later. The compositor sees two unrelated windows and puts the newer one in front. - Fix: in the compositor: when a window appears, move a dialog that the same app has just shown on top of it. ## What to do This applies to compositors that show every window full screen or in an Android window of its own. When a window without a parent appears, look for a dialog of the same client that has a view of its own. Move it into the new window's view, above it, and give it the keyboard. Take a window as such a dialog if: - its parent is the window that has just appeared; or - it has no parent, was shown within the last 5 seconds, and is either marked modal through xdg_dialog_v1 or of a fixed size (set_min_size equal to set_max_size). The 5 seconds are xp's choice, and a guess: a main window of fixed size, followed quickly by a second window, would be taken for a dialog. Don't count an xdg_dialog_v1 object without the modal mark, because GTK 4 gives one to every window. ## How to check Start the program with WAYLAND_DEBUG=1. The fault is there if the dialog's xdg_toplevel.set_parent says nil and no later one names the start window. ## Tested on - LibreOffice 26.2 with its GTK 3 interface in xp, 6 October 2026: a second copy with a profile of its own opened the same document. The dialog was hidden on the tablet and on the PKM110. - With the change, the dialog showed centred over the start window on the tablet, and Cancel worked. The PKM110 wasn't tried again. - LibreOffice's other interfaces and other GTK 3 programs weren't tested. GTK 3 drops a dialog's parent if it isn't shown yet, so LibreOffice's Document in Use question ends up behind its start window. The compositor can join the two. f710 linux workaround-tested unknown Wayland compositors that give each window its own screen, and GTK 3 none Document in Use set_parent(nil) xdg_toplevel.set_parent blank start centre hidden dialog unmapped parent soffice linux wayland gtk libreoffice windows PKM110"
+    },
+    {
+      "summary": "EROFS with compression built in calls vmap when it mounts any image, which panics a kernel without an MMU such as LKL. Build with CONFIG_EROFS_FS_ZIP off.",
+      "topics": [
+        "linux",
+        "filesystems",
+        "erofs",
+        "lkl"
+      ],
+      "aliases": [
+        "CONFIG_EROFS_FS_ZIP",
+        "vmap",
+        "no-MMU",
+        "nommu",
+        "lklfuse",
+        "z_erofs_gbuf_growsize",
+        "kernel panic"
+      ],
+      "evidence_date": "2026-12-10",
+      "gallery": "none",
+      "id": "f711",
+      "component": "EROFS in a Linux kernel without an MMU, such as the Linux Kernel Library",
+      "status": "workaround-tested",
+      "area": "linux",
+      "upstream_fix": "unknown",
+      "path": "linux/file-systems/lkl-erofs-mount-panics-compression.md",
+      "title": "lklfuse panics when it mounts an EROFS image, even an uncompressed one",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "runs into the same BUG()",
+          "url": "projects/lkl.md#ntfs3-inside-lkl"
+        }
+      ],
+      "search_text": "lklfuse panics when it mounts an EROFS image, even an uncompressed one # lklfuse panics when it mounts an EROFS image, even an uncompressed one Linux Kernel Library (LKL) based on Linux 6.12.0 · seen on an ARM64 build machine, not on a tablet - Symptom: the kernel inside lklfuse panics in vmap when it opens any EROFS image. The mount may seem to succeed first. It then disconnects at the first access. - Cause: with EROFS compression built in, the driver prepares its decompression buffers while it mounts, whatever the image holds, and maps them with vmap. LKL is built without an MMU by default, and there vmap always stops the kernel. - Fix: build LKL with CONFIG_EROFS_FS_ZIP off. Compressed EROFS images can't be read then. ## What to do 1. Turn the option off in the configuration you build LKL with: It is on by default as soon as EROFS is. 2. Check the finished .config: CONFIG_EROFS_FS_ZIP=y must not be in it. 3. Tell people that compressed images aren't supported. Mounting one now fails with a message that compression is disabled, not with a panic. LKL also has an MMU option (CONFIG_MMU, off by default). Whether EROFS compression works with it wasn't tested. ## How to check Make a plain image with mkfs.erofs and no -z, mount it with lklfuse and -o type=erofs,ro, and list its root folder. If the server ends with a panic that names vmap, this is the cause. ## Details An image without a list of compression methods is taken as a possible LZ4 image. So z_erofs_parse_cfgs sets up LZ4 for it, and z_erofs_gbuf_growsize calls vmap. Without an MMU, vmap in mm/nommu.c is a BUG(). Mainline Linux had the same vmap call and the same BUG() on 24 December 2026. This path comes from reading the source. The panic in vmap was seen. ntfs3 runs into the same BUG() with compressed files. ## Tested on - LKL commit d0f76a77e8c2 on ARM64 Ubuntu, 29 November 2026. The panic came through xp and through the computer's own FUSE. - With the option off, a plain image passed reading, running a program, memory mapping, mounting again and fsck. LZ4 images were refused. A later build gave the same two results on 10 December 2026. - Newer LKL versions and Android devices weren't tested. EROFS with compression built in calls vmap when it mounts any image, which panics a kernel without an MMU such as LKL. Build with CONFIG_EROFS_FS_ZIP off. f711 linux workaround-tested unknown EROFS in a Linux kernel without an MMU, such as the Linux Kernel Library none CONFIG_EROFS_FS_ZIP vmap no-MMU nommu lklfuse z_erofs_gbuf_growsize kernel panic linux filesystems erofs lkl"
+    },
+    {
+      "summary": "Xwayland writes its display number and the line break separately, and exits if the -displayfd pipe closes in between. Read to the line break or keep it open.",
+      "topics": [
+        "linux",
+        "x11",
+        "xwayland",
+        "wayland"
+      ],
+      "aliases": [
+        "-displayfd",
+        "displayfd",
+        "Cannot write display number to fd",
+        "NotifyParentProcess",
+        "Xwayland dies at start",
+        "Xvfb"
+      ],
+      "evidence_date": "2026-10-06",
+      "gallery": "none",
+      "id": "f712",
+      "component": "Programs that start Xwayland with -displayfd",
+      "status": "workaround-tested",
+      "area": "linux",
+      "upstream_fix": "unknown",
+      "path": "linux/x11-and-wayland/xwayland-exits-when-displayfd-pipe-closes.md",
+      "title": "Xwayland exits right after it reports its display number (-displayfd)",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "os/connection.c",
+          "url": "https://gitlab.freedesktop.org/xorg/xserver/-/blob/main/os/connection.c"
+        }
+      ],
+      "search_text": "Xwayland exits right after it reports its display number (-displayfd) # Xwayland exits right after it reports its display number (-displayfd) Compositors and scripts that start Xwayland · device not recorded - Symptom: Xwayland starts and sends its display number through the -displayfd pipe, then ends before any X11 program can use it. - Cause: it writes the number and the line break in two steps. If you close the pipe after the digits, the second write fails, and Xwayland treats that as a fatal error. - Fix: in the program that starts Xwayland: read up to the line break before you close the pipe, or keep it open. ## What to do 1. Read from the pipe until you get \\n. One read may return only the digits. 2. Close your end only after that, or keep it open as long as Xwayland runs. xp does the latter. It depends on timing: a reader that is a little slower gets both parts at once and never sees the fault. ## How to check Look at Xwayland's error output. According to its source, it ends with Cannot write display number to fd . ## Details The two writes are in NotifyParentProcess in the X server's os/connection.c. After the line break, the server closes the pipe itself. The same code serves Xorg and Xvfb, but the fault was seen only with Xwayland. ## Tested on - Xwayland started by xp's compositor, 6 October 2026. It no longer ended once the pipe stayed open. The Xwayland version and the exact message weren't recorded. - Closing the pipe after the line break wasn't tried. That advice comes from the source. ## References - X server: os/connection.c, read on 24 December 2026. Xwayland writes its display number and the line break separately, and exits if the -displayfd pipe closes in between. Read to the line break or keep it open. f712 linux workaround-tested unknown Programs that start Xwayland with -displayfd none -displayfd displayfd Cannot write display number to fd NotifyParentProcess Xwayland dies at start Xvfb linux x11 xwayland wayland"
+    },
+    {
+      "summary": "On the first Android 15 release, recreate() pads an edge-to-edge app by the system bars again. Let the content root pass the insets on; fixed from android-15.0.0_r2.",
+      "topics": [
+        "android",
+        "windows"
+      ],
+      "aliases": [
+        "edge to edge",
+        "edge-to-edge",
+        "setDecorFitsSystemWindows",
+        "PhoneWindow",
+        "WindowInsets",
+        "insets",
+        "fitsSystemWindows",
+        "status bar",
+        "navigation bar",
+        "theme change",
+        "targetSdk 35",
+        "android-15.0.0_r1"
+      ],
+      "evidence_date": "2026-11-03",
+      "gallery": "none",
+      "id": "f713",
+      "devices": [
+        "TB336FU"
+      ],
+      "component": "Android 15's PhoneWindow (android-15.0.0_r1)",
+      "status": "workaround-tested",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/windows-and-input/recreate-brings-back-system-bar-padding-android-15.md",
+      "title": "After recreate(), an edge-to-edge app is padded by the system bars again (first Android 15 release)",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "android-15.0.0_r2",
+          "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r2/core/java/com/android/internal/policy/PhoneWindow.java"
+        },
+        {
+          "title": "android-15.0.0_r1",
+          "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r1/core/java/com/android/internal/policy/PhoneWindow.java"
+        }
+      ],
+      "search_text": "After recreate(), an edge-to-edge app is padded by the system bars again (first Android 15 release) # After recreate(), an edge-to-edge app is padded by the system bars again (first Android 15 release) ▤ Lenovo TB336FU · Android 15 (ZUI 17) - Symptom: an app draws behind the system bars. After recreate(), for a new theme or density, its content sits between the bars instead. Calling setDecorFitsSystemWindows(false) again changes nothing. - Cause: recreate() keeps the window of an activity that is on the screen. In Android's first Android 15 release, the kept window gets the framework's own padding for the bars back, and then ignores the call that would remove it. - Fix: in the app: make the view around android.R.id.content pass the insets on without using them. Android's source has the repair from android-15.0.0_r2 on. ## What to do Run this after setContentView, each time the activity is created: Your own views then get the insets and have to keep clear of the bars themselves, as in any edge-to-edge app. The version number doesn't tell you whether a device has the repair, since both releases are Android 15. The listener does no more than the repaired Android does, so xp sets it everywhere. ## How to check Log the position of android.R.id.content on the screen before and after recreate(). On the TB336FU the content ran from 78 to 1570 pixels after it, instead of over the whole height. An activity that is closed and opened again is right. ## Details This is in Android's source, for an app that Android 15 forces to draw edge to edge (target SDK 35): 1. For a kept window, the constructor of PhoneWindow starts with mDecorFitsSystemWindows = true and applies it to the window at once. From then on, the root view is padded by the bars. 2. generateLayout later finds that edge to edge is enforced and sets the field to false, but doesn't apply it. 3. setDecorFitsSystemWindows returns at once while edge to edge is enforced. android-15.0.0_r2 differs from android-15.0.0_r1 in this file by one line, which copies the value from the kept window. The line is also in android-15.0.0_r36 and android-16.0.0_r1. Checked on 24 December 2026. ## Tested on - ▤ TB336FU, 3 November 2026: xp's terminal, which recreates itself when its see-through look is turned on or off. With the listener, the text ended in the right place each time. - The repaired Android releases were read, not run. No other device was tested, and neither was an app that uses AppCompat, which arranges these views differently. On the first Android 15 release, recreate() pads an edge-to-edge app by the system bars again. Let the content root pass the insets on; fixed from android-15.0.0_r2. f713 android workaround-tested unknown Android 15's PhoneWindow (android-15.0.0_r1) none edge to edge edge-to-edge setDecorFitsSystemWindows PhoneWindow WindowInsets insets fitsSystemWindows status bar navigation bar theme change targetSdk 35 android-15.0.0_r1 android windows TB336FU"
+    },
+    {
+      "summary": "Rotating an OPPO phone during a screen share can freeze the sharing app's main thread. Cause unknown; a separate thread keeps the share following the rotation.",
+      "topics": [
+        "android",
+        "screen-sharing",
+        "screen-capture",
+        "surfaceflinger"
+      ],
+      "aliases": [
+        "ANR",
+        "application not responding",
+        "isn't responding",
+        "HardwareRenderer.setStopped",
+        "nSetStopped",
+        "BLASTBufferQueue",
+        "flushAndWaitForFreeBuffer",
+        "RenderThread",
+        "eglSwapBuffers",
+        "MediaProjection",
+        "VirtualDisplay",
+        "rotation",
+        "wrong aspect ratio",
+        "ColorOS"
+      ],
+      "evidence_date": "2026-12-01",
+      "gallery": "none",
+      "id": "f714",
+      "devices": [
+        "CPH2343"
+      ],
+      "component": "an app's window buffers (BLASTBufferQueue, SurfaceFlinger)",
+      "status": "reproduced",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/display-and-capture/app-freezes-when-rotating-during-screen-share.md",
+      "title": "An app that shares the screen stops responding (ANR) when the phone is rotated",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "a screen size read through the wrong context",
+          "url": "android/display-and-capture/screen-size-and-rotation-follow-focused-screen.md"
+        }
+      ],
+      "search_text": "An app that shares the screen stops responding (ANR) when the phone is rotated # An app that shares the screen stops responding (ANR) when the phone is rotated 📱 OPPO CPH2343 · Android 13 (ColorOS 13) - Symptom: after about five rotations during a screen share, the app that captures the screen stops responding. The share keeps its old shape, so it stays landscape on a phone held upright. - Cause: unknown. The app's main thread waits for its render thread, which waits for a free buffer for the app's own window. SurfaceFlinger, which draws the screen, doesn't give one back. - Fix: none known for the freeze. In the app: run the share on a thread of its own, so that it keeps going and follows the rotation. - Workarounds for users: keep the phone in one position while you share. This wasn't tested. ## What to do Nothing that is posted to the main thread runs during the freeze. In xp that included the resize of the share. The rotation was reported, but nothing acted on it. Create a HandlerThread for the share and use its Handler for: - the listener from DisplayManager.registerDisplayListener; - the callback from MediaProjection.registerCallback; - VirtualDisplay.resize, setSurface and release, and any delay before them. Keep calls that belong to the app's service or windows on the main thread. ## How to check Read the main thread and RenderThread in the ANR trace. Without root, the traces are in the zip that adb bugreport makes, under FS/data/anr/. This fault shows: - main thread: HardwareRenderer.setStopped, called from ViewRootImpl.performDraw; - RenderThread: eglSwapBuffers, then BLASTBufferQueue::flushAndWaitForFreeBuffer. If the share has the wrong shape but the app still responds, look for a screen size read through the wrong context instead. ## Details An outdated screen size was the first suspicion, and it was wrong. Every way of asking for the size agreed, and was already new 160 ms after the rotation was reported. It doesn't happen every time: before the change, one run followed all 12 rotations. On 1 December the same phone had a similar hang just after an app was installed, with no screen share mentioned. It lasted over 4.5 minutes and wasn't seen again. Whether the two are related is unknown. ## Tested on - 📱 CPH2343, 30 November 2026, rotated with adb. The freeze was found in the ANR traces of several runs. - With the share on its own thread, it followed 12 of 12 rotations in each of two runs. The app still stopped responding during the first of them. - Not tested: rotating without a share, and rotating other devices. Rotating an OPPO phone during a screen share can freeze the sharing app's main thread. Cause unknown; a separate thread keeps the share following the rotation. f714 android reproduced unknown an app's window buffers (BLASTBufferQueue, SurfaceFlinger) none ANR application not responding isn't responding HardwareRenderer.setStopped nSetStopped BLASTBufferQueue flushAndWaitForFreeBuffer RenderThread eglSwapBuffers MediaProjection VirtualDisplay rotation wrong aspect ratio ColorOS android screen-sharing screen-capture surfaceflinger CPH2343"
+    },
+    {
+      "summary": "A Fade that is cancelled leaves its view visible although the app set it to GONE. Set the visibility again when the transition ends or is cancelled.",
+      "topics": [
+        "android",
+        "windows"
+      ],
+      "aliases": [
+        "TransitionManager",
+        "beginDelayedTransition",
+        "android.transition",
+        "setTransitionVisibility",
+        "setTransitionAlpha",
+        "View.GONE",
+        "onTransitionCancel",
+        "stretched row",
+        "blank space",
+        "collapsed section",
+        "animation interrupted"
+      ],
+      "evidence_date": "2026-12-08",
+      "gallery": "none",
+      "id": "f715",
+      "devices": [
+        "TB522FU"
+      ],
+      "component": "Android's transition framework (android.transition.Fade, Visibility)",
+      "status": "observed",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/windows-and-input/view-stays-visible-after-interrupted-fade.md",
+      "title": "A view set to GONE stays visible after a Fade transition is cut short",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "Visibility.onDisappear",
+          "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-16.0.0_r1/core/java/android/transition/Visibility.java"
+        }
+      ],
+      "search_text": "A view set to GONE stays visible after a Fade transition is cut short # A view set to GONE stays visible after a Fade transition is cut short ▤ Lenovo TB522FU · Android 17 (ZUXOS 2.5) - Symptom: a section that was closed with an animation still takes up its full height. The row around it is stretched, with blank space below its content. - Cause: to fade a view out, Android makes it visible again and hides it when the animation ends. If the animation is cancelled, Android doesn't hide it. What cancelled it here wasn't found. - Fix: in the app: when the transition ends or is cancelled, set the visibility of each view again. The change was built, but not tried on the device. ## What to do Keep the intended state in your own data, not in the views. Then apply it after every transition: - If a newer transition is already running, leave the views to that one. Otherwise you cut its fade short. - Also call settle() after a delay a little longer than the animation, in case neither callback comes. Multiply the delay by the system's animation scale (Settings.Global.ANIMATOR_DURATION_SCALE). ## How to check Run adb shell dumpsys activity top while the layout is wrong and find the closed view in the view hierarchy. The first letter of its flags is V for visible, I for invisible and G for gone. With this fault it is V, although the app set it to GONE. ## Details What was seen. In xp's system monitor, two tiles filled the height of the list after a section was closed. The closed section was still visible under its tile and measured about 2600 pixels high. What Android's source says. For a view that becomes GONE, Visibility.onDisappear sets it to VISIBLE and adds a listener that hides it at the end. After onAnimationCancel, that listener no longer does so. The code is the same in android-13.0.0_r1 and android-17.0.0_r1, so this shouldn't be special to Lenovo. A new transition can cancel the running animation of the same view. What is assumed. That a cancelled fade caused this case follows from the source and the view's state. The cancellation itself wasn't recorded. A second tap during the closing animation, or the window being hidden, are the likely triggers. ## Tested on - ▤ TB522FU, 8 December 2026: seen once, in a narrow upright window. - Not tested: triggering it on purpose, other devices, and the separate AndroidX transition library. A Fade that is cancelled leaves its view visible although the app set it to GONE. Set the visibility again when the transition ends or is cancelled. f715 android observed unknown Android's transition framework (android.transition.Fade, Visibility) none TransitionManager beginDelayedTransition android.transition setTransitionVisibility setTransitionAlpha View.GONE onTransitionCancel stretched row blank space collapsed section animation interrupted android windows TB522FU"
     }
   ]
 }

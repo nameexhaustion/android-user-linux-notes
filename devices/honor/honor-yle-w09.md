@@ -58,6 +58,7 @@ Worst first.
 | Problem | Fix |
 |---|---|
 | `Display.getRoundedCorner` reports no rounding, although the screen has round corners | Read the system property `ro.config.fillet_radius_size`. It is in dp at the panel's own density: 19 here, about 48 pixels |
+| In desktop mode, an app calls `AppTask.moveToFront()` on a task that is in front already. The window opened next is then drawn under the floating windows, while Android counts it as in front | In the app: skip the call while the activity has window focus (not tried on the tablet) |
 | Traffic monitors count too much: `hnifb0` repeats incoming traffic, and with a VPN `tun0` repeats what `wlan0` carries | Leave both out of the total |
 
 **Also known:** a bug that can exhaust memory. The details are left out on purpose.

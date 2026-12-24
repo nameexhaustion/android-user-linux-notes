@@ -9,6 +9,7 @@ Programs with one or two recorded faults. xp carries no patch for it.
 | Symptom | Devices | Fix |
 |---|---|---|
 | [LibreOffice with GTK4 crashes the first time it starts](../linux/apps/libreoffice-gtk4-crashes-on-first-start.md) | PKM110, TB710FU | In LibreOffice: fix the dialog converter (not tried). **Workarounds for users:** start it again, or use the GTK3 interface |
+| [LibreOffice's "Document in Use" dialog is hidden behind an empty start window](../linux/x11-and-wayland/libreoffice-document-in-use-dialog-hidden.md) | PKM110 | In the compositor: move the dialog onto the window that appears after it |
 
 ## Parsec
 

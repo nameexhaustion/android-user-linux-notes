@@ -27,6 +27,8 @@ This applies to a compositor, player or browser that sets `preferredDisplayModeI
   144 Hz every second or two, and each switch turned the picture grey during HDR.
 - **Raise the rate when the user scrolls.** A browser draws video and page into one window, and at 60 Hz
   the page can't show that it wants more.
+- **Count keys and captured mouse movement as input too.** On the TB710FU a game next to a 30 fps Discord stream ran at
+  30 Hz until they did, because only the ordinary pointer had counted.
 
 ## How to check
 

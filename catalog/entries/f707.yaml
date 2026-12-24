@@ -1,0 +1,6 @@
+path: graphics/xclipse/vulkan-incompatible-driver-inside-sandbox.md
+summary: "Samsung's Vulkan driver needs /dev/dri, the GPU's render node and three sysfs entries to create an instance. In a sandbox without them it fails."
+topics: [android, linux, vulkan, xclipse, flatpak, sandbox]
+aliases: ["VK_ERROR_INCOMPATIBLE_DRIVER", "VK_ERROR_INITIALIZATION_FAILED", "vkCreateInstance", "bubblewrap", "bwrap", "/dev/dri", "device/uevent", "Exynos", "SGPU"]
+evidence_date: "2026-11-26"
+gallery: none

@@ -45,6 +45,7 @@ Worst first.
 | [Screen mirroring stays black](../../graphics/video-codecs/hevc-encoder-no-memory-at-high-refresh-rate.md) | Choose a smaller size or a lower frame rate |
 | [Text in a shared screen stays blurry after a window closes](../../graphics/video-codecs/mediatek-hevc-blur.md) | In the app: request a key frame during the change |
 | [H.264 video is black in Chrome](../../graphics/video-codecs/chrome-black-video-mediatek-h264-overlay.md) | In the decoder's client: don't ask for overlay output |
+| [A Discord stream shows frames out of order](../../linux/apps/discord-live-stream-frames-out-of-order.md) | In the VA-API driver: wait for the frame when it is drawn. **Workarounds for users:** turn off hardware decoding (not tested) |
 | [A mirrored screen stays at 60 Hz](../../hardware/displays/mirrored-screen-stuck-at-60-hz.md) | In the mirroring tool, on Android 14 or later: ask for the panel's highest rate |
 | [Android draws every window on the GPU, the stock launcher's too](../../android/display-and-capture/surfaceflinger-client-composition.md) | None. It is normal on this tablet |
 | [A `SurfaceView` app uses 30–90 MB of graphics memory per window that nobody sees](../../android/display-and-capture/surfaceview-app-uses-extra-window-buffers.md) | In the app: take the window's surface with `takeSurface()` |
@@ -57,6 +58,7 @@ Worst first.
 | What you notice | What helps |
 |---|---|
 | [OpenGL programs can't use Zink with Mesa 26.2](../../graphics/mesa/zink-26-2-needs-maintenance5.md) | Stay on a Mesa version before 26.2 |
+| [OpenGL runs on the CPU, because Zink needs `nullDescriptor`](../../graphics/mali/zink-software-rendering-no-null-descriptor.md) | In a driver layer: stand in for the feature, which Mesa requires on purpose |
 | [Old OpenGL programs draw textures in one colour](../../graphics/mali/textures-one-colour-zink-fixed-function.md) | Software rendering, or a change in a layer above the driver |
 | [Black and transparent white are swapped in an old texture format](../../graphics/mesa/luminance4-alpha4-swapped.md) | In Zink: treat the format as unsupported |
 | [OpenGL ES draws black after a uniform lookup without a context](../../android/display-and-capture/gl-black-uniform-location-without-context.md) | In the app: look it up while the context is current |
@@ -95,6 +97,7 @@ Worst first.
 |---|---|
 | [Clicks from a virtual mouse or a touchpad tap do nothing in one app](../../android/windows-and-input/clicks-do-nothing-without-button-press-event.md) | In the app: take clicks without `ACTION_BUTTON_PRESS` (not tested on a device). **Workarounds for users:** use a real mouse |
 | [An overlay stays under the soft keyboard while the app's window floats](../../android/windows-and-input/keyboard-covers-overlay-no-ime-inset-below-floating-window.md) | In the app: read the keyboard inset from a screen-sized context (position not checked) |
+| [After `recreate()`, an edge-to-edge app is padded by the system bars again](../../android/windows-and-input/recreate-brings-back-system-bar-padding-android-15.md) | In the app: let the content root pass the insets on |
 | [Overlays vanish while a Play Protect dialog is open](../../android/windows-and-input/overlays-disappear-while-play-protect-dialog-is-open.md) | Answer the dialog |
 
 ## Seen, not explained

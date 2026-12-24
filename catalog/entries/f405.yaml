@@ -1,6 +1,6 @@
 path: linux/apps/postgresql-shmget-function-not-implemented.md
 summary: "PostgreSQL's initdb fails on Android because these kernels lack System V IPC and shmget returns ENOSYS."
 topics: [linux, android, postgresql, memory, containers]
-aliases: ["shmget", "semget", "msgget", "ENOSYS", "Function not implemented", "could not create shared memory segment", "initdb", "CONFIG_SYSVIPC", "shm_nattch", "proot --sysvipc"]
+aliases: ["shmget", "semget", "msgget", "ENOSYS", "Function not implemented", "could not create shared memory segment", "initdb", "CONFIG_SYSVIPC", "shm_nattch", "proot --sysvipc", "IPC_RMID", "SHM_DEST", "XShmAttach", "MIT-SHM", "BadAccess", "SAL_USE_VCLPLUGIN=gen"]
 evidence_date: "2026-10-06"
 gallery: none

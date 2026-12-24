@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/libreoffice-document-in-use-dialog-hidden.md
+summary: "GTK 3 drops a dialog's parent if it isn't shown yet, so LibreOffice's Document in Use question ends up behind its start window. The compositor can join the two."
+topics: [linux, wayland, gtk, libreoffice, windows]
+aliases: ["Document in Use", "set_parent(nil)", "xdg_toplevel.set_parent", "blank start centre", "hidden dialog", "unmapped parent", "soffice"]
+evidence_date: "2026-10-06"
+gallery: none

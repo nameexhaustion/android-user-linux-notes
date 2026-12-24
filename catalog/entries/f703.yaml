@@ -1,0 +1,6 @@
+path: graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md
+summary: "Arm's r44p1 lacks VK_EXT_vertex_attribute_divisor, so Zink offers only OpenGL ES 2.0 and Chrome's GPU process exits. A layer can offer the extension with a divisor of 1."
+topics: [android, opengl, vulkan, mesa, zink, mali, chrome]
+aliases: ["VK_EXT_vertex_attribute_divisor", "VK_KHR_vertex_attribute_divisor", "GL_ARB_instanced_arrays", "glVertexAttribDivisor", "OpenGL ES 3.0", "OpenGL ES 2.0", "ANGLE", "WebGL"]
+evidence_date: "2026-10-01"
+gallery: none

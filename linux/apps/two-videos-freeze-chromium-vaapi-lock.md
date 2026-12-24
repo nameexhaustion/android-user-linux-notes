@@ -12,10 +12,10 @@ status: workaround-tested
 - **Cause:** Chromium holds one lock around every VA-API call in its GPU process, unless the driver's
   vendor string says Mesa or Intel iHD. If the driver waits for a frame inside `vaEndPicture`, all
   streams take turns behind that lock.
-- **Fix:** in the VA-API driver: make it thread safe, then report a vendor string that Chromium
-  accepts, or return from `vaEndPicture` without waiting for the frame.
+- **Fix:** in the VA-API driver: return from `vaEndPicture` without waiting for the frame, and
+  [wait when it is drawn](discord-live-stream-frames-out-of-order.md).
 
-![Numbered frames with two live streams side by side. In the first row both stop after frame 2. In the second row both move on in every frame.](assets/two-streams-freeze.svg)
+![Numbered frames with two live streams side by side, a balloon and a sailing boat at sunset. In the first row both stop after frame 2. In the second row both move on until the moon is out.](assets/two-streams-freeze.svg)
 
 *Illustration. The scenes and the moment of the freeze are invented. The second row is the intended result, which was not rechecked in Discord.*
 
@@ -24,12 +24,14 @@ status: workaround-tested
 This matters if you write a VA-API driver for a decoder Mesa doesn't cover, such as Android's
 `MediaCodec` or V4L2.
 
-- Chromium's `IsThreadSafeDriver` (in `vaapi_wrapper.cc`) looks for a string that starts with
-  `Mesa Gallium driver` or `Intel iHD driver`. The `GlobalVaapiLock` feature flag can't lift the lock for
+- **Don't wait inside a VA-API call.** Two streams then fit under the lock, as the table below shows.
+- Chromium's `IsThreadSafeDriver` (in `vaapi_wrapper.cc`) lifts the lock only for a vendor string that starts with
+  `Mesa Gallium driver` or `Intel iHD driver`. The `GlobalVaapiLock` feature flag can't lift it for
   any other driver.
-- Claim one of those prefixes only if calls on different contexts really are safe at the same time.
-- Give the string to Chromium's child processes only. Other programs change their behaviour for Mesa:
-  GStreamer's `va` plugin picks other H.264 encoding formats, for example.
+- **Don't borrow Mesa's name to lift the lock.** xp did, and its tests here used that. Since 17 December 2026 Chromium's main
+  branch blocks hardware decoding for Mesa drivers without recent security fixes. A borrowed name without a version is
+  blocked too, and the video is then decoded in software. Don't claim a Mesa version to get past this check.
+  Other programs also change their behaviour for Mesa: GStreamer's `va` plugin picks other H.264 encoding formats, for example.
 
 ## How to check
 
@@ -61,9 +63,10 @@ each got about 30 fps and WebRTC then dropped its frames.
   timings come from FFmpeg.
 - With the lock lifted, two and four streams decoded without errors in FFmpeg. Discord's window wasn't
   rechecked in the recorded test.
-- Chromium's code was read in October 2026 and not checked since.
+- Chromium's code was read in October 2026, and again on 24 December 2026.
 
 ## References
 
 - Chromium: [vaapi_wrapper.cc](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/media/gpu/vaapi/vaapi_wrapper.cc) (`IsThreadSafeDriver`) lets only Intel's iHD and
   Mesa's Gallium drivers run without the lock.
+- Chromium: [the block for older Mesa drivers](https://github.com/chromium/chromium/commit/1a2701211fa4), 17 December 2026.

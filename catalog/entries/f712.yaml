@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/xwayland-exits-when-displayfd-pipe-closes.md
+summary: "Xwayland writes its display number and the line break separately, and exits if the -displayfd pipe closes in between. Read to the line break or keep it open."
+topics: [linux, x11, xwayland, wayland]
+aliases: ["-displayfd", "displayfd", "Cannot write display number to fd", "NotifyParentProcess", "Xwayland dies at start", "Xvfb"]
+evidence_date: "2026-10-06"
+gallery: none

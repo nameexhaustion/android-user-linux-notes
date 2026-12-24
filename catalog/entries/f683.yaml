@@ -1,6 +1,6 @@
 path: graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md
 summary: "A VA-API driver that passes FFmpeg can still fail in Chrome: Chrome sends AV1 data before its tile parameters and doesn't wait for finished frames. For driver authors."
 topics: [linux, vaapi, chrome, video, av1]
-aliases: ["vaRenderPicture", "vaEndPicture", "vaSyncSurface", "VASliceDataBufferType", "VASliceParameterBufferAV1", "slice data without slice parameters", "refresh_frame_flags", "max_num_reorder_frames", "libva driver"]
+aliases: ["vaRenderPicture", "vaEndPicture", "vaSyncSurface", "VASliceDataBufferType", "VASliceParameterBufferAV1", "slice data without slice parameters", "refresh_frame_flags", "max_num_reorder_frames", "libva driver", "c2.mtk.av1", "OBU_FRAME", "temporal unit"]
 evidence_date: "2026-09-30"
 gallery: none

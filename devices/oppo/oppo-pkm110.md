@@ -35,10 +35,15 @@ Worst first.
   [a buffer's first file descriptor isn't the picture](../../graphics/mali/ahardwarebuffer-first-descriptor-is-not-the-picture.md) ·
   [windows without compression cost more GPU time](../../android/display-and-capture/window-buffers-uncompressed-more-gpu-work.md) ·
   [Zink doesn't start with Mesa 26.2](../../graphics/mesa/zink-26-2-needs-maintenance5.md) ·
+  [OpenGL runs on the CPU without `nullDescriptor`](../../graphics/mali/zink-software-rendering-no-null-descriptor.md) ·
+  [Chrome's GPU process exits with "Requested version is not supported"](../../graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md) ·
   [rusticl finds no OpenCL device](../../graphics/mesa/rusticl-opencl-no-device-zink.md) ·
   [Unigine Heaven is white](../../graphics/mesa/unigine-heaven-white-scene-extension-directive.md)
 - **Video:** [HDR video makes the browser flash](../../graphics/mali/hdr-video-browser-flicker.md) ·
   [ten-bit video is slightly off](../../graphics/mali/ten-bit-video-codes-too-high.md) ·
+  [every video frame fails to import](../../graphics/mali/video-frames-fail-nonzero-plane-offset.md) ·
+  [WebRTC video from a canvas is stuck at 640×360 in Chrome](../../graphics/mesa/chrome-webrtc-stuck-at-360p-invalid-linear-modifier.md) ·
+  [a VA-API driver gets no frame from MediaTek's AV1 decoder](../../graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md) ·
   [Chrome doesn't use the hardware H.264 encoder](../../graphics/video-codecs/chrome-software-encoding-mediatek-h264-vbr-only.md) ·
   [4K video takes about 630 MB more graphics memory](../../linux/apps/chrome-4k-video-graphics-memory.md) ·
   [a command-line tool using MediaCodec crashes when it exits](../../android/video/app-process-tool-crashes-at-exit-after-mediacodec.md) ·
@@ -70,6 +75,7 @@ Worst first.
   [OpenCL doesn't load in a native program](../../android/app-sandbox/opencl-library-not-accessible-for-namespace.md)
 - **Linux programs:** [Go programs crash](../../linux/system/go-programs-crash-under-seccomp-sigsys-handler.md) ·
   [LibreOffice crashes at its first start](../../linux/apps/libreoffice-gtk4-crashes-on-first-start.md) ·
+  [LibreOffice's "Document in Use" dialog is hidden](../../linux/x11-and-wayland/libreoffice-document-in-use-dialog-hidden.md) ·
   under FEX: [Electron finds no Vulkan driver](../../linux/fex-and-wine/fex-bundled-vulkan-loader-finds-no-driver.md),
   [`/proc` is empty](../../linux/fex-and-wine/fex-empty-proc-breaks-chrome-in-x86-rootfs.md),
   [x86 Chrome starts the ARM64 one](../../linux/fex-and-wine/fex-x86-chrome-starts-arm64-chrome.md) ·
@@ -79,6 +85,7 @@ Worst first.
   [a page's fullscreen button does nothing in Chrome](../../linux/x11-and-wayland/chrome-wayland-page-fullscreen-does-nothing.md) ·
   [Chrome never loads a page with a new profile](../../linux/apps/chrome-stuck-loading-hidden-keyring-dialog.md) ·
   [Flatpak installs fail without FUSE](../../linux/system/flatpak-could-not-unmount-revokefs-fuse.md) ·
+  [`fusermount3 -u` fails with "failed to open /etc/mtab"](../../linux/system/fusermount3-lvresize-fail-without-etc-mtab.md) ·
   [Flatpak apps open 25 seconds late](../../linux/system/flatpak-pipewire-apps-start-25-seconds-late-rtkit.md) ·
   [Flatpak apps find no GPU driver](../../graphics/mesa/flatpak-zink-failed-to-choose-pdev.md) ·
   [ARM64 Wine can't start 32-bit programs](../../linux/fex-and-wine/wine-arm64-32-bit-programs-kernel32-c0000135.md) ·

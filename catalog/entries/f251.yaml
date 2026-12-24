@@ -1,5 +1,5 @@
 path: hardware/displays/video-locks-panel-at-30-hz.md
 summary: "An app that sets the panel to the frame rate it measures can lock a 60 fps video at 30 fps. Take the rate from the decoder."
 topics: [android, display, refresh-rate, video, chrome]
-aliases: ["preferredDisplayModeId", "30 Hz", "judder", "adaptive refresh rate", "YouTube"]
-evidence_date: "2026-10-02"
+aliases: ["preferredDisplayModeId", "30 Hz", "judder", "adaptive refresh rate", "YouTube", "game next to a video"]
+evidence_date: "2026-10-12"

@@ -33,6 +33,8 @@ Chrome for Linux, and the Electron apps that build on it. Most of these faults l
 | [HDR video makes the whole browser flash, Mali-G615](../graphics/mali/hdr-video-browser-flicker.md) | PKM110 | In a driver layer: keep old image views alive. **Workarounds for users:** switch to fullscreen and back, which stopped it once |
 | [Lines and points disappear with face culling](../graphics/mali/lines-points-missing-face-culling.md) | PKM110 | Fixed by Arm in r49p3 and r52p0 |
 | [The GPU process crashes at once on r54p1](../graphics/mali/gpu-process-crash-r54p1-instance-dispatch.md) | LDY-AN00 | In the code that loads the driver: replace the loader's marker |
+| [The GPU process exits with "Requested version is not supported", Mali-G615](../graphics/mali/chrome-gpu-process-exits-no-vertex-divisor.md) | PKM110 | In a driver layer: offer the extension with a divisor of 1 |
+| [Every video frame fails to import, Mali-G615](../graphics/mali/video-frames-fail-nonzero-plane-offset.md) | PKM110 | In a driver layer or your Vulkan code: create the image at offset 0, and bind it further into the memory |
 
 ## In Mesa
 
@@ -41,6 +43,7 @@ Chrome for Linux, and the Electron apps that build on it. Most of these faults l
 | [Black triangles cover part of Chrome after the keyboard closes](../graphics/mesa/chrome-black-wedges-zink-pipeline.md) | TB710FU | Fixed in Mesa 26.2.6. **Workarounds for users:** on an older Mesa, use the Turnip driver instead |
 | [Chromium apps scroll slowly on X11](../graphics/mesa/chromium-slow-scrolling-x11-kopper-copies.md) | YLE-W09 | In Mesa: count only reads that need a copy. **Workarounds for users:** start the app on Wayland |
 | [WebGL runs about ten times slower](../graphics/mesa/webgl-slow-zink-render-pass-per-draw.md) | TB710FU | In Mesa: delay the barrier until a shader reads the texture. **Workarounds for users:** start Chrome with `--use-angle=vulkan` |
+| [WebRTC video from a canvas is stuck at 640×360](../graphics/mesa/chrome-webrtc-stuck-at-360p-invalid-linear-modifier.md) | PKM110 | Fixed in Mesa 26.1.0 for Arm's driver, and in 26.2.0 for Qualcomm's |
 | [Video and thumbnails are white in Chrome with Mesa 26.2](../graphics/xclipse/chrome-white-video-mesa-26-2.md) | SM-S731B | In the video driver: write to two buffers. **Workarounds for users:** in xp, use Mesa 26.0.8 |
 | [Discord's channel icons turn into solid squares](../graphics/mesa/discord-icons-solid-squares.md) | TB710FU | Fixed in Mesa 26.2.0, with a follow-up in 26.2.5. **Workarounds for users:** on an older Mesa, start the program with `ZINK_DEBUG=norp` |
 | [ChatGPT's window repeats part of a message](../graphics/mesa/zink-repeats-part-of-window.md) | TB710FU | In Zink: don't discard when a pass can still split. **Workarounds for users:** start the program with `ZINK_DEBUG=norp` |
@@ -53,7 +56,8 @@ Chrome for Linux, and the Electron apps that build on it. Most of these faults l
 | [H.264 video is black in Chrome on a MediaTek device](../graphics/video-codecs/chrome-black-video-mediatek-h264-overlay.md) | TB336FU | In the video driver: leave out overlay output |
 | [Chrome flashes between old and new scenes after seeking](../graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md) | LDY-AN00 | In the video driver: hold back work while pictures are still being decoded |
 | [Chrome for Linux doesn't use the hardware H.264 encoder on a MediaTek phone](../graphics/video-codecs/chrome-software-encoding-mediatek-h264-vbr-only.md) | PKM110 | In the VA-API driver: offer CBR |
-| [Two live videos freeze in Chrome or Discord](../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | TB710FU | In the VA-API driver: avoid the shared lock, or don't wait under it |
+| [A Discord stream shows frames out of order](../linux/apps/discord-live-stream-frames-out-of-order.md) | TB710FU, TB336FU | In the VA-API driver: wait for the frame when it is drawn. **Workarounds for users:** turn off hardware decoding (not tested) |
+| [Two live videos freeze in Chrome or Discord](../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | TB710FU | In the VA-API driver: don't wait inside a call, wait when the frame is drawn |
 | [AV1 video in Chrome jumps back and forth](../linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md) | TB710FU | In the VA-API driver: output hidden frames at once. **Workarounds for users:** turn off hardware decoding, or use Firefox |
 
 ## In the compositor, container or host app

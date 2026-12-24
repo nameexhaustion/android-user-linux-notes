@@ -1,0 +1,6 @@
+path: android/windows-and-input/recreate-brings-back-system-bar-padding-android-15.md
+summary: "On the first Android 15 release, recreate() pads an edge-to-edge app by the system bars again. Let the content root pass the insets on; fixed from android-15.0.0_r2."
+topics: [android, windows]
+aliases: ["edge to edge", "edge-to-edge", "setDecorFitsSystemWindows", "PhoneWindow", "WindowInsets", "insets", "fitsSystemWindows", "status bar", "navigation bar", "theme change", "targetSdk 35", "android-15.0.0_r1"]
+evidence_date: "2026-11-03"
+gallery: none

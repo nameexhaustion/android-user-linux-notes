@@ -17,6 +17,7 @@ Faults in Linux's own file system drivers and FUSE, found while using drives fro
 | [Data on a UDF drive is wrong after a file was made longer with `ftruncate`](udf-loses-data-written-after-growing-file.md) | Not recorded | In the kernel: round up the last real extent. The patch is tested but not upstream |
 | [Copying many small files to a FAT stick is slow](copying-many-files-to-usb-stick-slow-vfat-flush.md) | Not device-specific | In the program that mounts it: leave out `flush`. **Workarounds for users:** mount it without `flush`, and always unmount before pulling it out |
 | [`.fuse_hidden` files stay on a drive](fuse-hidden-files-stay-after-deleting-open-file.md) | Not device-specific | In the FUSE server: remove them with its own rights. **Workarounds for users:** delete leftovers that no program has open |
+| [`lklfuse` panics when it mounts an EROFS image](lkl-erofs-mount-panics-compression.md) | Not device-specific | Build LKL with `CONFIG_EROFS_FS_ZIP` off. Compressed images can't be read then |
 | [A file's change time stays old after `setxattr` on f2fs](file-change-time-not-updated-by-setxattr-f2fs.md) | CPH2343 | Linux 6.6 or later. In a program: change the owner to the same owner afterwards |
 | [Wine or Samba needs folders that ignore upper and lower case](case-insensitive-folders-in-android-app-casefold.md) | YLE-W09, CPH2343 | In the app: set the casefold flag (`chattr +F`) on the empty folder |
 

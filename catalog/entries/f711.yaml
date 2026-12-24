@@ -1,0 +1,6 @@
+path: linux/file-systems/lkl-erofs-mount-panics-compression.md
+summary: "EROFS with compression built in calls vmap when it mounts any image, which panics a kernel without an MMU such as LKL. Build with CONFIG_EROFS_FS_ZIP off."
+topics: [linux, filesystems, erofs, lkl]
+aliases: ["CONFIG_EROFS_FS_ZIP", "vmap", "no-MMU", "nommu", "lklfuse", "z_erofs_gbuf_growsize", "kernel panic"]
+evidence_date: "2026-12-10"
+gallery: none
