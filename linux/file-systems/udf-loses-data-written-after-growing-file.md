@@ -14,7 +14,7 @@ Linux 6.12.0 and 6.12.122 · UDF
   `udf_extend_file` takes it for a file without extents and doesn't round up the real last one. Everything after
   that lands at the wrong place.
 - **Fix:** in the kernel, `fs/udf/inode.c`: look for the last real extent before the empty block, and round that
-  up. [This patch](../../patches/1-upstreamable/lkl/udf-extend-empty-indirect.patch) does that and passed the tests below. It hasn't been sent to the kernel's developers yet.
+  up. [This patch](../../patches/lkl/udf-extend-empty-indirect.patch) does that and passed the tests below. It hasn't been sent to the kernel's developers yet.
 
 ## What to do
 

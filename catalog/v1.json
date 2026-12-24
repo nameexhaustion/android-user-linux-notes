@@ -17247,7 +17247,7 @@
       "links": [
         {
           "title": "This patch",
-          "url": "patches/1-upstreamable/lkl/udf-extend-empty-indirect.patch"
+          "url": "patches/lkl/udf-extend-empty-indirect.patch"
         },
         {
           "title": "Small UDF files that lose their contents when they grow",

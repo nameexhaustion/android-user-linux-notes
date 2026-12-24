@@ -11,7 +11,7 @@ xp ships its own Mesa so that OpenGL programs run on the Vulkan drivers of phone
 llvmpipe and softpipe. Turnip is built separately from
 [a public fork](https://github.com/lfdevs/mesa-for-android-container/tree/406c855703729224ee9eb2cbe9334f687167f99d), at 27.0.0-devel.
 
-xp carries 46 patches for them, all in [patches/](../patches/README.md#mesa), sorted by kind and in the order they apply:
+xp carries 46 patches for them, all in [patches/](../patches/README.md#mesa), in the order they apply, each marked with its kind:
 
 | Kind | Patches |
 |---|---:|
