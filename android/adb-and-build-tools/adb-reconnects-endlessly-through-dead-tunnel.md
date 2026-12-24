@@ -40,3 +40,5 @@ Look in adb's server log (`/tmp/adb.<uid>.log` on Linux) for the same port repea
 - 14 December 2026, with a private adb server and a small test listener on the TB522FU. A relay that behaves this
   way was built but not yet run with a real tunnel.
 - Newer adb versions weren't checked.
+
+**Also searched as:** adb offline · Connection reset by peer · ssh tunnel · reconnect loop · adb.log

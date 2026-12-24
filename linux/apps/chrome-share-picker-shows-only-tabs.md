@@ -48,3 +48,5 @@ ending due to internal error: Capture thread has finished".
 - The missing `client.conf` was seen with x86 Discord under the FEX emulator. That Discord wasn't retested in
   the same record.
 - An ordinary desktop was not tested.
+
+**Also searched as:** getDisplayMedia · libpipewire-0.3.so.0 · `pw_context_new` · Discord Go Live · WebRTC

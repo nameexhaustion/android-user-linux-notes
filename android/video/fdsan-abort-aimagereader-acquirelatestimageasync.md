@@ -39,3 +39,5 @@ With this fault, a number is used again for another file while you still hold it
 - The faulty return was found by reading Android 16's code. That the change ended the aborts isn't recorded.
 - [Android's main branch](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/ndk/NdkImageReader.cpp) still did
   this on 23 December 2026.
+
+**Also searched as:** attempted to close file descriptor

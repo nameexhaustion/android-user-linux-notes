@@ -45,3 +45,5 @@ With thermal status 4 (critical), `mBlurEnabled` was `false`. At status 3 it was
 
 - One tablet, on 21 October 2026, with its CPU cores at 85–92 °C. Battery saver was off, and so was the setting that
   disables blur.
+
+**Also searched as:** isCrossWindowBlurEnabled · setBackgroundBlurRadius · `THERMAL_STATUS_CRITICAL` · glass

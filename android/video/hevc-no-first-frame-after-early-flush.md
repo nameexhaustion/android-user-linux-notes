@@ -40,3 +40,5 @@ codec-specific data may be lost and has to be submitted again.
 ## Tested on
 
 - HEVC Main 10 decoded directly on the LDY-AN00. No fix was verified in a player.
+
+**Also searched as:** MediaCodec.flush · output format changed · no first frame

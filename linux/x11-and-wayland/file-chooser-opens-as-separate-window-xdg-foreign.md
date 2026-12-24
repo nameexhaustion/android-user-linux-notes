@@ -46,3 +46,5 @@ and calls `set_parent_of` on the dialog.
   Android window. In December 2026 its file chooser opened inside the app's window. The device wasn't recorded.
 - The order of events, the version 1 and version 2 paths and invalid handles were covered by tests with a test
   client only. A portal's file chooser wasn't tried.
+
+**Also searched as:** `zxdg_exporter_v2` · `zxdg_importer_v2` · xdg-foreign-unstable · file picker · portal parent window · window frozen

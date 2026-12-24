@@ -57,3 +57,5 @@ AV1, H.264, HEVC and VP9, refuses 448 × 64 and opens 448 × 128.
 - Firefox's switch to software after a refusal was not watched.
 - A 768 × 1122 region failed in the same way for an unknown reason, so the minimum size does not
   explain every missing frame.
+
+**Also searched as:** black staircase

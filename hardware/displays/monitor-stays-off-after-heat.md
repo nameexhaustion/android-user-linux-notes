@@ -91,3 +91,5 @@ disabled monitor.
 - Four earlier dropouts weren't watched, so their cause isn't confirmed.
 - No other device was heated to its critical level. The policy is part of AOSP, so others may behave the
   same at their own thresholds, which `dumpsys thermalservice` lists.
+
+**Also searched as:** black monitor · overheating · High temperature

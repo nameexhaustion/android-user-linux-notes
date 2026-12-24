@@ -42,3 +42,5 @@ later one names the start window.
 - With the change, the dialog showed centred over the start window on the tablet, and Cancel worked. The PKM110 wasn't
   tried again.
 - LibreOffice's other interfaces and other GTK 3 programs weren't tested.
+
+**Also searched as:** `set_parent(nil)` · blank start centre · hidden dialog · unmapped parent · soffice

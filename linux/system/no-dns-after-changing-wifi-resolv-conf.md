@@ -40,3 +40,5 @@ curl -sI http://1.1.1.1 | head -1             # still answers
 ## Tested on
 
 - Seen with Chrome for Linux in xp, on 9 October 2026. The device and a test after the change weren't recorded.
+
+**Also searched as:** Temporary failure in name resolution · `ERR_NAME_NOT_RESOLVED` · proot

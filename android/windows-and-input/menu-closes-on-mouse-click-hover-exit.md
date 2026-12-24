@@ -56,3 +56,5 @@ was:
 
 - AOSP: [InputDispatcher.cpp](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android16-release/services/inputflinger/dispatcher/InputDispatcher.cpp) ends hovering on every button press and calls it
   "compatibility behaviour".
+
+**Also searched as:** `SOURCE_TOUCHSCREEN` · dropdown · menu flickers

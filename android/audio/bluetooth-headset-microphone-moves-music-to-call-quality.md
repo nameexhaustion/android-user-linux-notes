@@ -36,3 +36,5 @@ is routed to the headset's call (SCO) device. The volume keys change only the ca
 
 - AOSP: [Engine.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/services/audiopolicy/enginedefault/src/Engine.cpp), the default audio policy, routes media like the call while a call is active.
   Device makers can use their own policy.
+
+**Also searched as:** hands-free · setCommunicationDevice · mono music

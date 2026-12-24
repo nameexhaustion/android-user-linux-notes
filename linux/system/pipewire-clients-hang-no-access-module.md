@@ -53,3 +53,5 @@ look in the server's configuration for a module that grants access.
 - PipeWire:
   [`module-access.c`](https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/1.6.2/src/modules/module-access.c),
   [`impl-client.c`](https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/1.6.2/src/pipewire/impl-client.c)
+
+**Also searched as:** `pw_context_connect` · access.legacy · `PW_PERM_ALL` · pipewire minimal config

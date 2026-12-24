@@ -93,3 +93,5 @@ Three faults look similar:
 - The decoder was measured on the TB336FU by itself, without Chrome.
 - The last step was built and reviewed. Whether Discord then plays smoothly on the TB336FU wasn't recorded.
 - Mesa's and Intel's drivers were not tested, and nothing here suggests that they have the fault.
+
+**Also searched as:** out-of-order playback · stream jumps back · Go Live · livestream · stale frames · WebRTC · stutter

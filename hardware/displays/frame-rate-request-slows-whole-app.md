@@ -53,3 +53,5 @@ frame. In a later series, with ZUI's refresh rate on
 
 - AOSP: [RefreshRateSelector.cpp](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android16-release/services/surfaceflinger/Scheduler/RefreshRateSelector.cpp) (`getFrameRateOverrides`) picks one
   rate for each user id.
+
+**Also searched as:** Choreographer · frame pacing

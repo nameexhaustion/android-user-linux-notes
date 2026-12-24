@@ -36,3 +36,5 @@ Compare the list with the access point's frequency. The phone lacked 5600, 5620,
   access point on 5600 MHz.
 - Not affected: ▤ Honor YLE-W09 in the same place scans all four. Channels 120–128 are shared with weather
   radar, which many countries restrict, but that wasn't shown to be the reason. The phone's Wi-Fi country setting may matter too.
+
+**Also searched as:** DFS · channel 120 · channel 124 · channel 128 · channel 144 · Wi-Fi not found

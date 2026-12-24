@@ -55,3 +55,5 @@ stayed. It is a reading of the code, not something that was tested.
 
 - Podman: [its lock names](https://github.com/containers/podman/blob/main/libpod/define/config.go) and
   [the locks themselves](https://github.com/containers/podman/blob/main/libpod/lock/shm/shm_lock.c)
+
+**Also searched as:** `libpod_rootless_lock` · podman hangs · stale pid file

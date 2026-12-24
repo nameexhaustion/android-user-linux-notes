@@ -76,3 +76,5 @@ Chrome's one-plane imports don't carry that height.
 - Mesa: [commit 9ff0cd7b](https://gitlab.freedesktop.org/mesa/mesa/-/commit/9ff0cd7b4dc9), 22 May 2026, combines the handle types only if the driver
   calls them compatible ([merge request 40212](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/40212)). By its description, this is the
   change between 26.0.8 and 26.2.4 described above. It doesn't mention Xclipse or white video.
+
+**Also searched as:** dedicated allocation

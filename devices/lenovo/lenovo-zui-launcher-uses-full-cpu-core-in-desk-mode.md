@@ -56,3 +56,5 @@ layout pending in the first place is unknown.
 
 - One tablet with an HDMI monitor as a second desktop, on 26 November 2026.
 - Battery use and heat were not measured. Later launcher versions were not checked.
+
+**Also searched as:** `100% CPU` · high CPU usage · DesktopTaskView · battery drain

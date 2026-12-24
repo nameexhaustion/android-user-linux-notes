@@ -58,3 +58,5 @@ setting](../../android/video/camera-picture-dark-fixed-frame-rate-range.md) is t
   bridge has converted the frames since.
 - The device, Chrome's version and a comparison after the change weren't recorded. Current Chrome was not checked.
   `v4l2loopback` was not tested.
+
+**Also searched as:** crushed blacks · getUserMedia · webcam too dark

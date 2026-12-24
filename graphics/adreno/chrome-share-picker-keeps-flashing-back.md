@@ -52,3 +52,5 @@ Releasing buffers later, and redrawing the whole window, did not cure the flicke
 
 - Chrome for Linux in xp, whose display server held the buffers.
 - The same kind of early release turned [videos green in Firefox](../video-codecs/firefox-video-green-hardware-decoder-sessions.md).
+
+**Also searched as:** getDisplayMedia · stale frame · AHardwareBuffer

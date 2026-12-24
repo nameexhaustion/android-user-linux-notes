@@ -40,3 +40,5 @@ The second command should report 300 frames.
 - A V4L2 encoder that xp provides on top of Android's MediaCodec, 1 October 2026. The frames were lost with MediaTek's
   encoders. With 16 buffers, all 300 frames arrived at 720p, 1080p and 4K, there and on a Snapdragon 8 Gen 3 tablet.
 - V4L2 encoders of ordinary Linux kernels, such as the Raspberry Pi's, were not tested.
+
+**Also searched as:** truncated video

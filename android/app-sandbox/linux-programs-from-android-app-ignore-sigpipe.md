@@ -54,3 +54,5 @@ started. A program that waits for `SIGQUIT` or `SIGUSR1` never gets it while it 
 ## References
 
 - [signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html), on what `execve()` keeps
+
+**Also searched as:** umask 077

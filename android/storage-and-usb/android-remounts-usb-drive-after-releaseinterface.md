@@ -50,3 +50,5 @@ release:
 
 - Android's [`release_interface`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/jni/android_hardware_UsbDeviceConnection.cpp),
   which asks the kernel to reconnect its driver.
+
+**Also searched as:** claimInterface · usb-storage · `USBDEVFS_CONNECT` · `USBDEVFS_DISCONNECT`

@@ -39,3 +39,5 @@ into the document and type.
 
 - [Input focus](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html#Controlling_Input_Focus) in the Xlib
   manual, on what happens when the focused window goes away
+
+**Also searched as:** RevertToParent

@@ -86,3 +86,5 @@ and flashes. They went away once Chrome saw a version below 6.0.
 
 - Chromium: [wayland_buffer_manager_host.cc](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/ui/ozone/platform/wayland/host/wayland_buffer_manager_host.cc)
   (`CheckImportExportFence`) counts on passing fences through dma-bufs only from Linux 6.0.
+
+**Also searched as:** `DMA_BUF_IOCTL_IMPORT_SYNC_FILE` · implicit sync · black tiles · stale frame · uname

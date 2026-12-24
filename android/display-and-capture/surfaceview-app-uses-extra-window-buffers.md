@@ -68,3 +68,5 @@ name.
 
 - xp on the TB336FU, 4 November 2026: floating, full screen, split screen, Recents and the soft keyboard.
 - On the YLE-W09 only a floating window that had been full screen was checked.
+
+**Also searched as:** ViewRootImpl buffers · BufferQueue memory · SurfaceView graphics memory

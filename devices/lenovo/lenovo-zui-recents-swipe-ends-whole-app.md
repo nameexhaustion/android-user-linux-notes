@@ -40,3 +40,5 @@ wasn't tested.
 - Recorded once on the TB522FU, with Desk mode off. The app had a foreground service and a second window.
 - Seen in ordinary use on the other ZUI tablets, without a recording.
 - Closing the last window on a screen in Desk mode [ends the app in another way](lenovo-zui-desk-mode-closing-last-window-ends-app.md).
+
+**Also searched as:** slide up · multi-window app closes

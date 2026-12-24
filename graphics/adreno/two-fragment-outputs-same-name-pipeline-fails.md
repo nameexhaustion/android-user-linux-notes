@@ -40,3 +40,5 @@ Other shaders that fail with the same error:
 
 - Khronos: [`OpName`](https://registry.khronos.org/SPIR-V/specs/unified1/SPIRV.html#OpName), which "has no semantic
   impact"
+
+**Also searched as:** WebRender

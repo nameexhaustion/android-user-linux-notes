@@ -36,3 +36,5 @@ If MP4 files then play for a few seconds in hardware and go on in software, see
 - Mozilla's Firefox 157 on Ubuntu 26.04 in xp, on a Lenovo TB710FU, 5 October 2026. Before, every MP4 failed. With the
   library, H.264 and HEVC played.
 - Other distributions, and Firefox as a snap or Flatpak, were not tested.
+
+**Also searched as:** ffvpx · No video with supported format

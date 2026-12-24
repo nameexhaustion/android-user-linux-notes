@@ -35,3 +35,5 @@ Changing the GTK theme or icon theme afterwards didn't bring Chrome 156 back in 
   Edition followed each switch on the same system. Chrome 157 wasn't tested.
 - The cause was read in Chrome's source. That a restart helps follows from Chrome starting in the right colours.
 - The system was xp. Nothing in the cause depends on Android.
+
+**Also searched as:** dark theme inverted · prefers-color-scheme

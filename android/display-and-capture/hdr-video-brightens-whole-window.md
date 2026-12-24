@@ -51,3 +51,5 @@ doesn't show that the ratio is right.
 
 - Chrome for Linux in xp, which showed the window as one extended-range layer. The page and the video
   were judged by eye in a side-by-side test. The cd/m² values are what Android reported.
+
+**Also searched as:** HDR/SDR ratio · extended range

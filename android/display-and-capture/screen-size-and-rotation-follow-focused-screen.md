@@ -74,3 +74,5 @@ turn out.
 - The camera fix passed unit tests and a review of the code. No later look at the preview with a focused monitor is
   recorded.
 - Why the kept window context stopped following the tablet is unknown.
+
+**Also searched as:** sideways camera · rotated preview · WindowMetrics · `ROTATION_90`

@@ -48,3 +48,5 @@ adb shell dumpsys window windows | grep mForceHideNonSystemOverlayWindow
 ## References
 
 - [`Window.setHideOverlayWindows`](https://developer.android.com/reference/android/view/Window#setHideOverlayWindows(boolean))
+
+**Also searched as:** `SYSTEM_ALERT_WINDOW`

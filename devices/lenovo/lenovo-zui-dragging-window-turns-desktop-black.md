@@ -71,3 +71,5 @@ depend on them.
 - With the monitor unplugged, one drag of the test app was normal. On the monitor, the fault also appeared
   with no screen recording running.
 - The fix wasn't tried on the TB710FU or TB336FU.
+
+**Also searched as:** three-dot caption · drag window black · black desktop · SurfaceView background

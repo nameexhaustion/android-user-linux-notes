@@ -49,3 +49,5 @@ failed for reading and for writing, and only `O_PATH` worked.
 ## References
 
 - Android's policy: [`appdomain_tmpfs` in te_macros](https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/main/public/te_macros).
+
+**Also searched as:** content process crash

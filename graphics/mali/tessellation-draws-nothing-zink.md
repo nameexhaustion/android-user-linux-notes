@@ -49,3 +49,5 @@ tested again with that change, so it may or may not help here.
 - Both phones on 24 October 2026, with a private build of Mesa, in xp.
 - Mesa without private changes, and a Vulkan program without Zink, weren't tried.
 - ▤ Lenovo TB336FU (Arm r38p1) skipped the test, because its OpenGL version is too low.
+
+**Also searched as:** tess control shader · tess evaluation shader · missing geometry · `GL_PATCHES`

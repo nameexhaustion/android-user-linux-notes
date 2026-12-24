@@ -161,3 +161,5 @@ moment later CPUs 0–5 were all active again. The
   first tested with simulated events. In later use, mouse drags made through a remote viewer on the
   built-in screen weren't cut short while the helper ran. No such record exists for finger drags.
 - On 📱 Honor LDY-AN00, a MediaTek phone, the same tap didn't improve scrolling.
+
+**Also searched as:** CPU frequency · core parking · slow benchmark · Geekbench

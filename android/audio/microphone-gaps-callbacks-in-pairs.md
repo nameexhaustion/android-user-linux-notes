@@ -36,3 +36,5 @@ The longest waits were 1,930 to 2,150 frames.
 
 - Calls in Chrome for Linux through xp's microphone, 29 October 2026. Other presets and other MediaTek devices weren't
   compared.
+
+**Also searched as:** `AAUDIO_INPUT_PRESET_VOICE_COMMUNICATION` · `AAudioStream_dataCallback` · underrun · microphone dropouts · jitter

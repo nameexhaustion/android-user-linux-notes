@@ -52,3 +52,5 @@ delivered later. Focusing the other half and coming back helped because that mad
 - The fix: an automatic test with a real Xwayland. The state was cleared with the fix and stayed without it. The app
   itself wasn't tried again.
 - Other compositors weren't checked.
+
+**Also searched as:** occluded · frozen window · ignores input · minimize to tray

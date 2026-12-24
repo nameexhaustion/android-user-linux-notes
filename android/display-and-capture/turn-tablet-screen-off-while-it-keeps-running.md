@@ -40,3 +40,5 @@ is on.
   turned it off.
 - The advice on the wake lock was built, not tried.
 - scrcpy itself wasn't run. Newer versions may use another method.
+
+**Also searched as:** scrcpy --turn-screen-off

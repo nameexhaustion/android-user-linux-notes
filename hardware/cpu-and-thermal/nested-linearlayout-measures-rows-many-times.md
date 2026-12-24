@@ -45,3 +45,5 @@ If a page is busy all the time, not only when it changes, look for
 ## Tested on
 
 - xp's settings, built in code from nested `LinearLayout`s, on the TB336FU on 2 December 2026. No other device was measured.
+
+**Also searched as:** `layout_weight` · jank · slow frame · nested weights

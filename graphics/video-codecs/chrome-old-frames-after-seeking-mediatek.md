@@ -54,3 +54,5 @@ remains possible.
 - The retest used the first version, which woke on a timer. The version that wakes on progress has
   only been tested off the device.
 - Four pictures was the only limit tried.
+
+**Also searched as:** stale frames · c2.mtk

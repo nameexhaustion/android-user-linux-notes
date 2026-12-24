@@ -63,3 +63,5 @@ display.
 
 - Android: [PointerChoreographer.cpp](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/main/services/inputflinger/PointerChoreographer.cpp),
   `getTargetMouseDisplayLocked`, read on 22 December 2026
+
+**Also searched as:** input port · no cursor · scrcpy · Galaxy S25 FE

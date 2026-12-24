@@ -43,3 +43,5 @@ For a second screen, put `-d <display id>` after `mouse`.
   tablet's keyboard touchpad.
 - With injected clicks, a drift of 10 pixels sideways was dropped before the change. After it, drifts of 2, 10 and
   20 pixels all counted as clicks, and a finger's swipe was still a swipe.
+
+**Also searched as:** missed clicks · `ACTION_MOVE` · trackpad click

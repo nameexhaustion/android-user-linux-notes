@@ -69,3 +69,5 @@ the group and the amount of data read stayed the same. Opening the app thawed it
   each. The battery setting wasn't tested on the phones, and the program that froze them wasn't identified.
 - The disagreement between Android and the kernel was seen on the LDY-AN00 only. On the CPH2343, Android's
   own report wasn't recorded.
+
+**Also searched as:** iAware · installer stuck · stalled install · app not responding · Magic8 Pro Air · MagicPad 4

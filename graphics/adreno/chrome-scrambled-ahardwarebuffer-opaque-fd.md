@@ -57,3 +57,5 @@ the wrapper's translation, so a program that talks to the driver directly may ne
 - Mesa: [merge request 40212](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/40212), in 26.2, makes Zink leave out `OPAQUE_FD` when the driver
   says the two types aren't compatible. That may avoid this fault, depending on what the wrapper reports.
   Not tested.
+
+**Also searched as:** `VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT` · garbled · row pitch

@@ -58,3 +58,5 @@ These two drivers also lack [what Mesa 26.2 requires](../mesa/zink-26-2-needs-ma
 - Mesa: [commit 0a2c3953](https://gitlab.freedesktop.org/mesa/mesa/-/commit/0a2c39539488), June 2025, "zink: require
   nullDescriptor feature" ([merge request 35722](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/35722))
 - Mesa: [Zink's requirements](https://docs.mesa3d.org/drivers/zink.html)
+
+**Also searched as:** software rendering

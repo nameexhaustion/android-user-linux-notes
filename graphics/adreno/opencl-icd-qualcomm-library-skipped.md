@@ -58,3 +58,5 @@ a test. The number stayed bounded, because the driver reuses the addresses. Expe
 
 - Khronos: [`cl_khr_icd`](https://registry.khronos.org/OpenCL/specs/3.0-unified/html/OpenCL_Ext.html#cl_khr_icd)
 - [`ocl-icd`'s loader](https://github.com/OCL-dev/ocl-icd/blob/master/ocl_icd_loader.c), with the check and the variable
+
+**Also searched as:** OpenCL Android · `/etc/OpenCL/vendors` · ICD loader

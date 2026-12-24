@@ -38,3 +38,5 @@ came for 7 seconds. With step 2 it came after about 0.9 seconds.
 ## See also
 
 [A mirrored screen that runs at 60 Hz](../../hardware/displays/mirrored-screen-stuck-at-60-hz.md)
+
+**Also searched as:** request-sync · repeat-previous-frame-after · scrcpy

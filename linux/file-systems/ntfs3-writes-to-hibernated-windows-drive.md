@@ -47,3 +47,5 @@ If it is safe, remount for writing. `ntfs3` can do that in place, without mounti
 
 - ntfs-3g: [`ntfs_volume_check_hiberfile`](https://github.com/tuxera/ntfs-3g/blob/edge/libntfs-3g/volume.c)
 - [Files on an NTFS drive lose data after writing with `ntfs3`](ntfs3-loses-data-on-ntfs-drives.md), a separate problem
+
+**Also searched as:** Windows is hibernated, refused to mount · dual boot

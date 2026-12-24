@@ -46,3 +46,5 @@ The remaining gap to Android's Chrome is about three times. Both Linux paths sha
 - A local copy of the test, drawing into a 1920 × 1080 texture. The benchmark's own score also depends on
   the panel's refresh rate, so draws per second are compared instead.
 - Zink on Turnip. Mesa's main branch had the same code on 2 October 2026. By 22 December the code around it had changed.
+
+**Also searched as:** draw calls

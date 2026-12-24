@@ -55,3 +55,5 @@ With this fault, `TCGETS2` fails on a terminal where `TCGETS` works.
   (`unpriv_tty_ioctls`).
 - Termux's proot: [commit 6fa36f7b](https://github.com/termux/proot/commit/6fa36f7b4405dc08efc87139c0d926a3a3f98fd0), October 2025, turns
   `TCGETS2` into `TCGETS`, after [a report with Ubuntu 25.10](https://github.com/termux/proot-distro/issues/561).
+
+**Also searched as:** not a tty · 0x802c542a

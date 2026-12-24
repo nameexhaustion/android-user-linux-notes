@@ -53,3 +53,5 @@ time. One of 128 KiB plus a small header worked. The error number wasn't recorde
 - ▤ Lenovo TB522FU, 22 December 2026. `lvcreate` failed twice, on a disk image served to the Linux environment over such a
   socket. `pvcreate` and `vgcreate` had worked on it. No physical USB drive was involved.
 - 📱 OPPO PKM110, 21 November 2026, with a socket test only.
+
+**Also searched as:** fragmentation · contiguous memory

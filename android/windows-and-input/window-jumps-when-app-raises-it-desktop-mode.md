@@ -68,3 +68,5 @@ The same app's window switcher raised windows without a helper activity, and the
 
 - Android 16 QPR2: [DesktopModeCompatPolicy](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-qpr2-release/core/java/com/android/internal/policy/DesktopModeCompatPolicy.java),
   the rule for exempt activities. On the phone the rule also asked for `windowIsFloating`.
+
+**Also searched as:** DesktopTasksController · DesktopModeLaunchParamsModifier · trampoline activity · cascade · freeform · Galaxy S25 FE

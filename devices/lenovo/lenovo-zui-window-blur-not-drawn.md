@@ -48,3 +48,5 @@ Heat, battery saver and the system setting that disables blur were ruled out.
 - ▤ Lenovo TB710FU, on 12 November 2026.
 - ▤ Lenovo TB336FU, Android 15 (ZUI 17), draws the blur. The two differ in Android version as well as
   model, so this doesn't show which one matters.
+
+**Also searched as:** background blur · setBackgroundBlurRadius

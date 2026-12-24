@@ -39,3 +39,5 @@ Run `adb logcat` while you focus the field. The dropped request appears as
   monitor; whether that matters is unknown.
 - Where the bar appeared instead was not recorded.
 - Whether the keyboard asks again while you compose Chinese text was not checked.
+
+**Also searched as:** updateCursorAnchorInfo · honeyboard · pinyin · Chinese input · candidate window

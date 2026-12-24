@@ -71,3 +71,5 @@ Call `ftruncate` with the file's present size. It should do nothing, but returns
   in Android's reference.
 - AOSP: [FuseBridgeLoop.cc](https://android.googlesource.com/platform/system/core/+/refs/heads/main/libappfuse/FuseBridgeLoop.cc) has no case for changing a file's
   size and answers "not implemented".
+
+**Also searched as:** Transport endpoint is not connected

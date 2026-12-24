@@ -55,3 +55,5 @@ nc -z 127.0.0.1 5037 && echo "open to every app" || echo "nothing on 5037"
 - ▤ YLE-W09, October 2026: an app could use the server that another app had started.
 - With Ubuntu's adb 34.0.5 on a socket file, `adb connect` and `adb shell` worked and nothing listened on 5037.
   This was in xp. Termux itself wasn't tried.
+
+**Also searched as:** Termux adb · adb start-server

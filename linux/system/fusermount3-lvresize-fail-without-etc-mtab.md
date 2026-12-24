@@ -58,3 +58,5 @@ while `fusermount3 -u` failed.
   still opens `/etc/mtab`.
 
 [lvm]: https://gitlab.com/lvmteam/lvm2/-/commit/c28e06f8e3af78a347bd26ddea662c005319d2e7
+
+**Also searched as:** lvm exit status 5 · setmntent · mtab missing · ubuntu-base

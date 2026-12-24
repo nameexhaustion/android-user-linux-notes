@@ -46,3 +46,5 @@ If adb says only "failed to connect" within a tenth of a second, the port is rig
 
 - [Connect to a device over Wi-Fi](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi)
 - [adb protocol](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/dev/protocol.md)
+
+**Also searched as:** localhost · Wireless debugging port · Termux

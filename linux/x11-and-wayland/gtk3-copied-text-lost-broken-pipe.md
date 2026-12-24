@@ -42,3 +42,5 @@ Run the app with `WAYLAND_DEBUG=1` and copy something. GTK 3 calls `set_selectio
 - GTK: `gdk_wayland_selection_request_target` in
   [3.24.13](https://gitlab.gnome.org/GNOME/gtk/-/blob/3.24.13/gdk/wayland/gdkselection-wayland.c) and
   [3.24.14](https://gitlab.gnome.org/GNOME/gtk/-/blob/3.24.14/gdk/wayland/gdkselection-wayland.c)
+
+**Also searched as:** EPIPE · copy does nothing

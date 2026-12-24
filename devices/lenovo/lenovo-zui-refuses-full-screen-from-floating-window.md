@@ -52,3 +52,5 @@ Honor's MagicOS refuses the same request. There, a refused Maximize can leave
 
 - One app on the TB522FU: 3 of 3 rounds of full screen and back.
 - ▤ Lenovo TB336FU with Android 15 isn't affected: it grants the request.
+
+**Also searched as:** freeform · maximize button does nothing

@@ -58,3 +58,5 @@ EEVEE render of a process took about a second longer.
 - Mesa: [`zink_screen.c`](https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/gallium/drivers/zink/zink_screen.c),
   where Zink drops the extensions that depend on the first. On 23 December 2026 it didn't yet turn it off for Qualcomm's
   driver.
+
+**Also searched as:** EDS1

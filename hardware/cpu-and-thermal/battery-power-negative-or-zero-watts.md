@@ -78,3 +78,5 @@ for both the charger's maximum current and its maximum voltage during that time.
 - ▤ Lenovo TB336FU, Android 15, 5 December 2026: the charger's type only.
 - The rules above passed tests with recorded values. They weren't watched on a device through plugging
   in and unplugging.
+
+**Also searched as:** `CURRENT_NOW` · `CHARGE_COUNTER` · charging current

@@ -59,3 +59,5 @@ On an Honor tablet, limits below Android's critical temperature come from the ma
 - ▤ Lenovo TB522FU, ZUXOS on Android 17: one reading on 9 December 2026. The power-chip zones were read on
   7 December. The load and power mode weren't
   recorded, and no other Snapdragon device was checked.
+
+**Also searched as:** CPU throttled · slow CPU · PMIC · `trip_point`

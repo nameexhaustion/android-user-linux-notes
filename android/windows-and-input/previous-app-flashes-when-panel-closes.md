@@ -47,3 +47,5 @@ coming over the panel with nothing in between.
 - One recording before the change and one after it, of the window switcher in xp.
 - The order of events in the app causes this, so other devices should show it too. Only this one was recorded.
 - The advice on windows with their own surface comes from reading the code. It was not checked on a device.
+
+**Also searched as:** flicker · flash · overlay · onWindowFocusChanged · moveTaskToFront

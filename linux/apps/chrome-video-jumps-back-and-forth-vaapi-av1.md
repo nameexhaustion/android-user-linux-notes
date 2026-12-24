@@ -69,3 +69,5 @@ back by a few frames, see [a Discord stream out of order](discord-live-stream-fr
 - xp's own VA-API driver, which passes video from Linux programs to Android's Qualcomm decoder. Mesa's drivers and
   Intel's were not tested, and nothing here suggests that they have the fault.
 - Chrome's version was not recorded, and current versions were not checked for a sync call.
+
+**Also searched as:** alt-ref · frames out of order · flashing video · stale frames

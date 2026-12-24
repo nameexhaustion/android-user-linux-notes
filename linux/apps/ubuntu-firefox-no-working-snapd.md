@@ -58,3 +58,5 @@ is Ubuntu's.
 - Ubuntu 26.04 in xp. On x86-64, 30 September 2026: Ubuntu's package gave the message and no browser, and Mozilla's
   installed and drew a page. On arm64, 29 November 2026: Mozilla's Firefox 161 installed and printed its version.
 - Docker and `chroot` weren't tried.
+
+**Also searched as:** `1:1snap1`

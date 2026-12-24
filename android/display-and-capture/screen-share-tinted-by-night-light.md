@@ -69,3 +69,5 @@ show slight bands. A matrix that turns the picture grey can't be undone.
 
 - [scrcpy](https://github.com/Genymobile/scrcpy) informed the design of xp's screen mirroring. The colours
   were measured in xp's own captures.
+
+**Also searched as:** orange screen share

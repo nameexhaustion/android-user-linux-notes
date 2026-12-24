@@ -41,3 +41,5 @@ Run `adb shell dumpsys media_projection` while sharing and compare the source di
 - The table follows from the display numbers in each mode and Android's
   [service source](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/media/projection/MediaProjectionManagerService.java).
 - Whether other makers' share dialogs offer the monitor was not checked.
+
+**Also searched as:** createConfigForDefaultDisplay · screen sharing · second screen · USB-C monitor

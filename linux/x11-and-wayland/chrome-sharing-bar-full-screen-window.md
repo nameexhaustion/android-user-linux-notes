@@ -36,3 +36,5 @@ Start Chrome with `WAYLAND_DEBUG=1` and share the screen. The bar's `xdg_topleve
 
 - xp's compositor on Android, 5 October 2026. The bar now shows inside Chrome's window. The device isn't noted.
 - Other compositors were not tested.
+
+**Also searched as:** `app_id` · ScreenCaptureNotificationUIViews

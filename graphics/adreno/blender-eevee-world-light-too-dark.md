@@ -60,3 +60,5 @@ On the TB522FU the shaded face read 3 without the change and 51 with it.
 
 - [Blender #147176](https://projects.blender.org/blender/blender/issues/147176) reports missing world
   light with Qualcomm's Vulkan driver on Windows. It looks like the same fault.
+
+**Also searched as:** world lighting · spherical harmonics · compiler bug · dark render

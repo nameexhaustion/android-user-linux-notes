@@ -51,3 +51,5 @@ MagicOS lays floating windows out as if the density were 400 and shrinks the res
 
 - One tablet, after a restart. What set the density to 340 is unknown.
 - PC mode stayed on through the reset, and nothing set 340 again.
+
+**Also searched as:** `display_density_forced` · taskbar · MagicPad 4 · dpi

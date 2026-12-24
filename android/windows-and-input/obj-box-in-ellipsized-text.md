@@ -46,3 +46,5 @@ cut inside such a range could then leave the bare placeholder to be drawn.
 
 - Seen once, in the system monitor of xp.
 - The replacement passed its tests off the device. That it removes the box was not checked on the tablet.
+
+**Also searched as:** object replacement character · ellipsize

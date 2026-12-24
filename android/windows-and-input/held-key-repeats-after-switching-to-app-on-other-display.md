@@ -52,3 +52,5 @@ Do the same on the app's own display to compare.
 
 - TB522FU, on 26 November 2026, with a simulated hardware keyboard and a Linux test window in xp.
 - ▤ Lenovo TB710FU: only the case with one display was tried.
+
+**Also searched as:** `ACTION_UP` · key repeat · stuck key · `FLAG_CANCELED` · multi-display

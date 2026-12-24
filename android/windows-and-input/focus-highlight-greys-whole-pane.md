@@ -43,3 +43,5 @@ highlight, or keyboard users can't see what is selected.
   previous tab. Why that matters is unknown.
 - The menu was seen once on the CPH2343.
 - The change was built, but its effect was not checked on either device.
+
+**Also searched as:** colorControlHighlight · ScrollView · grey overlay · `#E0E0E0` · dimmed

@@ -54,3 +54,5 @@ window and not at the `SurfaceView`.
 - The flash was seen on the tablet. The cause comes from reading the app's code and one system log per case.
 - That other `SurfaceView` apps and other makers' devices behave the same is an inference. The snapshot belongs
   to Android, not to Lenovo's ZUI, but only this tablet and app were looked at.
+
+**Also searched as:** starting window · SnapshotStartingWindow · task snapshot · windowBackground · black screen

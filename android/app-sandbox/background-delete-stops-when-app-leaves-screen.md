@@ -38,3 +38,5 @@ Start the work, press Home and wait two minutes. Then compare the free space, or
 - [JobService](https://developer.android.com/reference/android/app/job/JobService)
 - [Processes and app lifecycle](https://developer.android.com/guide/components/activities/process-lifecycle)
 - Related: [timers and waits after a freeze](epoll-wait-eintr-after-app-was-frozen.md)
+
+**Also searched as:** cached app freezer · delete stops

@@ -27,3 +27,5 @@ The flag is no sign of overheating, and it doesn't explain
 ## Tested on
 
 - ▤ Lenovo TB522FU, ZUXOS on Android 17, 7 December 2026.
+
+**Also searched as:** `THROTTLING_SHUTDOWN`

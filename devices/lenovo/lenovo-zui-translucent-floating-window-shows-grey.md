@@ -44,3 +44,5 @@ same option, an opaque background for transparent windows.
 - One translucent terminal on both tablets. A maximized window on the TB710FU has no such colour behind it.
 - In Desk mode on the TB522FU, a maximized window showed nothing through either, although it had no such colour.
 - What a task without any background colour shows was not tried.
+
+**Also searched as:** translucent window · acrylic · freeform · `ENABLE_OPAQUE_BACKGROUND_FOR_TRANSPARENT_WINDOWS`

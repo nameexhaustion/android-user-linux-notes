@@ -58,3 +58,5 @@ Changing `zui_ov_desktop_mode` with `adb shell settings put` doesn't reproduce t
   weren't checked.
 - Replacing: on the tablet's screen, with the command above. The new window landed in the right place at the first attempt.
 - A real switch or a real plug-in with the final version wasn't tested.
+
+**Also searched as:** setLaunchBounds · `ENTER_PC_MODE` · desktop mode

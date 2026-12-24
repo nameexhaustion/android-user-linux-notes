@@ -72,3 +72,5 @@ With the panel open, run `adb shell dumpsys activity activities` and look for a 
   flash. One that named none flashed an empty window and brought nothing forward. The app's build wasn't noted, so the
   first tap may have used the helper too. Leaving the helper out wasn't tested on its own.
 - DeX on a device's own screen was not checked.
+
+**Also searched as:** blank window · handleFreeformTaskPlacement · notification tap flashes

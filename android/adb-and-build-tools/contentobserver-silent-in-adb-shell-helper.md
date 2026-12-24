@@ -56,3 +56,5 @@ list the helper among the observers. Look at the system's log: the helper's own 
 - Other makers' devices weren't checked, so it isn't known whether all of Android does this or only Samsung's.
 - The callback passed a test on the same phone, once as the shell user and once as the app. Each time both ends ran
   in **one process**, and the end of the helper was simulated. A run between a real helper and a real app isn't recorded.
+
+**Also searched as:** registerContentObserver · onChange not called · notifyChange · shell uid 2000

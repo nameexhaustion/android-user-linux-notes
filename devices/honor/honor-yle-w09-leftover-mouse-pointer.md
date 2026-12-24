@@ -56,3 +56,5 @@ Don't rely on `screencap`. Its picture showed no pointer.
 - The Android version is the one noted that day. Other notes from the same week say Android 17 (MagicOS 11).
 - The Lenovo TB522FU and Samsung SM-S731B on Android 17 put such a mouse's pointer on the monitor, as asked.
   Whether they leave one behind was not checked.
+
+**Also searched as:** cursor · stuck pointer · PointerChoreographer · DisplayTopologyGraph · extended display

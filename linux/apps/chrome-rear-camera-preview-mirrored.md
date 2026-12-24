@@ -29,3 +29,5 @@ Record a few seconds, or ask someone in the call to read a sign. If they can rea
 
 - The mirroring is fixed in [Chrome 156's preview code](https://github.com/chromium/chromium/blob/156.0.8078.47/chrome/browser/ui/views/media_preview/camera_preview/video_stream_view.cc#L119-L132).
   Seen in Chrome and Discord on Android tablets and phones that run Linux programs; the models were not recorded.
+
+**Also searched as:** mirrored webcam · backwards text · facingMode · back camera · selfie

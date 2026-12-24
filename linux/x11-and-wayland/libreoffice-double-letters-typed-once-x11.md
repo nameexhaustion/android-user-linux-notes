@@ -48,3 +48,5 @@ time, it ignores the release (`X11SalFrame::HandleKeyEvent`).
 ## References
 
 - LibreOffice: [salframe.cxx](https://github.com/LibreOffice/core/blob/master/vcl/unx/generic/window/salframe.cxx)
+
+**Also searched as:** autorepeat

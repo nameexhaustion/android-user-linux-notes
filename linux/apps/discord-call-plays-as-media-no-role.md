@@ -45,3 +45,5 @@ On Android, a call then needs [the right usage and mode](../../android/audio/vol
 - The new rule passed a test of the sorting code alone. Call volume and echo haven't been checked with it. How much the
   wrong mode added to the echo isn't known.
 - The browsers' numbers are from October 2026, on the same tablet.
+
+**Also searched as:** recStream · PulseAudio phone role

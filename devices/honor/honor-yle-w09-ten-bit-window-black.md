@@ -62,3 +62,5 @@ Whether MagicOS, Qualcomm's display hardware or its driver ignores that mark is 
 - Blender 5.0.1 in a Linux environment on 19 October 2026. It was black with Qualcomm's driver and with Turnip,
   and right with both after the change. It was right with llvmpipe before it.
 - No other program was recorded with this fault. Other devices weren't compared.
+
+**Also searched as:** A2B10G10R10 · rgb10a2 · alpha 0 · eglChooseConfig · black viewport · black timeline · opaque layer

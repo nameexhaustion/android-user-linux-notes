@@ -51,3 +51,5 @@ The same error with an offset of 0 has another cause, such as a
 - Vulkan:
   [`VkImageDrmFormatModifierExplicitCreateInfoEXT`](https://registry.khronos.org/vulkan/specs/latest/man/html/VkImageDrmFormatModifierExplicitCreateInfoEXT.html)
   and [`VkBindImageMemoryInfo`](https://registry.khronos.org/vulkan/specs/latest/man/html/VkBindImageMemoryInfo.html)
+
+**Also searched as:** dma-buf · chroma plane

@@ -88,3 +88,5 @@ setting turns it off. A foreground service doesn't protect against the limit of 
 - Google's issue [205156966](https://issuetracker.google.com/issues/205156966), which led to the switch, and
   Termux's issue [2366](https://github.com/termux/termux-app/issues/2366).
 - [Android 17's memory limit](app-and-child-processes-killed-memory-limiter-android-17.md) also kills an app's programs.
+
+**Also searched as:** signal 9 · `max_phantom_processes` · `Process completed (signal 9)`

@@ -85,3 +85,5 @@ encoder's repeated frames can be large enough to look like new changes, and they
 
 - The [scrcpy project](https://github.com/Genymobile/scrcpy) informed the design of xp's screen
   sharing. The blur and the timings come from xp's own tests.
+
+**Also searched as:** cursor · H.265 · request-sync · Dimensity 6300

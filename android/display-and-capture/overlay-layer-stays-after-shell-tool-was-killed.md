@@ -42,3 +42,5 @@ mirror, which is harmless.
 - xp's night-light helper on the YLE-W09, October 2026. Three tints stood on top of each other after three killed test
   runs, before the container was introduced.
 - No separate record of a kill test with the container was found.
+
+**Also searched as:** night light stuck

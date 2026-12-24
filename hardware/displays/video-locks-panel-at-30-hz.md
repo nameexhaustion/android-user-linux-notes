@@ -48,3 +48,5 @@ is the reason to match the panel at all.
 ## Tested on
 
 - xp, which chose the panel's mode itself. This is not a fault in Android's own refresh-rate control.
+
+**Also searched as:** adaptive refresh rate · game next to a video

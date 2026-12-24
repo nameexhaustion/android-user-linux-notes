@@ -33,3 +33,5 @@ Run Firefox with `WAYLAND_DEBUG=1` and drag a tab. Two `enter` events for one dr
 - xp's compositor, October 2026. A test client with two data devices passes. The record of the fix doesn't name
   a run with Firefox afterwards.
 - Weston's and Mutter's behaviour comes from that record and wasn't checked again for this page.
+
+**Also searched as:** `wl_data_offer.finish` · drag and drop · tab drag

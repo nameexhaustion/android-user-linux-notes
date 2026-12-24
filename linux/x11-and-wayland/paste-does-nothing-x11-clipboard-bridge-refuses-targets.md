@@ -44,3 +44,5 @@ you copy again, it lists formats such as `UTF8_STRING`.
 ## See also
 
 - [Text copied in a GTK 3 app is lost](gtk3-copied-text-lost-broken-pipe.md)
+
+**Also searched as:** XFixesSelectionNotify · selection owner

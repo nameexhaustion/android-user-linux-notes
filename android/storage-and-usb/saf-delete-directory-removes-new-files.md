@@ -38,3 +38,5 @@ to whatever has that name now.
 ## References
 
 - Android's [`FileSystemProvider`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/com/android/internal/content/FileSystemProvider.java).
+
+**Also searched as:** ENOTEMPTY · SAF

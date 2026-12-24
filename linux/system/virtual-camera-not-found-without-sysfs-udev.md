@@ -47,3 +47,5 @@ If only the first works, this is the fault.
 ## References
 
 - v4l-utils: [`media-info.cpp`](https://github.com/gjasny/v4l-utils/blob/master/utils/common/media-info.cpp)
+
+**Also searched as:** gst-device-monitor-1.0 · libudev · bytesperline

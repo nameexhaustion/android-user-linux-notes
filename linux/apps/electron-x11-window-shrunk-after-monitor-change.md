@@ -56,3 +56,5 @@ If the app is too *large* on the monitor instead, see [X11 apps are oversized](.
   window's picture when the window is below the app's minimum.
 - The rescaling passed a unit test on a computer. It was not tried on the tablet or with the app.
 - Other Electron versions and current Chromium were not checked.
+
+**Also searched as:** size hints · tiny text · PMinSize

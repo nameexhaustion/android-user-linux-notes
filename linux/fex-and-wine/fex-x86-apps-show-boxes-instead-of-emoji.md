@@ -56,3 +56,5 @@ should name Noto Color Emoji.
 - The window of an x86 app wasn't checked in that test.
 - The Chinese, Japanese and Korean package and the two symbol fonts were checked only by asking fontconfig which font
   it would pick.
+
+**Also searched as:** tofu · missing glyphs

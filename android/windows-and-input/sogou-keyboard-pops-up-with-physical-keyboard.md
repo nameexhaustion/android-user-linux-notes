@@ -44,3 +44,5 @@ longer turn physical keys into Chinese, Japanese or Korean text.
 - xp's terminal, with a simulated physical keyboard from a remote-control tool. Android reported a QWERTY
   keyboard as present. A keyboard connected by cable or Bluetooth was not tried.
 - The flag was built into the app but not tried on the phone.
+
+**Also searched as:** requestShowSelf · IME · soft keyboard · hardware keyboard · 搜狗输入法

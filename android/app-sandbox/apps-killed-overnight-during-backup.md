@@ -97,3 +97,5 @@ on this tablet.
 - "About 60" counts processes. The number of packages wasn't recorded, nor which apps survived, so this
   isn't evidence that every app died.
 - The output of the `bmgr` test wasn't kept.
+
+**Also searched as:** apps closed overnight · apps killed at night

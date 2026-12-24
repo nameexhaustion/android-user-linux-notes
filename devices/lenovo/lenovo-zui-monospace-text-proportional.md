@@ -47,3 +47,5 @@ boolean fixed = p.measureText("i") == p.measureText("m");
   for monospace text.
 - Loading the font from its file was built for this, but a check on the tablet isn't recorded. Other ZUI
   versions weren't checked.
+
+**Also searched as:** terminal font

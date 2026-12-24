@@ -66,3 +66,5 @@ was Android's ordinary work for each frame, which a layer doesn't remove.
 - xp's system monitor on the LDY-AN00, 9 December 2026, in portrait. The two versions were installed alternately,
   twice each.
 - Other devices and refresh rates weren't measured.
+
+**Also searched as:** Canvas.drawPath · PathCurveTessellator · high CPU while scrolling

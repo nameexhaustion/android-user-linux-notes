@@ -40,3 +40,5 @@ This leaves out all of `files/`. Tell users to copy their own files another way.
 - xp uses both since October 2026. The tests weren't recorded with a device or Android version, and a restore from a
   backup wasn't tried.
 - Uninstalling the app still deletes everything.
+
+**Also searched as:** Clear data · rootfs

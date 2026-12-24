@@ -64,3 +64,5 @@ adds to the flash was not tested.
 - That other apps which replace their window meet the same animation is inferred. Apps that keep their
   activity through the resize were not checked.
 - DeX on a device's own screen was not checked.
+
+**Also searched as:** flicker · black flash · overrideActivityTransition · unmaximize · Galaxy S25 FE

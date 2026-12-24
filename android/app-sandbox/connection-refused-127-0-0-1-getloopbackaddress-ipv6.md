@@ -44,3 +44,5 @@ State `0A` means listening. A server that appears only in `tcp6` with the addres
 ## References
 
 - [InetAddress.getLoopbackAddress](https://developer.android.com/reference/java/net/InetAddress#getLoopbackAddress())
+
+**Also searched as:** localhost

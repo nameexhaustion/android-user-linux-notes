@@ -58,3 +58,5 @@ in this file by one line, which copies the value from the kept window. The line 
   listener, the text ended in the right place each time.
 - The repaired Android releases were read, not run. No other device was tested, and neither was an app that uses AppCompat,
   which arranges these views differently.
+
+**Also searched as:** WindowInsets · fitsSystemWindows · status bar · navigation bar · theme change · targetSdk 35

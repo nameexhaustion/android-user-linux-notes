@@ -64,3 +64,5 @@ isn't known. Screen sharing wasn't recorded.
 
 - [Termux #1539](https://github.com/termux/termux-app/issues/1539), open since 2020: with Gboard, only the ASCII keyboard
   works in Termux.
+
+**Also searched as:** `TYPE_TEXT_VARIATION_VISIBLE_PASSWORD` · IME · CJK · black screenshot · screenshot is black

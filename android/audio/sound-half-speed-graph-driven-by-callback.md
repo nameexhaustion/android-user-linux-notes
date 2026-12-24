@@ -29,3 +29,5 @@ status: workaround-tested
 - A 10-minute run on a Lenovo TB710FU with the timer had no gaps either.
 - A game or player that makes its own sound in the callback isn't affected: this is about engines that wait for other
   programs.
+
+**Also searched as:** `AAudioStream_dataCallback` · PipeWire driver node · underrun · burst · quantum

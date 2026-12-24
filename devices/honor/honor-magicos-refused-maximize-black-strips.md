@@ -75,3 +75,5 @@ the same result.
   from a service worked there in one round. Whether the strips appear wasn't checked.
 - Samsung DeX refuses the same request. Whether the strips appear there was not checked. Other Linux programs
   were not checked either.
+
+**Also searched as:** black border

@@ -44,3 +44,5 @@ software Vulkan driver.
 - Piglit with Mesa Zink on Arm's driver. The fault wasn't confirmed with a Vulkan program outside Zink, and
   no application is known to show it.
 - Arm drivers between r44p1 and r54p1 weren't tested.
+
+**Also searched as:** blurry texture

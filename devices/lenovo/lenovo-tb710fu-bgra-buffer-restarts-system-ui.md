@@ -29,3 +29,5 @@ The crash report of `surfaceflinger` in `adb logcat -b crash` contains `GaneshBa
 ## Tested on
 
 - The TB710FU on 29 September 2026. Other devices weren't tried with this format.
+
+**Also searched as:** `BGRA_8888` · SurfaceFlinger abort

@@ -34,3 +34,5 @@ two scripts can both win.
 
 - 4 December 2026: `ln` failed on all three devices. The `mkdir` lock wasn't run on them.
 - How `mv -n` works was read in the source of Android 17's toybox.
+
+**Also searched as:** lock file

@@ -38,3 +38,5 @@ Remove rows until the list no longer scrolls. If the mouse then works in the sam
 
 - Seen in xp on 16 October 2026. The device wasn't recorded.
 - The cause was read in Android's source: `ViewGroup.onInterceptTouchEvent` calls `isOnScrollbarThumb`.
+
+**Also searched as:** scrollbar thumb · 48dp · scrollbarStyle

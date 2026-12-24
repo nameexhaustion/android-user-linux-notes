@@ -39,3 +39,5 @@ On other devices, the speaker's callbacks were between 1,026 and 1,922 frames.
 ## References
 
 - Android: [AAudio](https://developer.android.com/ndk/guides/audio/aaudio/aaudio)
+
+**Also searched as:** `AAudioStream_dataCallback` · deep buffer · ring buffer · Oboe · dropped audio · `AAUDIO_PERFORMANCE_MODE_NONE`

@@ -55,3 +55,5 @@ again. Whether the two are related is unknown.
 - With the share on its own thread, it followed 12 of 12 rotations in each of two runs. The app still stopped responding
   during the first of them.
 - Not tested: rotating without a share, and rotating other devices.
+
+**Also searched as:** application not responding · isn't responding · nSetStopped · wrong aspect ratio

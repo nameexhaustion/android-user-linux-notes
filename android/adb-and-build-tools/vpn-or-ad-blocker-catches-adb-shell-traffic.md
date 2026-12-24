@@ -49,3 +49,5 @@ Which device changed the port, the VPN or a router, isn't known.
 
 - 20 December 2026, between the TB522FU and an ▤ Honor YLE-W09, with a third device reporting the ports. Other VPN apps and
   networks weren't tested.
+
+**Also searched as:** VpnService · ip route get · `app_process` · scrcpy · shell uid 2000

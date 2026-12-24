@@ -40,3 +40,5 @@ copies the whole display, so it gets both.
 
 - ▤ Honor YLE-W09, MagicOS 11.0.0.108, on 19 December 2026. The symptom was seen with xp and with scrcpy.
   The layers were recorded during a resize with xp connected.
+
+**Also searched as:** resize veil · remote screen

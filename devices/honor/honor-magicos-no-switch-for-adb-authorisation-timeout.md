@@ -46,3 +46,5 @@ setting. This was checked on 22 December 2026.
 - ▤ YLE-W09 on 3 December 2026: all of Developer options was read from top to bottom. `dumpsys adb` looks
   the same as in Android's own version.
 - Nobody waited seven days to see an authorisation expire, with or without the setting.
+
+**Also searched as:** Disable adb authorization timeout · Allow USB debugging · Always allow from this computer · unauthorized · MagicPad 4

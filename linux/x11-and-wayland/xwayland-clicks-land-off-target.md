@@ -53,3 +53,5 @@ found by calculation and a unit test, not on a device.
 
 - X server: [merge request 2119](https://gitlab.freedesktop.org/xorg/xserver/-/merge_requests/2119), open since December 2025, removes the limit that
   moves these clicks. Its example is a window partly outside the screen.
+
+**Also searched as:** X screen size · pointer clamped · freeform

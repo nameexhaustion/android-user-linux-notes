@@ -65,3 +65,5 @@ arrive as `TWO_FINGER_SWIPE`. This was used on the TB710FU.
 ## References
 
 - AOSP: [GestureConverter.cpp](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android16-release/services/inputflinger/reader/mapper/gestures/GestureConverter.cpp)
+
+**Also searched as:** `AXIS_GESTURE_SCROLL_Y_DISTANCE`

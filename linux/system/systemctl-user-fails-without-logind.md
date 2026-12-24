@@ -94,3 +94,5 @@ dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT
 - A socket unit replacing a live socket file was tried on a spare path for Podman, and seen with PipeWire's own path
   while no server was running.
 - The files above are a shortened form and weren't run as they stand. An ordinary container was not tested.
+
+**Also searched as:** `pam_systemd` · org.freedesktop.systemd1

@@ -53,3 +53,5 @@ drawing and compute tests passed. That doesn't show that every other file the dr
 - The driver was always loaded through xp's own Vulkan layer, and it was xp that refused the driver the folder `/dev/dri` in
   the sandbox. Another way of loading the driver, or an ordinary sandbox without xp, wasn't tried.
 - Other Xclipse models and driver versions weren't tried.
+
+**Also searched as:** bwrap · SGPU

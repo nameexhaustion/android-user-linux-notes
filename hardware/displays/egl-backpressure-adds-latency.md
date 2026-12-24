@@ -41,3 +41,5 @@ its buffers came back 14.5–14.8 ms later. Its median didn't change.
   delay wasn't measured.
 - 📱 Samsung SM-S731B (Android 17, 120 Hz) had no dropped frames with either setting and gained nothing:
   60.00 and 59.86 frames per second without, 59.57 in both runs with back pressure.
+
+**Also searched as:** backpressure · frame latency · input lag · triple buffering

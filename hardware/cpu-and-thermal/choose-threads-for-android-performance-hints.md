@@ -51,3 +51,5 @@ Image decoders ran for 4 ms at a time on average and up to 110 ms. Frame threads
 
 - [Android Dynamic Performance Framework](https://developer.android.com/games/optimize/adpf)
 - [APerformanceHint_setThreads](https://developer.android.com/ndk/reference/group/a-performance-hint)
+
+**Also searched as:** PerformanceHintManager · frame drops

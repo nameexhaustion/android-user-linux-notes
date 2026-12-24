@@ -37,3 +37,5 @@ expect RGBA (0, 0, 0, 255) and read (255, 255, 255, 0).
 - With the change, all 27 failing `texwrap` checks passed on the two Mali devices.
 - The SM-S731B swapped the values too, and the same change corrected them.
 - Newer Mali drivers were not checked.
+
+**Also searched as:** R4G4

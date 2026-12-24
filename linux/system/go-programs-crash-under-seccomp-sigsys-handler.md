@@ -58,3 +58,5 @@ the fix.
   on the PKM110.
 - "Bad system call" came from x86 programs under the FEX emulator in xp, not from Go.
 - Other sandboxes of this kind were not tested.
+
+**Also searched as:** sigaltstack · `SECCOMP_RET_TRAP` · sigtrampgo

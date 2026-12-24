@@ -42,3 +42,5 @@ page loads right away if this was the cause.
 
 - Chrome 154 with gnome-keyring in xp, on 5 October 2026. The prompt was drawn by xp, not by GNOME's own dialog.
 - With the prompt brought back on top, the page loaded after the answer. A desktop Linux computer wasn't tried.
+
+**Also searched as:** `os_crypt` · libsecret · gcr-prompter · password dialog · blank tab

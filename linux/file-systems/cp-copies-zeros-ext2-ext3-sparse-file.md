@@ -58,3 +58,5 @@ older block lists.
 - Linux: [aed43f47e1ed](https://git.kernel.org/linus/aed43f47e1edeee1454eea86006a8c09480e5ed3), "ext4: don't
   report delalloc data as a hole on indirect-mapped inodes", and its [6.12
   backport](https://git.kernel.org/stable/c/6b0df768ac5e3442b6f019bc239ddfac8e98f70a).
+
+**Also searched as:** ENXIO · sparse file · delayed allocation · fiemap

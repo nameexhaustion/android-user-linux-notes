@@ -52,3 +52,5 @@ Linux programs can hide a prompt of their own: [Chrome never loads a page while 
 
 - [Tasks and the back stack](https://developer.android.com/guide/components/activities/tasks-and-back-stack)
 - [BiometricPrompt](https://developer.android.com/reference/android/hardware/biometrics/BiometricPrompt)
+
+**Also searched as:** camera permission

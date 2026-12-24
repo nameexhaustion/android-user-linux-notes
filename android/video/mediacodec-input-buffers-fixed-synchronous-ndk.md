@@ -46,3 +46,5 @@ length, and the difference is only noted as "extra slots".
   [`NdkMediaCodec.cpp`](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/ndk/NdkMediaCodec.cpp),
   [`CCodecBufferChannel.cpp`](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/codec2/sfplugin/CCodecBufferChannel.cpp),
   read on 23 December 2026
+
+**Also searched as:** `AMediaCodec_dequeueInputBuffer`

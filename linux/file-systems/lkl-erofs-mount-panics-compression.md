@@ -48,3 +48,5 @@ and `z_erofs_gbuf_growsize` calls `vmap`. Without an MMU, `vmap` in `mm/nommu.c`
 - With the option off, a plain image passed reading, running a program, memory mapping, mounting again and `fsck`. LZ4
   images were refused. A later build gave the same two results on 10 December 2026.
 - Newer LKL versions and Android devices weren't tested.
+
+**Also searched as:** no-MMU · kernel panic

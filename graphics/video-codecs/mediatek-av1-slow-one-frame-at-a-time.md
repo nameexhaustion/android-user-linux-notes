@@ -45,3 +45,5 @@ setting.
 - On a Snapdragon 8 Gen 3 tablet, `operating-rate` and `low-latency` made no difference to AV1. After the first frame,
   each took 2 to 7 ms.
 - Other MediaTek chips were not tested.
+
+**Also searched as:** slow hardware decoding

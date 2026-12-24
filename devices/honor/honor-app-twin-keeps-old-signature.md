@@ -36,3 +36,5 @@ that user still exists.
 - 📱 LDY-AN00 on 24 October 2026, with App Twin on for the app. Whether the install succeeded right after
   `adb uninstall` wasn't noted.
 - Turning App Twin off in Settings may remove the copy as well. It wasn't tried.
+
+**Also searched as:** `INSTALL_FAILED_UPDATE_INCOMPATIBLE` · signatures do not match · user 128 · cannot install after uninstall · Magic8 Pro Air

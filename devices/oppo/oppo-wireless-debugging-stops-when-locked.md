@@ -43,3 +43,5 @@ the ping succeeds and adb is refused. In logcat the USB function changes to `non
   locked was 70 seconds.
 - This may not carry over to other makers. On ▤ Honor YLE-W09, turning on Wireless debugging turned USB
   debugging off.
+
+**Also searched as:** connection refused · sleep

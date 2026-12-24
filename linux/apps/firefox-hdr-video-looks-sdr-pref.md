@@ -54,3 +54,5 @@ frames while the video played.
 - Firefox:
   [`StaticPrefList.yaml`](https://github.com/mozilla-firefox/firefox/blob/main/modules/libpref/init/StaticPrefList.yaml),
   [`GfxInfo.cpp`](https://github.com/mozilla-firefox/firefox/blob/main/widget/gtk/GfxInfo.cpp)
+
+**Also searched as:** HDR10 · tone mapping · `wp_color_manager_v1` · video-dynamic-range

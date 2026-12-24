@@ -49,3 +49,5 @@ another fault in the same log.
 - Linux: [5254d4181add](https://git.kernel.org/linus/5254d4181add9dfaa5e3519edd71cc8f752b2f85), "btrfs: fix zero
   size inode with non-zero size after log replay", and its [6.12
   backport](https://git.kernel.org/stable/c/91990732ec4ce5c09361d498c6d621f5a76ee1f2).
+
+**Also searched as:** `i_size` · tree-log

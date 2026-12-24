@@ -51,3 +51,5 @@ lose geometry during a draw. It is a possible lead, never tried against this cas
 ## Tested on
 
 - Blender 5.0.1 on the TB710FU. Turnip did not need the workaround.
+
+**Also searched as:** Workbench · missing cube

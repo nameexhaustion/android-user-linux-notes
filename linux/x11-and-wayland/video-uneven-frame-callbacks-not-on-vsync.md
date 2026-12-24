@@ -44,3 +44,5 @@ At 60 fps on a 144 Hz screen the gaps can't be equal: they alternate between 2 a
 - Chrome for Linux in xp's compositor, 30 September 2026, with H.264, HEVC, VP9 and AV1 clips. The changes were made
   together, not measured one by one.
 - Firefox stayed choppy until its callback times were fixed too.
+
+**Also searched as:** `wl_surface.frame` · judder · choppy video · stutter

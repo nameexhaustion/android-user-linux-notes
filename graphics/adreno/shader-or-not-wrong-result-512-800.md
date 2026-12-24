@@ -54,3 +54,5 @@ Zink turns the `switch` into this expression, so the driver never sees a `switch
 - With the rewrite, one more of 6,545 Piglit subtests passed on the TB522FU and none got worse. Turnip was
   correct on the same tablet.
 - Drivers older than 512.800 weren't tested for this.
+
+**Also searched as:** switch fall-through · De Morgan

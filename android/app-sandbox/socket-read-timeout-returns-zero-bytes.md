@@ -50,3 +50,5 @@ suits non-blocking files. `java.net.Socket` with `setSoTimeout()` uses other cod
 
 - [FileInputStream.read in Android's libcore](https://android.googlesource.com/platform/libcore/+/0fb6f4a6a15791c27ce794f44d09f6e92232f7f9/ojluni/src/main/java/java/io/FileInputStream.java#252)
 - [IoBridge.read in Android 15](https://android.googlesource.com/platform/prebuilts/fullsdk/sources/+/refs/heads/androidx-constraintlayout-release/android-35/libcore/io/IoBridge.java#603)
+
+**Also searched as:** read returns 0

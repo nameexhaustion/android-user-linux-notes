@@ -47,3 +47,5 @@ and `fsck.exfat` found nothing wrong.
 ## See also
 
 [Small UDF files lose their original contents after growth](udf-inline-file.md), found in the same review.
+
+**Also searched as:** `folio_zero_new_buffers` · stale data

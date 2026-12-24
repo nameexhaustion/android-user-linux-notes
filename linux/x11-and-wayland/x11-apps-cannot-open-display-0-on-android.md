@@ -57,3 +57,5 @@ the evening before the programs failed. Android didn't allow matching the socket
 - libxcb: [issue 93](https://gitlab.freedesktop.org/xorg/lib/libxcb/-/work_items/93) reports the same failure in a sandbox.
 - libxcb: [merge request 66](https://gitlab.freedesktop.org/xorg/lib/libxcb/-/merge_requests/66), merged in September 2025, stops trying the shared name.
   Version 1.17.0 doesn't have it yet.
+
+**Also searched as:** cannot open display · abstract socket · chroot

@@ -48,3 +48,5 @@ busctl --user get-property org.freedesktop.portal.Desktop \
 ## References
 
 [The ScreenCast portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html)
+
+**Also searched as:** Go Live

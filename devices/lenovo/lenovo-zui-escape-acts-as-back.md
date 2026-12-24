@@ -30,3 +30,5 @@ an on-screen Esc key in the terminal still works.
 
 - A Logitech MX Keys over Bluetooth. The setting and both events were read on the tablet; the key was not
   tested again after changing the setting.
+
+**Also searched as:** `KEYCODE_ESCAPE`

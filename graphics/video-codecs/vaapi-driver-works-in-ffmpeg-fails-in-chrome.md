@@ -64,3 +64,5 @@ that the driver loads.
 - Chromium:
   [`av1_vaapi_video_decoder_delegate.cc`](https://github.com/chromium/chromium/blob/main/media/gpu/vaapi/av1_vaapi_video_decoder_delegate.cc)
 - libva: [`va_dec_av1.h`](https://github.com/intel/libva/blob/master/va/va_dec_av1.h)
+
+**Also searched as:** vaRenderPicture · VASliceDataBufferType · VASliceParameterBufferAV1 · slice data without slice parameters · `max_num_reorder_frames` · libva driver · `OBU_FRAME`

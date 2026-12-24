@@ -34,3 +34,5 @@ with both. Run each case in a process of its own. Only the last one crashes.
 
 - TB710FU, on 15 October 2026, with a small test program and with Discord in xp.
 - Other Adreno models and driver versions weren't tried.
+
+**Also searched as:** SIGSEGV

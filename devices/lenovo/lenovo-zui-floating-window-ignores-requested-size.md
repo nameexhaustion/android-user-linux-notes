@@ -65,3 +65,5 @@ full screen when dragged to about 3,415–3,465 pixels wide or 2,135–2,153 tal
   run made.
   The bounds changed; [the visible frame may not follow](lenovo-zui-resized-window-keeps-old-frame.md).
 - Other Lenovo models were not tested.
+
+**Also searched as:** freeform · window size · desktop mode · 1265x2048

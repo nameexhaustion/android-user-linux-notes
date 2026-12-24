@@ -96,3 +96,5 @@ It blocks `mount`, `umount2` and `chroot`, which
   apps](https://android.googlesource.com/platform/bionic/+/refs/heads/main/libc/SECCOMP_BLOCKLIST_APP.TXT)
 - bubblewrap: [`bubblewrap.c`](https://github.com/containers/bubblewrap/blob/main/bubblewrap.c)
 - AppImage: [errors about FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html)
+
+**Also searched as:** `unshare: Invalid argument` · AppImages require FUSE to run

@@ -61,3 +61,5 @@ The extra isn't a documented interface, so a ZUI update may change it.
   directions. With it, the window stayed in both directions.
 - From an overlay with the marker, a window on the monitor survived three launches on the tablet.
 - Other Lenovo models were not tested.
+
+**Also searched as:** OVDesktopController · windows disappear

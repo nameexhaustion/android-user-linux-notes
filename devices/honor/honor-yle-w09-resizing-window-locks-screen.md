@@ -41,3 +41,5 @@ The tablet had 400 in the first and 340 in the second while its screen ran at 40
 
 A density override has [another effect on this tablet](honor-yle-w09-density-override-clips-dock.md): the
 dock is cut off and apps are pushed up.
+
+**Also searched as:** SystemUI crash

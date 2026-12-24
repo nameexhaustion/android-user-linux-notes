@@ -59,3 +59,5 @@ No test yet uses Vulkan alone, without [Zink](https://docs.mesa3d.org/drivers/zi
 - ▤ TB336FU and 📱 PKM110, with and without the rewrite.
 - 📱 LDY-AN00: with the rewrite turned off, the corner test and the three Piglit tests fail. The colours
   it returned were not recorded.
+
+**Also searched as:** 0,0 · fixed function · glBegin

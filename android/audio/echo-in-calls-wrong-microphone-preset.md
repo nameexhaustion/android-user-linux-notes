@@ -37,3 +37,5 @@ Discord's Android app records that way.
 ## References
 
 - Android: [VOICE_COMMUNICATION](https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_COMMUNICATION)
+
+**Also searched as:** AcousticEchoCanceler

@@ -46,3 +46,5 @@ silenced. Music in the same app doesn't count. Apps with the system's permission
 - Android:
   [`AudioService.java`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/audio/AudioService.java),
   `getActiveStreamType`, `updateAudioModeHandlers`
+
+**Also searched as:** `STREAM_VOICE_CALL` · AudioManager.setMode · `CHECK_MODE_FOR_UID_PERIOD_MS` · VoIP

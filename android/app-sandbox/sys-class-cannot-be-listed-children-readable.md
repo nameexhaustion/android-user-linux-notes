@@ -36,3 +36,5 @@ ls /sys/class/thermal    # lists its entries
   program and Android. Other devices weren't checked, and their makers may allow other entries.
 - xp answers with the names it knows since 18 December 2026. Its test programs could then list both `/sys/class` and
   `/sys/module` on this tablet.
+
+**Also searched as:** EACCES

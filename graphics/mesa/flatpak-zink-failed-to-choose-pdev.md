@@ -68,3 +68,5 @@ The second command lists the drivers the app can see.
 - The hidden `/sys/dev`: PKM110, 21 November 2026. With the two folders shared, Zink drew on the Mali-G615
   inside the sandbox of apps on Freedesktop 24.08 and 26.08. It also did on a Lenovo TB336FU with 26.08.
   Both were checked by reading the picture back, not in a window.
+
+**Also searched as:** lavapipe

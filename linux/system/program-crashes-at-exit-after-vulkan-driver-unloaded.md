@@ -35,3 +35,5 @@ library in `info sharedlibrary`.
 
 - xp's own Vulkan driver library, on 11 October 2026. The crash was located in Minecraft's Java process at exit. No
   test after the change was recorded.
+
+**Also searched as:** dlclose · `-z nodelete` · SIGSEGV · thread exit · `__nptl_deallocate_tsd` · JVM crash

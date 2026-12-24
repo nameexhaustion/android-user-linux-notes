@@ -54,3 +54,5 @@ documents the fault and its fixes.
 - **Not affected:** 📱 Honor LDY-AN00 (Mali-G1-Ultra, r54p1) and ▤ Lenovo TB710FU (Adreno 750), without
   the workaround.
 - The first fixed releases, r49p3 and r52p0, were not tested.
+
+**Also searched as:** vkCmdSetCullMode

@@ -38,3 +38,5 @@ times. Press and release with the same timestamp mean this fault.
 - Parsec for Linux in xp. Both ways of sending the click failed before the change, through adb and inside the
   app, and both opened the menus afterwards.
 - Sending a waiting release before other input was changed once more after that check and not retested.
+
+**Also searched as:** synthetic click · injected click · tap to click · SDL

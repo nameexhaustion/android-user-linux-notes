@@ -29,3 +29,5 @@ Type into the field on a device. `getTransformationMethod()` must return a `Pass
 ## Tested on
 
 - Found in xp's own password dialog and corrected on 8 October 2026. The device wasn't recorded.
+
+**Also searched as:** password visible

@@ -107,3 +107,5 @@ monitor at 60 Hz. SurfaceFlinger then used about 48% of the GPU.
   terminal included. So the TB336FU's behaviour isn't common to all ZUI devices.
 - These captures show which path was chosen. Power wasn't measured, and nothing here points to a driver
   fault or shows that another buffer format would help.
+
+**Also searched as:** freeform

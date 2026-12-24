@@ -34,3 +34,5 @@ If it appears in neither, the keyboard may not send it. The
 ## Tested on
 
 - Seen in xp's terminal on 19 October 2026. The device and Gboard's version weren't recorded.
+
+**Also searched as:** `KEYCODE_V` · input method · physical keyboard shortcut

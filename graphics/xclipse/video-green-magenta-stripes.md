@@ -81,3 +81,5 @@ The second row of the table comes from a separate test on the device.
 - Firefox showed the stripes too, but fell back to software decoding in the retest, so the fix is
   unverified there.
 - For ten-bit video, a moving clip read back correctly from two buffers. Neither browser was checked.
+
+**Also searched as:** Samsung SPAL 25.3.3 · dma-buf · green video · row pitch

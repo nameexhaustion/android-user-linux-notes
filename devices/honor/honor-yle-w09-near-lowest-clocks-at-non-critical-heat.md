@@ -99,3 +99,5 @@ the likely one, which isn't proven.
 - ▤ Honor YLE-W09, MagicOS on Android 16, Balanced mode, 13 November 2026, with an all-core load and a USB-C monitor.
 - The limits for each level aren't fixed: on 4 November, level 4 allowed 1.65 GHz on both clusters.
 - "Lowest" means the lowest limits seen in these tests, not the lowest clocks the chip supports.
+
+**Also searched as:** touch boost · input boost · tap has no effect · throttling · overheating · slow when warm

@@ -40,3 +40,5 @@ the window's layer as `nothing to draw`.
 - ▤ SM-X610 with Android 16 (One UI 8.5) was not affected. It is a different device, so this doesn't show that
   the One UI version decides.
 - DeX and split screen were not tried.
+
+**Also searched as:** freeform · takeSurface · ASurfaceControl · touchableRegion · tap passes through · Galaxy S25 FE

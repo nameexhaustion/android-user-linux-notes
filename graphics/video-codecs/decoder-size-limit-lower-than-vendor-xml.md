@@ -43,3 +43,5 @@ it is called again after the buffer marked as the end of the stream. Stop asking
 ## References
 
 - Android: [`VideoCapabilities`](https://developer.android.com/reference/android/media/MediaCodecInfo.VideoCapabilities)
+
+**Also searched as:** `AMEDIA_ERROR_UNKNOWN` · `media_codecs.xml` · c2.qti.avc.decoder · `BUFFER_FLAG_END_OF_STREAM`

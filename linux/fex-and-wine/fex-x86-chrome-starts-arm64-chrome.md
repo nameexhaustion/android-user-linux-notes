@@ -36,3 +36,5 @@ With x86 Chrome running, look at the command lines of its helper processes. x86 
 ## See also
 
 [x86 Chrome fails and `ls /proc` is empty under FEX](fex-empty-proc-breaks-chrome-in-x86-rootfs.md)
+
+**Also searched as:** mojo

@@ -57,3 +57,5 @@ the refused priority is what makes it hang is a likely reading. It wasn't traced
 - xp, 15 October 2026. With the second service file, Flathub's Text Editor opened in 5 seconds. Removing the package
   wasn't tried.
 - Containers without real-time priority weren't tried.
+
+**Also searched as:** slow start · canary thread

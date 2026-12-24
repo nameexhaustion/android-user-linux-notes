@@ -50,3 +50,5 @@ use at the moment it started.
 ## References
 
 - Ghostty: [issue 15567](https://github.com/ghostty-org/ghostty/issues/15567) describes the same leak in a GTK terminal on NVIDIA.
+
+**Also searched as:** file descriptor leak

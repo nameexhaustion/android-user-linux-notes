@@ -78,3 +78,5 @@ GPU driver supplied as well, a test inside the sandbox drew on the GPU. Other An
 
 - droidc: [issue 147](https://github.com/droidc-dev/droidc/issues/147) reports Red Hat's `sshd` refusing logins for the same reason, on the audit
   socket.
+
+**Also searched as:** `status=238` · `status=239` · `status=240`

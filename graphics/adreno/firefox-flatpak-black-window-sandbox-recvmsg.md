@@ -42,3 +42,5 @@ arrived unchecked. Other apps that set `SO_PASSCRED` should fail the same way, b
 
 - Firefox 160.0.1 from Flathub on runtime 25.08. After the change it drew `about:support` with the Adreno 829 and
   Wayland.
+
+**Also searched as:** seccomp · dma-buf · AHB

@@ -54,3 +54,5 @@ with this fault.
 
 - Vulkan:
   [shader interface matching](https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-iointerfaces-matching)
+
+**Also searched as:** varying · Component decoration · `layout(location, component)` · WebRender · vkCreateGraphicsPipelines

@@ -38,3 +38,5 @@ the GTK3 app misses the extra keys, look at the seals.
 ## References
 
 - Linux: [commit 158978945f31](https://git.kernel.org/linus/158978945f3173b8c1a88f8c5684a629736a57ac), in 6.7, allows the read-only mapping.
+
+**Also searched as:** `MAP_SHARED` · `wl_keyboard` · xkb

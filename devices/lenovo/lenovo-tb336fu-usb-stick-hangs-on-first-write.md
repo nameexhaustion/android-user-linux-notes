@@ -49,3 +49,5 @@ their checksums. That doesn't cover the sticks that hung: check those.
   port reset alone prevents the hang.
 - A [third write that is slow but finishes](lenovo-tb336fu.md)
   is a different problem.
+
+**Also searched as:** USB flash drive · mass storage reset

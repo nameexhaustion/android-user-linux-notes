@@ -30,3 +30,5 @@ If the V does appear in `getevent`, the keyboard isn't at fault.
 ## Tested on
 
 - One keyboard in one terminal app. No other keyboard was compared.
+
+**Also searched as:** key rollover · ghosting · `KEY_V` · MagicPad 4

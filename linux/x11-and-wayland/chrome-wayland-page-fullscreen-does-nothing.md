@@ -32,3 +32,5 @@ output. Chrome also logs `Check failed: fullscreen == IsFullscreen() (1 vs. 0)` 
 - Chrome 161 (dev) in xp's compositor, on 14 December 2026. After the change YouTube's button and a test page
   worked, and Esc brought the tabs back.
 - Fullscreen in GTK apps wasn't checked.
+
+**Also searched as:** YouTube fullscreen

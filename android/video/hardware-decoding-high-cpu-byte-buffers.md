@@ -44,3 +44,5 @@ GPU instead.
 
 - xp's V4L2 and VA-API decoders on top of MediaCodec, 29 and 30 September 2026. Surface output was measured on the
   TB710FU only, with one run each.
+
+**Also searched as:** `AMediaCodec_getOutputBuffer` · ByteBuffer · zero-copy · high CPU · 1080p60

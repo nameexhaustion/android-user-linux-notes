@@ -83,3 +83,5 @@ outside those ranges, and a common cause is unconfirmed.
 ## Tested on
 
 - 📱 PKM110 only: Chrome for Linux with HDR streams, and the format test on Android's own Vulkan loader.
+
+**Also searched as:** FP16 · VkImageView

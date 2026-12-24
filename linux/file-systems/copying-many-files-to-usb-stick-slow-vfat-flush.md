@@ -66,3 +66,5 @@ out within 0.1 s of the copy ending may lack its last file.
 
 - Linux: [bug 198605](https://bugzilla.kernel.org/show_bug.cgi?id=198605) reports slow copies with `flush` and was closed as
   intended behaviour. It blames the extra metadata writes for each file and doesn't mention the 100 ms wait.
+
+**Also searched as:** udisks2 · flash drive

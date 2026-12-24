@@ -45,3 +45,5 @@ Run an x86 `ls /proc` under FEX. It should list process numbers.
 
 [x86 Chrome starts the ARM64 Chrome under FEX](fex-x86-chrome-starts-arm64-chrome.md), which was the next failure
 after this one.
+
+**Also searched as:** zygote

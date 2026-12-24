@@ -247,5 +247,28 @@ class CatalogTest(unittest.TestCase):
         self.write(catalog.SOURCES_PATH, "stale\n")
         self.assert_fails("stale generated files: catalog/by-source.md")
 
+    def page_end(self, aliases):
+        self.write("catalog/entries/f041.yaml", ENTRY.replace("[zuikeyword]", aliases))
+        self.assert_valid()
+        return (self.root / NEW_PATH).read_text().removeprefix(NEW)
+
+    def test_search_terms_line(self):
+        line = "\n**Also searched as:** "
+        self.assertEqual(self.page_end("[zuikeyword, KEY_BACK]"), f"{line}zuikeyword · `KEY_BACK`\n")
+        # Terms the page has are left out, but not when they are only part of a word.
+        self.assertEqual(self.page_end("[escape LEAVES, scape]"), f"{line}scape\n")
+        self.assertEqual(self.page_end("[Escape]"), "")
+
+    def test_search_terms_line_moves_to_the_end_and_stays_out_of_the_catalog(self):
+        self.assert_valid()
+        before = self.records()
+        self.write(NEW_PATH, (self.root / NEW_PATH).read_text() + "\nLater text.\n")
+        self.assert_fails("stale generated files: ", NEW_PATH)
+        self.assert_valid()
+        text = (self.root / NEW_PATH).read_text()
+        self.assertEqual(text, NEW + "\nLater text.\n\n**Also searched as:** zuikeyword\n")
+        self.assertEqual(before[1]["aliases"], self.records()[1]["aliases"])
+        self.assertEqual(self.records()[1]["search_text"].count("zuikeyword"), 1)
+
 if __name__ == "__main__":
     unittest.main()

@@ -46,3 +46,5 @@ A path that ends in `uid_0/pid_<number>`, with the number of the `adbd` process,
 
 - AOSP: [service.cpp](https://android.googlesource.com/platform/system/core/+/refs/heads/main/init/service.cpp): when a service exits, `init` kills everything left in
   its process group.
+
+**Also searched as:** shell helper

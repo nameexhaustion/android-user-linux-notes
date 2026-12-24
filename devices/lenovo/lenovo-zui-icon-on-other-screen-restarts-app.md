@@ -46,3 +46,5 @@ reasons.
   from this tablet.
 - Starting the app on the other screen from inside it was checked with an HDMI monitor in October 2026.
 - Only one app was tried, xp.
+
+**Also searched as:** `reason=10 subreason=21` · force-stop · app restarts · external monitor

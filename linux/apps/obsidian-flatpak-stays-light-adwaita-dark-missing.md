@@ -81,3 +81,5 @@ GTK finds themes [by name in its data folders](https://docs.gtk.org/gtk3/class.C
   Ubuntu on the TB522FU.
 - The copied file, and a shared theme in Flatpak's extension folder, both made Electron follow each switch in test
   profiles. The Flathub package itself was not installed in these tests.
+
+**Also searched as:** prefers-color-scheme · nativeTheme · color-scheme

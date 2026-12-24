@@ -55,3 +55,5 @@ appears is 2 (server-side).
   after the later change, which a test client covers.
 - GTK 3 asks for decorations through another protocol, `org_kde_kwin_server_decoration`, which this doesn't cover. A
   compositor that answers it wrongly [keeps a CPU core busy](gtk3-busy-loop-kde-decoration-request.md).
+
+**Also searched as:** xdg-decoration · no close button · Kdenlive Quick Setup

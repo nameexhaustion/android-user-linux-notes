@@ -43,3 +43,5 @@ A third start, tapped on the phone's own home screen, opened on the phone as it 
 - SM-S731B on 10 December 2026, with the phone's screen on and a shortcut to Chrome for Linux made
   by xp. The table shows one start each, read from the log.
 - Shortcuts of other apps weren't tried.
+
+**Also searched as:** wrong screen · wrong display · startShortcut · LauncherApps · HoneySpace · Galaxy S25 FE

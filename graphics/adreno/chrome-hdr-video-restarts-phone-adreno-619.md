@@ -85,3 +85,5 @@ wrote them on purpose here to see the Adreno 619 reset. Why the hardware does th
   the flags at the same point for the Adreno 650, where leftover flags restarted the whole machine.
 - Armada: [pull request 1154](https://github.com/armada-os/armada/pull/1154), December 2026, reports resets from the same flags in games on
   the Adreno 650.
+
+**Also searched as:** stale compression flags · `R16_SFLOAT` · phone reboots · HDR10 · `PS_HOLD` · `VK_ERROR_DEVICE_LOST` · KGSL

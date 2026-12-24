@@ -49,3 +49,5 @@ A status bar that is black without any activity on top has another cause, such a
 - The fault: one prompt in xp on the TB522FU in split screen, on 28 November 2026. Full screen and other devices weren't
   checked.
 - The fix: not tested. xp dropped the prompt a few days later.
+
+**Also searched as:** Theme.Translucent.NoTitleBar · black status bar

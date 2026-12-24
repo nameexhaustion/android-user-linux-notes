@@ -40,3 +40,5 @@ In the profile's `Preferences` file it is `media.video_input.user_preference_ran
 ## Tested on
 
 - Headless Chrome 156 on the TB336FU, with both orders. Discord showed the same behaviour.
+
+**Also searched as:** deviceId exact · webcam · V4L2

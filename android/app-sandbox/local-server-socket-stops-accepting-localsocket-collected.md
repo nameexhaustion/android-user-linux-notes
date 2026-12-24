@@ -36,3 +36,5 @@ Call `Runtime.getRuntime().gc()` a few times after the server has started, then 
 ## Tested on
 
 - Found in xp on 4 October 2026. The device and a test after the change weren't recorded.
+
+**Also searched as:** garbage collection · EBADF · finalize

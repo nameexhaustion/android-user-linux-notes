@@ -39,3 +39,5 @@ instance and reads two fields there: the list of layers and its length.
 ## Tested on
 
 - Claude Desktop, an Electron program, in xp. With the change no GPU process died and the GPU was in use.
+
+**Also searched as:** `exit_code=11`

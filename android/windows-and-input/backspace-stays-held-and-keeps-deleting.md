@@ -55,3 +55,5 @@ virtual keyboard was removed. With both events on the same route, the key was re
   built, not run.
 - **Gboard:** seen in October 2026 with Claude Desktop in xp. The device wasn't recorded, and neither was a test after
   the change.
+
+**Also searched as:** stuck key

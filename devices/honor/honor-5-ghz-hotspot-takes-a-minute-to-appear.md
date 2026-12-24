@@ -41,3 +41,5 @@ the check. In Europe, channels 120 to 128 need 10 minutes.
 ## Tested on
 
 - One phone in one evening, on 23 October 2026. Phones of other makers follow the same radar rules, but weren't tried.
+
+**Also searched as:** SoftAp · hotspot not visible · channel 100 · channel 149 · tethering

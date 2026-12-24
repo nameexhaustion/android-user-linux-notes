@@ -37,3 +37,5 @@ The last column must be `0x4000` or more for every line. Do this for every `.so`
 
 - [Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes)
 - [termux-app](https://github.com/termux/termux-app)
+
+**Also searched as:** 16 KB page size · `PT_LOAD`

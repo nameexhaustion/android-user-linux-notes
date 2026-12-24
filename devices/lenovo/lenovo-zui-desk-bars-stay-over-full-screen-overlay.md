@@ -60,3 +60,5 @@ them. What else the button sets was not traced.
 - ⤢ was seen to fill the display and hide the taskbar. That it also hides the status bar comes from ZUI's
   code. An app that blacks out the screen this way was built but not tried on the tablet.
 - Desk mode on a monitor was not checked for this fault.
+
+**Also searched as:** WindowInsetsController · black screen · PC mode

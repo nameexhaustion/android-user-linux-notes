@@ -65,3 +65,5 @@ in SurfaceFlinger was neutral.
 - On the SM-S731B the fault was seen on the monitor itself. On the TB522FU it was seen only in a capture
   of the monitor.
 - Overlays of other apps, and wireless mirroring, weren't tried.
+
+**Also searched as:** night light overlay · blue light filter · screen dimmer · `TYPE_APPLICATION_OVERLAY` · Screen mirroring · brown screen

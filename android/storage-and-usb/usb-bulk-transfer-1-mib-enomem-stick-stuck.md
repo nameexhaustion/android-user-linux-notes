@@ -42,3 +42,5 @@ status: workaround-tested
 
 - Linux: [`do_proc_bulk`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/usb/core/devio.c),
   which allocates the whole length with `kmalloc`
+
+**Also searched as:** ETIMEDOUT · libusb · bulk-only transport · SCSI · `usbfs_memory_mb`

@@ -40,3 +40,5 @@ smaller, and no `wp_viewport.set_destination` request comes with it.
   wasn't recorded.
 - The clamp is covered by a test with a test client. A look at the two apps afterwards isn't in the record.
 - Firefox and GTK 4 weren't checked with a scale below 1.
+
+**Also searched as:** wm density 155 · VSCode blurry · Discord blurry

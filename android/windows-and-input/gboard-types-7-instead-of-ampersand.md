@@ -34,3 +34,5 @@ fault if the scan code belongs to 7 and the soft-keyboard flag is set.
 
 - xp's remote screen, controlling the CPH2343. The events were recorded there. The corrected version was
   compiled and its automatic tests passed, but it wasn't tried on a device.
+
+**Also searched as:** `KEY_7` · ampersand

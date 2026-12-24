@@ -59,3 +59,5 @@ the test can't tell an overflow from a wrong colour range.
 
 - The camera preview in the settings of xp. Android drew its interface with Vulkan.
 - The old shader wasn't compared on another GPU.
+
+**Also searched as:** RenderEffect · half precision · mediump · 65504 · white preview · shadow lift

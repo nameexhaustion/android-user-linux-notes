@@ -42,3 +42,5 @@ Before the recheck in step 3, the background app lost the camera without receivi
 
 - The front camera of the CPH2343, one run of each kind. The first stream's count was watched for
   1.2 seconds while the other app held the camera.
+
+**Also searched as:** onCameraAvailable · CameraService · PipeWire · eviction · camera in use · `ERROR_CAMERA_IN_USE`

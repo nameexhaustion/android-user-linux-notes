@@ -50,3 +50,5 @@ A single write of 64 bytes took about 1.2 ms on the TB336FU.
 
 - [`StorageManager.openProxyFileDescriptor`](https://developer.android.com/reference/android/os/storage/StorageManager)
   in Android's reference.
+
+**Also searched as:** slow writes · ProxyFileDescriptorCallback

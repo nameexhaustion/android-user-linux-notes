@@ -81,3 +81,5 @@ additions. On 22 December 2026 the main branch listed `accept4` but not `accept`
   [additions for all processes](https://android.googlesource.com/platform/bionic/+/refs/heads/main/libc/SECCOMP_ALLOWLIST_COMMON.TXT)
   and [calls blocked for apps](https://android.googlesource.com/platform/bionic/+/refs/heads/main/libc/SECCOMP_BLOCKLIST_APP.TXT).
 - Bun: [issue 39060](https://github.com/oven-sh/bun/issues/39060) reports the same crash of `bun install`, from `openat2` and `fchmodat2`.
+
+**Also searched as:** `SYS_SECCOMP` · `runas_app`

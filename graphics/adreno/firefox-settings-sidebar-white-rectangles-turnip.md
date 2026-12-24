@@ -38,3 +38,5 @@ content are [a different fault](firefox-stale-tiles-zink-norp.md).
 ## Tested on
 
 - One comparison in Firefox for Linux, before 7 October 2026. The device and the Turnip version were not recorded.
+
+**Also searched as:** LRZ · `about:preferences` · white patches · KGSL

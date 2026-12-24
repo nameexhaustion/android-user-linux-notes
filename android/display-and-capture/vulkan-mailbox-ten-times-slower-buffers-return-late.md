@@ -70,3 +70,5 @@ On the TB710FU, at 800 × 600:
 - AOSP:
   [`surface_control.h`](https://android.googlesource.com/platform/frameworks/native/+/main/include/android/surface_control.h),
   on when the previous buffer is released
+
+**Also searched as:** `VK_PRESENT_MODE_MAILBOX_KHR` · `ASurfaceTransaction_OnComplete` · swapchain image count

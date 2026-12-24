@@ -31,3 +31,5 @@ normal.
 ## Tested on
 
 - A tablet with a monitor, running xp, on 16 October 2026. The models and a test after the change weren't recorded.
+
+**Also searched as:** multi-display focus

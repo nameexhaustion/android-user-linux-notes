@@ -57,3 +57,5 @@ once untouched and once after you have written one byte:
   in the host app and an unmodified Wine, it took 12 s.
 - That `execmod` is the rule at work follows from the table above, which was measured on the YLE-W09. Android
   logged no SELinux denial.
+
+**Also searched as:** mprotect EACCES

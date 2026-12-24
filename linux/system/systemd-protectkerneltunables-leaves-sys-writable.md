@@ -53,3 +53,5 @@ description traces the fault to a change from October 2023, which is in systemd 
 - Ubuntu 26.04 on x86-64 with systemd 259.9 (`259.9-0ubuntu0.1`) and kernel 7.0, on 22 December 2026: `/sys` was writable. With
   `PrivateNetwork=yes` or `BindReadOnlyPaths=/sys` it was read-only.
 - The fixed versions weren't run. They come from systemd's release branches.
+
+**Also searched as:** sysfs read-only · MountAPIVFS · hardening

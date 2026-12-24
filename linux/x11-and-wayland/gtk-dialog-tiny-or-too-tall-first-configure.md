@@ -58,3 +58,5 @@ Holding back the first frame cost no measurable time: on a computer, a terminal 
 - Firefox, Chrome and xfce4-terminal in xp's compositor, on 30 September 2026. The model of the tablet wasn't
   recorded.
 - GTK 4 and Qt weren't tested.
+
+**Also searched as:** 1x1 window · tiling compositor · kiosk · frame callback

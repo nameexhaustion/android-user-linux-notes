@@ -67,3 +67,5 @@ and the settings, the window mode and the window's size were the same with the v
 - xp, an ordinary app, reads `is_hn_desktop_mode` in this way, and what it does in PC mode was checked on the tablet.
   `external_display_mode` was read only through adb and from a helper started over adb.
 - PC mode without a monitor wasn't checked. The phone was checked only for the missing setting.
+
+**Also searched as:** canHostTasks · `navigation_mode 105` · gesture navigation · desktop mode · full-screen video detection

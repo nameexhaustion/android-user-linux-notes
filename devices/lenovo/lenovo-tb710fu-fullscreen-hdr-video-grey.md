@@ -97,3 +97,5 @@ the layer as SDR.
   is a different fault, with a known fix.
 - Without HDR content, an extended-range layer can make this tablet
   [dim the window and flash as menus open](lenovo-tb710fu-dims-hdr-capable-windows.md).
+
+**Also searched as:** layer mixer · `LM_Split` · HDR grey screen · gray screen · `RGBA_FP16` · Chrome HDR

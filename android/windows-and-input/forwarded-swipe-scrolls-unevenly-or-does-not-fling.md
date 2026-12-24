@@ -62,3 +62,5 @@ could repair that.
   [VelocityTracker.cpp](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/main/libs/input/VelocityTracker.cpp)
 - Android:
   [`requestUnbufferedDispatch`](https://developer.android.com/reference/android/view/View#requestUnbufferedDispatch(android.view.MotionEvent))
+
+**Also searched as:** jerky scrolling · remote control

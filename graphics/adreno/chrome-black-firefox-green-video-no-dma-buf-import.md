@@ -44,3 +44,5 @@ If only some videos on a page are green, see
 
 - Chrome and Firefox for Linux on the TB710FU. The missing extensions were also confirmed on ▤ Honor
   YLE-W09 with driver 512.842.
+
+**Also searched as:** black window

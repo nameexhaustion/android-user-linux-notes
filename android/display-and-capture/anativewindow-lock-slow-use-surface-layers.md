@@ -78,3 +78,5 @@ A `SurfaceView` alone doesn't avoid the window's own buffers:
 - xp's Linux display on the CPH2343 and PKM110, 29 September 2026, with a test program that redraws on every frame, and
   `xfce4-terminal` on the CPH2343.
 - Power use wasn't measured.
+
+**Also searched as:** software rendering · `wl_shm` · hardware overlay · buffer age · damage

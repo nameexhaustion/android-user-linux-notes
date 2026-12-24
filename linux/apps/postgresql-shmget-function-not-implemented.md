@@ -51,3 +51,5 @@ prints `# CONFIG_SYSVIPC is not set`.
   2026. The document opened once the id stayed valid. The emulation was compared with a Linux kernel in a test.
 - The missing calls were seen with a small test program on both phones. The configuration of a third device, a Lenovo
   TB710FU, says the same. Other Android kernels weren't checked.
+
+**Also searched as:** `SHM_DEST` · MIT-SHM

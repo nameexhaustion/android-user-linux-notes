@@ -58,3 +58,5 @@ The strip then shows the colour, not the content, until the content is drawn.
 - The 250 ms without an animation were seen on the TB710FU in October 2026. For opening, no count of black frames was
   made.
 - Not tried: a rotation, or Home, while the strip is filled.
+
+**Also searched as:** IME · SurfaceView resize · black strip

@@ -42,3 +42,5 @@ each time.
 
 - One terminal app on the YLE-W09, on 21 October 2026.
 - Whether the bar also returns when the app turns opaque without being restarted wasn't tested.
+
+**Also searched as:** caption · windowIsTranslucent · restore button

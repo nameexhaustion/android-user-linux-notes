@@ -55,3 +55,5 @@ Calc's `conditionaleasydialog.ui` has the same combination, so it may crash as w
   ran.
 - With `WhatsNew` off, new profiles started on both devices.
 - The converter was the same on LibreOffice's main branch on 2026-10-06. It hasn't been checked since.
+
+**Also searched as:** GtkBuilder

@@ -52,3 +52,5 @@ another fault in the same log.
 - Linux: [266273eaf4d9](https://git.kernel.org/linus/266273eaf4d99475f1ae57f687b3e42bc71ec6f0), "btrfs: don't
   log conflicting inode if it's a dir moved in the current transaction", and its [6.12
   backport](https://git.kernel.org/stable/c/d478f50727c3ee46d0359f0d2ae114f70191816e).
+
+**Also searched as:** BTRFS critical · `open_ctree failed` · tree-log · won't mount

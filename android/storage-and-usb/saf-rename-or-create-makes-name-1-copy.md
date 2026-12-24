@@ -50,3 +50,5 @@ failed.
   reference.
 - AOSP: [FileSystemProvider.java](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/com/android/internal/content/FileSystemProvider.java)
   asks for a unique name (`buildUniqueFile`) on both create and rename.
+
+**Also searched as:** SAF · duplicate file

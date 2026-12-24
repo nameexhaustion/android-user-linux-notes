@@ -60,3 +60,5 @@ Honor's own window logs are silent in the same way until you switch on their tag
 - ▤ YLE-W09 on 21 October 2026: a tag that had been switched on appeared, and three others from the same app
   were missing for a whole round of tests.
 - 📱 LDY-AN00: the property's value and the same workaround. The Android version wasn't noted.
+
+**Also searched as:** logcat empty · no logs · missing logs · Log.d · Log.i · LOGLIMIT · MagicPad 4

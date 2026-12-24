@@ -38,3 +38,5 @@ mode changes at the moment it goes black.
 ## Tested on
 
 - A tablet with a monitor, running xp, on 19 October 2026. Neither model was recorded.
+
+**Also searched as:** modeset · flicker · Display.Mode

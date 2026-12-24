@@ -31,3 +31,5 @@ doesn't change.
 - Tk on the CPH2343 in xp's compositor, October 2026. After the change "Click me!" and "QUIT" worked by touch,
   and so did buttons and menus of a Java Swing program.
 - Touch sent as `wl_touch` instead of a pointer wasn't tested with Xwayland.
+
+**Also searched as:** touch to pointer · Tk button · tap ignored · touchscreen

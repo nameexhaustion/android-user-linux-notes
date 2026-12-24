@@ -50,3 +50,5 @@ produces no frames, and the network has lost none.
 - xp's remote screen on the TB710FU, viewed from a YLE-W09, 12 November 2026. The mirror asked for 60 Hz
   before the change and 144 Hz after it. No stall was seen after the change.
 - The value for `repeat-previous-frame-after` comes from reading the code and wasn't measured.
+
+**Also searched as:** remote view stuck · one key behind · stale frame

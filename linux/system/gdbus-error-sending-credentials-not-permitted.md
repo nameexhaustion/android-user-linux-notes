@@ -51,3 +51,5 @@ With this fault, it prints the error. `dbus-send` uses `libdbus`, so it isn't a 
 
 - GLib: [`g_unix_connection_send_credentials`](https://gitlab.gnome.org/GNOME/glib/-/blob/main/gio/gunixconnection.c)
 - Linux: [`scm_check_creds`](https://github.com/torvalds/linux/blob/master/net/core/scm.c) returns `EPERM`
+
+**Also searched as:** fake root

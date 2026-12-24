@@ -60,3 +60,5 @@ system.
 ## References
 
 - [DocumentsContract](https://developer.android.com/reference/android/provider/DocumentsContract)
+
+**Also searched as:** slow copy

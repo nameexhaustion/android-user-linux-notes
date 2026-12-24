@@ -40,3 +40,5 @@ but only counts tips that were shown.
 
 - Honor: [multi-window support page](https://www.honor.com/cn/support/content/zh-cn15895130/) (Chinese), which gives
   tablets a limit of two floating windows
+
+**Also searched as:** limitForegroundFreeformStackCount · MagicPad 4

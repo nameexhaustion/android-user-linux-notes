@@ -46,3 +46,5 @@ field isn't used there. PipeWire's PulseAudio server answers its clients from th
 ## References
 
 - PipeWire: [`stream.c`](https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/1.6.2/src/pipewire/stream.c)
+
+**Also searched as:** `pw_stream_get_time` · `SPA_PARAM_Latency` · `spa_latency_info` · `GET_PLAYBACK_LATENCY` · `GET_RECORD_LATENCY` · lip sync · A/V sync · audio delay · `spa_io_clock delay`

@@ -56,3 +56,5 @@ after Chrome.
 
 - Chrome for Linux in xp, which shows Linux windows as SurfaceControl layers. The faulty
   layers were drawn by the GPU, not by the display hardware.
+
+**Also searched as:** setPosition · setCrop · setDestinationFrame · blurry text · `wp_viewport`

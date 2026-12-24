@@ -37,3 +37,5 @@ established. [Layers of your own](anativewindow-lock-slow-use-surface-layers.md)
 - xp on the CPH2343, September 2026: 3.5 ms with `OFTEN` and 0.2 ms with `RARELY` for lock, copy and unlock together.
 - 📱 OPPO PKM110 (MediaTek): no difference between the two.
 - That the time goes into cleaning the cache was concluded from the timings. The allocator's source wasn't read.
+
+**Also searched as:** `AHardwareBuffer_unlock slow` · gralloc · cache flush

@@ -44,3 +44,5 @@ ffmpeg -i clip.mp4 -f framemd5 sw.txt
 
 - Linux: [stateful decoder interface](https://docs.kernel.org/userspace-api/media/v4l/dev-decoder.html)
 - Android: [`MediaCodec`](https://developer.android.com/reference/android/media/MediaCodec)
+
+**Also searched as:** `VIDIOC_G_FMT` · `INFO_OUTPUT_FORMAT_CHANGED` · `AMediaCodec_getOutputFormat` · 1920x1088 · stride -1

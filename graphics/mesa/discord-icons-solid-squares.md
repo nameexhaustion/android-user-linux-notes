@@ -71,3 +71,5 @@ dropped them with Ubuntu's 26.2.4, which already tracks the end of framebuffer a
 - Discord 1.0.161 for x86 under FEX, Mesa 26.0.8.
 - The two launch options were checked in Discord. The upstream changes were checked only with the
   reduced test.
+
+**Also searched as:** transparent SVG

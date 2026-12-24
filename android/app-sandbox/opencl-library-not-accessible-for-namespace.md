@@ -70,3 +70,5 @@ On the SM-X610 `libOpenCL.so` is a link to `libGLES_mali.so`, so a search for a 
 - AOSP:
   [Vulkan's loader](https://android.googlesource.com/platform/frameworks/native/+/main/vulkan/libvulkan/driver.cpp),
   which calls the same function
+
+**Also searched as:** OpenCL Android

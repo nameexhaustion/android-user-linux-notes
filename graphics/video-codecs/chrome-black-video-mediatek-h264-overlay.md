@@ -36,3 +36,5 @@ MTK-customized format" in logcat.
 ## Tested on
 
 - Chrome for Linux on the TB336FU, with the MT6835's H.264 decoder.
+
+**Also searched as:** `COMPOSER_OVERLAY`

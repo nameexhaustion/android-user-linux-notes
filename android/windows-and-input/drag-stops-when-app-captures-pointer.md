@@ -42,3 +42,5 @@ The false release ended the drag there, and it gave the lock back 50–60 ms lat
 
 - Parsec for x86 Linux in xp, November 2026. A user confirmed that the drag holds with steps 1–3.
 - Step 4 was added afterwards and only built.
+
+**Also searched as:** pointer lock · drag stops

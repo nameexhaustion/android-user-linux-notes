@@ -50,3 +50,5 @@ display 0 also appeared on the new display.
   `adb shell settings put system zui_pc_mode 1` and `0`; the tile in the quick settings wasn't tried.
 - The Desk mode of the ▤ Lenovo TB522FU is a different feature that keeps display 0.
 - A monitor connected to the TB336FU wasn't tested.
+
+**Also searched as:** extended desktop · scrcpy

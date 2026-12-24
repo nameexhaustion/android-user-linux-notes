@@ -38,3 +38,5 @@ On a computer with an NVIDIA card the first choice may work. That wasn't tested.
 - Firefox:
   [`FFmpegDataEncoder.cpp`](https://github.com/mozilla-firefox/firefox/blob/main/dom/media/platforms/ffmpeg/FFmpegDataEncoder.cpp),
   `FindHardwareEncoder`
+
+**Also searched as:** WebRTC · FFmpegVideoEncoder

@@ -86,3 +86,5 @@ appeared at a steady 90 Hz.
 - ▤ Samsung SM-X610, 90 Hz panel, 3 and 4 December 2026.
 - The compositor's rate and an app's scrolling rate are different measurements. Compare each only within
   its own table.
+
+**Also searched as:** HWC · CLIENT composition · 40 fps · desktop mode

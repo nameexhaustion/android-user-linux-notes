@@ -70,3 +70,5 @@ each got about 30 fps and WebRTC then dropped its frames.
 - Chromium: [vaapi_wrapper.cc](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/media/gpu/vaapi/vaapi_wrapper.cc) (`IsThreadSafeDriver`) lets only Intel's iHD and
   Mesa's Gallium drivers run without the lock.
 - Chromium: [the block for older Mesa drivers](https://github.com/chromium/chromium/commit/1a2701211fa4), 17 December 2026.
+
+**Also searched as:** Electron

@@ -34,3 +34,5 @@ This fault shows as `InvalidDisplayException: Display#<number> could not be foun
 - Seen once, on 25 November 2026, on system build 15.026.260825C with an HDMI monitor.
 - Where the missing display came from isn't known. It may have been the monitor before it reconnected, or a
   virtual display that an app had released.
+
+**Also searched as:** soft reboot

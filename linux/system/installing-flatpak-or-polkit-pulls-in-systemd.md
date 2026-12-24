@@ -84,3 +84,5 @@ apt packages (`gnome-software-plugin-deb`) went missing the same way.
   That Flatpak 1.18 goes on without one was read in its
   [source](https://github.com/flatpak/flatpak/commit/9a813ffba053), not tried.
 - The package above was built, but not installed. Debian was not tested.
+
+**Also searched as:** PackageKit

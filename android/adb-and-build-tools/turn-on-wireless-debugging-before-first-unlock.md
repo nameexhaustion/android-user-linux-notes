@@ -58,3 +58,5 @@ whether the app's service runs. Copy any files you need before the restart.
 ## References
 
 - [Support Direct Boot mode](https://developer.android.com/privacy-and-security/direct-boot)
+
+**Also searched as:** run-as while locked

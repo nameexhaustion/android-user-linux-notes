@@ -47,3 +47,5 @@ way round:
 
 - 📱 OPPO PKM110, Android 16, 29 October 2026.
 - Not compared across Android versions.
+
+**Also searched as:** `untrusted_app` · hidepid · address already in use

@@ -51,3 +51,5 @@ Keep what must be undone in a file, so that the next start can do it.
 - ▤ Honor YLE-W09, October 2026: the helper ended 2 seconds after the client was killed, and 90 seconds after
   the last ping.
 - ▤ Lenovo TB336FU and 📱 OPPO PKM110, 28 October 2026: the same way of starting works.
+
+**Also searched as:** shell helper

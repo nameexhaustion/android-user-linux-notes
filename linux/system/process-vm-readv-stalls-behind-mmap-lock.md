@@ -46,3 +46,5 @@ the handler during the phone's incremental build, and 8% less when nothing had t
 - The numbers for direct reading come from the unprotected experiment. The version with fault recovery has no timing
   in that record.
 - That the stalls come from the lock follows from the kernel's code and from when they happened.
+
+**Also searched as:** `mmap_sem` · proot · latency

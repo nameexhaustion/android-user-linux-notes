@@ -55,3 +55,5 @@ wasn't tried for 7-Zip.
 - PKM110, in xp. The GPU run was on 24 October 2026, the 7-Zip runs on
   5 November.
 - The load and temperature at which ColorOS steps in weren't measured.
+
+**Also searched as:** signal 9 · phantom process · Reno13

@@ -51,3 +51,5 @@ internal path under `/mnt/media_rw/`. The microSD card has `VISIBLE_FOR_WRITE` a
 - AOSP: [StorageManagerService](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android15-release/services/core/java/com/android/server/StorageManagerService.java)
   (`onVolumeCreatedLocked`)
 - Android: [Adoptable storage](https://source.android.com/docs/core/storage/adoptable)
+
+**Also searched as:** flash drive · OTG

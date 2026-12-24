@@ -51,3 +51,5 @@ Draw a known pattern into both kinds of buffer and compare them on the screen. O
 
 - [An AHardwareBuffer reads as garbage because it is compressed](../../graphics/mali/ahardwarebuffer-afbc-read-as-linear.md)
 - [Old compression flags restart a phone with an Adreno 619](../../graphics/adreno/chrome-hdr-video-restarts-phone-adreno-619.md)
+
+**Also searched as:** `GRALLOC_USAGE_PRIVATE_ALLOC_UBWC` · framebuffer compression · linear buffer · gralloc

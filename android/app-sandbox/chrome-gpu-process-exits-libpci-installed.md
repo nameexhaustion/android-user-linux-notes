@@ -53,3 +53,5 @@ With this fault, Python ends without printing `ok`, after the message
 
 - Firefox: [bug 1696691](https://bugzilla.mozilla.org/show_bug.cgi?id=1696691) is the same `libpci` exit on ARM Linux,
   fixed for Firefox 105.
+
+**Also searched as:** WebGL2 · software rendering

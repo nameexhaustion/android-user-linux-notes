@@ -29,3 +29,5 @@ last. xp ships FEX with matching by name.
 - FEX in xp, October 2026 (FEX-2610), with Discord and Chrome. The record gives the error and the change, but no
   separate before-and-after measurement.
 - Later FEX versions were not checked.
+
+**Also searched as:** thunk · ThunksDB.json

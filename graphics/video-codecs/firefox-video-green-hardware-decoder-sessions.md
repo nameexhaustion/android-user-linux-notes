@@ -77,3 +77,5 @@ With all three fixes the page showed no green, and the logs had no failed import
 - The sandbox's effect on buffers was seen on a Lenovo TB710FU with one H.264 1080p clip, 30 September 2026. The
   video was green, and right with the sandbox turned off or with buffers from the render node. Firefox 157's rules were
   read in its source.
+
+**Also searched as:** green video · MediaCodec · `EGL_BAD_ALLOC` · c2.qti · RDD sandbox

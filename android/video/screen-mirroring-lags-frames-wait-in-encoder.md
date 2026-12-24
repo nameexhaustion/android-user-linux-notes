@@ -76,3 +76,5 @@ With the GPU step on, before and after the fix:
 
 - xp's remote screen on the TB710FU, HEVC at 3200×2000 and 60 fps, 23 December 2026. The delays come from a test viewer.
   The new version wasn't measured in the app's own viewer.
+
+**Also searched as:** encoder latency · scrcpy · remote screen lag · bitrate drops · colour correction · backlog

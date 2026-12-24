@@ -53,3 +53,5 @@ How many letters fit depends on the font.
 - Seen in xp. The cause comes from reading the app's code and Android 15's source.
   It was not reproduced on a device.
 - The corrected title compiles, but nobody has looked at it with large text or in a narrow window.
+
+**Also searched as:** TextView cut off · text truncated · `MATCH_PARENT` · ProgressBar · forceUniformWidth

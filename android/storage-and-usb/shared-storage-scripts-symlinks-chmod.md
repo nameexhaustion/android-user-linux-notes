@@ -57,3 +57,5 @@ Look for `fuse` and `noexec`. `stat -f` on the folder reports the type `fuseblk`
 ## References
 
 - AOSP: [Storage and FUSE](https://source.android.com/docs/core/storage/scoped)
+
+**Also searched as:** symlink · `MANAGE_EXTERNAL_STORAGE` · git clone

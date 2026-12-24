@@ -49,3 +49,5 @@ The first number should be 5 for `rgba` (none) and 1 for `hintstyle` (slight).
   Ubuntu images have shipped this setting since.
 - Slight hinting was chosen on the TB710FU at a scale of 2.5, 17 October 2026, by comparing Firefox with VS Code. On a
   monitor at scale 1, text is a little softer than with full hinting.
+
+**Also searched as:** ClearType · blurry text

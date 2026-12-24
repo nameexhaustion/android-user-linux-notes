@@ -36,3 +36,5 @@ Moving a 1 GB file with `mv`:
 ## Tested on
 
 - 📱 OPPO CPH2343, Android 13, with `mv` in `adb shell`, not from an app.
+
+**Also searched as:** mv slow · atomic rename

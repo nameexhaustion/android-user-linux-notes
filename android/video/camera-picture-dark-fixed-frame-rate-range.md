@@ -42,3 +42,5 @@ Read `SENSOR_EXPOSURE_TIME` from the capture results in a dim room. If it stops 
 - A comparison after the change isn't recorded either.
 - If the dark parts are cut off to pure black, look at [Chrome's reading of a webcam's brightness
   range](../../linux/apps/chrome-webcam-dark-areas-black-full-range.md).
+
+**Also searched as:** dark preview · exposure

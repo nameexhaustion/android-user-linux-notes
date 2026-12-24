@@ -41,3 +41,5 @@ The block counts are calculated for blocks of 32 × 32 pixels, the size that agr
 
 - xp's remote screen, with a test client receiving the 2304 × 1440 stream.
 - The multiple-of-16 rule comes from the TB336FU's `c2.mtk.hevc.encoder`, at sizes up to 1664 × 1040.
+
+**Also searched as:** black screen

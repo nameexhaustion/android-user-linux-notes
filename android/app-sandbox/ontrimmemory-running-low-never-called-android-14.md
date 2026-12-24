@@ -34,3 +34,5 @@ Android 14 and later (API 34) · from Android's documentation, no trial on a dev
   notified of this level since API level 34"
 - [ComponentCallbacks.onLowMemory](https://developer.android.com/reference/android/content/ComponentCallbacks#onLowMemory()):
   "Since API level 34 this is never called"
+
+**Also searched as:** `TRIM_MEMORY_RUNNING_CRITICAL` · `TRIM_MEMORY_RUNNING_MODERATE`

@@ -66,3 +66,5 @@ gesture navigation:
 - TB336FU, in landscape with gesture navigation. Raising the controls restored taps, and so did closing
   Gboard.
 - Why ZUI on Android 16 behaves differently is unknown. The other rows were only read, not tapped.
+
+**Also searched as:** IME · WindowInsets

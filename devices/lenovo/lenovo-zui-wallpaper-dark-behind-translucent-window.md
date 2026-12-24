@@ -57,3 +57,5 @@ If the window is floating and you see a flat light grey, that is
 - The stuck `OPAQUE` format was seen once, on ZUXOS 2.0. Keeping the format translucent wasn't tested by itself.
 - The wallpaper's position was read after Desk mode only. That the position makes it dark is an inference: a
   shifted wallpaper alone would not explain darkness across the whole window.
+
+**Also searched as:** `zui_ov_desktop_mode` · transparent terminal · desktop mode · black background

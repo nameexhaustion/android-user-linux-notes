@@ -54,3 +54,5 @@ On the TB522FU, Turnip passed all 57 clip-distance tests without a change. Qualc
 
 - Mesa 26.0.8 with Zink, in Piglit. No CAD program or game was tried.
 - The fault wasn't confirmed with a Vulkan program outside Zink.
+
+**Also searched as:** `gl_CullDistance` · BuiltIn · section plane

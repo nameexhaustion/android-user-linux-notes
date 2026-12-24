@@ -60,3 +60,5 @@ A receiver for `MY_PACKAGE_REPLACED` in the target app made no difference. ZUI r
 - The case with a separate process was seen in the log. Its remedy was not run on the tablet.
 - On the TB710FU, in October 2026, ZUI refused to start an updated app's own receiver for `MY_PACKAGE_REPLACED`. A provider
   wasn't tried there.
+
+**Also searched as:** autostart · cold start

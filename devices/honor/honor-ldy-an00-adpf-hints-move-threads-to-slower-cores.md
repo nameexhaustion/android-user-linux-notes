@@ -104,3 +104,5 @@ setting, the last row three.
   unknown.
 - The clock limits this phone puts on Linux Chrome are
   [a separate problem](honor-chrome-clock-limits.md).
+
+**Also searched as:** PerformanceHintManager · APerformanceHint · cpuset · jank

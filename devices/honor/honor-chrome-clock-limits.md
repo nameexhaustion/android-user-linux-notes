@@ -53,3 +53,5 @@ changed.
   was Ars Technica, scrolled by hand for 60 seconds, once in each browser.
 - Linux Chrome ran in xp. Whether xp's performance hint session was active in that run wasn't
   recorded. The comparison of hints on and off is a separate test from the next day.
+
+**Also searched as:** CPU frequency · power HAL · powerhal · janky scrolling

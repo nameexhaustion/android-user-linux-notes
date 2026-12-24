@@ -85,3 +85,5 @@ OpenBLAS and OpenJDK avoided them. Only callers that pass a bare CPU name are at
 - Mesa commit `65b4a553b`, from [!45130](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45130),
   fixes [issue 13314](https://gitlab.freedesktop.org/mesa/mesa/-/work_items/13314). Its message names the
   same fault on another chip, SM8550, whose Cortex-X3 runs without SVE.
+
+**Also searched as:** AArch64 · illegal instruction · MediaSupervisor · getauxval

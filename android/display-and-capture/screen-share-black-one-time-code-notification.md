@@ -67,3 +67,5 @@ Which apps are checked depends on the version:
 
 - Android: [screen share protection](https://developer.android.com/about/versions/15/behavior-changes-all#screenshare-protection) in Android 15
 - AOSP: [SensitiveContentProtectionManagerService](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/SensitiveContentProtectionManagerService.java)
+
+**Also searched as:** OTP · MediaProjection

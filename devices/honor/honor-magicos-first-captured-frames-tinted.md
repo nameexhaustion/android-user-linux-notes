@@ -57,3 +57,5 @@ later.
 - ▤ Honor YLE-W09 with xp's remote screen, on 1 and 2 December 2026.
 - The tint came from xp's own Night Light at 4600 K, which adds a colour layer to the screen. Honor's Eye
   comfort works in the display hardware and wasn't the tint here.
+
+**Also searched as:** cold start · MagicPad 4

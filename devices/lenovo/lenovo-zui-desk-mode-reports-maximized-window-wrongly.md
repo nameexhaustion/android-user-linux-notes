@@ -63,3 +63,5 @@ because `isInMultiWindowMode()` was true. Use the same test for showing the butt
   windows the same change was built but not run on the tablet, and neither was the split-screen check.
 - 📱 Samsung SM-S731B, DeX on a monitor, 10 December 2026: the state was read once. No change was tested there.
 - Portrait and other Lenovo models were not tested.
+
+**Also searched as:** MinimizedDesk · getCurrentWindowMetrics

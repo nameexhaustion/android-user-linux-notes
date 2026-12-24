@@ -31,3 +31,5 @@ tool ends.
 - xp's remote screen helper, 29 October 2026. The crash reports came from OPPO's system. With `_exit()`, a test
   session on the PKM110 ended without a crash.
 - Other makers' devices weren't compared.
+
+**Also searched as:** `pthread_mutex_lock called on a destroyed mutex` · `app_process crash`

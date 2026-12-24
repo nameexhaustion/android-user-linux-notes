@@ -47,3 +47,5 @@ or `setsid` may stay, as in any terminal.
 - A small test program on 23 December 2026: after `close()` the child kept running, and with steps 1 to 4 it ended.
   Same result in three runs on an Android tablet (kernel 6.12.58) and one on Ubuntu 26.04.
 - Automatic tests on a computer cover the hang-up. The case of stopped output was only compiled, not run.
+
+**Also searched as:** pty · read blocked · POLLOUT EAGAIN

@@ -50,3 +50,5 @@ Restoring the window to its smaller size never showed the gap.
 
 - TB336FU, GNOME Calculator, and an X11 terminal with two maximizes, in xp.
 - The TB522FU refuses this kind of maximize or opens a new window for it, and showed no gap.
+
+**Also searched as:** black flash · requestFullscreenMode · SurfaceView

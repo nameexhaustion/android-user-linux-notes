@@ -50,3 +50,5 @@ went down to 3.4 of 8 Mbit/s at a queue of 31 ms. The slowest 5% of the frames w
 
 - xp's remote screen helper from the PKM110 to a ▤ Honor YLE-W09, with a test viewer, 29 October 2026. The app's own
   viewer wasn't tried then.
+
+**Also searched as:** video-bitrate · latency · rate control

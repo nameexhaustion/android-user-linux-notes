@@ -41,3 +41,5 @@ the same point, test the swapchain with a small program of your own.
 
 - Mesa: [`tu_knl_kgsl.cc`](https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/freedreno/vulkan/tu_knl_kgsl.cc),
   which opens both nodes. It was the same on 23 December 2026.
+
+**Also searched as:** vkmark segmentation fault

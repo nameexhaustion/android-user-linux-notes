@@ -56,3 +56,5 @@ Why ZUI treated them differently is unknown.
 - ✕ with xp and with Chrome, with Desk mode on and a monitor extended. With a hidden window on each screen, xp kept running.
 - The hidden window on the tablet without a monitor, and its removal before an unplug, were built but not tried on a device.
 - Sliding a card away in Recents [ends the app too](lenovo-zui-recents-swipe-ends-whole-app.md), and a hidden window doesn't prevent that.
+
+**Also searched as:** onTaskRemoved · HDMI · unplug monitor · app closes

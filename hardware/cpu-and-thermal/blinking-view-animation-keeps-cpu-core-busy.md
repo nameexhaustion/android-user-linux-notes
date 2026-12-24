@@ -57,3 +57,5 @@ The same page also had single very slow frames, from
 
 - xp's settings on the TB336FU, on 2 December 2026. No other device was measured.
 - Animations that Android runs outside the UI thread, such as `AnimatedVectorDrawable`, weren't tried.
+
+**Also searched as:** ValueAnimator.INFINITE · setRepeatCount · jank · high CPU · battery drain

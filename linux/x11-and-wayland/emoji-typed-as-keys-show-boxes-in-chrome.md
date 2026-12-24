@@ -42,3 +42,5 @@ box, this is the fault. If both are boxes, a font is missing.
 
 - The box was seen in Chrome in xp, October 2026. The Chrome version and the device weren't recorded.
 - Chrome uses text-input-v3 without any flag since version 136, as noted in September 2026.
+
+**Also searched as:** tofu · `zwp_text_input_v3` · non-BMP · ZWJ · wtype

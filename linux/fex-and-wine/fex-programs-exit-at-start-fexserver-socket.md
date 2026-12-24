@@ -88,3 +88,5 @@ the socket file only, x86 programs started in 34 to 49 ms while the other enviro
   `/tmp` was also tried in xp's Linux environment there. It wasn't tried on an Android device.
 - On 24 December 2026, FEX's main branch still tried the abstract name first and `/tmp` second, and waited 1 second between
   attempts. This was read in the source, not run.
+
+**Also searched as:** Parsec · rm -rf /tmp · FEXServer lock

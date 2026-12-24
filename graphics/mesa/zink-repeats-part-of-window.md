@@ -60,3 +60,5 @@ white blanks: moving the pointer over a paragraph made it disappear.
   Turnip both showed the fault.
 - The change was confirmed on screen on the TB710FU. It was not tried on screen with Turnip.
 - Mali showed no fault, even with render-pass tracking on.
+
+**Also searched as:** Skia

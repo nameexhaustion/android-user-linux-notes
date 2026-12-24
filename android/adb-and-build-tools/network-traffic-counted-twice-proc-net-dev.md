@@ -47,3 +47,5 @@ adb shell cat /proc/net/dev
 ## References
 
 - [TrafficStats](https://developer.android.com/reference/android/net/TrafficStats)
+
+**Also searched as:** v4-wlan0 · bandwidth monitor

@@ -57,3 +57,5 @@ Android also ends an ordinary app's call mode if it neither plays nor records fo
 ## References
 
 - Android: [Sharing audio input](https://developer.android.com/media/platform/sharing-audio-input)
+
+**Also searched as:** `FOREGROUND_SERVICE_MICROPHONE` · silent microphone

@@ -51,3 +51,5 @@ Frame callbacks already followed the screen's refresh before this change. If you
 - Firefox:
   [`WaylandVsyncSource::VisibleWindowCallback`](https://github.com/mozilla-firefox/firefox/blob/main/widget/gtk/WaylandVsyncSource.cpp)
 - Wayland: [`wl_surface.frame`](https://wayland.app/protocols/wayland#wl_surface:request:frame)
+
+**Also searched as:** choppy video · judder

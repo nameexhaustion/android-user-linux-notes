@@ -39,3 +39,5 @@ cause.
 
 - AOSP: [Engine.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/services/audiopolicy/enginedefault/src/Engine.cpp), the default audio policy, routes media like the call while a call is active.
   Device makers can use their own policy.
+
+**Also searched as:** `MODE_IN_COMMUNICATION` · no sound

@@ -59,3 +59,5 @@ itself wasn't recorded. A second tap during the closing animation, or the window
 
 - ▤ TB522FU, 8 December 2026: seen once, in a narrow upright window.
 - Not tested: triggering it on purpose, other devices, and the separate AndroidX transition library.
+
+**Also searched as:** TransitionManager · beginDelayedTransition · setTransitionVisibility · stretched row · collapsed section · animation interrupted

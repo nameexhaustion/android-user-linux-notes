@@ -42,3 +42,5 @@ mouse with one that fails.
 - **Virtual mouse:** Chrome for Linux in xp on the TB336FU, on 29 October 2026. No log of the events was kept.
 - **Touchpad:** a terminal on the TB522FU, on 25 November 2026. The form of the events was taken from the
   TB710FU's cover and from the code, not logged on the TB522FU.
+
+**Also searched as:** TouchInputMapper · tap to click · drawing tablet puck

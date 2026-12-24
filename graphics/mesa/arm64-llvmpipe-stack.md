@@ -60,3 +60,5 @@ cold and warm shader caches.
   examined, 22 and 6 of them, stopped at the same LLVM instruction.
 - 📱 CPH2343: the test alone passed with 8 MiB and crashed with 512 KiB.
 - The rendering test passed with LLVM 22.1.8. Firefox playback was not repeated with it.
+
+**Also searched as:** SIGSEGV · stack overflow · libLLVM.so.22.1

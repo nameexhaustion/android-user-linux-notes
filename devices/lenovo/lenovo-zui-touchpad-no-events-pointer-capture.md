@@ -38,3 +38,5 @@ this touchpad nothing arrives.
 - Minecraft in xp, played with the real touchpad after the change. A simulated mouse worked under capture.
 - An OPPO PKM110 with Android 16 reports a touchpad with both sources and does send events under capture,
   so this isn't Android 16 itself.
+
+**Also searched as:** pointer lock

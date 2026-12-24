@@ -65,3 +65,5 @@ On the ▤ Honor YLE-W09 (Adreno 829), Qualcomm's driver and Mesa's Turnip both 
   list of required features
 - DXVK: [issue 4944](https://github.com/doitsujin/dxvk/issues/4944), closed. A project member says Mali lacks
   hardware features that DXVK needs, and that emulating them is out of scope.
+
+**Also searched as:** Failed to initialize DXVK · BC1 · BC7 · S3TC · DXT · Exynos 2400

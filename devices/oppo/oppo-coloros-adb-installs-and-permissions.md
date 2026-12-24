@@ -52,3 +52,5 @@ the CPH2343.
 ## References
 
 - Shizuku: [user manual](https://shizuku.rikka.app/guide/setup/), "the permission of adb is limited"
+
+**Also searched as:** pm revoke · adb install hangs · Reno13

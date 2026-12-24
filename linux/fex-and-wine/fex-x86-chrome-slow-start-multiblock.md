@@ -56,3 +56,5 @@ then translates that again. If the app also exists as a website, open it in an A
 - FEX-2610 with xp's changes, 15 October 2026. The effect of the setting on Discord and other Electron apps wasn't
   measured.
 - Multiblock was FEX-2610's default. Later defaults were not checked.
+
+**Also searched as:** slow startup

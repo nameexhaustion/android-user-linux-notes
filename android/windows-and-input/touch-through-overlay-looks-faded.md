@@ -32,3 +32,5 @@ Show the overlay over a white and then over a black app. If its colours change, 
 ## Tested on
 
 - An overlay of xp, on 22 October 2026. The device wasn't recorded.
+
+**Also searched as:** `TYPE_APPLICATION_OVERLAY` · untrusted touch · alpha 0.8

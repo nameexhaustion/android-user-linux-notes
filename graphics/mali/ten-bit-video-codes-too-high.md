@@ -51,3 +51,5 @@ passed.
 - 📱 PKM110: MediaTek's decoder through VA-API.
 - 📱 Honor LDY-AN00 (Mali-G1-Ultra, r54p1): needs 1023. With 1020, samples came out one code too low.
 - Drivers between r44p1 and r54p1 were not tested.
+
+**Also searched as:** 10-bit

@@ -63,3 +63,5 @@ in the decoder".
 - WebRTC:
   [`libaom_av1_encoder.cc`](https://webrtc.googlesource.com/src/+/refs/heads/main/modules/video_coding/codecs/av1/libaom_av1_encoder.cc),
   which turns order hints off
+
+**Also searched as:** VADecPictureParameterBufferAV1 · c2.qti.av1.decoder

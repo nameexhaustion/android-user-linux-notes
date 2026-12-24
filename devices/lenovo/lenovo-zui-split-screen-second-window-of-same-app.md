@@ -35,3 +35,5 @@ With a window on a monitor, ZUI [ignores the flag](lenovo-zui-split-screen-opens
 - Two terminal windows of xp on the TB710FU, on 4 October 2026. The second one moved into the other half and took
   typing.
 - Starting from a window in full screen, with no split yet, wasn't tested. Neither were other makers' split screens.
+
+**Also searched as:** multi-instance · getReusableTask · two windows of one app

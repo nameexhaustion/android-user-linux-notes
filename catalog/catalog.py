@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the field-note catalog and its GitHub browse pages."""
+"""Generate the field-note catalog, its GitHub browse pages and each page's search terms."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -52,6 +52,9 @@ REFERENCE = re.compile(rf"^ {{0,3}}\[([^\[\]\n]+)\]:[ \t]*({DEST})[ \t]*$", re.M
 REF_LINK = re.compile(rf"(?<!\\)\[{LINK_LABEL}\](?:\[([^\[\]\n]*)\])?(?!\()")
 AUTOLINK = re.compile(r"<(https?://[^<>\s]+)>")
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)\1(?!`)")
+TERMS_LABEL = "**Also searched as:**"
+TERMS_LINE = re.compile(rf"\n+{re.escape(TERMS_LABEL)}.*\n*")
+PLAIN_TERM = re.compile(r"[^\W_](?:[^\W_]|[ .,'/+-])*\Z")
 HTML_ANCHOR = re.compile(r"""<a\s+(?:id|name)=["']([^"']+)["']""", re.I)
 
 
@@ -242,6 +245,22 @@ def listed_files():
     )
     paths = set(result.stdout.split("\0")) - {""}
     return sorted(path for path in paths if (ROOT / path).exists() or (ROOT / path).is_symlink())
+
+
+def folded(text):
+    return " ".join(re.sub(r"[`*]", "", text).casefold().split())
+
+
+def with_search_terms(text, aliases):
+    """End a page with the aliases its own text lacks, so that searches from outside find it."""
+    text = TERMS_LINE.sub("\n\n", text).rstrip() + "\n"
+    words = folded(text)
+    missing = [
+        alias if PLAIN_TERM.match(alias) else f"`{alias}`"
+        for alias in aliases
+        if not re.search(rf"(?<!\w){re.escape(folded(alias))}(?!\w)", words)
+    ]
+    return f"{text}\n{TERMS_LABEL} {' · '.join(missing)}\n" if missing else text
 
 
 def page_folder(parts):
@@ -467,7 +486,8 @@ def read_findings(schema, rendered=None):
                 text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
                 metadata = None
             else:
-                metadata, text = split_frontmatter(text)
+                # The generated line repeats the aliases, which the record already has.
+                metadata, text = split_frontmatter(TERMS_LINE.sub("\n\n", text))
             body = markdown_body(text)
             sections = headings(body)
             anchors[path] = {s["anchor"] for _, s in sections} | set(HTML_ANCHOR.findall(body))
@@ -647,6 +667,10 @@ def main():
             return 0
         generated = generate(records)
         read_findings(schema, generated)
+        for record in records:
+            generated[record["path"]] = with_search_terms(
+                (ROOT / record["path"]).read_text(), record.get("aliases", [])
+            )
         if args.check:
             stale = [
                 path for path, content in generated.items()
@@ -657,7 +681,8 @@ def main():
             print(f"Catalog valid: {len(records)} findings")
         else:
             for path, content in generated.items():
-                write_output(path, content)
+                if not (ROOT / path).is_file() or (ROOT / path).read_text() != content:
+                    write_output(path, content)
             print(f"Generated catalog for {len(records)} findings")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)

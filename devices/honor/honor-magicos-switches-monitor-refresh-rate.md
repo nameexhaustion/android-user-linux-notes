@@ -72,3 +72,5 @@ see [the YLE-W09's page](honor-yle-w09.md#seen-not-explained).
 - ▤ Honor MagicPad 4 (YLE-W09), MagicOS on Android 16, with a 120 Hz AOC monitor on USB-C in Extend
   mode, in November 2026. Mirror mode, other monitors and other Honor devices weren't tested.
 - How often the monitor still switches with an app's requests paused hasn't been measured.
+
+**Also searched as:** Dynamic · Medium · DisplayManager · monitor black flash · 165 Hz

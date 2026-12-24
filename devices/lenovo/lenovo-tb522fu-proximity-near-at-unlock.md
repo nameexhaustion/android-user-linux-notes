@@ -25,3 +25,5 @@ came about 0.9 seconds after the app started listening, during a face unlock.
 - ▤ Lenovo TB522FU, 25 November 2026, one recorded event.
 - A longer wait doesn't help where the sensor sends no event at all, as on
   [a Samsung phone](../samsung/samsung-proximity-sensor-ignores-a-hand.md).
+
+**Also searched as:** `TYPE_PROXIMITY` · screen blanks by itself · cover gesture

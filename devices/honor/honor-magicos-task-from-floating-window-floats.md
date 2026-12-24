@@ -70,3 +70,5 @@ partner functions, such as `maximizeTask`, also did nothing for an ordinary app.
 - 📱 LDY-AN00 on 14 December 2026: one round of full screen and back, with the service start.
 - An earlier try in PC mode with `FLAG_ACTIVITY_REORDER_TO_FRONT` reported full screen but showed scaled
   contents surrounded by black. What differed is unknown.
+
+**Also searched as:** maximize does nothing · launch windowing mode

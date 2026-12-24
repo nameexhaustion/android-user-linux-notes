@@ -50,7 +50,9 @@ A page lives in the first folder that fits. Other folders link to it.
 - Each page needs `catalog/entries/fNNN.yaml`. Then run `python3 catalog/catalog.py`, and check with `python3 catalog/catalog.py --check`
   and `python3 catalog/test_catalog.py`.
 - `patches/` is copied from xp by a script. Don't edit it: describe the change you want in an issue.
-- Generated, don't edit: `catalog/v1.json`, `catalog/pages.md`, `catalog/by-topic.md`, `catalog/by-source.md`.
+- In the entry, `aliases` holds what else someone would search for: error codes, function names, other words for the symptom.
+- Generated, don't edit: `catalog/v1.json`, `catalog/pages.md`, `catalog/by-topic.md`, `catalog/by-source.md`, and the "Also searched
+  as" line that ends a page, which holds the aliases its text lacks.
 - Before you call a patch or fix one for upstream, look for the commit that caused the behaviour. If the project chose it on purpose
   (a new requirement, removed code, a documented option), don't suggest undoing it there. Put the fix where it belongs, such as the
   driver, and describe the patch as one to carry.

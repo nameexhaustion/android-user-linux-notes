@@ -49,3 +49,5 @@ not empty".
 - `lklfuse`, modified for xp so that it acts with the caller's rights. The leftovers appeared on ext4,
   vfat, exFAT and NTFS, and the change removed them on all four.
 - Run on an ARM64 Ubuntu virtual machine. Other FUSE servers were not tested.
+
+**Also searched as:** EACCES · ENOTEMPTY

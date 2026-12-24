@@ -51,3 +51,5 @@ on a call as soon as the filter reads anything but the call's number and the arc
 
 - `seccomp_is_const_allow` in Linux's [kernel/seccomp.c](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/kernel/seccomp.c)
 - [Seccomp BPF](https://docs.kernel.org/userspace-api/seccomp_filter.html) in the Linux documentation
+
+**Also searched as:** `SECCOMP_RET_ALLOW`

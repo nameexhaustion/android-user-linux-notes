@@ -49,3 +49,5 @@ of the server to prevent a feedback loop." So the fix belongs in the compositor.
   with the sentences quoted above.
 - GTK: [`gdkwindow-wayland.c`](https://gitlab.gnome.org/GNOME/gtk/-/blob/gtk-3-24/gdk/wayland/gdkwindow-wayland.c) in the
   3.24 branch, read on 24 December 2026.
+
+**Also searched as:** busy loop · `100% CPU`

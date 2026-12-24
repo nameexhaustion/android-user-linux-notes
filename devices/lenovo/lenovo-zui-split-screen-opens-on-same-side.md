@@ -38,3 +38,5 @@ Run `adb logcat -b system` and minimize and restore a window on the monitor:
 - With Android 16 (ZUXOS 2.0.15) on the same model, both apps opened on one side for about 20 minutes and then
   stopped doing so by themselves. The trigger is unknown. Other launch flags, a delay and a launch through a
   `PendingIntent` didn't help.
+
+**Also searched as:** launchAdjacent · extended desktop

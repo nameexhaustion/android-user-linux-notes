@@ -50,3 +50,5 @@ In 4 of 20 simulated power cuts the appended data was lost. The pause before the
   fsync(2) for nojournal mode", and its [6.12
   backport](https://git.kernel.org/stable/c/f8f7f9ed88462dcb2091e4e290a763a0d66b19fd).
 - The [report](https://lore.kernel.org/all/87il8nhxdm.fsf@x1.mail-host-address-is-not-set/) that led to the fix.
+
+**Also searched as:** `ext4_fsync_nojournal` · power loss · file size wrong

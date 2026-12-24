@@ -35,3 +35,5 @@ Create a session, don't attach it to a view, and log `getPid()` and `isRunning()
 
 - Found in xp's code on 30 September 2026, with version 0.118 of the library. The commit doesn't say whether the app
   was seen to die. The device and a test after the change weren't recorded.
+
+**Also searched as:** finishIfRunning · `kill(0`

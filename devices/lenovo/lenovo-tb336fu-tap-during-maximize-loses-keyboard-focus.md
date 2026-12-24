@@ -25,3 +25,5 @@ It isn't the app's fault: Android's own Settings lost the focus in the same way.
 
 - TB336FU, with a terminal app and with Settings. The date wasn't recorded.
 - A user reports that ▤ TB522FU, with a newer ZUI, isn't affected. Which version changed it isn't known.
+
+**Also searched as:** keyboard dead

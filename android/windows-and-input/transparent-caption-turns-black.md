@@ -83,3 +83,5 @@ What made the difference isn't known.
   Android 15 the inset arrives, and the strip doesn't appear.
 - DeX: the opaque caption was confirmed on both Samsung devices, and through six resizes on the SM-X610.
 - A floating window on the SM-S731B's own screen was not checked.
+
+**Also searched as:** caption bar · edge to edge · black title bar

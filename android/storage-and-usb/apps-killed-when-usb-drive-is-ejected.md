@@ -60,3 +60,5 @@ exempt.
 - Android's [`KillProcessesUsingPath`](https://android.googlesource.com/platform/system/vold/+/refs/heads/main/Utils.cpp)
   and [`PublicVolume.cpp`](https://android.googlesource.com/platform/system/vold/+/refs/heads/main/model/PublicVolume.cpp),
   read on 22 December 2026.
+
+**Also searched as:** Sending Interrupt to pid · `/mnt/media_rw`

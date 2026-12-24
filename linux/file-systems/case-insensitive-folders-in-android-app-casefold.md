@@ -67,3 +67,5 @@ measured.
 - CPH2343 and a tablet with Android 16 (model not recorded), in October 2026: setting the flag as an app, and finding names in
   another case. Both use f2fs.
 - Neither Wine nor Samba was run on such a folder. Shared storage under `/sdcard` wasn't tried.
+
+**Also searched as:** `EXT4_CASEFOLD_FL` · Wine prefix

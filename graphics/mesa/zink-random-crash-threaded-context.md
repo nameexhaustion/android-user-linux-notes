@@ -42,3 +42,5 @@ points to freed memory.
   Mesa code, so other drivers with render-pass tracking could hit it too.
 - Render-pass tracking had another fault, which filled
   [Discord's icons](discord-icons-solid-squares.md). Its fix doesn't cover this one.
+
+**Also searched as:** use-after-free

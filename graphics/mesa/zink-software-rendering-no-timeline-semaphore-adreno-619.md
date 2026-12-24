@@ -46,3 +46,5 @@ If Zink is asked for by name, with `MESA_LOADER_DRIVER_OVERRIDE=zink`, current M
 
 - Mesa: [`zink_screen.c`](https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/gallium/drivers/zink/zink_screen.c),
   the check, read on 23 December 2026
+
+**Also searched as:** software rendering

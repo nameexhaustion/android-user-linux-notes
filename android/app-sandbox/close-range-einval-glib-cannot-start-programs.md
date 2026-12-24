@@ -37,3 +37,5 @@ Call `close_range(1000, 1000, 0)`. A kernel that has the call returns 0. With th
 
 - GLib: [issue 3344](https://gitlab.gnome.org/GNOME/glib/-/issues/3344), closed, has the same message in Termux on kernel
   5.4. GLib's main branch now accepts `EINVAL` too when it marks descriptors close-on-exec, but not when it closes them.
+
+**Also searched as:** `g_spawn` · xfce4-session

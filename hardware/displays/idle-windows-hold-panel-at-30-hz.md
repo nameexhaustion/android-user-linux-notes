@@ -30,3 +30,5 @@ to slow down.
 
 - ▤ Lenovo TB522FU in Desk mode, 25 November 2026.
 - The Lenovo TB710FU seemed to follow the highest request instead, so the result depends on the device.
+
+**Also searched as:** slow typing · keyboard scrolling · refresh rate vote

@@ -44,3 +44,5 @@ capture always needs a new permission.
 
 - Portal: [ScreenCast](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html)
 - Android: [media projection](https://developer.android.com/media/grow/media-projection)
+
+**Also searched as:** MediaProjection.createVirtualDisplay · SecurityException · createScreenCaptureIntent · consent dialog

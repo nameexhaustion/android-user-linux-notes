@@ -52,3 +52,5 @@ If the whole window becomes brighter with HDR video, see
 - Chromium:
   [`wayland_wp_image_description.cc`](https://github.com/chromium/chromium/blob/main/ui/ozone/platform/wayland/host/wayland_wp_image_description.cc)
 - Wayland: [color management protocol](https://wayland.app/protocols/color-management-v1)
+
+**Also searched as:** `wp_color_management_surface_feedback_v1` · `get_preferred` · RGBA16161616F · BT.2020 PQ · HDR headroom

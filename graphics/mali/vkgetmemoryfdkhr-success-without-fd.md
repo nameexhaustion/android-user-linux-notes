@@ -43,3 +43,5 @@ of Chrome owned the file.
 - Chrome with Mesa Zink in xp, and a small Android test program. With the kept descriptor and two other
   workarounds for this driver, Chrome's WebGL and hardware video ran.
 - Other Arm driver versions weren't checked for this.
+
+**Also searched as:** `VK_KHR_external_memory_fd` · `DMA_BUF_IOCTL_EXPORT_SYNC_FILE` · ScopedFD · double close

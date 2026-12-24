@@ -51,3 +51,5 @@ Mesa's own list of drivers for this variable doesn't name Zink, so expect faults
 
 - Mesa: [Rusticl](https://docs.mesa3d.org/rusticl.html), on why no device is on by default, and
   [`RUSTICL_ENABLE`](https://docs.mesa3d.org/envvars.html#envvar-RUSTICL_ENABLE)
+
+**Also searched as:** OpenCL Android · Number of devices 0

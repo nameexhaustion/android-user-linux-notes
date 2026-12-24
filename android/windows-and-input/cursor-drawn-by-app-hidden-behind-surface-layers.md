@@ -43,3 +43,5 @@ shows it.
 
 - [SurfaceControl.Transaction](https://developer.android.com/reference/android/view/SurfaceControl.Transaction):
   `setLayer` and `setPosition`
+
+**Also searched as:** ViewOverlay · custom cursor

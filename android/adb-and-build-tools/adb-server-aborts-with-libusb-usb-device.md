@@ -50,3 +50,5 @@ assertion in libusb.
 
 - Fedora: [bug 2416721](https://bugzilla.redhat.com/show_bug.cgi?id=2416721), open, has the same abort in adb 35.0.2, while
   it sends its first message.
+
+**Also searched as:** CNXN · exit 134 · SIGABRT

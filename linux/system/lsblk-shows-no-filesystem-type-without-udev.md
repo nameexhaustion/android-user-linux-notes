@@ -42,3 +42,5 @@ PARTUUID and the partition table type (PTTYPE) are lost the same way.
 
 - util-linux: [issue 2459](https://github.com/util-linux/util-linux/issues/2459), open, reports empty types without systemd.
 - util-linux: [pull request 3099](https://github.com/util-linux/util-linux/pull/3099) added `--properties-by`.
+
+**Also searched as:** libudev

@@ -46,3 +46,5 @@ character.
   That is too short to reuse a key.
 - Other tools that use temporary keymaps, such as `wtype`, weren't tested.
 - [LibreOffice drops double letters](libreoffice-double-letters-typed-once-x11.md) from text that a tool types.
+
+**Also searched as:** MappingNotify · keysym · spare keycode · xdotool type · CJK · Unicode typing

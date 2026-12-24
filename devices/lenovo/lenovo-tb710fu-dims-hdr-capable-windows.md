@@ -55,3 +55,5 @@ for that one, because the picture then gets too bright.
 - Chrome for Linux in xp, which shows Linux windows as Android layers, on 1 October 2026. The fault
   was seen on the tablet and not measured.
 - Native Android apps with HDR weren't compared, and no other device was checked for it.
+
+**Also searched as:** `RANGE_EXTENDED` · scRGB · setBufferDataSpace · flicker · popup · dimmed window

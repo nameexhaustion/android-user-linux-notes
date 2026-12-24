@@ -52,3 +52,5 @@ If a file transfer or an installation stalls without a prompt on the screen,
 - The setting was read from Honor's Settings app and installer on the same phone, on 23 October 2026 (MagicOS 11).
 - 📱 LDY-AN00 on 24 October 2026. The exact MagicOS version wasn't noted, and the wording of the prompts may
   differ in others.
+
+**Also searched as:** adb install stuck · Performing Streamed Install · sideload · Magic8 Pro Air

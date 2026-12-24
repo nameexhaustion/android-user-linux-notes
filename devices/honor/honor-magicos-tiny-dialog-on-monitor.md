@@ -68,3 +68,5 @@ The same scaling can also put
 - The change that takes the density from the configuration was built into xp. No later check on the monitor is
   recorded.
 - Newer MagicOS versions weren't measured.
+
+**Also searched as:** tiny window · small text · file picker · `GDK_SCALE` · DisplayMetrics · freeform · mFreeformScale · bounds larger than screen · PC mode · MagicPad 4

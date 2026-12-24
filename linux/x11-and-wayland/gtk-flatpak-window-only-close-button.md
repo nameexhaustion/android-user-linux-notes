@@ -61,3 +61,5 @@ gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize
 - Firefox from Flatpak in xp on the TB336FU, 14 December 2026. With the bus address and `DISPLAY=:0` set, all three
   buttons appeared. `DISPLAY` wasn't tested on its own.
 - Only Flatpak was tried. A GTK app in a plain chroot or another sandbox wasn't.
+
+**Also searched as:** no minimize button · no maximize button · missing title bar buttons · gtk-decoration-layout

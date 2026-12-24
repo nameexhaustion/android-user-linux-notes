@@ -39,3 +39,5 @@ syscall(__NR_connect, fd, (struct sockaddr *)&addr, sizeof addr);
 ## References
 
 - [Connect adb to the device it runs on](../adb-and-build-tools/connect-adb-to-the-same-device.md), which needs such a scan
+
+**Also searched as:** fwmark · port scan · localhost

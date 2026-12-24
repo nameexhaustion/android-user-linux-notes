@@ -55,3 +55,5 @@ With Desk mode off, ZUI [ignores the size an app asks for](lenovo-zui-floating-w
 - The tablet's own screen in Desk mode, on 26 November 2026. A monitor wasn't checked for this fault.
 - Opened at the remembered size, 420 × 358 and later 2140 × 1920, the window and its frame matched from the start.
 - A resize by hand, at the window's edge, was fine.
+
+**Also searched as:** in-place resize · stale frame · task layer · desktop mode

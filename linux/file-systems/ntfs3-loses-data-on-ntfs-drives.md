@@ -218,3 +218,5 @@ an ordinary kernel and aren't listed.
 [zero]: https://git.kernel.org/linus/f223ebffa185cc8da934333c5a31ff2d4f992dc9
 [cache]: https://git.kernel.org/linus/f35590ee26f5722bfe12cdff14396c4c057a8f74
 [iomap]: https://git.kernel.org/linus/099ef9ab9203dff327f2d61e44773f9acbc01f13
+
+**Also searched as:** NTFS corruption · data loss · zeros after remount · WofCompressedData

@@ -38,3 +38,5 @@ pipe itself. The same code serves Xorg and Xvfb, but the fault was seen only wit
 ## References
 
 - X server: [`os/connection.c`](https://gitlab.freedesktop.org/xorg/xserver/-/blob/main/os/connection.c), read on 24 December 2026.
+
+**Also searched as:** Xwayland dies at start

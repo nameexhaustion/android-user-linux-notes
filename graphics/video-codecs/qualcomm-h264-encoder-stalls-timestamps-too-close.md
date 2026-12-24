@@ -49,3 +49,5 @@ frames per second. Each encoded frame came out.
 ## See also
 
 - [MediaTek's encoder stalls](mediatek-encoder-stalls-operating-rate.md) for another reason
+
+**Also searched as:** presentationTimeUs · `KEY_BITRATE_MODE` · CBR · canvas.captureStream · frame skip

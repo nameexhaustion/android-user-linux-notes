@@ -51,3 +51,5 @@ Log the time between `queueInputBuffer` and the matching output, once with the k
 - [Chrome for Linux doesn't use MediaTek's H.264 encoder](chrome-software-encoding-mediatek-h264-vbr-only.md), with
   the setting that keeps this encoder to a low bitrate
 - [No codec configuration from MediaTek's encoder](mediatek-encoder-no-codec-config-prepend.md)
+
+**Also searched as:** c2.mtk.avc.encoder · c2.mtk.hevc.encoder · encoder stall · low latency

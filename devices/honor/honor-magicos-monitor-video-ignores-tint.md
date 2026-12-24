@@ -57,3 +57,5 @@ matrix. The device sets `ro.vendor.display.skip_color_transform=1`. Whether that
   It wasn't tried again with an app in full screen in Extend.
 - Copy-protected video should stay untinted even with the blur, because the GPU can't read it. That is
   expected from Android's code and wasn't tried.
+
+**Also searched as:** setColorTransform · night light · blue light filter · untinted video · DEVICE composition

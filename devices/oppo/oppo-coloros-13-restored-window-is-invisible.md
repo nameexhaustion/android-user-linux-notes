@@ -40,3 +40,5 @@ leave that state: the call needs a permission that only system apps get. The men
 
 - CPH2343 with Chrome for Linux in xp. With the check, the window stays full screen and usable.
 - 📱 PKM110 with Android 16 (ColorOS 16) for the comparison.
+
+**Also searched as:** FlexibleTaskController

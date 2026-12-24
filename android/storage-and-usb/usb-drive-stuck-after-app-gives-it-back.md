@@ -54,3 +54,5 @@ anything to do with it. Later writes to that stick failed too, so it may have be
 
 - ▤ Lenovo TB336FU, on 28 and 29 November 2026, with one SanDisk Ultra USB 3.0 stick.
 - ▤ Honor YLE-W09, on 28 November 2026, with one stick and one trial.
+
+**Also searched as:** `USBDEVFS_GETDRIVER` · ENODATA · usb-storage · fsck

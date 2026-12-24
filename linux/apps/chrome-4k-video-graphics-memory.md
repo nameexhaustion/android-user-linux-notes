@@ -42,3 +42,5 @@ the app that reads the decoded pictures fewer images (8 or 4 instead of 16) save
 - 📱 OPPO PKM110, in November 2026, on one web page. Values varied by about 50 MB between runs. The raw
   runs weren't kept.
 - Not every extra buffer was traced to the decoder.
+
+**Also searched as:** hardware decode · dmabuf · memory leak

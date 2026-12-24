@@ -74,3 +74,5 @@ The last row got better too, so part of the difference comes from a tablet that 
   60 Hz the fix made no difference.
 - A screenshot during a scroll showed no tearing or stale tiles. Flings weren't checked for that by eye.
 - Not checked against current Chromium source.
+
+**Also searched as:** swap throttled · Viz · janky scrolling · implicit sync

@@ -53,3 +53,5 @@ picture black, including an ordinary coloured patch beside it.
 - A secure app window that covers only part of the screen wasn't tested, only the small layer.
 - When a window disappears from the mirror only while you resize it, see
   [the resize panel](honor-magicos-resized-window-missing-from-mirror.md).
+
+**Also searched as:** black mirror · black screen while mirroring · scrcpy black

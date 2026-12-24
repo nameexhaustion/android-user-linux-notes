@@ -46,3 +46,5 @@ With the copy in place, `pactl info` and `pw-cli info 0` still show the expected
 ## Tested on
 
 - ▤ TB710FU, with the server embedded in xp.
+
+**Also searched as:** SIGSEGV

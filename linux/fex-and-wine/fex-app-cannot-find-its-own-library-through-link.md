@@ -55,3 +55,5 @@ way: `/usr/bin/slack` is a link inside the x86 root filesystem.
 - Discord itself hasn't been started again, neither with the changed FEX nor with the command above. That
   command rests on the test program's result for the real path.
 - Everything ran in xp. Newer FEX versions were not checked.
+
+**Also searched as:** `/proc/self/exe`

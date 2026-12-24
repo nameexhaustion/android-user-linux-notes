@@ -46,3 +46,5 @@ The same applies to any hidden setting that Android doesn't mark as readable. Th
 
 - AOSP: [Settings.java](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/java/android/provider/Settings.java) throws for a setting that isn't
   marked readable.
+
+**Also searched as:** `@Readable`

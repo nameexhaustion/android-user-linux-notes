@@ -34,3 +34,5 @@ without an `ACTION_BUTTON_RELEASE`.
 ## Tested on
 
 - Met in xp on 16 October 2026. The device wasn't recorded.
+
+**Also searched as:** stuck mouse button · drag outside window

@@ -38,3 +38,5 @@ request came from steady 60 fps content that xp had classed as video. An idle wi
 
 - ▤ Lenovo TB522FU, 11 December 2026, one drag of about 45 seconds over an xp window. The report names
   Android 16, but other tests of this tablet that month ran on Android 17.
+
+**Also searched as:** floating keyboard · jerky drag

@@ -64,3 +64,5 @@ On both phones, opening the app thawed it. On the OPPO phone, waking the screen 
 
 - [signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html), "Interruption of system calls and
   library functions by stop signals".
+
+**Also searched as:** errno 4 · Interrupted system call · cached apps freezer · SIGSTOP · SIGCONT

@@ -36,3 +36,5 @@ full](../video/screen-share-freezes-imagereader-limit.md).
 
 - Chrome for Linux with Discord in xp, 12 October 2026, when Chrome changed the shared source.
 - The fix is in xp, but a test of just this case isn't recorded.
+
+**Also searched as:** VirtualDisplay · onStop not called

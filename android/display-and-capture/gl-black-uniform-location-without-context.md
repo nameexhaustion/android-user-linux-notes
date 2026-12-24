@@ -48,3 +48,5 @@ The driver decides the numbering, so the same mistake may do no harm on another 
 
 - AOSP: [`egl.cpp`](https://android.googlesource.com/platform/frameworks/native/+/main/opengl/libs/EGL/egl.cpp),
   `gl_no_context()`, which logs the line and returns 0
+
+**Also searched as:** black texture · libEGL

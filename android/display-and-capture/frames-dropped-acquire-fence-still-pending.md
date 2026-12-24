@@ -64,3 +64,5 @@ Only 70 frames were moved. Those after them kept the later timeline until a paus
 
 [Black blocks and old frames](black-blocks-old-frames-missing-acquire-fence.md), which appear when the fence
 isn't passed on at all.
+
+**Also searched as:** Dropped Frame · `ASurfaceTransaction_setBuffer` · jank

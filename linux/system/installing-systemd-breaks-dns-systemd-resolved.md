@@ -70,3 +70,5 @@ working until `/run` is emptied, such as at the next start of the container. Deb
 
 [No internet after a change of Wi-Fi](no-dns-after-changing-wifi-resolv-conf.md): the file is there, but names an old
 server.
+
+**Also searched as:** no DNS after apt install

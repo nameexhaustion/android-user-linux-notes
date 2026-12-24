@@ -52,3 +52,5 @@ The log on the TB522FU names `ZuiPerformanceService` and its `RefreshRateProvide
 
 - TB522FU on 25 November 2026, TB710FU on 2 October 2026. Both had "Intelligent" selected.
 - The other choices in ZUI's settings were not tried.
+
+**Also searched as:** `min_refresh_rate`

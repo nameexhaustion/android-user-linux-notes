@@ -47,3 +47,5 @@ start.
 ## See also
 
 [Other packages an x86 root filesystem lacks](../fex-and-wine/fex-x86-apps-missing-egl-pipewire-alsa-packages.md)
+
+**Also searched as:** YouTube stalls at 0 seconds · ENXIO

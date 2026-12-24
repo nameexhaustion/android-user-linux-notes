@@ -51,3 +51,5 @@ does reach 120 Hz: the system's own animation for closing an app ran at that rat
 
 - PKM110 on 1 October 2026, with the refresh rate setting on automatic, in xp. Other apps weren't measured.
 - One comparison phone, 📱 Honor LDY-AN00, held 120 Hz through 8 seconds of the same drawing.
+
+**Also searched as:** setFrameRate · `oplus_customize_screen_refresh_rate` · Reno13 · stutter

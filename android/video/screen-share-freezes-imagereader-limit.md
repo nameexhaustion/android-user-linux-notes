@@ -52,3 +52,5 @@ for 2.5 minutes without a stall.
 ## Tested on
 
 - Discord in Chrome for Linux on the TB710FU, captured by xp.
+
+**Also searched as:** ImageReader · maxImages · frozen screen share

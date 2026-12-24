@@ -59,3 +59,5 @@ What differs is Samsung's call to it from the display code.
 ## References
 
 - [scrcpy issue 4467](https://github.com/Genymobile/scrcpy/issues/4467), closed: the same fault and its cause
+
+**Also searched as:** black screen · Galaxy S25 FE

@@ -46,3 +46,5 @@ Log the touch events and swipe back slowly. `ACTION_DOWN` and some `ACTION_MOVE`
 - Chrome for Linux in xp, full screen, reported on 25 November 2026.
 - The order of events comes from Android's design and wasn't logged on this tablet.
 - Lenovo's Back zone may be wider than the 75 pixels it reports. That wasn't checked.
+
+**Also searched as:** edge swipe · scrollbar jumps

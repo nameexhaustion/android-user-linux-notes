@@ -54,3 +54,5 @@ One keyboard run had 35 bad frames. With the change, two further runs had none.
 
 - [Mesa !45224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45224), the upstream fix. It was
   written for triangles followed by lines, a different way to reach the same mistake.
+
+**Also searched as:** black wedges

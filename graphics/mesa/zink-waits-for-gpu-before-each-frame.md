@@ -69,3 +69,5 @@ arrived in Linux 6.0. It ran at 30 fps in a floating window, and that isn't fixe
 - Mesa: [commit d269471a](https://gitlab.freedesktop.org/mesa/mesa/-/commit/d269471a307a), 28 October 2026, removes the same wait on NVIDIA's proprietary
   driver, for X11 only ([merge request 45723](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45723)). It keeps the wait on Wayland, "since the
   compositor reads the buffer".
+
+**Also searched as:** slow scrolling · low fps

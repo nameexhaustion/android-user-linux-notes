@@ -52,3 +52,5 @@ The table was read from the source of each release branch on 23 December 2026. B
 - Blender's own fix was read, not run.
 - The OpenGL backend ran on the same tablet, but
   [without the floor grid](../../graphics/adreno/blender-grid-missing-adreno-750.md).
+
+**Also searched as:** recreateSwapchain · minImageCount · 81e6c8ab2977

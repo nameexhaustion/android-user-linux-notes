@@ -50,3 +50,5 @@ If it says `true` or `1` while the desktop is light, or did so when the picker's
 
 - [Obsidian from Flatpak stays light](../apps/obsidian-flatpak-stays-light-adwaita-dark-missing.md)
 - [Chrome 156 is one switch behind](../apps/chrome-156-light-dark-switch-one-step-late.md)
+
+**Also searched as:** file chooser

@@ -43,3 +43,5 @@ another way.
 - Ogre 14.6.3's Direct3D 11 visual tests, with Wine 11.21 (`arm64ec,aarch64,i386`) and FEX-2610, in xp. Wine 10
   for x86-64 under FEX didn't crash on the same tests. Ogre caught its exception there and showed the message.
 - No upstream change to this code was found on 2026-11-06. It hasn't been checked since.
+
+**Also searched as:** `EXCEPTION_ACCESS_VIOLATION`

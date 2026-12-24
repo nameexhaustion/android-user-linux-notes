@@ -56,3 +56,5 @@ There, [frames were freed too early](../adreno/chrome-share-picker-keeps-flashin
 - Mesa: [commit 0752d8b0](https://gitlab.freedesktop.org/mesa/mesa/-/commit/0752d8b08d17), June 2026, adds Qualcomm's
   ([merge request 42116](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/42116))
 - Mesa: [commit 1c3db3e3](https://gitlab.freedesktop.org/mesa/mesa/-/commit/1c3db3e39a7c), 2023, brought in the refusal
+
+**Also searched as:** `can_do_invalid_linear_modifier` · `DRM_FORMAT_MOD_INVALID` · `DRM_FORMAT_MOD_LINEAR` · captureStream · dma-buf · 640x360

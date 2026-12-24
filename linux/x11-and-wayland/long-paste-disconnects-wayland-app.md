@@ -51,3 +51,5 @@ second or two. It should receive everything.
 - Neither was tried with real apps on a device after the change.
 - The text lost after a new line was seen in Claude Desktop, November 2026. Splitting at new lines was tested only with a
   test client. Chrome itself wasn't checked.
+
+**Also searched as:** client disconnected · paste as keystrokes · virtual keyboard

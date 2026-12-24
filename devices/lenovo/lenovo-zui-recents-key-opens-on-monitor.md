@@ -54,3 +54,5 @@ unknown.
 - One tablet in one session, on 20 December 2026. The key came from a remote keyboard and from adb. A physical
   keyboard was not tried.
 - The swipe was made once with adb, on the tablet's home screen.
+
+**Also searched as:** `KEYCODE_APP_SWITCH` · `KEYCODE_RECENT_APPS` · overview

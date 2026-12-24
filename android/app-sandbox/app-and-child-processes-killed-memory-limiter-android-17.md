@@ -91,3 +91,5 @@ that version is on.
 - Android's source: [MemoryLimiter.java](https://android.googlesource.com/platform/frameworks/base/+/android17-release/services/core/java/com/android/server/am/MemoryLimiter.java)
 - [Programs die with SIGKILL](processes-killed-sigkill-phantom-process-limit.md): the older limit on the number of
   child processes
+
+**Also searched as:** OTHER KILLS BY SYSTEM

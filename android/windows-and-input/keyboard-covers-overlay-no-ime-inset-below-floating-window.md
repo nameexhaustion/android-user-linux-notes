@@ -38,3 +38,5 @@ status: observed
 
 - Gboard, docked, in portrait, on 4 December 2026. The frames are from the TB710FU.
 - ▤ Honor YLE-W09 with MagicOS didn't show the fault.
+
+**Also searched as:** isVisible · freeform · docked keyboard

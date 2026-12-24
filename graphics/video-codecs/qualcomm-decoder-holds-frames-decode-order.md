@@ -46,3 +46,5 @@ and forth, and each output follows its own input.
 - H.264, HEVC and AV1 on the TB710FU, 30 September 2026, with xp's VA-API driver. Firefox then showed all 300 frames
   of the 4K H.264 clip. VP9 wasn't switched to decode order.
 - The vendor key isn't documented by Android. Other Snapdragon chips were not checked for this page.
+
+**Also searched as:** `DEC_DISPLAY_DELAY`

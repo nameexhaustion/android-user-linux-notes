@@ -52,3 +52,5 @@ missing first.
   [`VK_EXT_vertex_attribute_divisor`](https://registry.khronos.org/vulkan/specs/latest/man/html/VK_EXT_vertex_attribute_divisor.html)
 - Mesa: [`zink_screen.c`](https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.8/src/gallium/drivers/zink/zink_screen.c)
   in 26.0.8, where `vertex_element_instance_divisor` depends on the extension
+
+**Also searched as:** `GL_ARB_instanced_arrays` · ANGLE

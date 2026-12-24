@@ -41,3 +41,5 @@ ffmpeg -i clip.mp4 -pix_fmt p010le -f framemd5 -
 
 - Android:
   [`COLOR_FormatYUVP010`](https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities#COLOR_FormatYUVP010)
+
+**Also searched as:** `COLOR_FormatYUV420Flexible` · banding

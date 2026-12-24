@@ -47,3 +47,5 @@ Saved experiment settings gave the smaller factors to 75% of Dev copies and 3% o
 
 - Chromium: [commit 656330fb](https://chromium.googlesource.com/chromium/src/+/656330fb3e0fe2674fbda89be09221745cf9afbb),
   September 2026, adds a new touchpad factor on Wayland and says a field trial will use 2, 2.5 and 3.
+
+**Also searched as:** history navigation · overscroll · touchpad too slow

@@ -47,3 +47,5 @@ The picture may also be [compressed](ahardwarebuffer-afbc-read-as-linear.md), so
 - xp on 1 October 2026. With the right descriptor, 60 frames each of H.264, HEVC, VP9 and AV1 at 1080p came out exact.
 - The same loop found the camera's pixels on the PKM110, TB336FU and CPH2343.
 - `AHardwareBuffer_getNativeHandle` isn't part of the public NDK: xp looks it up with `dlsym`.
+
+**Also searched as:** dma-buf

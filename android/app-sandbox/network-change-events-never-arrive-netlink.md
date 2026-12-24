@@ -35,3 +35,5 @@ Wi-Fi if you are connected through Wireless debugging: turning Wi-Fi off
 
 - ▤ Honor YLE-W09, on 26 October 2026, from xp, with its own netlink emulation turned off. No other device was
   tried.
+
+**Also searched as:** `RTMGRP_LINK` · ip monitor · `RTM_NEWADDR`

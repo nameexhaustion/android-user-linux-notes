@@ -67,3 +67,5 @@ with black windows and by a milder failure on the TB336FU, below.
 - [GameNative/mesa #32](https://github.com/GameNative/mesa/pull/32) reports a similar fault with the same GPU and
   driver: DXVK draws nothing, because the driver ignores the vertex stride that is set while drawing. That can't be
   the whole cause here, since drawing without vertex attributes fails too.
+
+**Also searched as:** black screen · EDS · GLES
