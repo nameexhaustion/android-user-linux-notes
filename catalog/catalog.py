@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the field-note catalog, its GitHub browse pages and each page's search terms."""
+"""Generate the field-note catalog, its GitHub browse pages and each page's patch links and search terms."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -54,6 +54,9 @@ AUTOLINK = re.compile(r"<(https?://[^<>\s]+)>")
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)\1(?!`)")
 TERMS_LABEL = "**Also searched as:**"
 TERMS_LINE = re.compile(rf"\n+{re.escape(TERMS_LABEL)}.*\n*")
+PATCHES_LABEL = "**Patches from xp:**"
+PATCHES_LINE = re.compile(rf"\n+{re.escape(PATCHES_LABEL)}.*\n*")
+MAX_PATCH_LINKS = 6  # a page with more gets a link to the list instead
 PLAIN_TERM = re.compile(r"[^\W_](?:[^\W_]|[ .,'/+-])*\Z")
 HTML_ANCHOR = re.compile(r"""<a\s+(?:id|name)=["']([^"']+)["']""", re.I)
 
@@ -251,15 +254,60 @@ def folded(text):
     return " ".join(re.sub(r"[`*]", "", text).casefold().split())
 
 
-def with_search_terms(text, aliases):
-    """End a page with the aliases its own text lacks, so that searches from outside find it."""
-    text = TERMS_LINE.sub("\n\n", text).rstrip() + "\n"
+def without_generated(text):
+    return PATCHES_LINE.sub("\n\n", TERMS_LINE.sub("\n\n", text))
+
+
+def patch_lines(pages):
+    """{page: the line that links its patches}, from the pages the patch series name."""
+    listed = defaultdict(list)
+    for series in sorted((ROOT / "patches").glob("*.series.json")):
+        for patch in json.loads(series.read_text())["patches"]:
+            page = patch.get("page")
+            if page is None:
+                continue
+            if page not in pages:
+                raise ValueError(f"patches/{series.name}: {patch['file']}: its page is no finding: {page}")
+            if not (ROOT / "patches" / patch["file"]).is_file():
+                raise ValueError(f"patches/{series.name}: no such patch: {patch['file']}")
+            listed[page].append((series.name, patch["file"]))
+    lines, sections = {}, {}
+    if any(len(patches) > MAX_PATCH_LINKS for patches in listed.values()):
+        title = None
+        for line in (ROOT / "patches/README.md").read_text().splitlines():
+            if line.startswith("## "):
+                title = line[3:]
+            for name in re.findall(r"\]\(([\w.-]+\.series\.json)\)", line):
+                sections[name] = title
+    for page, patches in listed.items():
+        def url(target):
+            return posixpath.relpath(f"patches/{target}", posixpath.dirname(page))
+
+        if len(patches) > MAX_PATCH_LINKS:
+            missing = sorted({name for name, _ in patches if not sections.get(name)})
+            if missing:
+                raise ValueError(f"patches/README.md has no section for {', '.join(missing)}")
+            counts = Counter(sections[name] for name, _ in patches)
+            links_ = [markdown_link(f"{count} in {title}", url(f"README.md#{anchor_base(title)}"))
+                      for title, count in counts.items()]
+        else:
+            links_ = [markdown_link(Path(file).stem, url(file)) for _, file in patches]
+        lines[page] = f"{PATCHES_LABEL} {' · '.join(links_)}"
+    return lines
+
+
+def with_generated_lines(text, aliases, patches=None):
+    """End a page with links to its patches, then with the aliases its own text lacks, so that searches from outside
+    find it."""
+    text = without_generated(text).rstrip() + "\n"
     words = folded(text)
     missing = [
         alias if PLAIN_TERM.match(alias) else f"`{alias}`"
         for alias in aliases
         if not re.search(rf"(?<!\w){re.escape(folded(alias))}(?!\w)", words)
     ]
+    if patches:
+        text += f"\n{patches}\n"
     return f"{text}\n{TERMS_LABEL} {' · '.join(missing)}\n" if missing else text
 
 
@@ -486,8 +534,8 @@ def read_findings(schema, rendered=None):
                 text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
                 metadata = None
             else:
-                # The generated line repeats the aliases, which the record already has.
-                metadata, text = split_frontmatter(TERMS_LINE.sub("\n\n", text))
+                # The generated lines repeat the aliases, which the record already has, and the list in patches/.
+                metadata, text = split_frontmatter(without_generated(text))
             body = markdown_body(text)
             sections = headings(body)
             anchors[path] = {s["anchor"] for _, s in sections} | set(HTML_ANCHOR.findall(body))
@@ -667,9 +715,10 @@ def main():
             return 0
         generated = generate(records)
         read_findings(schema, generated)
+        patches = patch_lines({record["path"] for record in records})
         for record in records:
-            generated[record["path"]] = with_search_terms(
-                (ROOT / record["path"]).read_text(), record.get("aliases", [])
+            generated[record["path"]] = with_generated_lines(
+                (ROOT / record["path"]).read_text(), record.get("aliases", []), patches.get(record["path"])
             )
         if args.check:
             stale = [

@@ -135,7 +135,7 @@ class CatalogTest(unittest.TestCase):
         self.write("CONTRIBUTING.md", "[Licence](LICENSE.md)\n")
         self.write("SECURITY.md", "# Reporting\n")
         self.write(".github/ISSUE_TEMPLATE/bug.md", "---\nname: Bug\n---\n# Bug\n")
-        self.write("patches/1-upstreamable/mesa/notes.md", "[Old](../../../linux/old.md)\n")
+        self.write("patches/mesa/notes.md", "[Old](../../linux/old.md)\n")
         self.write("LICENSES/README.md", "# Texts\n")
         self.assert_valid()
         self.assertEqual(len(self.records()), 2)
@@ -269,6 +269,42 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(text, NEW + "\nLater text.\n\n**Also searched as:** zuikeyword\n")
         self.assertEqual(before[1]["aliases"], self.records()[1]["aliases"])
         self.assertEqual(self.records()[1]["search_text"].count("zuikeyword"), 1)
+
+    def patch_series(self, count, page=NEW_PATH):
+        patches = [{"file": f"mesa/p{i}.patch", "page": page} for i in range(count)]
+        for patch in patches:
+            self.write(f"patches/{patch['file']}", "diff\n")
+        self.write("patches/mesa.series.json", json.dumps({"patches": [*patches, {"file": "mesa/unnamed.patch"}]}))
+        self.write("patches/README.md", "# Patches\n\n## Mesa, built here\n\n[series](mesa.series.json)\n")
+
+    def test_patch_links_come_before_the_search_terms_and_go_when_unnamed(self):
+        self.assert_valid()
+        before = self.records()
+        self.patch_series(2)
+        self.assert_fails("stale generated files: ", NEW_PATH)
+        self.assert_valid()
+        self.assert_valid()  # idempotent
+        link = "[p{0}](<../../patches/mesa/p{0}.patch>)"
+        line = f"**Patches from xp:** {link.format(0)} · {link.format(1)}"
+        self.assertEqual((self.root / NEW_PATH).read_text(), f"{NEW}\n{line}\n\n**Also searched as:** zuikeyword\n")
+        self.assertEqual(self.records(), before)
+        self.patch_series(0)
+        self.assert_valid()
+        self.assertEqual((self.root / NEW_PATH).read_text(), f"{NEW}\n**Also searched as:** zuikeyword\n")
+
+    def test_many_patches_link_the_list(self):
+        self.patch_series(catalog.MAX_PATCH_LINKS + 1)
+        self.assert_valid()
+        self.assertIn("**Patches from xp:** [7 in Mesa, built here](<../../patches/README.md#mesa-built-here>)\n",
+                      (self.root / NEW_PATH).read_text())
+
+    def test_patches_name_a_finding_and_exist(self):
+        self.patch_series(1, page=MODEL_PATH)
+        self.assert_fails("its page is no finding", MODEL_PATH)
+        self.patch_series(1)
+        (self.root / "patches/mesa/p0.patch").unlink()
+        self.assert_fails("no such patch: mesa/p0.patch")
+
 
 if __name__ == "__main__":
     unittest.main()
