@@ -100,7 +100,8 @@ Worst first.
   [an app's own pointer is hidden behind its content](../../android/windows-and-input/cursor-drawn-by-app-hidden-behind-surface-layers.md)
 - **Files and USB:** [a USB drive is stuck after an app used it](../../android/storage-and-usb/usb-drive-stuck-after-app-gives-it-back.md) ·
   [small writes are slow](../../android/storage-and-usb/proxy-file-descriptors-slow-small-writes.md) ·
-  [`ftruncate` fails](../../android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md)
+  [`ftruncate` fails](../../android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md) ·
+  [a shared file arrives with ".bin" added](../../android/storage-and-usb/shared-file-saved-with-bin-extension.md)
 - **Linux programs in an app:** [programs started over adb die](../../android/app-sandbox/programs-started-over-adb-die-with-wireless-debugging.md) ·
   [network changes go unnoticed](../../android/app-sandbox/network-change-events-never-arrive-netlink.md) ·
   ["Permission denied" from docker, sudo or sshd](../../android/app-sandbox/permission-denied-where-linux-programs-expect-unsupported.md) ·

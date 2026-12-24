@@ -25219,6 +25219,75 @@
         }
       ],
       "search_text": "A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView # A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView Any Android version · terminal-view 0.118.3 - Symptom: you flick through a terminal's scrollback. The text races past, farther than in any other app, moves in whole lines and stops after a moment. Another flick during that time is ignored. - Cause: TerminalView gives Android's Scroller a quarter of the finger's speed in pixels per second, and then takes the distance it returns as a number of lines, not pixels. - Fix: in the app: run the fling yourself, in pixels at the finger's full speed, and divide by the height of a line. Built, not tried on a device. ## What to do TerminalView is final, so xp replaces the Scroller in it by reflection and moves the scrollback itself: 1. Start a Scroller with the finger's full speed in pixels per second. 2. In each frame, add the pixels moved to a remainder, scroll by the whole lines in it, and keep the rest. 3. Stop at either end of the scrollback yourself. A Scroller that is given limits spreads its whole time over the shorter way, and creeps. 4. End the glide when a finger or button goes down, on the wheel, a key, a paste or a resize, and when a program takes over the mouse or the alternate screen. Let a new flick start at once. 5. Leave Termux's own fling to programs that track the mouse. They get wheel events, which have no pixels. Correcting only the numbers isn't enough. The glide then lasts about 2 seconds, and Termux's code ignores a second flick during it, works against the finger, and pulls the view back up after a key. A crash to avoid: the fling reads the terminal's session before it checks whether it has ended. If your app detaches the session during a fling, stop the fling first and detach in a message posted after it. This was found by reading the code. ## Details Worked out from the code and Android's formula, on a screen with 2.5 pixels per dp and lines 40 pixels high (assumed): | Flick at 5000 pixels per second | Distance | Time | |---|---|---| | TerminalView | 146 lines, about 5800 pixels | 333 ms | | An Android list | 1618 pixels, about 40 lines | 924 ms | The scrollback's length limits the distance, so a short one hides the fault. ## Tested on - The library's code and bytecode were read on 24 December 2026. The distances of Android's Scroller were measured with a small program on an Honor YLE-W09 (Android 17). The terminal's own were calculated. - The fix passed tests on a computer. Its feel, distance and time weren't checked on a device. - Whether Termux chose this speed on purpose wasn't looked up, so take the fix as one for your own app. ## References - termux-app, which contains terminal-view Termux's TerminalView takes a fling's pixels as lines, so a flick scrolls much too far. Run the fling in pixels in the app. f718 android observed unknown Termux terminal-view 0.118.3 (TerminalView) none momentum scrolling inertia flick scrollback OverScroller terminal emulator doScroll android input"
+    },
+    {
+      "summary": "A receiving app that names files from their type adds \".bin\" to a file sent as application/octet-stream. Make an exception for that type, or send */*.",
+      "topics": [
+        "android",
+        "storage"
+      ],
+      "aliases": [
+        ".bin suffix",
+        "ACTION_SEND",
+        "EXTRA_STREAM",
+        "share sheet",
+        "FileProvider",
+        "MimeTypeMap",
+        "getExtensionFromMimeType",
+        "application/octet-stream",
+        "MIME type",
+        "file renamed",
+        "wrong extension"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f719",
+      "devices": [
+        "YLE-W09"
+      ],
+      "component": "Apps that send or receive files through Android's share sheet",
+      "status": "observed",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/storage-and-usb/shared-file-saved-with-bin-extension.md",
+      "title": "A shared file arrives with \".bin\" added to its name",
+      "sections": [
+        {
+          "title": "In the receiving app",
+          "anchor": "in-the-receiving-app"
+        },
+        {
+          "title": "In the sending app",
+          "anchor": "in-the-sending-app"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "Android's guide",
+          "url": "https://developer.android.com/training/sharing/send"
+        },
+        {
+          "title": "MediaProvider's FileUtils.java",
+          "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/refs/heads/main/src/com/android/providers/media/util/FileUtils.java"
+        },
+        {
+          "title": "framework's",
+          "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/os/FileUtils.java"
+        },
+        {
+          "title": "mime.types",
+          "url": "https://android.googlesource.com/platform/external/mime-support/+/refs/heads/main/mime.types"
+        }
+      ],
+      "search_text": "A shared file arrives with \".bin\" added to its name # A shared file arrives with \".bin\" added to its name ▤ Honor YLE-W09 · Android 17 (MagicOS 11) · Snapdragon 8 Gen 5 · Adreno 829 - Symptom: you share a file whose name has no extension, such as the Linux program geekbench7, and the receiving app saves it as geekbench7.bin. - Cause: the sender gives the type application/octet-stream, and the receiver adds the extension Android lists for that type, which is bin. - Fix: in the receiving app: add no extension for application/octet-stream. In the sending app: give the type / when the extension is unknown. - Workarounds for users: remove .bin from the name of the saved file. Its contents are unchanged. ## In the receiving app Adding an extension to a name that has none is useful: Invoice with the type application/pdf becomes Invoice.pdf. But application/octet-stream only says that the file holds some bytes, so its bin tells the user nothing. Make an exception for it: MediaStore and Android's own storage provider make the same exception, so you can still pass them application/octet-stream when you create the file. ## In the sending app Android's guide recommends application/octet-stream for data of an unknown type, with / as a last resort, so many senders use it. / has no extension, which leaves such a receiver nothing to add. Use it in both places: - the type of the ACTION_SEND intent - what your content provider's getType returns, because a receiver may ask the provider instead ## Tested on - ▤ Honor YLE-W09, on 25 December 2026, from the adb shell: - getExtensionFromMimeType returns bin for application/octet-stream, and nothing for /. - MediaStore kept the names mimeprobe7 and mimeprobe.xyz for new entries in Downloads with the type application/octet-stream. - The .bin was seen when sharing from xp in November 2026. The receiving app wasn't recorded. An app that saves shared files, installed on this tablet at the time, lacked the exception. So did xp's own share screen. - xp has sent / since 11 November 2026. Both receiving apps got the exception on 25 December 2026. Neither fix has been checked by sharing a file again. - That Android's storage provider keeps the name was read in Android's source, not tested. - Other receiving apps may choose names in another way. ## References - AOSP: splitFileName in MediaProvider's FileUtils.java and in the framework's, with the exception for application/octet-stream. - AOSP: mime.types lists bin first for that type. A receiving app that names files from their type adds \".bin\" to a file sent as application/octet-stream. Make an exception for that type, or send */*. f719 android observed unknown Apps that send or receive files through Android's share sheet none .bin suffix ACTION_SEND EXTRA_STREAM share sheet FileProvider MimeTypeMap getExtensionFromMimeType application/octet-stream MIME type file renamed wrong extension android storage YLE-W09"
     }
   ]
 }

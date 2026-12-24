@@ -107,6 +107,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Creating many files in one folder through Android's file picker gets slower with every file](<../android/storage-and-usb/saf-create-many-files-in-one-folder-gets-slower.md>) · SM-S731B · workaround-tested · 2026-12-16
 - [Deleting an "empty" folder with deleteDocument can delete files that were just added to it](<../android/storage-and-usb/saf-delete-directory-removes-new-files.md>) · TB336FU · observed · 2026-11-29
 - [renameDocument or createDocument makes "name (1)" instead of replacing the file or failing](<../android/storage-and-usb/saf-rename-or-create-makes-name-1-copy.md>) · TB336FU, SM-S731B · reproduced · 2026-11-28
+- [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>) · YLE-W09 · observed · 2026-12-25
 - [Scripts, symlinks and chmod don't work in Android's shared storage or on an SD card](<../android/storage-and-usb/shared-storage-scripts-symlinks-chmod.md>) · CPH2343, TB336FU · workaround-tested · 2026-11-27
 - [A 1 MiB USB transfer fails with ENOMEM, and the USB stick stops answering until it is replugged](<../android/storage-and-usb/usb-bulk-transfer-1-mib-enomem-stick-stuck.md>) · TB336FU · workaround-tested · 2026-11-28
 - [USB stick is missing under /storage although Android has mounted it](<../android/storage-and-usb/usb-drive-has-no-public-path.md>) · TB336FU · workaround-tested · 2026-11-30

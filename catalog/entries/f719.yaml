@@ -1,0 +1,6 @@
+path: android/storage-and-usb/shared-file-saved-with-bin-extension.md
+summary: "A receiving app that names files from their type adds \".bin\" to a file sent as application/octet-stream. Make an exception for that type, or send */*."
+topics: [android, storage]
+aliases: [".bin suffix", "ACTION_SEND", "EXTRA_STREAM", "share sheet", "FileProvider", "MimeTypeMap", "getExtensionFromMimeType", "application/octet-stream", "MIME type", "file renamed", "wrong extension"]
+evidence_date: "2026-12-25"
+gallery: none
