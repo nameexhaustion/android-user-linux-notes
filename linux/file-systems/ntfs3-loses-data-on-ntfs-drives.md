@@ -5,18 +5,19 @@ status: reproduced
 
 # Files on an NTFS drive lose data after writing with Linux's `ntfs3`
 
-Linux `ntfs3` driver · seen on 6.12.0 · most faults are still in the code of 6.12.123, 6.18.70 and 7.4
+Linux `ntfs3` driver · seen on 6.12.0 and 6.12.122 · most faults are still in the code of 6.12.123, 6.18.70 and 7.4
 
 - **Symptom:** a file written to an NTFS drive looks right until the drive is mounted again. Then part of it
   reads as zeros, holds other data or gives an I/O error. The write itself often reported no error.
 - **Cause:** several separate mistakes in how `ntfs3` records a file's size and location. Compressed files,
-  sparse files and nearly full drives run into most of them, but ordinary files are affected too.
+  sparse files and nearly full drives run into most of them, but ordinary files are affected too. Updates from 2026
+  [added new ones](#faults-that-newer-kernels-added).
 - **Fix:** partial. Newer kernels have [some of the fixes](#which-kernels-have-which-fix), but no kernel checked has
   them all.
   - **Workarounds for users:** mount NTFS drives read-only with `ntfs3`, and write to them with another driver or from Windows.
 
-**How sure this is:** the faults were reproduced on Linux 6.12.0 only, with its driver running as a library
-instead of an ordinary mount. For later kernels the source was read on 2026-12-22 and nothing was run.
+**How sure this is:** the faults were reproduced on Linux 6.12.0, and the newer ones on 6.12.122, with the driver running
+as a library instead of an ordinary mount. For the other kernels only the source was read, on 2026-12-22 and 2026-12-24.
 
 ## What to do
 
@@ -43,7 +44,10 @@ sudo mount -t ntfs-3g /dev/sdX1 /mnt
 If you must write with `ntfs3`:
 
 - Keep another copy of everything on the drive.
-- Leave plenty of free space, and don't write to compressed files or folders.
+- Leave plenty of free space, and don't write to compressed files or folders. That includes a Windows system drive
+  compressed with CompactOS.
+- After a power cut or an unplugged drive, run `chkdsk` in Windows even if nothing asks for it. Newer kernels can
+  [mark a damaged drive as clean](#faults-that-newer-kernels-added).
 - After copying, unmount, mount again and compare with the source, for example with `diff -r`. A comparison
   before the remount can read correct data from memory and miss the loss.
 
@@ -82,6 +86,21 @@ Windows makes a file compressed when "Compress contents to save disk space" is s
 | A sparse file with 16-cluster units, as Windows makes them, is written on a fragmented drive | Saved data reads as zeros after a remount | Present | Similar code, outcome uncertain |
 | A compressed file is cut and made longer again | The new part can show old data, by reading from the same file, instead of zeros | Present | Present |
 | A hole smaller than one unit is punched | The call succeeds, but the old data stays | Present | Present |
+| A sparse file on a drive with 64 KiB clusters is written, gets a hole, is synced and is written again | Synced data reads as zeros after a remount | Reproduced on 6.12.122. 6.18.70 not checked | Not checked |
+
+### Faults that newer kernels added
+
+These weren't in 6.12.0. They are in the code of 6.12.123, 6.18.70 and 7.4, and were reproduced on 6.12.122.
+
+| What triggers it | What you get | First version with it |
+|---|---|---|
+| A file that Windows compressed with CompactOS is overwritten | The old data comes back at the next sync, even after `fsync` succeeded | 6.12.119, 6.18.65 and 6.19 |
+| The first write to such a file, if it uses 8, 16 or 32 KiB blocks and doesn't end on a full one | The write fails with "No such file or directory", then reading the file gives I/O errors | The same |
+| A compressed file is written on a drive with clusters below 4 KiB | **Other files** next to it get old data back | The same |
+| `fallocate` reserves space in a compressed file | The new part shows data from deleted files instead of zeros. A later small write saves that data in the file | The same |
+| `fsync` on any file, then a power cut or an unplugged drive | The drive is marked clean although other files' records are half written. Nothing asks for a check | 6.12.96, 6.18.39 and 7.0 |
+
+Windows formats drives of ordinary size with 4 KiB clusters. `ntfsinfo -m /dev/sdX1` shows the size of yours.
 
 ### Crashes
 
@@ -89,6 +108,7 @@ Windows makes a file compressed when "Compress contents to save disk space" is s
 |---|---|---|
 | A write past the part of a file that holds data | Only in 6.12.0 and 6.12.1: fixed by [045fff619312][seg0] | Fixed in 6.13 |
 | A write to a compressed or sparse file whose list of clusters is split over several records | Fixed by [d7ea8495fd30][seg], in 6.12.96 and 6.18.39 | Fixed in 7.1 |
+| The first write to a small file after its compressed attribute was turned off | Present in 6.12.0, 6.12.123 and 6.18.70 | Probably gone in 7.0, which replaced the write path. Not tested |
 
 ### Folders and failing drives
 
@@ -98,10 +118,11 @@ Windows makes a file compressed when "Compress contents to save disk space" is s
 | `rmdir` on a folder that can't be read | The folder is removed with the files in it | Present | Present |
 | Listing a folder that can't be read in full | The list ends early without an error | Present | Present |
 | Renaming over an existing file while the drive fails | The existing file is lost. The renamed one survives | Present | Present |
+| Renaming over an existing file, or deleting one, in a folder with many files | The next name in the folder can be lost, and the old name points to a deleted file | Present | Present |
 
 ## Details
 
-For maintainers, the functions involved and how each fault was shown on 6.12.0:
+For maintainers, the functions involved and how each fault was shown on 6.12.0, unless it says otherwise:
 
 | Fault | Where | How it was shown |
 |---|---|---|
@@ -122,6 +143,14 @@ For maintainers, the functions involved and how each fault was shown on 6.12.0:
 | Wrong flags | `attr_set_size` reads the flags after the record may have moved | A fixed test |
 | `rmdir` and listing | `dir_is_empty` ignores read errors, and `ntfs_readdir` jumps to the end | An image cut short to cause read errors. The listing gave 5 of 20 names, and `rmdir` removed all 20 files |
 | Rename | `ntfs_rename` removes the target first | A forced I/O error |
+| Lost name after a rename | `mi_resize_attr` returns without marking the record if the size stays the same, and `indx_insert_into_root` relies on it | 1 of 30 runs on 6.12.0, and most runs on 6.12.122, whose `fsync` also writes the parent folder |
+| 64 KiB clusters | Not known | On 6.12.0 and 6.12.122: write 4,095 bytes at 500, punch 200,000 at 7,216, `fsync`, write 130,000 at 5,096, `fsync`, remount. Bytes 8,192 to 65,536 were zero. It didn't happen with 1 or 4 KiB clusters, without the hole or without the first `fsync` |
+| CompactOS file overwritten | `ni_decompress_file` leaves the old data dirty in the drive's page cache. The file is then written past that cache | 6.12.122: all 16 blocks lost in 2 of 2 files. None on 6.12.0 |
+| CompactOS file's first write | `ni_read_frame` copies a whole block, past the file's last cluster | 6.12.122: fixed tests with 8, 16 and 32 KiB blocks |
+| Clusters below 4 KiB | `ntfs_read_write_run` marks a whole page dirty, with the neighbouring clusters in it | 6.12.122, 512-byte clusters: 168 of 400 files wrong after a remount |
+| Deleted data after `fallocate` | `attr_allocate_clusters` zeroes the clusters on the drive, but old copies stay in the drive's page cache, through which compressed files are read | 6.12.122: 240 of 240 blocks wrong after a remount. None on 6.12.0 |
+| Crash after turning compression off | `ni_new_attr_flags` changes `a_ops` only for nonresident files. A small file keeps `ntfs_aops_cmpr`, which has no `write_begin` | A fixed test, on 6.12.0 and 6.12.122 |
+| Drive marked clean | `ntfs_file_fsync` calls `ntfs_set_state(sbi, NTFS_DIRTY_CLEAR)` | 6.12.122: 18 of 22 simulated power cuts left a damaged drive that mounted without a warning. 0 of 18 on 6.12.0 |
 | Old data after cutting and extending | `ni_read_frame` doesn't zero a frame that is stored uncompressed | One random run: 3 of 256 files |
 | Crash past the written part | `ntfs_extend_initialized_size` passes an end where a length is expected | The kernel panicked before the fix, not after |
 | Crash with a list split over records | `attr_data_get_block` combines one part's record with another part's attribute | Images edited to have such a list |
@@ -136,6 +165,23 @@ and mainline:
   The extra ones may belong to another file.
 - When clearing new space fails, `attr_allocate_clusters` leaves that space marked as used.
 
+One more was found by reading 6.12.122, and is in all the later kernels checked. `ntfs_file_fsync` doesn't wait for the
+file's record on `fdatasync`, so appended data can be lost in a power cut. 50 test rounds didn't show it.
+
+**Fixes that worked** on 6.12.122:
+
+- **CompactOS:** in `ni_decompress_file`, write the decompressed clusters out, wait, and drop them from the drive's page
+  cache before the file becomes an ordinary one. In `ni_read_frame`, stop at the last cluster (only this fault was
+  tested with that change, not the whole set).
+- **Small clusters:** mark only the blocks that were written as dirty, not the page.
+- **`fallocate`:** after the zeroing in `attr_allocate_clusters`, drop those clusters from the drive's page cache with
+  `truncate_inode_pages_range`.
+- **Crash after turning compression off:** set `a_ops` in `ni_new_attr_flags` for resident files too.
+- **Clean mark:** don't clear the flag in `fsync`. `sync` and unmounting still do.
+- **Lost name:** set `mi->dirty` in `indx_insert_into_root` after the entry goes in.
+
+The CompactOS, small-cluster and `fallocate` faults came with [f35590ee26f5][cache].
+
 Running `ntfs3` through LKL also has limits of its own, in memory and with compressed files. They don't apply to
 an ordinary kernel and aren't listed.
 
@@ -145,9 +191,13 @@ an ordinary kernel and aren't listed.
   of 16 to 64 MiB made with `mkntfs`. An ordinary kernel mount, a physical drive and Windows weren't tested.
 - The kernel had 32 MiB of memory by default and wrote changes back every 0.1 s, not every 5 s as Linux normally
   does. Both make the first fault more likely than on an ordinary system.
-- [Patches for 6.12.0](../../patches/README.md#linux-kernel-library) stopped every reproduced fault except the rename. The table above says which faults Linux
-  itself has fixed.
-- Source read for later kernels: 6.12.123, 6.18.70, 7.4 and mainline at `c912c0c963de`, all on 2026-12-22. Fix
+- Linux 6.12.122's `ntfs3`, run the same way on an x86-64 virtual machine, and on ARM64 for the 64 KiB clusters, on
+  23 December 2026. The CompactOS files were made with `ntfs-3g`, not by Windows.
+- [Patches for 6.12.0](../../patches/README.md#linux-kernel-library) stopped the faults reproduced there, except the two with
+  renames, the one with 64 KiB clusters and the crash after turning compression off. They don't cover the faults that newer kernels added. The tables above say
+  which faults Linux itself has fixed.
+- Source read for later kernels: 6.12.123, 6.18.70, 7.4 and mainline at `c912c0c963de`, all on 2026-12-22. For the faults
+  added since 6.12.0, the lost name and the crash after turning compression off: 6.12.123, 6.18.70 and 7.4 on 2026-12-24. Fix
   versions come from comparing the driver's source between releases. The developers' queue and mailing lists weren't
   searched for pending fixes.
 
@@ -159,10 +209,12 @@ an ordinary kernel and aren't listed.
   the ones to take.
 - [f223ebffa185][zero], "fs/ntfs3: Initialize new folios before use", by Bartlomiej Kubik
 - [099ef9ab9203][iomap], "fs/ntfs3: implement iomap-based file operations", by Konstantin Komarov
+- [f35590ee26f5][cache], "fs/ntfs3: remove ntfs_bio_pages and use page cache for compressed I/O", by Konstantin Komarov
 
 [seg]: https://git.kernel.org/linus/d7ea8495fd30
 [seg0]: https://git.kernel.org/linus/045fff619312
 [trunc]: https://git.kernel.org/linus/576248a34b927e93b2fd3fff7df735ba73ad7d01
 [4g]: https://git.kernel.org/linus/a82fbf481513a9546c06c4120571f75555c04581
 [zero]: https://git.kernel.org/linus/f223ebffa185cc8da934333c5a31ff2d4f992dc9
+[cache]: https://git.kernel.org/linus/f35590ee26f5722bfe12cdff14396c4c057a8f74
 [iomap]: https://git.kernel.org/linus/099ef9ab9203dff327f2d61e44773f9acbc01f13

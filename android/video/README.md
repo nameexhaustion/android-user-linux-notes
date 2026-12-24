@@ -12,6 +12,7 @@ Faults in how apps use Android's cameras, codecs and image buffers.
 | [The camera picture freezes when a second app opens the camera](camera-stops-when-second-app-opens-it.md) | CPH2343 | In the first app: wait until the camera is free, then reopen it. **Workarounds for users:** close the other app |
 | [HEVC video never shows its first frame](hevc-no-first-frame-after-early-flush.md) | LDY-AN00 | In the player: keep pending format changes when flushing the codec |
 | [A remote screen lags by seconds on slow Wi-Fi](remote-screen-lags-seconds-on-slow-wifi.md) | PKM110 | In the sending app: a small send buffer, and a bitrate set from the measured delay. **Workarounds for users:** choose a lower bitrate, or use 5 GHz Wi-Fi |
+| [Screen mirroring falls 100–240 ms behind while scrolling](screen-mirroring-lags-frames-wait-in-encoder.md) | TB710FU | In the mirroring tool: hold the newest frame while the encoder has three |
 | [An app aborts in fdsan after `AImageReader_acquireLatestImageAsync`](fdsan-abort-aimagereader-acquirelatestimageasync.md) | Not recorded | In the app: take images one by one with `acquireNextImageAsync` |
 | [A command-line tool using MediaCodec crashes when it exits](app-process-tool-crashes-at-exit-after-mediacodec.md) | PKM110 | In the tool: clean up, then end it with `_exit()` |
 | [MediaCodec keeps too few input buffers without callbacks](mediacodec-input-buffers-fixed-synchronous-ndk.md) | PKM110 | In the app: use `AMediaCodec_setAsyncNotifyCallback` |

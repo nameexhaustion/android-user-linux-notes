@@ -73,6 +73,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 ## android/display-and-capture/
 
 - [Small CPU updates to an AHardwareBuffer take 3.5 ms instead of 0.2 ms](<../android/display-and-capture/ahardwarebuffer-cpu-writes-slow-write-often.md>) · CPH2343 · timing-tested · 2026-09-29
+- [Drawing a window with ANativeWindow_lock costs 6–10 ms of CPU per frame, even for a small change](<../android/display-and-capture/anativewindow-lock-slow-use-surface-layers.md>) · CPH2343, PKM110 · timing-tested · 2026-09-29
 - [Black blocks and old frames in Chrome for Linux when its buffers go to Android without a fence](<../android/display-and-capture/black-blocks-old-frames-missing-acquire-fence.md>) · TB710FU, SM-X610 · workaround-tested · 2026-10-08
 - [Chrome's text looks blurry on an external monitor while Firefox is sharp](<../android/display-and-capture/blurry-window-surfacecontrol-destination-frame.md>) · TB710FU · workaround-tested · 2026-10-06
 - [A mirroring tool misses display changes on Android 17 because its listener mask means something else](<../android/display-and-capture/display-listener-misses-changes-android-17.md>) · YLE-W09, TB522FU · workaround-tested · 2026-11-30
@@ -123,6 +124,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Video is 1088 lines high instead of 1080, because MediaCodec doesn't know the size yet](<../android/video/mediacodec-output-size-unknown-before-first-frame.md>) · TB710FU, PKM110, CPH2343 · workaround-tested · 2026-09-29
 - [A remote screen lags by seconds on slow Wi-Fi](<../android/video/remote-screen-lags-seconds-on-slow-wifi.md>) · PKM110 · workaround-tested · 2026-10-29
 - [A mirrored screen stays blurry or broken until something moves](<../android/video/remote-screen-stays-blurry-key-frame-never-comes.md>) · TB336FU · workaround-tested · 2026-10-29
+- [Screen mirroring falls 100–240 ms behind while scrolling: frames wait in the encoder](<../android/video/screen-mirroring-lags-frames-wait-in-encoder.md>) · TB710FU · timing-tested · 2026-12-23
 - [A screen share freezes for good with AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED (-30002)](<../android/video/screen-share-freezes-imagereader-limit.md>) · TB710FU · workaround-tested · 2026-10-12
 - [10-bit video comes out of MediaCodec as 8-bit unless you ask for P010](<../android/video/ten-bit-video-becomes-eight-bit-p010.md>) · TB710FU · workaround-tested · 2026-09-30
 
@@ -424,7 +426,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [setxattr doesn't update a file's change time (ctime) on f2fs, so caches keep old attributes](<../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md>) · CPH2343 · workaround-tested · 2026-10-08
 - [Data is gone after a power cut although fsync succeeded, on ext2 or on ext4 without a journal](<../linux/file-systems/fsync-loses-data-ext2-ext4-without-journal.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [.fuse_hidden files stay on a drive after an open file is deleted](<../linux/file-systems/fuse-hidden-files-stay-after-deleting-open-file.md>) · no device recorded · workaround-tested · 2026-12-17
-- [Files on an NTFS drive lose data after writing with Linux's ntfs3](<../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md>) · no device recorded · reproduced · 2026-12-22
+- [Files on an NTFS drive lose data after writing with Linux's ntfs3](<../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md>) · no device recorded · reproduced · 2026-12-24
 - [Linux's ntfs3 mounts a hibernated Windows drive for writing](<../linux/file-systems/ntfs3-writes-to-hibernated-windows-drive.md>) · no device recorded · observed · 2026-12-23
 - [Small files on a UDF drive lose their contents when they grow](<../linux/file-systems/udf-inline-file.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [Data written to a UDF drive is wrong or zero after the file was made longer with ftruncate](<../linux/file-systems/udf-loses-data-written-after-growing-file.md>) · no device recorded · workaround-tested · 2026-12-22

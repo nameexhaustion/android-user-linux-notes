@@ -30,6 +30,7 @@ Faults in what Android shows, and in what it hands to screen sharing and mirrori
 | [Frames submitted in time never appear, about 3% of a fling](frames-dropped-acquire-fence-still-pending.md) | TB522FU | In the app: name the next frame timeline while the buffer's fence is pending |
 | [A `SurfaceView` app uses 30–90 MB of graphics memory per window that nobody sees](surfaceview-app-uses-extra-window-buffers.md) | TB336FU, YLE-W09 | In the app: take the window's surface with `takeSurface()` |
 | [Small CPU updates to an `AHardwareBuffer` take 3.5 ms](ahardwarebuffer-cpu-writes-slow-write-often.md) | CPH2343 | In the app: allocate it with `CPU_WRITE_RARELY` |
+| [Drawing a window with `ANativeWindow_lock` costs 6–10 ms of CPU per frame](anativewindow-lock-slow-use-surface-layers.md) | CPH2343, PKM110 | In the app: give each window its own `ASurfaceControl` layer and copy only what changed |
 | [A window that redraws every frame costs far more GPU time](window-buffers-uncompressed-more-gpu-work.md) | PKM110, TB710FU | In the compositor: allocate compressed buffers and send their modifier |
 | [A small floating window dims the whole screen](floating-window-dims-whole-screen-screenbrightness.md) | Not recorded | In the app: set `screenBrightness` only at full screen (not tested on a device) |
 | [A Vulkan program in `MAILBOX` mode runs at a tenth of its speed](vulkan-mailbox-ten-times-slower-buffers-return-late.md) | TB710FU, CPH2343 | In the Vulkan window-system layer: create at least 7 images, and hand out those the display still holds last |

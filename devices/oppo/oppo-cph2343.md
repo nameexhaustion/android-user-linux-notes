@@ -28,6 +28,7 @@ Worst first.
 - **Graphics:** [windows are drawn by the GPU instead of the display hardware](../../android/display-and-capture/surfaceflinger-client-composition.md) ·
   [Zink doesn't start with Mesa 26.2](../../graphics/mesa/zink-26-2-needs-maintenance5.md) ·
   [small CPU updates to an `AHardwareBuffer` take 3.5 ms](../../android/display-and-capture/ahardwarebuffer-cpu-writes-slow-write-often.md) ·
+  [drawing with `ANativeWindow_lock` costs 6 ms per frame](../../android/display-and-capture/anativewindow-lock-slow-use-surface-layers.md) ·
   [Chrome loses the GPU after a Mesa update when a patched Mesa replaced only some files](../../graphics/mesa/patched-mesa-loses-gpu-after-distribution-update.md) ·
   [OpenGL runs on the CPU with Qualcomm's driver](../../graphics/mesa/zink-software-rendering-no-timeline-semaphore-adreno-619.md) ·
   [Turnip can't create a swapchain in a container](../../graphics/mesa/turnip-swapchain-out-of-device-memory-dma-heap.md) ·

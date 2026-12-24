@@ -1,0 +1,6 @@
+path: android/video/screen-mirroring-lags-frames-wait-in-encoder.md
+summary: "With a GPU colour step before the encoder, mirrored frames queue 100-240 ms in the encoder during flings. Hold the newest frame while the encoder has three."
+topics: [android, video, screen-capture, performance]
+aliases: ["MediaCodec", "encoder latency", "scrcpy", "remote screen lag", "HEVC", "max-fps-to-encoder", "bitrate drops", "Night Light", "colour correction", "backlog"]
+evidence_date: "2026-12-23"
+gallery: none

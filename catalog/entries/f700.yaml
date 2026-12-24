@@ -1,0 +1,6 @@
+path: android/display-and-capture/anativewindow-lock-slow-use-surface-layers.md
+summary: "Combining windows on the CPU and posting with ANativeWindow_lock costs 6-10 ms per frame even for small changes. One ASurfaceControl layer per window took 0.5-0.9 ms."
+topics: [android, graphics, performance, display]
+aliases: ["ANativeWindow_lock", "ANativeWindow_unlockAndPost", "ASurfaceControl", "ASurfaceControl_createFromWindow", "ASurfaceTransaction", "AHardwareBuffer", "software rendering", "wl_shm", "hardware overlay", "buffer age", "damage"]
+evidence_date: "2026-09-29"
+gallery: none

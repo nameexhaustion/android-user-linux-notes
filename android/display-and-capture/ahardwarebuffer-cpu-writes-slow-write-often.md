@@ -30,7 +30,7 @@ unlock takes almost all of it, and the time follows the size of the buffer, not 
 
 It isn't a faster way for small changes. `ANativeWindow_lock` with `ANativeWindow_unlockAndPost` took about 10 ms on the PKM110, even
 when only 2,000 pixels changed, and 4 to 9 ms on the CPH2343. At 120 Hz a frame has 8.3 ms. What takes the time wasn't
-established. xp writes into an `AHardwareBuffer` and shows it with `ASurfaceTransaction_setBuffer`.
+established. [Layers of your own](anativewindow-lock-slow-use-surface-layers.md) took 0.5 to 0.9 ms.
 
 ## Tested on
 

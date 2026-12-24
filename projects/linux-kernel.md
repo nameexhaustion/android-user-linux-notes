@@ -77,6 +77,13 @@ but hasn't recorded yet: they can still be reused too soon.
 `ntfs_rename` also removes the target before it has the new name in place, so a rename over an existing file can lose
 that file if the drive fails. xp has no patch for this.
 
+### Newer faults, without a patch here
+
+6.12.96 and 6.12.119 brought new faults that xp's patches for 6.12.0 don't cover, and three older ones were found since: a
+name lost after a rename, a crash after turning compression off, and zeros on drives with 64 KiB clusters.
+[The page above](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) lists them with
+the functions and the changes that worked. All but the one with 64 KiB clusters have a known fix.
+
 ### Already upstream
 
 | What goes wrong | Where | What the patch changes | State |

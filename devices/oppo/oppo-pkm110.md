@@ -31,6 +31,7 @@ Worst first.
   [brightness and transparency are swapped](../../graphics/mesa/luminance4-alpha4-swapped.md) ·
   [exported memory has no file descriptor](../../graphics/mali/vkgetmemoryfdkhr-success-without-fd.md) ·
   [shared buffers read as garbage](../../graphics/mali/ahardwarebuffer-afbc-read-as-linear.md) ·
+  [drawing with `ANativeWindow_lock` costs up to 10 ms per frame](../../android/display-and-capture/anativewindow-lock-slow-use-surface-layers.md) ·
   [a buffer's first file descriptor isn't the picture](../../graphics/mali/ahardwarebuffer-first-descriptor-is-not-the-picture.md) ·
   [windows without compression cost more GPU time](../../android/display-and-capture/window-buffers-uncompressed-more-gpu-work.md) ·
   [Zink doesn't start with Mesa 26.2](../../graphics/mesa/zink-26-2-needs-maintenance5.md) ·
