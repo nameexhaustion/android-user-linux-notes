@@ -436,7 +436,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Data is gone after a power cut although fsync succeeded, on ext2 or on ext4 without a journal](<../linux/file-systems/fsync-loses-data-ext2-ext4-without-journal.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [.fuse_hidden files stay on a drive after an open file is deleted](<../linux/file-systems/fuse-hidden-files-stay-after-deleting-open-file.md>) · no device recorded · workaround-tested · 2026-12-17
 - [lklfuse panics when it mounts an EROFS image, even an uncompressed one](<../linux/file-systems/lkl-erofs-mount-panics-compression.md>) · no device recorded · workaround-tested · 2026-12-10
-- [Files on an NTFS drive lose data after writing with Linux's ntfs3](<../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md>) · no device recorded · reproduced · 2026-12-24
+- [Files on an NTFS drive lose data after writing with Linux's ntfs3](<../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md>) · no device recorded · reproduced · 2026-12-25
 - [Linux's ntfs3 mounts a hibernated Windows drive for writing](<../linux/file-systems/ntfs3-writes-to-hibernated-windows-drive.md>) · no device recorded · observed · 2026-12-23
 - [Small files on a UDF drive lose their contents when they grow](<../linux/file-systems/udf-inline-file.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [Data written to a UDF drive is wrong or zero after the file was made longer with ftruncate](<../linux/file-systems/udf-loses-data-written-after-growing-file.md>) · no device recorded · workaround-tested · 2026-12-22

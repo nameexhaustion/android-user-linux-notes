@@ -65,7 +65,7 @@ fault still happens, because 7.0 rewrote how ordinary files are read and written
 | What triggers it | What you get | 6.12.123 and 6.18.70 | 7.4 and mainline |
 |---|---|---|---|
 | Linux saves the file's record in the middle of a longer write | The end of the file reads as zeros after a remount | Present | Present |
-| A file is shortened, synced, then appended to | The appended bytes read as zeros after a remount | Present | Code replaced in 7.0 by [099ef9ab9203][iomap], not tested |
+| A file from an earlier mount is shortened within its last 4 KiB block, then appended to past its old size | The bytes from the old size to the end of that block read as zeros, at the latest after a remount | Present | Code replaced in 7.0 by [099ef9ab9203][iomap], not tested |
 | New data is written, then the file is extended and shortened again at once | The new data reads as zeros after a remount | Present | Code replaced in 7.0, not tested |
 | An append or `fallocate` runs out of space | The file stays too long and ends in zeros. The next append lands after them | Present | Present |
 | Shortening a file fails on a read error or lack of memory | The old length returns, but data is gone | Present | Present |
@@ -127,7 +127,7 @@ For maintainers, the functions involved and how each fault was shown on 6.12.0, 
 | Fault | Where | How it was shown |
 |---|---|---|
 | Record saved during a write | `ni_write_inode` stores the initialized size only if something else changed too | 9 of 10 runs lost data with 32 MiB of memory for the kernel. 0 of 30 did after the fix |
-| Shortened, then appended | `ntfs_write_end` doesn't raise the initialized size when the buffer is already mapped | A fixed test |
+| Shortened, then appended | `ntfs_write_end` doesn't raise the initialized size when the buffer is already mapped | A fixed test. Rerun on x86-64: 5,000 bytes cut to 4,500, then appended to up to 5,500 or 9,000. 40 of 40 files from an earlier mount lost data, 0 of 80 made in the same mount. `fsync` in between made no difference |
 | Extended, then shortened | `ntfs_get_block_vbo` reads the old block over newer data in memory | A fixed test |
 | Out of space on append | The size is raised before the data is written, and not set back | 4 of 4 runs on compressed files, and a fixed test on ordinary ones |
 | Failed `fallocate` | `ntfs_fallocate` doesn't set the size back | A fixed test |
@@ -192,7 +192,7 @@ an ordinary kernel and aren't listed.
 - The kernel had 32 MiB of memory by default and wrote changes back every 0.1 s, not every 5 s as Linux normally
   does. Both make the first fault more likely than on an ordinary system.
 - Linux 6.12.122's `ntfs3`, run the same way on an x86-64 virtual machine, and on ARM64 for the 64 KiB clusters, on
-  23 December 2026. The CompactOS files were made with `ntfs-3g`, not by Windows.
+  23 December 2026. The shortened file was rerun on 6.12.0 on x86-64 on 25 December 2026. The CompactOS files were made with `ntfs-3g`, not by Windows.
 - [Patches for 6.12.0](../../patches/README.md#linux-kernel-library) stopped the faults reproduced there, except the two with
   renames, the one with 64 KiB clusters and the crash after turning compression off. They don't cover the faults that newer kernels added. The tables above say
   which faults Linux itself has fixed.
