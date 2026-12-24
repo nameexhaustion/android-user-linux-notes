@@ -22,6 +22,7 @@
 - [Parts of Blender's window are black because the window uses 10-bit colour](honor-yle-w09-ten-bit-window-black.md) · YLE-W09
 - [Resizing a floating window shows the lock screen after a display density change](honor-yle-w09-resizing-window-locks-screen.md) · YLE-W09
 - [A density override cuts off the dock and pushes apps up](honor-yle-w09-density-override-clips-dock.md) · YLE-W09
+- [An app's own maximize button does nothing in a floating window](honor-magicos-app-maximize-button-does-nothing.md) · both models
 - [Black strips appear in a Linux window after Maximize](honor-magicos-refused-maximize-black-strips.md) · YLE-W09
 - [An activity opened from a floating window floats too](honor-magicos-task-from-floating-window-floats.md) · both models
 - [A third floating window makes the oldest one disappear](honor-magicos-third-floating-window-hides-oldest.md) · YLE-W09

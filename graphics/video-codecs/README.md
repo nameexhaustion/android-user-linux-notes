@@ -21,6 +21,7 @@ programs use Android's video hardware.
 | [Qualcomm's decoder holds frames back when a program needs each one at once](qualcomm-decoder-holds-frames-decode-order.md) | TB710FU | In the program: ask for decode order with two MediaCodec keys |
 | [FFmpeg's `h264_v4l2m2m` encoder loses the last frames](ffmpeg-v4l2m2m-encoder-loses-last-frames.md) | PKM110 | In the V4L2 driver: at least 16 CAPTURE buffers. **Workarounds for users:** try `-num_capture_buffers 16` (not tested) |
 | [A 4K decoder fails to start with -10000, though the phone's codec file lists 4K](decoder-size-limit-lower-than-vendor-xml.md) | CPH2343 | In the app: ask `MediaCodecInfo` for the limits. **Workarounds for users:** choose 1080p or less |
+| [MediaTek's VP9 decoder fails before the first picture of a stream with spatial layers](mediatek-vp9-spatial-layers-decoder-error.md) | TB336FU | None known. In the app: decode in software when it fails (not tried) |
 | [An AV1 screen share in a call is black, other AV1 video plays](av1-screen-share-black-no-order-hints.md) | YLE-W09 | In the VA-API driver: write `use_ref_frame_mvs` only with order hints. **Workarounds for users:** turn off hardware video decoding (not tested) |
 | [A VA-API driver works in FFmpeg but fails in Chrome](vaapi-driver-works-in-ffmpeg-fails-in-chrome.md) | TB710FU | In the VA-API driver: accept buffers in any order, and don't rely on `vaSyncSurface` |
 

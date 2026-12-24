@@ -30,8 +30,10 @@ status: observed
    tablet mode and PC mode leaves a maximized window as it is, so no multi-window callback comes. See
    [how to detect PC mode](honor-magicos-detect-pc-and-projection-mode.md).
 
-**Restore buttons of your own don't work.** Android undoes a maximize only if the app itself asked for it. A new
-floating window, started from the maximized one, opened in full screen as well.
+**A restore button of your own** needs care. Android undoes a maximize only if the app itself asked for it, and in this
+terminal a new floating window, started from the maximized one, opened in full screen as well. In another app, a new task in
+floating windowing mode with the old bounds did restore the window, also after the square button:
+[how to do it](honor-magicos-app-maximize-button-does-nothing.md#what-to-do). That wasn't tried with a see-through activity.
 
 ## How to check
 
@@ -43,4 +45,4 @@ each time.
 - One terminal app on the YLE-W09, on 21 October 2026.
 - Whether the bar also returns when the app turns opaque without being restarted wasn't tested.
 
-**Also searched as:** caption · windowIsTranslucent · restore button
+**Also searched as:** caption · windowIsTranslucent

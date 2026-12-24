@@ -50,6 +50,7 @@ Worst first.
 | [Android draws every window on the GPU, the stock launcher's too](../../android/display-and-capture/surfaceflinger-client-composition.md) | None. It is normal on this tablet |
 | [A `SurfaceView` app uses 30–90 MB of graphics memory per window that nobody sees](../../android/display-and-capture/surfaceview-app-uses-extra-window-buffers.md) | In the app: take the window's surface with `takeSurface()` |
 | [The backlight stays on when a tool blacks out the tablet's own screen](../../android/display-and-capture/turn-tablet-screen-off-while-it-keeps-running.md) | On Android 15 and later: `cmd display power-off` |
+| [VP9 with three spatial layers (L3T3_KEY) doesn't decode](../../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md) | None known. In the app: decode in software when it fails (not tried) |
 | [A mirrored screen stays blurry until something moves](../../android/video/remote-screen-stays-blurry-key-frame-never-comes.md) | In the tool: restart the stream if no key frame comes within 250 ms. **Workarounds for users:** move something on the mirrored screen |
 | [The microphone has short gaps in calls on a MediaTek tablet](../../android/audio/microphone-gaps-callbacks-in-pairs.md) | In the app: size the buffer by the longest wait between callbacks |
 

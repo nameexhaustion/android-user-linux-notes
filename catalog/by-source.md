@@ -273,7 +273,7 @@ Find the field notes that cite each source.
 - [StaticPrefList.yaml](<https://github.com/mozilla-firefox/firefox/blob/main/modules/libpref/init/StaticPrefList.yaml>) · [HDR video looks like SDR in Firefox for Linux](<../linux/apps/firefox-hdr-video-looks-sdr-pref.md>)
 - [TerminalSession.java](<https://github.com/termux/termux-app/blob/v0.118.0/terminal-emulator/src/main/java/com/termux/terminal/TerminalSession.java#L234-L264>) · [An app that uses Termux's terminal library kills itself when it closes a session](<../android/app-sandbox/closing-termux-session-kills-own-app.md>)
 - [Termux #1539](<https://github.com/termux/termux-app/issues/1539>) · [Gboard types only Latin letters, with no Chinese and no emoji, in a terminal or remote-desktop app](<../android/windows-and-input/keyboard-no-chinese-or-emoji-in-password-type-field.md>)
-- [termux-app](<https://github.com/termux/termux-app>) · [libtermux.so isn't aligned for 16 KB pages](<../android/adb-and-build-tools/termux-terminal-emulator-16-kb-page-size.md>)
+- [termux-app](<https://github.com/termux/termux-app>) · [libtermux.so isn't aligned for 16 KB pages](<../android/adb-and-build-tools/termux-terminal-emulator-16-kb-page-size.md>) · [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>)
 - [the block for older Mesa drivers](<https://github.com/chromium/chromium/commit/1a2701211fa4>) · [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>)
 - [the locks themselves](<https://github.com/containers/podman/blob/main/libpod/lock/shm/shm_lock.c>) · [Every podman command hangs after the Android app was killed: old locks in /dev/shm](<../android/app-sandbox/podman-hangs-after-app-was-killed-stale-locks.md>)
 - [the parent's width](<https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/java/android/widget/LinearLayout.java#L1991-L1996>) · [A centred title shows only its first letters, such as "Con" for "Connecting…", in an Android LinearLayout](<../android/windows-and-input/title-cut-to-first-letters-linearlayout.md>)
@@ -415,6 +415,10 @@ Find the field notes that cite each source.
 ### www.honor.com
 
 - [multi-window support page](<https://www.honor.com/cn/support/content/zh-cn15895130/>) · [Opening a third floating window makes the oldest one disappear on Honor's MagicOS](<../devices/honor/honor-magicos-third-floating-window-hides-oldest.md>)
+
+### www.w3.org
+
+- [scalability mode](<https://www.w3.org/TR/webrtc-svc/>) · [MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY)](<../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md>)
 
 ### www.x.org
 

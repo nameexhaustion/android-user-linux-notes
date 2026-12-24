@@ -165,6 +165,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [The Sogou keyboard bobs up and down while you type on a physical keyboard](<../android/windows-and-input/sogou-keyboard-pops-up-with-physical-keyboard.md>) · PKM110 · observed · 2026-10-29
 - [The status bar turns black when a transparent activity opens over an app](<../android/windows-and-input/status-bar-black-under-transparent-activity.md>) · TB522FU · observed · 2026-11-28
 - [A SurfaceView app flashes black when it opens or returns to the front](<../android/windows-and-input/surfaceview-window-flashes-black-on-open.md>) · TB522FU · observed · 2026-11-30
+- [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>) · no device recorded · observed · 2026-12-24
 - [A centred title shows only its first letters, such as "Con" for "Connecting…", in an Android LinearLayout](<../android/windows-and-input/title-cut-to-first-letters-linearlayout.md>) · no device recorded · observed · 2026-12-15
 - [An overlay window that lets touches through looks faded](<../android/windows-and-input/touch-through-overlay-looks-faded.md>) · no device recorded · observed · 2026-10-22
 - [A window's caption turns black when an app makes it transparent on Lenovo's ZUI or Samsung DeX](<../android/windows-and-input/transparent-caption-turns-black.md>) · TB522FU, SM-S731B, SM-X610 · workaround-tested · 2026-12-04
@@ -183,6 +184,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Chrome in a Linux environment gets lower CPU clocks than Android's Chrome on the Honor LDY-AN00](<../devices/honor/honor-chrome-clock-limits.md>) · LDY-AN00 · observed · 2026-12-10
 - [Android performance hints (ADPF) move an app's threads to slower cores and drop frames on the Honor LDY-AN00](<../devices/honor/honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md>) · LDY-AN00 · workaround-tested · 2026-12-11
 - [An app's log lines never appear in logcat on Honor's MagicOS](<../devices/honor/honor-logcat-drops-app-log-lines.md>) · YLE-W09, LDY-AN00 · workaround-tested · 2026-10-21
+- [An app's own maximize button does nothing in a floating window on Honor's MagicOS](<../devices/honor/honor-magicos-app-maximize-button-does-nothing.md>) · YLE-W09, LDY-AN00 · workaround-tested · 2026-12-14
 - [An app can't tell PC mode, Mirror or Extend apart on Honor's MagicOS: Android's usual signals don't change](<../devices/honor/honor-magicos-detect-pc-and-projection-mode.md>) · YLE-W09, LDY-AN00 · observed · 2026-12-14
 - [The first frames of a screen mirror have wrong colours on MagicOS while the screen is tinted](<../devices/honor/honor-magicos-first-captured-frames-tinted.md>) · YLE-W09 · workaround-tested · 2026-12-02
 - [An app freezes on MagicOS, or an install stalls, although Android says the app is running](<../devices/honor/honor-magicos-freezes-running-app.md>) · YLE-W09, LDY-AN00, CPH2343 · workaround-tested · 2026-12-19
@@ -342,6 +344,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [MediaTek's encoder never sends the codec configuration when headers are added to key frames](<../graphics/video-codecs/mediatek-encoder-no-codec-config-prepend.md>) · PKM110 · reproduced · 2026-10-01
 - [MediaTek's video encoder drops to 6 frames per second when operating-rate is set](<../graphics/video-codecs/mediatek-encoder-stalls-operating-rate.md>) · PKM110 · reproduced · 2026-10-01
 - [Shared screen stays blurry after a window closes or a page scrolls on MediaTek's HEVC encoder](<../graphics/video-codecs/mediatek-hevc-blur.md>) · TB336FU · timing-tested · 2026-12-14
+- [MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY)](<../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md>) · TB336FU · reproduced · 2026-12-24
 - [Qualcomm's decoder holds frames back when a program needs each one at once](<../graphics/video-codecs/qualcomm-decoder-holds-frames-decode-order.md>) · TB710FU · workaround-tested · 2026-09-30
 - [Qualcomm's H.264 encoder stalls after a few seconds when frame timestamps are too close together](<../graphics/video-codecs/qualcomm-h264-encoder-stalls-timestamps-too-close.md>) · TB710FU · workaround-tested · 2026-10-05
 - [A VA-API video driver works in FFmpeg but fails in Chrome](<../graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md>) · TB710FU · workaround-tested · 2026-09-30

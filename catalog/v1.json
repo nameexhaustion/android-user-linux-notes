@@ -9810,9 +9810,13 @@
         {
           "title": "Two browser windows of the same size after Maximize was refused. With the same size sent again, a black strip runs along the right and bottom edge. With the size left to Chrome, the browser fills the window.",
           "url": "devices/honor/assets/refused-maximize-black-strips.svg"
+        },
+        {
+          "title": "an app's own maximize button does nothing",
+          "url": "devices/honor/honor-magicos-app-maximize-button-does-nothing.md#what-to-do"
         }
       ],
-      "search_text": "Black strips appear along a Linux window's right and bottom edge after Maximize on Honor's MagicOS # Black strips appear along a Linux window's right and bottom edge after Maximize on Honor's MagicOS ▤ Honor YLE-W09 · MagicOS, PC mode and tablet mode - Symptom: you press Maximize in Chrome's own title bar. The floating window stays as it is, but a narrow black strip appears along its right and bottom edges. - Cause: MagicOS refuses the app's request for full screen. The app's Wayland compositor then sends Chrome the old size again, and Chrome draws itself slightly smaller than that. - Fix: in the compositor: answer a refused Maximize with a size of 0 × 0, so that Chrome keeps its own. - Workarounds for users: maximize with the square button in Android's title bar instead. !Two browser windows of the same size after Maximize was refused. With the same size sent again, a black strip runs along the right and bottom edge. With the size left to Chrome, the browser fills the window. Drawn from measured values: the strips have their true width for this window. The page is invented. ## What to do This is for authors of Wayland compositors that show each Linux window in an Android window. When a client sends xdg_toplevel.set_maximized and Android refuses, you still owe it a configure event. If the client's window already fills the Android window: 1. Send the current states, including the tiled ones, with a width and height of 0. In xdg-shell this leaves the size to the client. 2. If the client then draws another size, send the exact size once. 3. Send real sizes again as soon as the Android window itself changes. Do this only for a focused, mapped window that has acknowledged its last configure event. Two other answers were worse: | Answer to the refused request | Result in Chrome | |---|---| | Only a new configure serial | Chrome believes it is maximized. It grows to 907 × 611 and its title bar buttons are cut off | | The exact size, sent again after Chrome has shrunk | The strips go away, but 2 of 11 recorded frames still had black edges | To make Maximize work instead, open full screen yourself after the refusal: - Tablet mode, and phones: start a new full-screen task from a service and move the window's content there. A start from the floating activity can stay floating. - PC mode (Settings.Global is_hn_desktop_mode is 1): start the window's own task again with FLAG_ACTIVITY_NEW_TASK, FLAG_ACTIVITY_NEW_DOCUMENT and FLAG_ACTIVITY_REORDER_TO_FRONT, and with full-screen windowing mode in the launch options. ## How to check Run Chrome with WAYLAND_DEBUG=1. After set_maximized, compare the size in the next xdg_toplevel configure event with the one in set_window_geometry. The app's own log shows Android's answer to requestFullscreenMode: Fullscreen request denied by system policy. ## Details Chrome was told 887 × 591 logical pixels and set a window geometry of 869 × 573. In the full-resolution screenshot, the strips were 35 pixels wide on the right and 36 at the bottom. Why Chrome subtracts 18 pixels was not traced. With the 0 × 0 answer, Chrome kept 887 × 591, and none of 45 recorded frames had a strip. A second build gave the same result. ## Tested on - Chrome for Linux in xp, which has its own Wayland compositor. The strips were seen in both modes. The measurements and the 0 × 0 answer were made in PC mode. - The way to full screen in PC mode worked in 4 of 4 rounds of Maximize and Restore, and in tablet mode in the rounds that were tried. - The Android version was not noted with the strip measurements. The tablet had MagicOS 11.0.0.108 (Android 17) in the weeks before and after. - 📱 Honor LDY-AN00, Android 17 (MagicOS 11), 14 December 2026: this phone refuses the request too. A new full-screen task from a service worked there in one round. Whether the strips appear wasn't checked. - Samsung DeX refuses the same request. Whether the strips appear there was not checked. Other Linux programs were not checked either. After MagicOS refuses Maximize, Chrome on Wayland draws 18 pixels too small and leaves black strips. Answer with a size of 0 x 0. f284 devices workaround-tested unknown MagicOS refusing full screen, and Chrome's reaction to it on Wayland illustration black border black edges xdg_toplevel set_maximized configure requestFullscreenMode Fullscreen request denied by system policy is_hn_desktop_mode android windows magicos wayland chrome YLE-W09"
+      "search_text": "Black strips appear along a Linux window's right and bottom edge after Maximize on Honor's MagicOS # Black strips appear along a Linux window's right and bottom edge after Maximize on Honor's MagicOS ▤ Honor YLE-W09 · MagicOS, PC mode and tablet mode - Symptom: you press Maximize in Chrome's own title bar. The floating window stays as it is, but a narrow black strip appears along its right and bottom edges. - Cause: MagicOS refuses the app's request for full screen. The app's Wayland compositor then sends Chrome the old size again, and Chrome draws itself slightly smaller than that. - Fix: in the compositor: answer a refused Maximize with a size of 0 × 0, so that Chrome keeps its own. - Workarounds for users: maximize with the square button in Android's title bar instead. !Two browser windows of the same size after Maximize was refused. With the same size sent again, a black strip runs along the right and bottom edge. With the size left to Chrome, the browser fills the window. Drawn from measured values: the strips have their true width for this window. The page is invented. ## What to do This is for authors of Wayland compositors that show each Linux window in an Android window. When a client sends xdg_toplevel.set_maximized and Android refuses, you still owe it a configure event. If the client's window already fills the Android window: 1. Send the current states, including the tiled ones, with a width and height of 0. In xdg-shell this leaves the size to the client. 2. If the client then draws another size, send the exact size once. 3. Send real sizes again as soon as the Android window itself changes. Do this only for a focused, mapped window that has acknowledged its last configure event. Two other answers were worse: | Answer to the refused request | Result in Chrome | |---|---| | Only a new configure serial | Chrome believes it is maximized. It grows to 907 × 611 and its title bar buttons are cut off | | The exact size, sent again after Chrome has shrunk | The strips go away, but 2 of 11 recorded frames still had black edges | To make Maximize work instead, open full screen yourself after the refusal. The way differs between PC mode and tablet mode: an app's own maximize button does nothing. ## How to check Run Chrome with WAYLAND_DEBUG=1. After set_maximized, compare the size in the next xdg_toplevel configure event with the one in set_window_geometry. The app's own log shows Android's answer to requestFullscreenMode: Fullscreen request denied by system policy. ## Details Chrome was told 887 × 591 logical pixels and set a window geometry of 869 × 573. In the full-resolution screenshot, the strips were 35 pixels wide on the right and 36 at the bottom. Why Chrome subtracts 18 pixels was not traced. With the 0 × 0 answer, Chrome kept 887 × 591, and none of 45 recorded frames had a strip. A second build gave the same result. ## Tested on - Chrome for Linux in xp, which has its own Wayland compositor. The strips were seen in both modes. The measurements and the 0 × 0 answer were made in PC mode. - The Android version was not noted with the strip measurements. The tablet had MagicOS 11.0.0.108 (Android 17) in the weeks before and after. - 📱 Honor LDY-AN00, Android 17 (MagicOS 11), 14 December 2026: this phone refuses the request too. Whether the strips appear wasn't checked. - Samsung DeX refuses the same request. Whether the strips appear there was not checked. Other Linux programs were not checked either. After MagicOS refuses Maximize, Chrome on Wayland draws 18 pixels too small and leaves black strips. Answer with a size of 0 x 0. f284 devices workaround-tested unknown MagicOS refusing full screen, and Chrome's reaction to it on Wayland illustration black border black edges xdg_toplevel set_maximized configure requestFullscreenMode Fullscreen request denied by system policy is_hn_desktop_mode android windows magicos wayland chrome YLE-W09"
     },
     {
       "summary": "A line with icon spans can end in a dotted OBJ box when Android shortens it. Shorten the line in the app, between whole icons.",
@@ -11285,7 +11289,7 @@
       "search_text": "Camera preview is a quarter turn out, or an app gets the wrong screen size, while a monitor has focus # Camera preview is a quarter turn out, or an app gets the wrong screen size, while a monitor has focus ▤ Honor YLE-W09 · Android 16 (MagicOS 10), with an external monitor - Symptom: while you use a window on the monitor, a camera preview comes out on its side. Or an app lays something out on the tablet with the monitor's size. - Cause: the app asks Android for the tablet's screen, but through a context that isn't tied to a screen. Android then answers with the process's own configuration, which followed the monitor here. - Fix: in the app: ask through a window context for the screen you mean. xp's camera fix does this and hasn't been confirmed on a device. - Workarounds for users: click a window on the tablet, so that the monitor loses focus. This wasn't tried. !Two video call windows with a self-view. On the left the person lies on their side, a quarter turn out. On the right the person is upright. Illustration. The scene and the direction of the turn are invented. ## What to do These calls are affected when the Display comes from the application's or a service's context, even if you asked DisplayManager for a certain screen: Display.getRotation, getRealSize and other values that depend on the rotation. Create a window context for the screen instead: - Use the built-in screen for the built-in cameras, wherever your window is. The cameras turn with the device. - Don't trust a window context that you have kept for long. On this tablet, one kept answering with the landscape size after the monitor was unplugged and the tablet turned to portrait, and it never recovered. Compare it with a new one after a screen is removed or turned. - xp has the permission to show windows over other apps, which belongs to the window type above. Without that permission it wasn't tried. ## How to check With the monitor focused and the tablet in landscape, log getRotation() for the default display from both contexts. Compare them with the rotation of display 0 in adb shell dumpsys display. With this fault, the application context gives the monitor's 0° while the tablet is at 90°. ## Details In Android's source. Display.getRotation returns the rotation from the configuration of the resources that the Display belongs to, and the screen's own rotation only if that is undefined. getRealSize uses the largest bounds in the same configuration. Both are in Display.java of Android 16, checked on 22 December 2026. The tablet's own copy does the same for the rotation. So this isn't special to Honor, but other makers' devices weren't tested. Android's documentation warns that application and service contexts may not follow the configuration that is seen on the screen. The camera case. The front camera's sensor is mounted at 270°. With the tablet at 90°, its pictures need no turn. The app read the monitor's 0° and turned them by 270°, and the self-view in a Google Meet call was a quarter turn out. The size case. An app that measured the tablet got the monitor's width of 1920 pixels. ## Tested on - ▤ YLE-W09: the size on 21 October, the camera on 6 November and the outdated window context on 19 November 2026. - The camera fix passed unit tests and a review of the code. No later look at the preview with a focused monitor is recorded. - Why the kept window context stopped following the tablet is unknown. Display.getRotation and getRealSize through the application context answer for the process, which can follow a focused monitor. Use a window context for the screen. f323 android observed unknown Android's Display class, asked through an application or service context illustration sideways camera rotated preview Google Meet getRotation getRealSize createWindowContext getMaximumWindowMetrics WindowMetrics application context external monitor ROTATION_90 android display camera windows magicos YLE-W09"
     },
     {
-      "summary": "On MagicOS a full-screen activity opened from a floating window floats too. Start it from a service, or in PC mode start the window's own task again.",
+      "summary": "On MagicOS a full-screen activity opened from a floating window floats too. Start it from a service; in PC mode, make the window's own task full screen afterwards.",
       "topics": [
         "android",
         "magicos",
@@ -11293,15 +11297,10 @@
       ],
       "aliases": [
         "freeform",
-        "maximize does nothing",
-        "requestFullscreenMode",
-        "Fullscreen request denied by system policy",
-        "FLAG_ACTIVITY_REORDER_TO_FRONT",
-        "FLAG_ACTIVITY_MULTIPLE_TASK",
         "launch windowing mode",
         "android.activity.windowingMode",
-        "is_hn_desktop_mode",
-        "PC mode"
+        "PC mode",
+        "startActivity"
       ],
       "evidence_date": "2026-12-14",
       "gallery": "none",
@@ -11326,25 +11325,17 @@
           "anchor": "how-to-check"
         },
         {
-          "title": "Details",
-          "anchor": "details"
-        },
-        {
           "title": "Tested on",
           "anchor": "tested-on"
         }
       ],
       "links": [
         {
-          "title": "is_hn_desktop_mode",
-          "url": "devices/honor/honor-magicos-detect-pc-and-projection-mode.md"
-        },
-        {
-          "title": "black strips at the window's edge",
-          "url": "devices/honor/honor-magicos-refused-maximize-black-strips.md"
+          "title": "An app's own maximize button does nothing",
+          "url": "devices/honor/honor-magicos-app-maximize-button-does-nothing.md"
         }
       ],
-      "search_text": "An activity opened from a floating window floats too, even when it asks for full screen, on Honor's MagicOS # An activity opened from a floating window floats too, even when it asks for full screen, on Honor's MagicOS ▤ Honor YLE-W09 · MagicOS, PC mode and tablet mode 📱 Honor LDY-AN00 · Android 17 (MagicOS 11) - Symptom: your app opens a new full-screen window from a floating one, but the new window floats as well. requestFullscreenMode fails with Fullscreen request denied by system policy. - Cause: MagicOS gives the new task the floating state of the activity that started it. It refuses the official request because it doesn't manage floating windows the way Android's own desktop mode does. - Fix: in the app: start the activity from a service. In PC mode, start the window's existing task again instead. - Workarounds for users: press the square button in Android's title bar. ## What to do First find out which mode the tablet is in: PC mode is on when the global setting is_hn_desktop_mode is exactly 1. Phones don't have the setting, so treat a missing value as \"not PC mode\". | Mode | What makes the window full screen | |---|---| | Tablet mode, phones | Start a new task from a service on the same display, with full-screen windowing mode, and move the content there | | PC mode | Start the window's own task again from a service, with the flags below and full-screen windowing mode. It becomes full screen in place | For PC mode, use the same document intent that opened the window, with these flags. Leave out FLAG_ACTIVITY_MULTIPLE_TASK, which would make a second task. The windowing mode has no public setter in ActivityOptions. The key in the bundle is internal to Android and may change. To go back to a floating window, open a new floating task with the old bounds. Starting the same task again in floating mode left it where it was. If your app shows Linux windows, a refused request can also leave black strips at the window's edge. ## How to check Run adb shell dumpsys activity activities before and after, and compare the task's mode= and its bounds. A floating task says mode=freeform. ## Details These attempts left the window floating in PC mode: a new task from the floating activity, a new task from a service, the same with the screen's bounds, and a floating task as large as the screen. Android's own square button uses a system transition that needs a permission only system apps can have. Honor's partner functions, such as maximizeTask, also did nothing for an ordinary app. ## Tested on - ▤ YLE-W09: in tablet mode on 10 December 2026, a window went to 3000 × 1920 and back to its exact old bounds. In PC mode on 14 December, 4 of 4 rounds worked. The Android version wasn't noted. About 56 dark pixels remained at the bottom of the full-screen window; why is unknown. - 📱 LDY-AN00 on 14 December 2026: one round of full screen and back, with the service start. - An earlier try in PC mode with FLAG_ACTIVITY_REORDER_TO_FRONT reported full screen but showed scaled contents surrounded by black. What differed is unknown. On MagicOS a full-screen activity opened from a floating window floats too. Start it from a service, or in PC mode start the window's own task again. f324 devices workaround-tested unknown MagicOS floating windows none freeform maximize does nothing requestFullscreenMode Fullscreen request denied by system policy FLAG_ACTIVITY_REORDER_TO_FRONT FLAG_ACTIVITY_MULTIPLE_TASK launch windowing mode android.activity.windowingMode is_hn_desktop_mode PC mode android magicos windows YLE-W09 LDY-AN00"
+      "search_text": "An activity opened from a floating window floats too, even when it asks for full screen, on Honor's MagicOS # An activity opened from a floating window floats too, even when it asks for full screen, on Honor's MagicOS ▤ Honor YLE-W09 · MagicOS, PC mode and tablet mode 📱 Honor LDY-AN00 · Android 17 (MagicOS 11) - Symptom: your app opens a new full-screen window from a floating one, but the new window floats as well. - Cause: MagicOS gives the new task the floating state of the activity that started it. - Fix: in the app: start the activity from a service. In PC mode that isn't enough for an ordinary window: start the window's existing task again instead. - Workarounds for users: press the square button in Android's title bar. ## What to do - Tablet mode and phones: call startActivity on a service, not on the floating activity, with FLAG_ACTIVITY_NEW_TASK and full-screen windowing mode in the launch options. - PC mode: a new task from a service floated too, even with the screen's bounds. What works is to open the window and then make its own task full screen. An app's own maximize button does nothing has the code for both, and the way back to a floating window. ## How to check Run adb shell dumpsys activity activities and look at the new task's mode=. A floating task says mode=freeform. ## Tested on - ▤ YLE-W09: in tablet mode, a start from the service gave a full-screen window on 10 December 2026. In PC mode it didn't. The Android version wasn't noted. - 📱 LDY-AN00 on 14 December 2026: one round with the start from the service. On MagicOS a full-screen activity opened from a floating window floats too. Start it from a service; in PC mode, make the window's own task full screen afterwards. f324 devices workaround-tested unknown MagicOS floating windows none freeform launch windowing mode android.activity.windowingMode PC mode startActivity android magicos windows YLE-W09 LDY-AN00"
     },
     {
       "summary": "MagicOS shows at most two floating windows in tablet mode. A third sends the oldest to the floating ball, still running. PC mode allows more.",
@@ -12498,11 +12489,15 @@
           "url": "devices/lenovo/lenovo-zui-desk-bars-stay-over-full-screen-overlay.md"
         },
         {
+          "title": "refuses the same request",
+          "url": "devices/honor/honor-magicos-app-maximize-button-does-nothing.md"
+        },
+        {
           "title": "black strips in Linux windows",
           "url": "devices/honor/honor-magicos-refused-maximize-black-strips.md"
         }
       ],
-      "search_text": "An app's own full-screen button does nothing in a floating window on Lenovo's ZUI # An app's own full-screen button does nothing in a floating window on Lenovo's ZUI ▤ Lenovo TB522FU · Android 17 (ZUXOS 2.5) - Symptom: an app in a floating window asks Android for full screen, and nothing happens. The full-screen button in ZUI's own title bar works. - Cause: with Desk mode off, ZUI doesn't allow its floating windows to use Activity.requestFullscreenMode. - Fix: in the app: when the request is refused, open the content in a new full-screen task. - Workarounds for users: use the button in ZUI's title bar. ## What to do For app developers: 1. Call requestFullscreenMode(FULLSCREEN_MODE_REQUEST_ENTER, …) with a callback, and act in onError. Without a callback the refusal goes unnoticed. 2. Save the floating window's bounds and screen. 3. Start your activity again as a new task in full-screen windowing mode, and move the content there. Then close the floating one. 4. To go back, start it again as a floating window with the saved bounds. FULLSCREEN_MODE_REQUEST_EXIT undoes only a full screen that the same request started. xp sets the windowing mode through the launch options' bundle, with the key android.activity.windowingMode. The setter for it isn't public. Use this fallback only after a refusal, and only if the device declares FEATURE_FREEFORM_WINDOW_MANAGEMENT. Elsewhere the way back may not work. In Desk mode the fallback doesn't give a true full screen: ZUI keeps the window floating and its bars visible. ## How to check The callback's error contains \"denied by system policy\". In adb shell dumpsys activity activities, the window's task shows fullscreenRequestAllowMode=NONE. ## Details After ZUI's own button, the task has mode=fullscreen. The new task reached the same state, and going back gave a floating window with exactly the earlier bounds. Honor's MagicOS refuses the same request. There, a refused Maximize can leave black strips in Linux windows. ## Tested on - One app on the TB522FU: 3 of 3 rounds of full screen and back. - ▤ Lenovo TB336FU with Android 15 isn't affected: it grants the request. With Desk mode off, ZUI refuses requestFullscreenMode from a floating window. Use ZUI's title bar button, or open a new full-screen task from the app. f364 devices workaround-tested unknown ZUI floating windows, Activity.requestFullscreenMode none requestFullscreenMode fullscreenRequestAllowMode denied by system policy FULLSCREEN_MODE_REQUEST_ENTER freeform maximize button does nothing android zui windows TB522FU"
+      "search_text": "An app's own full-screen button does nothing in a floating window on Lenovo's ZUI # An app's own full-screen button does nothing in a floating window on Lenovo's ZUI ▤ Lenovo TB522FU · Android 17 (ZUXOS 2.5) - Symptom: an app in a floating window asks Android for full screen, and nothing happens. The full-screen button in ZUI's own title bar works. - Cause: with Desk mode off, ZUI doesn't allow its floating windows to use Activity.requestFullscreenMode. - Fix: in the app: when the request is refused, open the content in a new full-screen task. - Workarounds for users: use the button in ZUI's title bar. ## What to do For app developers: 1. Call requestFullscreenMode(FULLSCREEN_MODE_REQUEST_ENTER, …) with a callback, and act in onError. Without a callback the refusal goes unnoticed. 2. Save the floating window's bounds and screen. 3. Start your activity again as a new task in full-screen windowing mode, and move the content there. Then close the floating one. 4. To go back, start it again as a floating window with the saved bounds. FULLSCREEN_MODE_REQUEST_EXIT undoes only a full screen that the same request started. xp sets the windowing mode through the launch options' bundle, with the key android.activity.windowingMode. The setter for it isn't public. Use this fallback only after a refusal, and only if the device declares FEATURE_FREEFORM_WINDOW_MANAGEMENT. Elsewhere the way back may not work. In Desk mode the fallback doesn't give a true full screen: ZUI keeps the window floating and its bars visible. ## How to check The callback's error contains \"denied by system policy\". In adb shell dumpsys activity activities, the window's task shows fullscreenRequestAllowMode=NONE. ## Details After ZUI's own button, the task has mode=fullscreen. The new task reached the same state, and going back gave a floating window with exactly the earlier bounds. Honor's MagicOS refuses the same request, and its PC mode needs another fallback. There, a refused Maximize can leave black strips in Linux windows. ## Tested on - One app on the TB522FU: 3 of 3 rounds of full screen and back. - ▤ Lenovo TB336FU with Android 15 isn't affected: it grants the request. With Desk mode off, ZUI refuses requestFullscreenMode from a floating window. Use ZUI's title bar button, or open a new full-screen task from the app. f364 devices workaround-tested unknown ZUI floating windows, Activity.requestFullscreenMode none requestFullscreenMode fullscreenRequestAllowMode denied by system policy FULLSCREEN_MODE_REQUEST_ENTER freeform maximize button does nothing android zui windows TB522FU"
     },
     {
       "summary": "The Recents key opens Recents on the monitor while the tablet is in use, because ZUI's launcher has an outdated focused screen. Swipe up, or switch the focus there and back.",
@@ -18487,9 +18482,13 @@
         {
           "title": "how to detect PC mode",
           "url": "devices/honor/honor-magicos-detect-pc-and-projection-mode.md"
+        },
+        {
+          "title": "how to do it",
+          "url": "devices/honor/honor-magicos-app-maximize-button-does-nothing.md#what-to-do"
         }
       ],
-      "search_text": "A maximized see-through window has no title bar on Honor's MagicOS, so it can't be restored or closed # A maximized see-through window has no title bar on Honor's MagicOS, so it can't be restored or closed ▤ Honor YLE-W09 · Android 16 (MagicOS 10), PC mode - Symptom: an app with a see-through background is maximized. The bar with restore, minimize and close doesn't appear, neither when the mouse is at the top edge nor after a swipe down from it. - Cause: probably that MagicOS takes a full-screen app whose only activity is translucent for a dialog, and dialogs get no title bar. The bar came back when the app was made opaque. - Fix: in the app: make the activity opaque while it is maximized, and see-through again when it floats. Built, not tested on the tablet. - Workarounds for users: turn off transparency in the app. !A maximized terminal with the mouse pointer at the top edge, twice. The see-through one shows no title bar. The opaque one shows a bar with minimize, restore and close. Illustration. The terminal and the look of the title bar are invented. ## What to do 1. When the window becomes maximized in PC mode, call Activity.setTranslucent(false), and true when it floats again (Android 11 and later). 2. To keep some of the look, add FLAG_SHOW_WALLPAPER to the window while it is maximized. The wallpaper then shows through, but other windows don't. 3. Check again on every configuration change, and when the setting is_hn_desktop_mode changes. Changing between tablet mode and PC mode leaves a maximized window as it is, so no multi-window callback comes. See how to detect PC mode. Restore buttons of your own don't work. Android undoes a maximize only if the app itself asked for it. A new floating window, started from the maximized one, opened in full screen as well. ## How to check Switch the app between its see-through and its opaque theme while it is maximized, and move the mouse to the top edge each time. ## Tested on - One terminal app on the YLE-W09, on 21 October 2026. - Whether the bar also returns when the app turns opaque without being restarted wasn't tested. On Honor's MagicOS in PC mode, a maximized window whose only activity is translucent gets no title bar, so nothing restores or closes it. Make it opaque while maximized. f573 devices observed unknown MagicOS PC mode, title bar of a full-screen window with a translucent activity illustration caption setTranslucent windowIsTranslucent FLAG_SHOW_WALLPAPER is_hn_desktop_mode restore button minimize PC mode android magicos windows YLE-W09"
+      "search_text": "A maximized see-through window has no title bar on Honor's MagicOS, so it can't be restored or closed # A maximized see-through window has no title bar on Honor's MagicOS, so it can't be restored or closed ▤ Honor YLE-W09 · Android 16 (MagicOS 10), PC mode - Symptom: an app with a see-through background is maximized. The bar with restore, minimize and close doesn't appear, neither when the mouse is at the top edge nor after a swipe down from it. - Cause: probably that MagicOS takes a full-screen app whose only activity is translucent for a dialog, and dialogs get no title bar. The bar came back when the app was made opaque. - Fix: in the app: make the activity opaque while it is maximized, and see-through again when it floats. Built, not tested on the tablet. - Workarounds for users: turn off transparency in the app. !A maximized terminal with the mouse pointer at the top edge, twice. The see-through one shows no title bar. The opaque one shows a bar with minimize, restore and close. Illustration. The terminal and the look of the title bar are invented. ## What to do 1. When the window becomes maximized in PC mode, call Activity.setTranslucent(false), and true when it floats again (Android 11 and later). 2. To keep some of the look, add FLAG_SHOW_WALLPAPER to the window while it is maximized. The wallpaper then shows through, but other windows don't. 3. Check again on every configuration change, and when the setting is_hn_desktop_mode changes. Changing between tablet mode and PC mode leaves a maximized window as it is, so no multi-window callback comes. See how to detect PC mode. A restore button of your own needs care. Android undoes a maximize only if the app itself asked for it, and in this terminal a new floating window, started from the maximized one, opened in full screen as well. In another app, a new task in floating windowing mode with the old bounds did restore the window, also after the square button: how to do it. That wasn't tried with a see-through activity. ## How to check Switch the app between its see-through and its opaque theme while it is maximized, and move the mouse to the top edge each time. ## Tested on - One terminal app on the YLE-W09, on 21 October 2026. - Whether the bar also returns when the app turns opaque without being restarted wasn't tested. On Honor's MagicOS in PC mode, a maximized window whose only activity is translucent gets no title bar, so nothing restores or closes it. Make it opaque while maximized. f573 devices observed unknown MagicOS PC mode, title bar of a full-screen window with a translucent activity illustration caption setTranslucent windowIsTranslucent FLAG_SHOW_WALLPAPER is_hn_desktop_mode restore button minimize PC mode android magicos windows YLE-W09"
     },
     {
       "summary": "A phone's 5 GHz hotspot can stay invisible for 60 seconds while it listens for radar. Turning it off earlier means it never appears.",
@@ -25042,6 +25041,184 @@
         }
       ],
       "search_text": "A view set to GONE stays visible after a Fade transition is cut short # A view set to GONE stays visible after a Fade transition is cut short ▤ Lenovo TB522FU · Android 17 (ZUXOS 2.5) - Symptom: a section that was closed with an animation still takes up its full height. The row around it is stretched, with blank space below its content. - Cause: to fade a view out, Android makes it visible again and hides it when the animation ends. If the animation is cancelled, Android doesn't hide it. What cancelled it here wasn't found. - Fix: in the app: when the transition ends or is cancelled, set the visibility of each view again. The change was built, but not tried on the device. ## What to do Keep the intended state in your own data, not in the views. Then apply it after every transition: - If a newer transition is already running, leave the views to that one. Otherwise you cut its fade short. - Also call settle() after a delay a little longer than the animation, in case neither callback comes. Multiply the delay by the system's animation scale (Settings.Global.ANIMATOR_DURATION_SCALE). ## How to check Run adb shell dumpsys activity top while the layout is wrong and find the closed view in the view hierarchy. The first letter of its flags is V for visible, I for invisible and G for gone. With this fault it is V, although the app set it to GONE. ## Details What was seen. In xp's system monitor, two tiles filled the height of the list after a section was closed. The closed section was still visible under its tile and measured about 2600 pixels high. What Android's source says. For a view that becomes GONE, Visibility.onDisappear sets it to VISIBLE and adds a listener that hides it at the end. After onAnimationCancel, that listener no longer does so. The code is the same in android-13.0.0_r1 and android-17.0.0_r1, so this shouldn't be special to Lenovo. A new transition can cancel the running animation of the same view. What is assumed. That a cancelled fade caused this case follows from the source and the view's state. The cancellation itself wasn't recorded. A second tap during the closing animation, or the window being hidden, are the likely triggers. ## Tested on - ▤ TB522FU, 8 December 2026: seen once, in a narrow upright window. - Not tested: triggering it on purpose, other devices, and the separate AndroidX transition library. A Fade that is cancelled leaves its view visible although the app set it to GONE. Set the visibility again when the transition ends or is cancelled. f715 android observed unknown Android's transition framework (android.transition.Fade, Visibility) none TransitionManager beginDelayedTransition android.transition setTransitionVisibility setTransitionAlpha View.GONE onTransitionCancel stretched row blank space collapsed section animation interrupted android windows TB522FU"
+    },
+    {
+      "summary": "MagicOS refuses an app's own request for full screen from a floating window. Start a full-screen task from a service; in PC mode, the window's own task again.",
+      "topics": [
+        "android",
+        "magicos",
+        "windows"
+      ],
+      "aliases": [
+        "maximize does nothing",
+        "maximise",
+        "unmaximize",
+        "restore button",
+        "freeform",
+        "toggle full screen",
+        "requestFullscreenMode",
+        "FULLSCREEN_MODE_REQUEST_ENTER",
+        "Fullscreen request denied by system policy",
+        "FLAG_ACTIVITY_REORDER_TO_FRONT",
+        "FLAG_ACTIVITY_NEW_DOCUMENT",
+        "android.activity.windowingMode",
+        "is_hn_desktop_mode",
+        "maximizeTask",
+        "PC mode"
+      ],
+      "evidence_date": "2026-12-14",
+      "gallery": "none",
+      "id": "f716",
+      "devices": [
+        "YLE-W09",
+        "LDY-AN00"
+      ],
+      "component": "MagicOS floating windows, Activity.requestFullscreenMode",
+      "status": "workaround-tested",
+      "area": "devices",
+      "upstream_fix": "unknown",
+      "path": "devices/honor/honor-magicos-app-maximize-button-does-nothing.md",
+      "title": "An app's own maximize button does nothing in a floating window on Honor's MagicOS",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "is_hn_desktop_mode",
+          "url": "devices/honor/honor-magicos-detect-pc-and-projection-mode.md"
+        },
+        {
+          "title": "black strips at the window's edge",
+          "url": "devices/honor/honor-magicos-refused-maximize-black-strips.md"
+        },
+        {
+          "title": "reserves as much",
+          "url": "devices/honor/honor-magicos-detect-pc-and-projection-mode.md#details"
+        },
+        {
+          "title": "refuses the same request",
+          "url": "devices/lenovo/lenovo-zui-refuses-full-screen-from-floating-window.md"
+        }
+      ],
+      "search_text": "An app's own maximize button does nothing in a floating window on Honor's MagicOS # An app's own maximize button does nothing in a floating window on Honor's MagicOS ▤ Honor YLE-W09 · MagicOS, PC mode and tablet mode 📱 Honor LDY-AN00 · Android 17 (MagicOS 11) - Symptom: an app in a floating window asks Android for full screen, and the window stays as it is. requestFullscreenMode fails with Fullscreen request denied by system policy. The square button in Android's title bar works. - Cause: MagicOS manages floating windows in its own way, not as Android's desktop mode does, and refuses the official request for them. - Fix: in the app: after the refusal, start an activity from a service in full-screen windowing mode. In PC mode that must be the window's own task, in tablet mode and on phones a new one. - Workarounds for users: press the square button in Android's title bar. ## What to do 1. Call requestFullscreenMode(FULLSCREEN_MODE_REQUEST_ENTER, …) with a callback, and go on in onError. Without a callback the refusal goes unnoticed. The request needs Android 14; before that, go straight to step 2. 2. Save the floating window's bounds and its display, for the way back. 3. Find out the mode: PC mode is on when the global setting is_hn_desktop_mode is exactly 1. Phones don't have the setting, so treat a missing value as \"not PC mode\". 4. Make the window full screen in the way that fits the mode: | Mode | What makes the window full screen | |---|---| | Tablet mode, phones | Start a new task from a service on the same display, in full-screen windowing mode. Move the content there and close the floating one | | PC mode | Start the window's own task again from a service, with the flags below and full-screen windowing mode. It becomes full screen in place | For PC mode, give each window's intent its own data URI when you first open it, and use the same intent again here. Android finds the existing task by it. Leave out FLAG_ACTIVITY_MULTIPLE_TASK, which would make a second task. No launch bounds are needed. The windowing mode has no public setter in ActivityOptions. The key in the bundle is internal to Android and may change. To restore the floating window, in both modes, open a new task with windowing mode 5 (freeform) and setLaunchBounds with the saved bounds, move the content there and close the full-screen one. Starting the same task again in floating mode left it where it was. Use the saved bounds only if the display's size, density and rotation are still the same. They may reach past the edge of the screen: MagicOS draws floating windows smaller than their bounds. The refusal comes after a delay. Before you act on it, check that the window still has the focus and is still on the same display. Catch exceptions from startActivity, because the display may be gone by then. If your app shows Linux windows, a refused request can also leave black strips at the window's edge. ## How to check Run adb shell dumpsys activity activities before and after, and compare the task's mode= and its bounds. A floating task says mode=freeform. In PC mode the task's number stays the same. ## Details What left the window floating in PC mode: a new task from the floating activity, a new task from a service, the same with the screen's bounds, and a floating task as large as the screen. What the square button does isn't open to apps: it uses a system transition that needs a permission only system apps can have. Honor's partner functions, such as maximizeTask, did nothing for an ordinary app. ## Tested on - ▤ YLE-W09: in tablet mode on 10 December 2026, a window went to 3000 × 1920 and back to its exact old bounds. In PC mode on 14 December, 4 of 4 rounds worked. In an earlier try the full-screen picture matched the square button's at all 9 points compared. The Android version wasn't noted. - About 56 dark pixels remained at the bottom of the full-screen window in PC mode; why is unknown. The gesture bar reserves as much. - 📱 LDY-AN00 on 14 December 2026: one round of full screen and back, with a new task from the service. - An earlier try in PC mode with FLAG_ACTIVITY_REORDER_TO_FRONT reported full screen but showed scaled contents surrounded by black. What differed is unknown. - ▤ Lenovo's ZUI refuses the same request with Desk mode off. A new full-screen task works there. MagicOS refuses an app's own request for full screen from a floating window. Start a full-screen task from a service; in PC mode, the window's own task again. f716 devices workaround-tested unknown MagicOS floating windows, Activity.requestFullscreenMode none maximize does nothing maximise unmaximize restore button freeform toggle full screen requestFullscreenMode FULLSCREEN_MODE_REQUEST_ENTER Fullscreen request denied by system policy FLAG_ACTIVITY_REORDER_TO_FRONT FLAG_ACTIVITY_NEW_DOCUMENT android.activity.windowingMode is_hn_desktop_mode maximizeTask PC mode android magicos windows YLE-W09 LDY-AN00"
+    },
+    {
+      "summary": "MediaTek's VP9 decoder on a Lenovo TB336FU fails with -10000 before the first picture of an L3T3_KEY stream. A plain VP9 clip decodes.",
+      "topics": [
+        "video",
+        "mediatek",
+        "mediacodec"
+      ],
+      "aliases": [
+        "SVC",
+        "scalable video coding",
+        "L3T3_KEY",
+        "spatial layers",
+        "simulcast",
+        "AMEDIA_ERROR_UNKNOWN",
+        "UNKNOWN_ERROR",
+        "c2.mtk.vp9.decoder",
+        "WebRTC",
+        "MT6835"
+      ],
+      "evidence_date": "2026-12-24",
+      "gallery": "none",
+      "id": "f717",
+      "devices": [
+        "TB336FU"
+      ],
+      "component": "MediaTek's VP9 decoder c2.mtk.vp9.decoder",
+      "status": "reproduced",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md",
+      "title": "MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY)",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "scalability mode",
+          "url": "https://www.w3.org/TR/webrtc-svc/"
+        }
+      ],
+      "search_text": "MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY) # MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY) ▤ Lenovo TB336FU · Android 15 · MediaTek MT6835 · Mali-G57 - Symptom: the decoder starts, takes a few units of input and then reports -10000 (UNKNOWN_ERROR). It never gives a format or a picture. Another VP9 video plays. - Cause: the decoder component returns error 0xe. What in the stream it can't handle is unknown. - Fix: none known for the decoder. In the app: when it fails before the first picture, decode in software (not tried). L3T3_KEY is a scalability mode: the same video in three sizes and three frame rates within one stream. It is meant for video calls. ## What to do For authors of apps, and of drivers that offer MediaCodec to Linux programs: 1. Treat an error before the first output format as \"this decoder can't play the stream\". Don't wait for a picture. 2. Report it at once to the program that waits. A V4L2 driver should return EIO from VIDIOC_DQBUF. In xp the program at first got EINVAL, or waited until it was stopped. 3. If you choose what a call sends, try VP9 without spatial layers for such a receiver (not tested). ## How to check Play the stream with Android's MediaCodec directly, and a plain VP9 clip as a control. In logcat, look for c2.mtk.vp9.decoder and 0xe. | Clip | Input units taken | Output | |---|---|---| | L3T3_KEY, 320 × 180 to 1280 × 720 | 8, then the error | No format, no picture | | Plain VP9, 1920 × 1080 | 300 | 300 pictures | ## Tested on - ▤ TB336FU on 24 December 2026: one run of each clip in a small Android program. The same clip had failed in the same way in runs through xp's V4L2 driver. The control's pictures were counted, not compared. - 📱 OPPO CPH2343 (Snapdragon 695) isn't affected: its decoder gave all 450 pictures of this clip, each equal to the reference, in 2 of 2 runs. - One clip. Other modes with spatial layers, and other MediaTek chips, weren't tried. No real call was seen to fail. MediaTek's VP9 decoder on a Lenovo TB336FU fails with -10000 before the first picture of an L3T3_KEY stream. A plain VP9 clip decodes. f717 graphics reproduced unknown MediaTek's VP9 decoder c2.mtk.vp9.decoder none SVC scalable video coding L3T3_KEY spatial layers simulcast AMEDIA_ERROR_UNKNOWN UNKNOWN_ERROR c2.mtk.vp9.decoder WebRTC MT6835 video mediatek mediacodec TB336FU"
+    },
+    {
+      "summary": "Termux's TerminalView takes a fling's pixels as lines, so a flick scrolls much too far. Run the fling in pixels in the app.",
+      "topics": [
+        "android",
+        "input"
+      ],
+      "aliases": [
+        "momentum scrolling",
+        "inertia",
+        "flick",
+        "scrollback",
+        "OverScroller",
+        "terminal emulator",
+        "doScroll"
+      ],
+      "evidence_date": "2026-12-24",
+      "gallery": "none",
+      "id": "f718",
+      "component": "Termux terminal-view 0.118.3 (TerminalView)",
+      "status": "observed",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md",
+      "title": "A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "termux-app",
+          "url": "https://github.com/termux/termux-app"
+        }
+      ],
+      "search_text": "A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView # A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView Any Android version · terminal-view 0.118.3 - Symptom: you flick through a terminal's scrollback. The text races past, farther than in any other app, moves in whole lines and stops after a moment. Another flick during that time is ignored. - Cause: TerminalView gives Android's Scroller a quarter of the finger's speed in pixels per second, and then takes the distance it returns as a number of lines, not pixels. - Fix: in the app: run the fling yourself, in pixels at the finger's full speed, and divide by the height of a line. Built, not tried on a device. ## What to do TerminalView is final, so xp replaces the Scroller in it by reflection and moves the scrollback itself: 1. Start a Scroller with the finger's full speed in pixels per second. 2. In each frame, add the pixels moved to a remainder, scroll by the whole lines in it, and keep the rest. 3. Stop at either end of the scrollback yourself. A Scroller that is given limits spreads its whole time over the shorter way, and creeps. 4. End the glide when a finger or button goes down, on the wheel, a key, a paste or a resize, and when a program takes over the mouse or the alternate screen. Let a new flick start at once. 5. Leave Termux's own fling to programs that track the mouse. They get wheel events, which have no pixels. Correcting only the numbers isn't enough. The glide then lasts about 2 seconds, and Termux's code ignores a second flick during it, works against the finger, and pulls the view back up after a key. A crash to avoid: the fling reads the terminal's session before it checks whether it has ended. If your app detaches the session during a fling, stop the fling first and detach in a message posted after it. This was found by reading the code. ## Details Worked out from the code and Android's formula, on a screen with 2.5 pixels per dp and lines 40 pixels high (assumed): | Flick at 5000 pixels per second | Distance | Time | |---|---|---| | TerminalView | 146 lines, about 5800 pixels | 333 ms | | An Android list | 1618 pixels, about 40 lines | 924 ms | The scrollback's length limits the distance, so a short one hides the fault. ## Tested on - The library's code and bytecode were read on 24 December 2026. The distances of Android's Scroller were measured with a small program on an Honor YLE-W09 (Android 17). The terminal's own were calculated. - The fix passed tests on a computer. Its feel, distance and time weren't checked on a device. - Whether Termux chose this speed on purpose wasn't looked up, so take the fix as one for your own app. ## References - termux-app, which contains terminal-view Termux's TerminalView takes a fling's pixels as lines, so a flick scrolls much too far. Run the fling in pixels in the app. f718 android observed unknown Termux terminal-view 0.118.3 (TerminalView) none momentum scrolling inertia flick scrollback OverScroller terminal emulator doScroll android input"
     }
   ]
 }
