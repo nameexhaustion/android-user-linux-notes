@@ -9,10 +9,12 @@ Android 17 (API 37) · reproduced on an x86-64 emulator with a test limit, not o
 
 - **Symptom:** an app that runs large or many child processes, such as a browser, a build or a Linux desktop,
   disappears as a whole. There is no crash dump.
-- **Cause:** Android 17 gives the app one memory limit, and the programs it started count towards it. On the emulator
-  the kill came 30 seconds after the limit was passed. Off the screen the limit is about half as large, even with a
-  foreground service.
+- **Cause:** Android 17 limits an app's memory, and the programs it started count towards the limit. On the emulator
+  each of the app's Android processes had its own limit, and the kill came 30 seconds after it was passed. In the
+  newer version that Google documents, all of the app's processes share one limit. Off the screen the limit is about
+  half as large, even with a foreground service.
 - **Fix:** in the app: run each heavy program tree from its own Android process, so that only that tree is killed.
+  This works where each process has its own limit. It may not with the [newer version](#details).
   - **Workarounds for users:** lift the limit for one app with the adb command below. It is lost at a restart.
 
 **How sure this is:** the rules come from Android's source and documentation. The kill was seen only on an emulator
@@ -24,7 +26,8 @@ If you develop such an app:
 
 - **Give each heavy tree its own process.** Declare services with their own `android:process`, bind them from your
   main process and start the program from there. On the emulator each had a limit of its own. The one that went over was
-  killed with its child, and the others went on.
+  killed with its child, and the others went on. With the newer version, where all processes share one limit, this may
+  not help.
 - **Expect a restart.** A service bound with `BIND_AUTO_CREATE` comes back at once. Don't start the same program again
   in a loop.
 - **Tell the user why.** Read `ActivityManager.getHistoricalProcessExitReasons()`, as shown below.

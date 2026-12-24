@@ -16,6 +16,14 @@ faults in the kernel's own code are on the [Linux kernel](linux-kernel.md) page.
 
 - **[The patches are in patches/](../patches/README.md#linux-kernel-library):** 39 files for this page, as two of the patches were split. The
   same list holds the 31 for the kernel's own faults.
+- **libfuse 3.17 or newer** is needed to build `lklfuse` with the whole series: the patch for the
+  [caller's rights](#only-for-xp) calls `fuse_set_feature_flag`. Ubuntu 24.04 has 3.14.
+- **Two btrfs fixes are missing.** The series applies to Linux 6.12.0 and doesn't include them, so a build from it still has
+  these faults. Apply these commits from the stable kernel too (not tried on top of the series):
+  - [A drive no longer mounts after a power cut](../linux/file-systems/btrfs-does-not-mount-after-power-cut-moved-folder.md):
+    [d478f50727c3](https://git.kernel.org/stable/c/d478f50727c3ee46d0359f0d2ae114f70191816e).
+  - [An emptied file has its old size again](../linux/file-systems/btrfs-truncated-file-returns-to-old-size-after-power-cut.md):
+    [91990732ec4c](https://git.kernel.org/stable/c/91990732ec4ce5c09361d498c6d621f5a76ee1f2).
 - **What was compared:** LKL's `HEAD` on 2026-12-22, `276e63de2375`, based on Linux 6.18. Nothing was built or run on it, and open
   issues and pull requests weren't searched. "Not upstream" means that the file still has the faulty code there. "Not
   compared" means that mainline has no such change, but LKL's own copy of the file wasn't checked.

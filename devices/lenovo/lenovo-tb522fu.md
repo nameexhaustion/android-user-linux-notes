@@ -81,9 +81,9 @@ Worst first.
 | [A camera preview turns almost white with a brightness effect](../../android/video/camera-preview-white-agsl-brightness-shader.md) | Turn the effect off. In the app: compute on 0–1 instead of 0–255 |
 | [Blender has no floor grid](../../graphics/adreno/blender-grid-missing-adreno-750.md) | Run OpenGL on Turnip |
 | [Blender's grid is still missing with the fix for Adreno 750](../../graphics/adreno/blender-grid-missing-adreno-829.md) | Run Blender on Turnip or on the CPU |
-| [Blender EEVEE renders are too dark](../../graphics/adreno/blender-eevee-world-light-too-dark.md) | Use Turnip, or Qualcomm's driver from 512.842 |
+| [Blender EEVEE renders are too dark](../../graphics/adreno/blender-eevee-world-light-too-dark.md) | Use OpenGL on Turnip, or Cycles |
 | [Parts that a clip plane should cut away are still drawn](../../graphics/adreno/clip-planes-ignored-standalone-clipdistance.md) | Use Turnip |
-| [A shader takes the wrong branch](../../graphics/adreno/shader-or-not-wrong-result-512-800.md) | Use Turnip, or Qualcomm's driver from 512.842 |
+| [A shader takes the wrong branch](../../graphics/adreno/shader-or-not-wrong-result-512-800.md) | Use Turnip |
 | [Programs crash in `eglCreateContext` with LLVM 22.1.2](../../graphics/mesa/arm64-llvmpipe-stack.md) | Update LLVM to 22.1.5 |
 
 ### Linux programs
@@ -116,7 +116,7 @@ Worst first.
 | What was seen | Version | What is known |
 |---|---|---|
 | With the screen at 60 Hz, Android put a new picture on it only at every other refresh, so about half of an app's frames were lost | Android 17 (ZUXOS 2.5), 1 December 2026 | The app is told that every frame was shown. A simulated second display made no difference, and at 120 Hz nearly every refresh had a new picture. No stock Android app was tested |
-| In split screen, reading a window's picture back on the GPU sometimes gives only zeros, although the window looks right on the screen | Android 16, 28 November 2026 | A reused buffer and an upside-down read were ruled out. An app can treat an all-zero read as failed and keep its last result |
+| In split screen, reading a window's picture back on the GPU sometimes gives only zeros, although the window looks right on the screen | Android 16 or 17, 28 November 2026 | A reused buffer and an upside-down read were ruled out. An app can treat an all-zero read as failed and keep its last result |
 | After an app update in Desk mode, ZUI opened the app's window again in a new process, without its saved state | Android 17 (ZUXOS 2.5), 9 December 2026 | Android's system UI starts `PackageUpdateActivity` in each of the app's open windows. The OPPO CPH2343 and Honor YLE-W09 closed the window instead, tested with a different window of the same app |
 | Desk mode minimizes the oldest window by itself | Android 17 (ZUXOS 2.5), 27 November 2026 | ZUI's code limits each desk to 10 visible windows by default, counted over all apps. An app's nearly invisible helper window counts too |
 

@@ -1,5 +1,5 @@
 path: graphics/adreno/blender-eevee-world-light-too-dark.md
-summary: "A comparison lost in a compute shader leaves EEVEE's world light too weak before Qualcomm 512.842."
+summary: "A comparison lost in a compute shader leaves EEVEE's world light too weak on Qualcomm's drivers 512.762 and 512.800."
 topics: [blender, opengl, vulkan, adreno, zink]
 aliases: ["EEVEE", "world lighting", "sphere probe", "spherical harmonics", "compiler bug", "dark render"]
 evidence_date: "2026-11-24"

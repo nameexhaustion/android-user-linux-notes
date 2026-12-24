@@ -1,5 +1,5 @@
 path: devices/honor/honor-ram-shown-as-32-gb.md
-summary: "Android's advertised memory on an Honor phone with 16 GB is 32 GB, because it counts swap space on storage. Use totalMem instead."
+summary: "Android's advertised memory on an Honor phone with 16 GB is 32 GB, probably because it counts swap space on storage. Use totalMem instead."
 topics: [android, memory, magicos]
 aliases: ["advertisedMem", "totalMem", "HyperHold", "RAM extension", "MemTotal", "ro.boot.ddr_size", "32 GB"]
 evidence_date: "2026-10-23"

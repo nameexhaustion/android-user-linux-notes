@@ -45,8 +45,9 @@ If Firefox's video process ends with `SIGILL` instead, see
 made a large object a local variable, and
 [a later one](https://github.com/llvm/llvm-project/pull/176488) moved it to the heap. The report behind
 that fix came from a crash on an LLDB background thread. The llvmpipe test found the same problem
-independently. The fix is in
-[22.1.5](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.5/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp#L711-L723).
+independently. The fix is in 22.1.5, in
+[two](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.5/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp#L781)
+[places](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.5/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp#L2520).
 
 On an ARM64 Ubuntu virtual machine with Mesa 26.2.4 and LLVM 22.1.2, OpenGL and OpenGL ES both failed
 three times out of three with 512 KiB, and passed three out of three with 8 MiB.

@@ -403,7 +403,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Obsidian from Flathub stays light after the system switches back to dark](<../linux/apps/obsidian-flatpak-stays-light-adwaita-dark-missing.md>) · TB522FU · workaround-tested · 2026-11-29
 - [Parsec for Linux disconnects at once with decode_frame\[341\] = -17 on FFmpeg 8](<../linux/apps/parsec-no-video-decoder-with-ffmpeg-8.md>) · no device recorded · observed · 2026-10-19
 - [PostgreSQL on Android fails: "could not create shared memory segment: Function not implemented"](<../linux/apps/postgresql-shmget-function-not-implemented.md>) · CPH2343, PKM110 · workaround-tested · 2026-10-06
-- [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>) · TB710FU · workaround-tested · 2026-12-24
+- [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>) · TB710FU · workaround-tested · 2026-12-25
 - [apt install firefox installs no browser in a container or Android app: "System doesn't have a working snapd"](<../linux/apps/ubuntu-firefox-no-working-snapd.md>) · no device recorded · workaround-tested · 2026-11-29
 
 ## linux/fex-and-wine/

@@ -271,6 +271,7 @@ Find the field notes that cite each source.
 - [settings client](<https://github.com/GNOME/gtk/blob/gtk-3-24/gdk/x11/xsettings-client.c#L491-L527>) · [X11 apps are oversized on a tablet or after moving to a monitor](<../linux/x11-and-wayland/x11-apps-oversized.md>)
 - [source](<https://github.com/flatpak/flatpak/commit/9a813ffba053>) · [Installing Flatpak or GNOME Software pulls in systemd, or leaves polkit out](<../linux/system/installing-flatpak-or-polkit-pulls-in-systemd.md>)
 - [StaticPrefList.yaml](<https://github.com/mozilla-firefox/firefox/blob/main/modules/libpref/init/StaticPrefList.yaml>) · [HDR video looks like SDR in Firefox for Linux](<../linux/apps/firefox-hdr-video-looks-sdr-pref.md>)
+- [TerminalSession.java](<https://github.com/termux/termux-app/blob/v0.118.0/terminal-emulator/src/main/java/com/termux/terminal/TerminalSession.java#L234-L264>) · [An app that uses Termux's terminal library kills itself when it closes a session](<../android/app-sandbox/closing-termux-session-kills-own-app.md>)
 - [Termux #1539](<https://github.com/termux/termux-app/issues/1539>) · [Gboard types only Latin letters, with no Chinese and no emoji, in a terminal or remote-desktop app](<../android/windows-and-input/keyboard-no-chinese-or-emoji-in-password-type-field.md>)
 - [termux-app](<https://github.com/termux/termux-app>) · [libtermux.so isn't aligned for 16 KB pages](<../android/adb-and-build-tools/termux-terminal-emulator-16-kb-page-size.md>)
 - [the block for older Mesa drivers](<https://github.com/chromium/chromium/commit/1a2701211fa4>) · [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>)
@@ -454,11 +455,12 @@ Find the field notes that cite each source.
 
 ### github.com
 
-- [22.1.5](<https://github.com/llvm/llvm-project/blob/llvmorg-22.1.5/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp#L711-L723>) · [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>)
 - [A change to the ARM64 backend](<https://github.com/llvm/llvm-project/commit/9c66a383817cf059e9a1df7c3f91c7371b2ca994>) · [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>)
 - [a later one](<https://github.com/llvm/llvm-project/pull/176488>) · [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>)
 - [Apply mount options more carefully to existing mounts](<https://github.com/systemd/systemd/pull/45466>) · [A service with ProtectKernelTunables=yes can still write to /sys](<../linux/system/systemd-protectkerneltunables-leaves-sys-writable.md>)
+- [places](<https://github.com/llvm/llvm-project/blob/llvmorg-22.1.5/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp#L2520>) · [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>)
 - [the backport](<https://github.com/llvm/llvm-project/pull/193109>) · [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>)
+- [two](<https://github.com/llvm/llvm-project/blob/llvmorg-22.1.5/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp#L781>) · [Programs crash in eglCreateContext on ARM64 with LLVM 22.1.2](<../graphics/mesa/arm64-llvmpipe-stack.md>)
 
 ### gitlab.freedesktop.org
 

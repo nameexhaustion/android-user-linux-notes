@@ -18,6 +18,7 @@ Linux 6.12.0 · btrfs
 ## What to do
 
 1. Update the kernel before it happens. If you build your own, apply the commit under References.
+   The [patches for LKL](../../projects/lkl.md) in this repository are for Linux 6.12.0 and don't include this fix.
 2. **If a drive already fails to mount,** make an image of it first, and work on a copy. Whether a fixed kernel
    can then mount it wasn't tested, and neither was any repair command.
 

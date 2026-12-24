@@ -2,7 +2,6 @@
 devices: [TB710FU, YLE-W09, TB522FU]
 component: "Qualcomm's Vulkan driver: VK_EXT_extended_dynamic_state and VK_EXT_color_write_enable, through Mesa Zink"
 status: workaround-tested
-fixed_in: "Qualcomm 512.842, the first tested version without the fault"
 ---
 
 # Firefox is black or its icons are garbled with Zink on Qualcomm's driver 512.762
@@ -41,9 +40,9 @@ fixed_in: "Qualcomm 512.842, the first tested version without the fault"
 
 ## Details
 
-On 512.842, Piglit, Firefox and an EEVEE render were right with both extensions shown. xp still hides them there,
-because showing them brought no speed: glmark2 scored 689 and 656, against 701 and 660 with them hidden, and the first
-EEVEE render of a process took about a second longer.
+On the YLE-W09's Adreno 829 with 512.842, Piglit, Firefox and an EEVEE render were right with both extensions shown.
+xp still hides them there, because showing them brought no speed: glmark2 scored 689 and 656, against 701 and 660 with
+them hidden, and the first EEVEE render of a process took about a second longer.
 
 ## Tested on
 

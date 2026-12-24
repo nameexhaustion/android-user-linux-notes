@@ -25,13 +25,16 @@ This matters if you write a VA-API driver for a decoder Mesa doesn't cover, such
 `MediaCodec` or V4L2.
 
 - **Don't wait inside a VA-API call.** Two streams then fit under the lock, as the table below shows.
-- Chromium's `IsThreadSafeDriver` (in `vaapi_wrapper.cc`) lifts the lock only for a vendor string that starts with
-  `Mesa Gallium driver` or `Intel iHD driver`. The `GlobalVaapiLock` feature flag can't lift it for
-  any other driver.
-- **Don't borrow Mesa's name to lift the lock.** xp did, and its tests here used that. Since 17 December 2026 Chromium's main
-  branch blocks hardware decoding for Mesa drivers without recent security fixes. A borrowed name without a version is
-  blocked too, and the video is then decoded in software. Don't claim a Mesa version to get past this check.
-  Other programs also change their behaviour for Mesa: GStreamer's `va` plugin picks other H.264 encoding formats, for example.
+- Chromium's `IsThreadSafeDriver` (in `vaapi_wrapper.cc`) lifts the lock only for Mesa and Intel iHD, which it knows by
+  the start of the vendor string. For Mesa the match depends on the version:
+  - Releases 159.0.8154.112, 161.0.8219.4 and 162.0.8222.0 want exactly `Mesa Gallium driver`.
+  - The main branch accepts `mesa gallium` in upper or lower case.
+- The `GlobalVaapiLock` feature flag can't lift it for any other driver.
+- **Don't borrow Mesa's name to lift the lock.** The tests here used a borrowed name. Since 17 December 2026
+  Chromium's main branch, on Linux by default, blocks hardware decoding for Mesa names without a version or with one
+  below 25.0.5. The video is then decoded in software. The three releases above don't have this block yet. Don't claim
+  a Mesa version to get past this check. Other programs also change their behaviour for Mesa: GStreamer's `va` plugin
+  picks other H.264 encoding formats, for example.
 
 ## How to check
 
@@ -63,7 +66,7 @@ each got about 30 fps and WebRTC then dropped its frames.
   timings come from FFmpeg.
 - With the lock lifted, two and four streams decoded without errors in FFmpeg. Discord's window wasn't
   rechecked in the recorded test.
-- Chromium's code was read in October 2026, and again on 24 December 2026.
+- Chromium's code was read in October 2026, and again on 24 and 25 December 2026.
 
 ## References
 

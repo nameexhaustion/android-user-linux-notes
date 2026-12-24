@@ -158,8 +158,8 @@ Worst first.
 ## Not affected
 
 - [Blender's world light is too dark](../../graphics/adreno/blender-eevee-world-light-too-dark.md) and
-  [a shader picks the wrong branch](../../graphics/adreno/shader-or-not-wrong-result-512-800.md) on older Qualcomm drivers.
-  Driver 512.842 gets both right.
+  [a shader picks the wrong branch](../../graphics/adreno/shader-or-not-wrong-result-512-800.md) with other Qualcomm drivers.
+  Driver 512.842 gets both right on this tablet.
 - [Missing 5 GHz networks](../oppo/oppo-pkm110-misses-5-ghz-networks.md): this tablet scans the channels that the
   OPPO PKM110 leaves out.
 - [Gboard blocks taps at the bottom edge](../lenovo/lenovo-zui-gboard-blocks-bottom-edge.md): here Gboard's strip stays

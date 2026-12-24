@@ -2,7 +2,6 @@
 devices: [TB522FU]
 component: Qualcomm's Vulkan driver, shader compiler
 status: workaround-tested
-fixed_in: "Qualcomm 512.842, the first tested version without the fault"
 ---
 
 # Shader computes `a || !b` wrongly on Adreno 830 with driver 512.800
@@ -15,8 +14,8 @@ fixed_in: "Qualcomm 512.842, the first tested version without the fault"
 - **Cause:** a compiler fault in Qualcomm's driver. For `(i == 0) || !(i == 1)` it returns `i == 1` if
   `i == 1` is also used elsewhere in the shader.
 - **Fix:** in the shader, or in a driver layer that rewrites it: write the expression as `!(!a && b)`.
-  Qualcomm's driver 512.842 didn't have the fault.
-  - **Workarounds for users:** use Turnip, or a driver from 512.842.
+  Qualcomm's driver 512.842 was right on an Adreno 829. It wasn't tested on the Adreno 830.
+  - **Workarounds for users:** use the Turnip driver instead.
 
 ## What to do
 
@@ -24,7 +23,7 @@ In your own shader, change the expression. The compiler also gets it right if th
 written as `i != 1`.
 
 In a driver layer, rewrite each SPIR-V `OpLogicalOr` that has an `OpLogicalNot` operand into the form
-above. The result is always the same, so it's safe to apply everywhere. xp does this before 512.842.
+above. The result is always the same, so a driver layer can do this on every version of the driver.
 
 ## How to check
 

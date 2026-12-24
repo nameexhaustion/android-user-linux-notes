@@ -1,5 +1,5 @@
 path: android/app-sandbox/app-and-child-processes-killed-memory-limiter-android-17.md
-summary: "Android 17's Memory Limiter counts an app's child processes towards the app's limit and kills them together. Seen on an emulator only. Separate Android processes had separate limits there."
+summary: "Android 17's Memory Limiter counts an app's child processes towards the app's limit and kills them together. Seen on an emulator only. Separate Android processes had separate limits there, but share one in the newer version that Google documents."
 topics: [android, memory, processes, cgroups, lifecycle]
 aliases: ["MemoryLimiter:AnonSwap", "REASON_MEMORY_LIMITER", "am memory-limiter", "OTHER KILLS BY SYSTEM"]
 evidence_date: "2026-10-17"

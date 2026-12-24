@@ -9,8 +9,8 @@ fixed_in: "Blender 5.4 (in development)"
 
 ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Adreno 750, Qualcomm driver 512.762
 
-- **Symptom:** Blender 5.0 crashes with its Vulkan backend. Qualcomm's driver returned
-  `VK_INCOMPLETE` from `vkQueueSubmit` just before.
+- **Symptom:** Blender 5.0 crashes with its Vulkan backend. Qualcomm's driver returned `VK_INCOMPLETE` from
+  `vkQueueSubmit` just before, a result that the Vulkan specification doesn't allow for this call.
 - **Cause:** Blender asks for 2 or 3 images but may get more. Above 5 in Blender 5.0, its list of frames moves in memory
   while the code still uses the old place, so it waits on a semaphore that no longer exists.
 - **Fix:** fixed in Blender's development version 5.4, not in 5.3.1 or 5.2.6. In a driver layer: give Blender at most 5

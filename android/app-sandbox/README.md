@@ -21,7 +21,7 @@ Android app that starts the Linux programs.
 | [Programs started over adb die when Wireless debugging turns off](programs-started-over-adb-die-with-wireless-debugging.md) | YLE-W09 | None known. **Workarounds for users:** leave it on, and restart the helper after a reconnect |
 | [Programs started with `run-as` survive an app update and keep their ports](processes-started-with-run-as-hidden-and-keep-ports.md) | PKM110 | In test scripts: stop them before you reinstall. In the app: ask with `kill(pid, 0)` |
 | [Every `podman` command hangs after the app was killed](podman-hangs-after-app-was-killed-stale-locks.md) | PKM110 | In the host app: empty `/run` and `/dev/shm` at each start. **Workarounds for users:** delete Podman's lock file |
-| [Android 17 kills an app together with every program it started](app-and-child-processes-killed-memory-limiter-android-17.md) | Not recorded | In the app: give each heavy program tree its own Android process (tested on an emulator). **Workarounds for users:** `am memory-limiter ignore <uid>` over adb (not tried) |
+| [Android 17 kills an app together with every program it started](app-and-child-processes-killed-memory-limiter-android-17.md) | Not recorded | In the app: give each heavy program tree its own Android process (tested on an emulator; may not help with the newer version of the limiter). **Workarounds for users:** `am memory-limiter ignore <uid>` over adb (not tried) |
 
 ## The app leaves the screen, or a prompt hides
 

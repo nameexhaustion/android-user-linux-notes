@@ -8,8 +8,8 @@ status: workaround-tested
 
 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Snapdragon 695 · Adreno 619
 
-- **Symptom:** in a Linux distribution running inside an Android app, every program that reads the
-  terminal's settings fails once the distribution has glibc 2.42 or later.
+- **Symptom:** in a Linux distribution running inside an Android app, programs that read the terminal's
+  settings with glibc's `tcgetattr` fail once the distribution has glibc 2.42 or later.
 - **Cause:** from 2.42, glibc's `tcgetattr` uses the ioctl `TCGETS2`. Android's SELinux policy lists the
   ioctls an app may use on its own terminals, and only the older `TCGETS` is among them.
 - **Fix:** in the app that hosts the distribution: answer `TCGETS2` with `TCGETS`, and the `TCSETS2` family

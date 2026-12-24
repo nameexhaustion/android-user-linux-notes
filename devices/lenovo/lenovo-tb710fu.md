@@ -96,7 +96,7 @@ Worst first.
 |---|---|
 | [Blender has no floor grid](../../graphics/adreno/blender-grid-missing-adreno-750.md) | Run OpenGL on Turnip |
 | [Blender starts without its solid objects](../../graphics/adreno/blender-solid-objects-missing-glthread.md) | Start it with `mesa_glthread=false` |
-| [Blender EEVEE renders are too dark](../../graphics/adreno/blender-eevee-world-light-too-dark.md) | Use Turnip, or Qualcomm's driver from 512.842 |
+| [Blender EEVEE renders are too dark](../../graphics/adreno/blender-eevee-world-light-too-dark.md) | Use OpenGL on Turnip, or Cycles |
 | [ChatGPT's window repeats part of a message](../../graphics/mesa/zink-repeats-part-of-window.md) | Start it with `ZINK_DEBUG=norp` |
 | [Minecraft sometimes crashes seconds after it starts](../../graphics/mesa/zink-random-crash-threaded-context.md) | Use Minecraft's own Vulkan renderer |
 | [A program crashes in `vkAllocateMemory` when a screen share begins](../../graphics/adreno/vkallocatememory-crash-empty-export-struct.md) | In the program or layer: leave out an export struct without handle types |

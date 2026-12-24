@@ -36,7 +36,8 @@ presses even with this fault.
 ## Details
 
 LibreOffice looks at each key release. If the next event in the queue is a press of the same key with exactly the same
-time, it ignores the release (`X11SalFrame::HandleKeyEvent`).
+time, it ignores the release (`X11SalFrame::HandleKeyEvent`). The window and the modifiers must be the same too, and
+the press must not have the `send_event` flag, which marks events from `XSendEvent`.
 
 ## Tested on
 

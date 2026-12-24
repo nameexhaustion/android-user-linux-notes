@@ -24,8 +24,8 @@ if (session.isRunning() && session.getPid() > 0) {
 
 - A session with pid 0 has no shell. Drop your reference to it and remove it from your list. It never reports that it
   has finished, so don't wait for that.
-- This applies to your own code that signals the shell. Check too what the library's own method for ending a
-  session does in your version.
+- **Make the same check before you call the library's `finishIfRunning()`.** In version 0.118.0 it has the same fault:
+  `isRunning()` only tests `mShellPid != -1`, and then it calls `Os.kill(mShellPid, SIGKILL)`.
 
 ## How to check
 
@@ -36,4 +36,8 @@ Create a session, don't attach it to a view, and log `getPid()` and `isRunning()
 - Found in xp's code on 30 September 2026, with version 0.118 of the library. The commit doesn't say whether the app
   was seen to die. The device and a test after the change weren't recorded.
 
-**Also searched as:** finishIfRunning · `kill(0`
+## References
+
+- Termux: [TerminalSession.java](https://github.com/termux/termux-app/blob/v0.118.0/terminal-emulator/src/main/java/com/termux/terminal/TerminalSession.java#L234-L264) in 0.118.0
+
+**Also searched as:** `kill(0`

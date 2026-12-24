@@ -12,7 +12,7 @@ a quick first test.
 | [No floor grid, Adreno 750](blender-grid-missing-adreno-750.md) | TB710FU, TB522FU | In a layer above the driver: use an integer constant, and hide push descriptors. **Workarounds for users:** run Zink on the Turnip driver |
 | [No floor grid, Adreno 829 and 830](blender-grid-missing-adreno-829.md) | YLE-W09, TB522FU | In a layer above the driver: read the grid's flag once. **Workarounds for users:** use the Turnip driver instead (tested on Adreno 830), or draw on the CPU |
 | [Solid view loses its objects](blender-solid-objects-missing-glthread.md) | TB710FU | None known. **Workarounds for users:** start Blender with `mesa_glthread=false` |
-| [EEVEE renders too dark](blender-eevee-world-light-too-dark.md) | TB710FU, TB522FU | In a driver layer: repeat the comparison at each branch. **Workarounds for users:** use OpenGL on the Turnip driver, or a Qualcomm driver from 512.842 |
+| [EEVEE renders too dark](blender-eevee-world-light-too-dark.md) | TB710FU, TB522FU | In a driver layer: repeat the comparison at each branch. **Workarounds for users:** use OpenGL on the Turnip driver, or Cycles |
 
 ## Browsers
 
@@ -32,7 +32,7 @@ a quick first test.
 
 | Symptom | Devices | Fix |
 |---|---|---|
-| [<code>a &#124;&#124; !b</code> gives the wrong result, driver 512.800](shader-or-not-wrong-result-512-800.md) | TB522FU | In the shader: write `!(!a && b)`. **Workarounds for users:** use the Turnip driver instead, or a Qualcomm driver from 512.842 |
+| [<code>a &#124;&#124; !b</code> gives the wrong result, driver 512.800](shader-or-not-wrong-result-512-800.md) | TB522FU | In the shader: write `!(!a && b)`. **Workarounds for users:** use the Turnip driver instead |
 | [Clip planes have no effect under Zink](clip-planes-ignored-standalone-clipdistance.md) | TB522FU, YLE-W09 | In a driver layer: put the outputs into one block. **Workarounds for users:** use the Turnip driver instead |
 | [Shaders with `OpCopyLogical` don't compile, driver 512.762](opcopylogical-shader-compilation-failed.md) | TB710FU | In the program: compile for SPIR-V 1.3 or older. **Workarounds for users:** use the Turnip driver instead |
 | [Pipelines fail with `VK_ERROR_UNKNOWN` when shader values share a location](pipeline-vk-error-unknown-packed-varyings.md) | TB710FU, YLE-W09 | In the shaders or a layer: pass one whole `vec4` per location. **Workarounds for users:** use the Turnip driver instead |

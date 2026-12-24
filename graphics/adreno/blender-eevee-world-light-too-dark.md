@@ -2,7 +2,6 @@
 devices: [TB710FU, TB522FU]
 component: Qualcomm's Vulkan driver, compute shader compiler
 status: workaround-tested
-fixed_in: "Qualcomm 512.842, the first tested version that renders correctly"
 ---
 
 # Blender EEVEE renders too dark on Adreno because the world light is missing
@@ -14,9 +13,9 @@ fixed_in: "Qualcomm 512.842, the first tested version that renders correctly"
   look almost right.
 - **Cause:** Qualcomm's compiler appears to lose the result of a comparison that a shader reuses later,
   so EEVEE adds up the world light wrongly.
-- **Fix:** in a driver layer: repeat the comparison at each branch of the shader instead of reusing an
-  earlier result. Qualcomm's driver 512.842 rendered correctly without this.
-  - **Workarounds for users:** render with OpenGL on Turnip, or use a Qualcomm driver from 512.842.
+- **Fix:** in a driver layer: repeat the comparison at each branch of the shader instead of reusing an earlier result.
+  Qualcomm's driver 512.842 was right without this on an Adreno 829. It wasn't tested on the two GPUs above.
+  - **Workarounds for users:** render with OpenGL on Turnip, or with Cycles.
 
 ![Two renders of a cube. The face away from the lamp reads 14 on the left, nearly black, and 52 on the right.](assets/blender-eevee-world-light.svg)
 
@@ -26,7 +25,7 @@ shape and angle of the cube are invented.*
 ## What to do
 
 - **In a driver layer,** repeat the comparison at each branch of a compute shader instead of reusing an
-  earlier result, and make sure the compiler can't merge the two again. xp does this before 512.842.
+  earlier result, and make sure the compiler can't merge the two again.
 - **As a user,** the Cycles renderer is a correct alternative where Turnip isn't available. Blender's
   own Vulkan backend doesn't avoid the fault, since it uses the same driver.
 

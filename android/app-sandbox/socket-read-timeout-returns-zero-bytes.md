@@ -6,7 +6,7 @@ status: observed
 
 # Socket read timeout returns 0 bytes instead of an exception on Android
 
-▤ Lenovo TB522FU · Android 16 (ZUXOS) · Snapdragon 8 Elite<br>▤ Honor YLE-W09 · Android 17 (MagicOS 11) · Snapdragon 8 Gen 5
+▤ Lenovo TB522FU · Android 17 (ZUXOS 2.5) · Snapdragon 8 Elite<br>▤ Honor YLE-W09 · Android 17 (MagicOS 11) · Snapdragon 8 Gen 5
 
 - **Symptom:** an app waits for minutes although its socket has a timeout of a few seconds, or it reads zero
   bytes (`\0`) that the other side never sent.

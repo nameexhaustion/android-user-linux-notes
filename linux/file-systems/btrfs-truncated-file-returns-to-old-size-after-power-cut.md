@@ -17,6 +17,7 @@ Linux 6.12.0 · btrfs
 ## What to do
 
 Update the kernel. If you build your own, apply the commit under References.
+The [patches for LKL](../../projects/lkl.md) in this repository are for Linux 6.12.0 and don't include this fix.
 
 This matters to programs that empty a file to mark its contents as used up, such as a journal or a queue, and
 that also make hard links.

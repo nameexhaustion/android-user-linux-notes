@@ -16,4 +16,4 @@ Blender for Linux. No fault in Blender itself is recorded: these lie in drivers.
 | Symptom | Devices | Fix |
 |---|---|---|
 | [Solid view loses its objects](../graphics/adreno/blender-solid-objects-missing-glthread.md) | TB710FU | None known. **Workarounds for users:** start Blender with `mesa_glthread=false` |
-| [EEVEE renders too dark](../graphics/adreno/blender-eevee-world-light-too-dark.md) | TB710FU, TB522FU | In a driver layer: repeat the comparison at each branch. **Workarounds for users:** use OpenGL on the Turnip driver, or a Qualcomm driver from 512.842 |
+| [EEVEE renders too dark](../graphics/adreno/blender-eevee-world-light-too-dark.md) | TB710FU, TB522FU | In a driver layer: repeat the comparison at each branch. **Workarounds for users:** use OpenGL on the Turnip driver, or Cycles |
