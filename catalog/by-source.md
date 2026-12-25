@@ -34,6 +34,7 @@ Find the field notes that cite each source.
 - [ExternalDisplayPolicy](<https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-16.0.0_r1/services/core/java/com/android/server/display/ExternalDisplayPolicy.java>) · [External monitor turns off when an Android tablet gets hot and stays off after it cools](<../hardware/displays/monitor-stays-off-after-heat.md>)
 - [FileInputStream.read in Android's libcore](<https://android.googlesource.com/platform/libcore/+/0fb6f4a6a15791c27ce794f44d09f6e92232f7f9/ojluni/src/main/java/java/io/FileInputStream.java#252>) · [Socket read timeout returns 0 bytes instead of an exception on Android](<../android/app-sandbox/socket-read-timeout-returns-zero-bytes.md>)
 - [FileSystemProvider.java](<https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/com/android/internal/content/FileSystemProvider.java>) · [renameDocument or createDocument makes "name (1)" instead of replacing the file or failing](<../android/storage-and-usb/saf-rename-or-create-makes-name-1-copy.md>) · [Deleting an "empty" folder with deleteDocument can delete files that were just added to it](<../android/storage-and-usb/saf-delete-directory-removes-new-files.md>)
+- [framework's](<https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/os/FileUtils.java>) · [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>)
 - [FuseBridgeLoop.cc](<https://android.googlesource.com/platform/system/core/+/refs/heads/main/libappfuse/FuseBridgeLoop.cc>) · [ftruncate fails with ENOSYS on openProxyFileDescriptor files, and vim can leave old text at the end](<../android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md>)
 - [GestureConverter.cpp](<https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android16-release/services/inputflinger/reader/mapper/gestures/GestureConverter.cpp>) · [A two-finger touchpad swipe selects text instead of scrolling](<../android/windows-and-input/two-finger-swipe-selects-text.md>)
 - [GraphicBufferSource](<https://android.googlesource.com/platform/frameworks/av/+/android-15.0.0_r1/media/module/bqhelper/GraphicBufferSource.cpp#769>) · [Shared screen stays blurry after a window closes or a page scrolls on MediaTek's HEVC encoder](<../graphics/video-codecs/mediatek-hevc-blur.md>)
@@ -41,7 +42,9 @@ Find the field notes that cite each source.
 - [IoBridge.read in Android 15](<https://android.googlesource.com/platform/prebuilts/fullsdk/sources/+/refs/heads/androidx-constraintlayout-release/android-35/libcore/io/IoBridge.java#603>) · [Socket read timeout returns 0 bytes instead of an exception on Android](<../android/app-sandbox/socket-read-timeout-returns-zero-bytes.md>)
 - [KillProcessesUsingPath](<https://android.googlesource.com/platform/system/vold/+/refs/heads/main/Utils.cpp>) · [Ejecting a USB drive or SD card kills the Android app that has a file open on it, with SIGINT](<../android/storage-and-usb/apps-killed-when-usb-drive-is-ejected.md>)
 - [list of terminal ioctls for apps](<https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/main/public/ioctl_macros>) · [Terminal programs don't recognise their terminal with glibc 2.42 or later: ioctl TCGETS2 is refused](<../android/app-sandbox/terminal-programs-fail-glibc-2-42-tcgets2.md>)
+- [MediaProvider's FileUtils.java](<https://android.googlesource.com/platform/packages/providers/MediaProvider/+/refs/heads/main/src/com/android/providers/media/util/FileUtils.java>) · [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>)
 - [MemoryLimiter.java](<https://android.googlesource.com/platform/frameworks/base/+/android17-release/services/core/java/com/android/server/am/MemoryLimiter.java>) · [Android 17 kills an app together with every program it started ("MemoryLimiter:AnonSwap")](<../android/app-sandbox/app-and-child-processes-killed-memory-limiter-android-17.md>)
+- [mime.types](<https://android.googlesource.com/platform/external/mime-support/+/refs/heads/main/mime.types>) · [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>)
 - [NdkMediaCodec.cpp](<https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/ndk/NdkMediaCodec.cpp>) · [MediaCodec keeps too few input buffers when the NDK is used without callbacks](<../android/video/mediacodec-input-buffers-fixed-synchronous-ndk.md>)
 - [PhantomProcessList.java](<https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/am/PhantomProcessList.java>) · [Programs started by an Android app keep the CPU cores the app had when it started them](<../hardware/cpu-and-thermal/build-keeps-cores-it-started-with-cpuset.md>)
 - [PointerChoreographer.cpp](<https://android.googlesource.com/platform/frameworks/native/+/refs/heads/main/services/inputflinger/PointerChoreographer.cpp>) · [Remote control clicks land on the monitor, or no mouse pointer shows there](<../android/windows-and-input/remote-mouse-clicks-go-to-monitor.md>)
@@ -103,6 +106,7 @@ Find the field notes that cite each source.
 - [AHardwareBuffer_recvHandleFromUnixSocket](<https://developer.android.com/ndk/reference/group/a-hardware-buffer#ahardwarebuffer_recvhandlefromunixsocket>) · [Flatpak Firefox opens a black window on Qualcomm's driver while other Flatpak apps work](<../graphics/adreno/firefox-flatpak-black-window-sandbox-recvmsg.md>)
 - [Android 10 privacy changes](<https://developer.android.com/about/versions/10/privacy/changes#proc-net-filesystem>) · [ss, netstat and lsof -i list no ports in an Android app ("Cannot open netlink socket")](<../android/app-sandbox/ss-netstat-lsof-show-no-sockets.md>)
 - [Android Dynamic Performance Framework](<https://developer.android.com/games/optimize/adpf>) · [Choose which threads to put in an Android performance hint session (ADPF)](<../hardware/cpu-and-thermal/choose-threads-for-android-performance-hints.md>)
+- [Android's guide](<https://developer.android.com/training/sharing/send>) · [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>)
 - [App memory limits](<https://developer.android.com/about/versions/17/behavior-changes-all>) · [Android 17 kills an app together with every program it started ("MemoryLimiter:AnonSwap")](<../android/app-sandbox/app-and-child-processes-killed-memory-limiter-android-17.md>)
 - [application and service contexts](<https://developer.android.com/reference/android/content/Context#createWindowContext(int,%20android.os.Bundle)>) · [Camera preview is a quarter turn out, or an app gets the wrong screen size, while a monitor has focus](<../android/display-and-capture/screen-size-and-rotation-follow-focused-screen.md>)
 - [Auto Backup guide](<https://developer.android.com/identity/data/autobackup>) · [Dozens of unrelated Android apps are killed within seconds overnight, foreground services included](<../android/app-sandbox/apps-killed-overnight-during-backup.md>)
@@ -252,6 +256,8 @@ Find the field notes that cite each source.
 - [issue 39060](<https://github.com/oven-sh/bun/issues/39060>) · [Linux programs die with SIGSYS ("Bad system call") in an Android app: openat2, accept, clone3 and others](<../android/app-sandbox/programs-die-with-sigsys-bad-system-call.md>)
 - [issue 4944](<https://github.com/doitsujin/dxvk/issues/4944>) · ["DXVK: No adapters found": Windows games don't start on Xclipse and Mali GPUs](<../graphics/xclipse/dxvk-no-adapters-found-bc-textures.md>)
 - [its lock names](<https://github.com/containers/podman/blob/main/libpod/define/config.go>) · [Every podman command hangs after the Android app was killed: old locks in /dev/shm](<../android/app-sandbox/podman-hangs-after-app-was-killed-stale-locks.md>)
+- [Linux 5.7](<https://github.com/torvalds/linux/blob/v5.7/fs/utimes.c>) · [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>)
+- [Linux 5.8](<https://github.com/torvalds/linux/blob/v5.8/fs/utimes.c>) · [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>)
 - [Linux 6.5](<https://github.com/torvalds/linux/blob/v6.5/fs/f2fs/xattr.c>) · [setxattr doesn't update a file's change time (ctime) on f2fs, so caches keep old attributes](<../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md>)
 - [Linux 6.6](<https://github.com/torvalds/linux/blob/v6.6/fs/f2fs/xattr.c>) · [setxattr doesn't update a file's change time (ctime) on f2fs, so caches keep old attributes](<../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md>)
 - [media-info.cpp](<https://github.com/gjasny/v4l-utils/blob/master/utils/common/media-info.cpp>) · ["Unable to detect what device /dev/video0 is": a camera works in browsers but not in v4l2-ctl](<../linux/system/virtual-camera-not-found-without-sysfs-udev.md>)
@@ -273,7 +279,7 @@ Find the field notes that cite each source.
 - [StaticPrefList.yaml](<https://github.com/mozilla-firefox/firefox/blob/main/modules/libpref/init/StaticPrefList.yaml>) · [HDR video looks like SDR in Firefox for Linux](<../linux/apps/firefox-hdr-video-looks-sdr-pref.md>)
 - [TerminalSession.java](<https://github.com/termux/termux-app/blob/v0.118.0/terminal-emulator/src/main/java/com/termux/terminal/TerminalSession.java#L234-L264>) · [An app that uses Termux's terminal library kills itself when it closes a session](<../android/app-sandbox/closing-termux-session-kills-own-app.md>)
 - [Termux #1539](<https://github.com/termux/termux-app/issues/1539>) · [Gboard types only Latin letters, with no Chinese and no emoji, in a terminal or remote-desktop app](<../android/windows-and-input/keyboard-no-chinese-or-emoji-in-password-type-field.md>)
-- [termux-app](<https://github.com/termux/termux-app>) · [libtermux.so isn't aligned for 16 KB pages](<../android/adb-and-build-tools/termux-terminal-emulator-16-kb-page-size.md>)
+- [termux-app](<https://github.com/termux/termux-app>) · [libtermux.so isn't aligned for 16 KB pages](<../android/adb-and-build-tools/termux-terminal-emulator-16-kb-page-size.md>) · [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>)
 - [the block for older Mesa drivers](<https://github.com/chromium/chromium/commit/1a2701211fa4>) · [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>)
 - [the locks themselves](<https://github.com/containers/podman/blob/main/libpod/lock/shm/shm_lock.c>) · [Every podman command hangs after the Android app was killed: old locks in /dev/shm](<../android/app-sandbox/podman-hangs-after-app-was-killed-stale-locks.md>)
 - [the parent's width](<https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/java/android/widget/LinearLayout.java#L1991-L1996>) · [A centred title shows only its first letters, such as "Con" for "Connecting…", in an Android LinearLayout](<../android/windows-and-input/title-cut-to-first-letters-linearlayout.md>)
@@ -347,11 +353,22 @@ Find the field notes that cite each source.
 
 - [205156966](<https://issuetracker.google.com/issues/205156966>) · [Programs started by an Android app die with SIGKILL and leave no crash dump: the 32-process phantom limit](<../android/app-sandbox/processes-killed-sigkill-phantom-process-limit.md>)
 
+### lists.mindrot.org
+
+- [change the default](<https://lists.mindrot.org/pipermail/openssh-unix-dev/2026-April/042419.html>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+- [reported the same fault](<https://lists.mindrot.org/pipermail/openssh-unix-dev/2025-October/042212.html>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+- [the marked packets came through again](<https://lists.mindrot.org/pipermail/openssh-unix-dev/2026-February/042358.html>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
+### man.openbsd.org
+
+- [IPQoS in sshd_config](<https://man.openbsd.org/sshd_config#IPQoS>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
 ### man7.org
 
 - [inotify(7)](<https://man7.org/linux/man-pages/man7/inotify.7.html>) · [FileObserver gets no events and reports no error](<../android/storage-and-usb/fileobserver-receives-no-events.md>)
 - [mount_setattr(2)](<https://man7.org/linux/man-pages/man2/mount_setattr.2.html>) · [On Ubuntu, mount -o ro=recursive leaves the mounts inside a folder writable](<../linux/system/ubuntu-mount-ro-recursive-leaves-submounts-writable.md>)
 - [signal(7)](<https://man7.org/linux/man-pages/man7/signal.7.html>) · [epoll_wait returns EINTR without any signal after an Android app was in the background](<../android/app-sandbox/epoll-wait-eintr-after-app-was-frozen.md>) · ["Broken pipe" errors and private files from Linux programs started by an Android app](<../android/app-sandbox/linux-programs-from-android-app-ignore-sigpipe.md>)
+- [utimensat(2)](<https://man7.org/linux/man-pages/man2/utimensat.2.html>) · [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>)
 
 ### perfetto.dev
 
@@ -415,6 +432,18 @@ Find the field notes that cite each source.
 ### www.honor.com
 
 - [multi-window support page](<https://www.honor.com/cn/support/content/zh-cn15895130/>) · [Opening a third floating window makes the oldest one disappear on Honor's MagicOS](<../devices/honor/honor-magicos-third-floating-window-hides-oldest.md>)
+
+### www.openssh.com
+
+- [OpenSSH 10.1 release notes](<https://www.openssh.com/txt/release-10.1>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
+### www.rfc-editor.org
+
+- [RFC 3246](<https://www.rfc-editor.org/rfc/rfc3246#section-3>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
+### www.w3.org
+
+- [scalability mode](<https://www.w3.org/TR/webrtc-svc/>) · [MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY)](<../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md>)
 
 ### www.x.org
 

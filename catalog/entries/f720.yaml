@@ -1,0 +1,6 @@
+path: linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md
+summary: "OpenSSH since 10.1 marks its packets as urgent (DSCP EF), and some networks drop such packets, so the server's greeting never arrives. Set IPQoS cs0 on the server."
+topics: [linux, network]
+aliases: ["Connection timed out during banner exchange", "IPQoS", "DSCP", "EF", "Expedited Forwarding", "QoS", "sshd_config", "OpenSSH 10.1", "OpenSSH 10.2", "ssh hangs", "stuck in preauth", "ISP drops packets", "RFC 3246", "DSCP 46"]
+evidence_date: "2026-12-25"
+gallery: none

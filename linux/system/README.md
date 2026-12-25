@@ -17,6 +17,8 @@ PipeWire, systemd, sockets and other parts below the programs.
 | [Installing Flatpak or GNOME Software pulls in systemd, or leaves polkit out](installing-flatpak-or-polkit-pulls-in-systemd.md) | YLE-W09 | Install a small empty package that provides `logind` |
 | [ALSA programs are silent in a container, or `snd_pcm_open` fails with error -6](alsa-programs-silent-without-pipewire-plugin.md) | Not recorded | Install `pipewire-alsa` and `pipewire-bin` |
 | [`process_vm_readv` takes 1 to 10 ms at times in programs with many threads](process-vm-readv-stalls-behind-mmap-lock.md) | CPH2343 | In the tool: read directly inside the same process, and recover from faults |
+| [SSH connects, then stops with "Connection timed out during banner exchange"](ssh-times-out-during-banner-exchange-ipqos-ef.md) | CPH2343, TB336FU | On the server: set `IPQoS cs0` |
+| [`utimensat` with `AT_EMPTY_PATH` fails with `EINVAL`, so files keep the wrong time](utimensat-at-empty-path-einval-before-linux-5-8.md) | CPH2343 | In the program: call `futimens`. The flag needs Linux 5.8 |
 | [Audio crackles while the system is busy](pipewire-audio-crackles-when-system-is-busy.md) | PKM110 | In PipeWire's configuration: `pulse.min.req = 1024/48000`, for about 40 ms more delay |
 | [A service with `ProtectKernelTunables=yes` can still write to `/sys`](systemd-protectkerneltunables-leaves-sys-writable.md) | Not device-specific | Fixed in systemd 259.12, 260.8, 261.6, 262.3 and 263. **Workarounds for users:** until then, set `BindReadOnlyPaths=/sys` for the service |
 | [`lsblk -f` shows no filesystem type in a container](lsblk-shows-no-filesystem-type-without-udev.md) | Not device-specific | None known in `lsblk`. **Workarounds for users:** run `lsblk -f --properties-by blkid` |

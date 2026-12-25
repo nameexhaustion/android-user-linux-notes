@@ -45,7 +45,8 @@ task shows `fullscreenRequestAllowMode=NONE`.
 After ZUI's own button, the task has `mode=fullscreen`. The new task reached the same state, and going back gave a
 floating window with exactly the earlier bounds.
 
-Honor's MagicOS refuses the same request. There, a refused Maximize can leave
+Honor's MagicOS [refuses the same request](../honor/honor-magicos-app-maximize-button-does-nothing.md), and its PC mode needs
+another fallback. There, a refused Maximize can leave
 [black strips in Linux windows](../honor/honor-magicos-refused-maximize-black-strips.md).
 
 ## Tested on

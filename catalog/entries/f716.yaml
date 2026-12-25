@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-app-maximize-button-does-nothing.md
+summary: "MagicOS refuses an app's own request for full screen from a floating window. Start a full-screen task from a service; in PC mode, the window's own task again."
+topics: [android, magicos, windows]
+aliases: ["maximize does nothing", "maximise", "unmaximize", "restore button", "freeform", "toggle full screen", "requestFullscreenMode", "FULLSCREEN_MODE_REQUEST_ENTER", "Fullscreen request denied by system policy", "FLAG_ACTIVITY_REORDER_TO_FRONT", "FLAG_ACTIVITY_NEW_DOCUMENT", "android.activity.windowingMode", "is_hn_desktop_mode", "maximizeTask", "PC mode"]
+evidence_date: "2026-12-14"
+gallery: none

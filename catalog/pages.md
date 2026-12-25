@@ -107,6 +107,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Creating many files in one folder through Android's file picker gets slower with every file](<../android/storage-and-usb/saf-create-many-files-in-one-folder-gets-slower.md>) · SM-S731B · workaround-tested · 2026-12-16
 - [Deleting an "empty" folder with deleteDocument can delete files that were just added to it](<../android/storage-and-usb/saf-delete-directory-removes-new-files.md>) · TB336FU · observed · 2026-11-29
 - [renameDocument or createDocument makes "name (1)" instead of replacing the file or failing](<../android/storage-and-usb/saf-rename-or-create-makes-name-1-copy.md>) · TB336FU, SM-S731B · reproduced · 2026-11-28
+- [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>) · YLE-W09 · observed · 2026-12-25
 - [Scripts, symlinks and chmod don't work in Android's shared storage or on an SD card](<../android/storage-and-usb/shared-storage-scripts-symlinks-chmod.md>) · CPH2343, TB336FU · workaround-tested · 2026-11-27
 - [A 1 MiB USB transfer fails with ENOMEM, and the USB stick stops answering until it is replugged](<../android/storage-and-usb/usb-bulk-transfer-1-mib-enomem-stick-stuck.md>) · TB336FU · workaround-tested · 2026-11-28
 - [USB stick is missing under /storage although Android has mounted it](<../android/storage-and-usb/usb-drive-has-no-public-path.md>) · TB336FU · workaround-tested · 2026-11-30
@@ -165,6 +166,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [The Sogou keyboard bobs up and down while you type on a physical keyboard](<../android/windows-and-input/sogou-keyboard-pops-up-with-physical-keyboard.md>) · PKM110 · observed · 2026-10-29
 - [The status bar turns black when a transparent activity opens over an app](<../android/windows-and-input/status-bar-black-under-transparent-activity.md>) · TB522FU · observed · 2026-11-28
 - [A SurfaceView app flashes black when it opens or returns to the front](<../android/windows-and-input/surfaceview-window-flashes-black-on-open.md>) · TB522FU · observed · 2026-11-30
+- [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>) · no device recorded · observed · 2026-12-24
 - [A centred title shows only its first letters, such as "Con" for "Connecting…", in an Android LinearLayout](<../android/windows-and-input/title-cut-to-first-letters-linearlayout.md>) · no device recorded · observed · 2026-12-15
 - [An overlay window that lets touches through looks faded](<../android/windows-and-input/touch-through-overlay-looks-faded.md>) · no device recorded · observed · 2026-10-22
 - [A window's caption turns black when an app makes it transparent on Lenovo's ZUI or Samsung DeX](<../android/windows-and-input/transparent-caption-turns-black.md>) · TB522FU, SM-S731B, SM-X610 · workaround-tested · 2026-12-04
@@ -183,6 +185,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Chrome in a Linux environment gets lower CPU clocks than Android's Chrome on the Honor LDY-AN00](<../devices/honor/honor-chrome-clock-limits.md>) · LDY-AN00 · observed · 2026-12-10
 - [Android performance hints (ADPF) move an app's threads to slower cores and drop frames on the Honor LDY-AN00](<../devices/honor/honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md>) · LDY-AN00 · workaround-tested · 2026-12-11
 - [An app's log lines never appear in logcat on Honor's MagicOS](<../devices/honor/honor-logcat-drops-app-log-lines.md>) · YLE-W09, LDY-AN00 · workaround-tested · 2026-10-21
+- [An app's own maximize button does nothing in a floating window on Honor's MagicOS](<../devices/honor/honor-magicos-app-maximize-button-does-nothing.md>) · YLE-W09, LDY-AN00 · workaround-tested · 2026-12-14
 - [An app can't tell PC mode, Mirror or Extend apart on Honor's MagicOS: Android's usual signals don't change](<../devices/honor/honor-magicos-detect-pc-and-projection-mode.md>) · YLE-W09, LDY-AN00 · observed · 2026-12-14
 - [The first frames of a screen mirror have wrong colours on MagicOS while the screen is tinted](<../devices/honor/honor-magicos-first-captured-frames-tinted.md>) · YLE-W09 · workaround-tested · 2026-12-02
 - [An app freezes on MagicOS, or an install stalls, although Android says the app is running](<../devices/honor/honor-magicos-freezes-running-app.md>) · YLE-W09, LDY-AN00, CPH2343 · workaround-tested · 2026-12-19
@@ -342,6 +345,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [MediaTek's encoder never sends the codec configuration when headers are added to key frames](<../graphics/video-codecs/mediatek-encoder-no-codec-config-prepend.md>) · PKM110 · reproduced · 2026-10-01
 - [MediaTek's video encoder drops to 6 frames per second when operating-rate is set](<../graphics/video-codecs/mediatek-encoder-stalls-operating-rate.md>) · PKM110 · reproduced · 2026-10-01
 - [Shared screen stays blurry after a window closes or a page scrolls on MediaTek's HEVC encoder](<../graphics/video-codecs/mediatek-hevc-blur.md>) · TB336FU · timing-tested · 2026-12-14
+- [MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY)](<../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md>) · TB336FU · reproduced · 2026-12-24
 - [Qualcomm's decoder holds frames back when a program needs each one at once](<../graphics/video-codecs/qualcomm-decoder-holds-frames-decode-order.md>) · TB710FU · workaround-tested · 2026-09-30
 - [Qualcomm's H.264 encoder stalls after a few seconds when frame timestamps are too close together](<../graphics/video-codecs/qualcomm-h264-encoder-stalls-timestamps-too-close.md>) · TB710FU · workaround-tested · 2026-10-05
 - [A VA-API video driver works in FFmpeg but fails in Chrome](<../graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md>) · TB710FU · workaround-tested · 2026-09-30
@@ -464,9 +468,11 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [process_vm_readv takes 1 to 10 ms at times in programs with many threads](<../linux/system/process-vm-readv-stalls-behind-mmap-lock.md>) · CPH2343 · timing-tested · 2026-10-01
 - [A program crashes when it exits, after it used a custom Vulkan driver or layer](<../linux/system/program-crashes-at-exit-after-vulkan-driver-unloaded.md>) · no device recorded · observed · 2026-10-11
 - [System calls get slower with every seccomp filter, and a rule on arguments turns the kernel's shortcut off](<../linux/system/seccomp-filters-slow-every-system-call.md>) · PKM110 · timing-tested · 2026-11-19
+- [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>) · CPH2343, TB336FU · workaround-tested · 2026-12-25
 - [systemctl --user doesn't work, or sockets disappear, when systemd runs without logind](<../linux/system/systemctl-user-fails-without-logind.md>) · PKM110 · workaround-tested · 2026-11-12
 - [A service with ProtectKernelTunables=yes can still write to /sys](<../linux/system/systemd-protectkerneltunables-leaves-sys-writable.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [On Ubuntu, mount -o ro=recursive leaves the mounts inside a folder writable](<../linux/system/ubuntu-mount-ro-recursive-leaves-submounts-writable.md>) · no device recorded · workaround-tested · 2026-12-23
+- [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>) · CPH2343 · workaround-tested · 2026-12-25
 - ["Unable to detect what device /dev/video0 is": a camera works in browsers but not in v4l2-ctl](<../linux/system/virtual-camera-not-found-without-sysfs-udev.md>) · CPH2343 · observed · 2026-10-05
 
 ## linux/x11-and-wayland/

@@ -1,0 +1,6 @@
+path: linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md
+summary: "utimensat with AT_EMPTY_PATH needs Linux 5.8. On Android's older kernels it fails with EINVAL and the file keeps the wrong time. Use futimens."
+topics: [android, linux, syscalls, filesystems]
+aliases: ["AT_EMPTY_PATH", "utimensat", "futimens", "EINVAL", "Invalid argument", "mtime", "modification time", "timestamp", "kernel 5.4", "kernel 4.19"]
+evidence_date: "2026-12-25"
+gallery: none

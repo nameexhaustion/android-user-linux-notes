@@ -18,6 +18,7 @@ Worst first.
 | [Performance hints move an app's threads to slower cores](honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md) | In the app: close the session if that happens. **Workarounds for users:** in xp, set the hints to Auto or Off |
 | [`adb install` hangs](honor-adb-install-hangs-until-confirmed.md) | None known. **Workarounds for users:** confirm two prompts on the phone. A developer option may turn them off (not tried) |
 | [An APK is refused for its signature after the app was uninstalled](honor-app-twin-keeps-old-signature.md) | None known. **Workarounds for users:** run `adb uninstall <package>`, which also deletes the App Twin copy |
+| [An app's own maximize button does nothing in a floating window](honor-magicos-app-maximize-button-does-nothing.md) | In the app: start a full-screen task from a service. **Workarounds for users:** press the square button in Android's title bar |
 | [An activity opened from a floating window floats too](honor-magicos-task-from-floating-window-floats.md) | In the app: start it from a service. **Workarounds for users:** press the square button in Android's title bar |
 | [An app can't tell PC mode, Mirror and Extend apart](honor-magicos-detect-pc-and-projection-mode.md): the PC mode setting is missing on this phone | In the app: treat a missing setting as "not PC mode" |
 | [An app's log lines are missing from logcat](honor-logcat-drops-app-log-lines.md) | `adb shell setprop log.tag.<tag> V` for each tag |

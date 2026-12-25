@@ -26,6 +26,7 @@ Worst first.
 | [Blender's viewport, panels and timeline are black in a 10-bit window](honor-yle-w09-ten-bit-window-black.md) | In the app: use an 8-bit window. **Workarounds for users:** set `allow_rgb10_configs=false` in Mesa |
 | [Resizing a floating window shows the lock screen after a display density change](honor-yle-w09-resizing-window-locks-screen.md) | None known. **Workarounds for users:** change the display size only in Settings |
 | [After a density override, the dock is cut off and apps are pushed up](honor-yle-w09-density-override-clips-dock.md) | None known. **Workarounds for users:** run `adb shell wm density reset` |
+| [An app's own maximize button does nothing in a floating window](honor-magicos-app-maximize-button-does-nothing.md) | In the app: start a full-screen task from a service; in PC mode, the window's own task again. **Workarounds for users:** press the square button in Android's title bar |
 | [Black strips appear in a Linux window after Maximize](honor-magicos-refused-maximize-black-strips.md) | In the compositor: answer with a size of 0 × 0. **Workarounds for users:** use the square button in Android's title bar |
 | [An activity opened from a floating window floats too](honor-magicos-task-from-floating-window-floats.md) | In the app: start it from a service; in PC mode, start the window's own task again. **Workarounds for users:** press the square button in Android's title bar |
 | [A third floating window hides the oldest one](honor-magicos-third-floating-window-hides-oldest.md) | None known. **Workarounds for users:** open it again from the floating ball, or use PC mode |
@@ -99,7 +100,8 @@ Worst first.
   [an app's own pointer is hidden behind its content](../../android/windows-and-input/cursor-drawn-by-app-hidden-behind-surface-layers.md)
 - **Files and USB:** [a USB drive is stuck after an app used it](../../android/storage-and-usb/usb-drive-stuck-after-app-gives-it-back.md) ·
   [small writes are slow](../../android/storage-and-usb/proxy-file-descriptors-slow-small-writes.md) ·
-  [`ftruncate` fails](../../android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md)
+  [`ftruncate` fails](../../android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md) ·
+  [a shared file arrives with ".bin" added](../../android/storage-and-usb/shared-file-saved-with-bin-extension.md)
 - **Linux programs in an app:** [programs started over adb die](../../android/app-sandbox/programs-started-over-adb-die-with-wireless-debugging.md) ·
   [network changes go unnoticed](../../android/app-sandbox/network-change-events-never-arrive-netlink.md) ·
   ["Permission denied" from docker, sudo or sshd](../../android/app-sandbox/permission-denied-where-linux-programs-expect-unsupported.md) ·

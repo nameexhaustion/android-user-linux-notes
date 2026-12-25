@@ -40,13 +40,8 @@ Two other answers were worse:
 | Only a new configure serial | Chrome believes it is maximized. It grows to 907 × 611 and its title bar buttons are cut off |
 | The exact size, sent again after Chrome has shrunk | The strips go away, but 2 of 11 recorded frames still had black edges |
 
-**To make Maximize work instead,** open full screen yourself after the refusal:
-
-- **Tablet mode, and phones:** start a new full-screen task from a service and move the window's content there. A start
-  from the floating activity can stay floating.
-- **PC mode** (`Settings.Global` `is_hn_desktop_mode` is 1): start the window's own task again with
-  `FLAG_ACTIVITY_NEW_TASK`, `FLAG_ACTIVITY_NEW_DOCUMENT` and `FLAG_ACTIVITY_REORDER_TO_FRONT`, and with
-  full-screen windowing mode in the launch options.
+**To make Maximize work instead,** open full screen yourself after the refusal. The way differs between PC mode and tablet
+mode: [an app's own maximize button does nothing](honor-magicos-app-maximize-button-does-nothing.md#what-to-do).
 
 ## How to check
 
@@ -67,13 +62,11 @@ the same result.
 
 - Chrome for Linux in xp, which has its own Wayland compositor. The strips were seen in both modes. The
   measurements and the 0 × 0 answer were made in PC mode.
-- The way to full screen in PC mode worked in 4 of 4 rounds of Maximize and Restore, and in tablet mode in the
-  rounds that were tried.
 - The Android version was not noted with the strip measurements. The tablet had MagicOS 11.0.0.108
   (Android 17) in the weeks before and after.
-- 📱 Honor LDY-AN00, Android 17 (MagicOS 11), 14 December 2026: this phone refuses the request too. A new full-screen task
-  from a service worked there in one round. Whether the strips appear wasn't checked.
+- 📱 Honor LDY-AN00, Android 17 (MagicOS 11), 14 December 2026: this phone refuses the request too. Whether the strips
+  appear wasn't checked.
 - Samsung DeX refuses the same request. Whether the strips appear there was not checked. Other Linux programs
   were not checked either.
 
-**Also searched as:** black border
+**Also searched as:** black border · `is_hn_desktop_mode`

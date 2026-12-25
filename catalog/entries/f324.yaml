@@ -1,6 +1,6 @@
 path: devices/honor/honor-magicos-task-from-floating-window-floats.md
-summary: "On MagicOS a full-screen activity opened from a floating window floats too. Start it from a service, or in PC mode start the window's own task again."
+summary: "On MagicOS a full-screen activity opened from a floating window floats too. Start it from a service; in PC mode, make the window's own task full screen afterwards."
 topics: [android, magicos, windows]
-aliases: ["freeform", "maximize does nothing", "requestFullscreenMode", "Fullscreen request denied by system policy", "FLAG_ACTIVITY_REORDER_TO_FRONT", "FLAG_ACTIVITY_MULTIPLE_TASK", "launch windowing mode", "android.activity.windowingMode", "is_hn_desktop_mode", "PC mode"]
+aliases: ["freeform", "launch windowing mode", "android.activity.windowingMode", "PC mode", "startActivity"]
 evidence_date: "2026-12-14"
 gallery: none

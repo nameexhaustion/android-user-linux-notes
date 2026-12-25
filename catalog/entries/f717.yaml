@@ -1,0 +1,6 @@
+path: graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md
+summary: "MediaTek's VP9 decoder on a Lenovo TB336FU fails with -10000 before the first picture of an L3T3_KEY stream. A plain VP9 clip decodes."
+topics: [video, mediatek, mediacodec]
+aliases: ["SVC", "scalable video coding", "L3T3_KEY", "spatial layers", "simulcast", "AMEDIA_ERROR_UNKNOWN", "UNKNOWN_ERROR", "c2.mtk.vp9.decoder", "WebRTC", "MT6835"]
+evidence_date: "2026-12-24"
+gallery: none

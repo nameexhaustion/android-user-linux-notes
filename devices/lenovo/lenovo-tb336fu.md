@@ -50,6 +50,7 @@ Worst first.
 | [Android draws every window on the GPU, the stock launcher's too](../../android/display-and-capture/surfaceflinger-client-composition.md) | None. It is normal on this tablet |
 | [A `SurfaceView` app uses 30–90 MB of graphics memory per window that nobody sees](../../android/display-and-capture/surfaceview-app-uses-extra-window-buffers.md) | In the app: take the window's surface with `takeSurface()` |
 | [The backlight stays on when a tool blacks out the tablet's own screen](../../android/display-and-capture/turn-tablet-screen-off-while-it-keeps-running.md) | On Android 15 and later: `cmd display power-off` |
+| [VP9 with three spatial layers (L3T3_KEY) doesn't decode](../../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md) | None known. In the app: decode in software when it fails (not tried) |
 | [A mirrored screen stays blurry until something moves](../../android/video/remote-screen-stays-blurry-key-frame-never-comes.md) | In the tool: restart the stream if no key frame comes within 250 ms. **Workarounds for users:** move something on the mirrored screen |
 | [The microphone has short gaps in calls on a MediaTek tablet](../../android/audio/microphone-gaps-callbacks-in-pairs.md) | In the app: size the buffer by the longest wait between callbacks |
 
@@ -73,6 +74,7 @@ Worst first.
 | [systemd kills `journald` or `logind` after the app was in the background](../../android/app-sandbox/systemd-watchdog-timeout-after-app-was-frozen.md) | Turn off systemd's service watchdogs |
 | [Chrome opens the front camera although a site asks for the rear one](../../linux/apps/chrome-opens-wrong-camera.md) | Put the camera you want first in Chrome's camera settings |
 | [Programs keep running after a terminal tab closes](../../linux/system/closing-terminal-leaves-programs-running-blocked-read.md) | In the terminal app: wake the thread that reads the terminal before you count on the hang-up |
+| [SSH stops with "Connection timed out during banner exchange"](../../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md) | On the server: set `IPQoS cs0` |
 | [A Flatpak app's window has only a close button](../../linux/x11-and-wayland/gtk-flatpak-window-only-close-button.md) | In the script or launcher: set `DBUS_SESSION_BUS_ADDRESS` |
 | [`ss` and `netstat` list no ports](../../android/app-sandbox/ss-netstat-lsof-show-no-sockets.md) | Run `netstat` over adb |
 | [Landlock is missing](../../android/app-sandbox/landlock-enosys-on-android-kernels.md) | In the program: ask the kernel at run time |
