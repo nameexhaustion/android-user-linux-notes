@@ -1,0 +1,66 @@
+fs/ntfs3: write a CompactOS file's last frame only up to its clusters
+
+The first write to a file that Windows compressed with CompactOS (WOF) with 8K
+or 16K XPRESS or 32K LZX frames can fail with ENOENT when the size is not a
+whole number of frames, and the file reads EIO from then on.
+
+Opening such a file for writing decompresses it into clusters allocated up to
+the file's size. ni_read_frame() copies a whole frame there (Linux 6.12.y,
+upstream's ntfs_write_run() in place of ntfs_bio_pages()), past the last
+cluster.
+
+Stop at the last cluster. What is past the size in it is zero, from the frame
+buffer.
+
+Also do not mark the inode bad when the decompression fails before the
+compressed stream is removed (a damaged chunk, no space): the file is still
+read from that stream.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -2224,6 +2224,7 @@ int ni_decompress_file(struct ntfs_inode *ni)
+ 	u8 frame_bits;
+ 	u32 i, frame_size, pages_per_frame, bytes;
+ 	struct mft_inode *mi;
++	bool wof_removed = false;
+ 	int err;
+ 
+ 	/* Clusters for decompressed data. */
+@@ -2324,6 +2325,9 @@ int ni_decompress_file(struct ntfs_inode *ni)
+ 	}
+ 
+ remove_wof:
++	/* Until here the file is still read from WofCompressedData. */
++	wof_removed = true;
++
+ 	/*
+ 	 * Step 2: Deallocate attributes ATTR_DATA::WofCompressedData
+ 	 * and ATTR_REPARSE.
+@@ -2427,7 +2431,7 @@ remove_wof:
+ 
+ out:
+ 	kfree(pages);
+-	if (err)
++	if (err && wof_removed)
+ 		_ntfs_bad_inode(inode);
+ 
+ 	return err;
+@@ -2851,9 +2855,14 @@ out1:
+ 	if (!err && copy) {
+ 		/* We are called from 'ni_decompress_file' */
+ 		/* Copy decompressed LZX or XPRESS data into new place. */
++		/* The last frame has clusters up to the file's size only. */
++		u64 end = (u64)bytes_to_cluster(sbi,
++						i_size_read(&ni->vfs_inode))
++			  << cluster_bits;
++
+ 		down_read(&ni->file.run_lock);
+ 		err = ntfs_write_run(sbi, &ni->file.run, frame_mem, frame_vbo,
+-				     frame_size);
++				     min_t(u64, frame_size, end - frame_vbo));
+ 		up_read(&ni->file.run_lock);
+ 	}
+ #endif

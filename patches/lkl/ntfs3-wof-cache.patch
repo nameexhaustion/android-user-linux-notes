@@ -1,0 +1,57 @@
+fs/ntfs3: write out decompressed data before the file is written past the cache
+
+Writing to a file that Windows compressed with CompactOS (WOF) can lose data,
+even after fsync reported success.
+
+Opening such a file for writing decompresses it. The data is copied to new
+clusters through the page cache of the block device and left dirty there. The
+file is then an ordinary one, and its writes go to the same clusters with
+bios. The next sync of the device, at the latest in fsync, writes the old
+decompressed pages over the new data.
+
+Write out and wait for those clusters, and drop them from the device's cache,
+before the file is switched to ordinary reads and writes.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -2291,6 +2291,37 @@ int ni_decompress_file(struct ntfs_inode *ni)
+ 		cond_resched();
+ 	}
+ 
++	/*
++	 * The decompressed data went to the page cache of the device, and
++	 * the file is written past it from now on. Write it out and drop it
++	 * now, or the next sync of the device puts it over newer data.
++	 */
++	for (vcn = 0; vcn < cend; vcn += clen) {
++		struct address_space *bdev_mapping =
++			sbi->sb->s_bdev->bd_mapping;
++		loff_t lbo, lbo_end;
++
++		err = attr_data_get_block(ni, vcn, cend - vcn, &lcn, &clen,
++					  NULL, false);
++		if (err)
++			goto out;
++		if (!clen) {
++			err = -EINVAL;
++			goto out;
++		}
++		if (lcn == SPARSE_LCN || lcn == RESIDENT_LCN)
++			continue;
++		if (clen > cend - vcn)
++			clen = cend - vcn;
++
++		lbo = (loff_t)lcn << sbi->cluster_bits;
++		lbo_end = lbo + ((loff_t)clen << sbi->cluster_bits) - 1;
++		err = filemap_write_and_wait_range(bdev_mapping, lbo, lbo_end);
++		if (err)
++			goto out;
++		truncate_inode_pages_range(bdev_mapping, lbo, lbo_end);
++	}
++
+ remove_wof:
+ 	/*
+ 	 * Step 2: Deallocate attributes ATTR_DATA::WofCompressedData

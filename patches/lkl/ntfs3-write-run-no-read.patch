@@ -1,0 +1,112 @@
+fs/ntfs3: don't read what a compressed write is about to replace
+
+Since commit f35590ee26f5 ("fs/ntfs3: remove ntfs_bio_pages and use page
+cache for compressed I/O") compressed files are written through the block
+device's page cache by ntfs_read_write_run(), which reads each page with
+read_mapping_folio() before copying into it, even when the whole page is
+replaced. A compressed write then issues one read for nearly every page it
+writes: copying 96 MiB into a compressed folder did 20,000 reads of 79 MiB in
+all. With this change it reads 1.3 MiB.
+
+When a whole page is written, take the folio without reading it, fill it
+while it is locked, and only then mark it uptodate, so that a reader never
+sees an unfilled folio marked uptodate (it waits for the lock). Partial pages
+are read as before, as are pages that have buffer heads attached.
+
+For reads, start readahead for all the pages wanted from one extent, so that
+the reads of a compressed frame are started together instead of one after the
+other.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/fsntfs.c
++++ b/fs/ntfs3/fsntfs.c
+@@ -1524,6 +1524,8 @@ int ntfs_read_write_run(struct ntfs_sb_i
+ 	u32 off, op;
+ 	struct folio *folio;
+ 	char *kaddr;
++	pgoff_t ra_end;
++	bool filled;
+ 
+ 	if (!bytes)
+ 		return 0;
+@@ -1538,12 +1540,57 @@ int ntfs_read_write_run(struct ntfs_sb_i
+ 	lbo = ((u64)lcn << cluster_bits) + off;
+ 	len = ((u64)clen << cluster_bits) - off;
+ 
++	ra_end = 0;
++
+ 	for (;;) {
+ 		/* Read range [lbo, lbo+len). */
+-		folio = read_mapping_folio(mapping, lbo >> PAGE_SHIFT, NULL);
++		filled = false;
++		if (wr && !offset_in_page(lbo) && len >= PAGE_SIZE &&
++		    bytes >= PAGE_SIZE) {
++			/*
++			 * The whole page is replaced: don't read it first. It
++			 * is marked uptodate only once filled, under its lock,
++			 * which readers of an uptodate-less page wait for. One
++			 * that has buffers may be partly newer than the disk
++			 * or partly unread: take the usual way.
++			 */
++			folio = __filemap_get_folio(mapping, lbo >> PAGE_SHIFT,
++						    FGP_WRITEBEGIN,
++						    mapping_gfp_mask(mapping));
++			if (IS_ERR(folio))
++				return PTR_ERR(folio);
++
++			if (!folio_test_uptodate(folio) &&
++			    !folio_buffers(folio) &&
++			    folio_size(folio) == PAGE_SIZE) {
++				memcpy_to_folio(folio, 0, buf, PAGE_SIZE);
++				folio_mark_uptodate(folio);
++				filled = true;
++			}
++			folio_unlock(folio);
++			if (!filled)
++				folio_put(folio);
++		} else if (!wr && (lbo >> PAGE_SHIFT) >= ra_end) {
++			/* Read the pages wanted of this extent at once. */
++			pgoff_t index = lbo >> PAGE_SHIFT;
++
++			ra_end = DIV_ROUND_UP(lbo + min_t(u64, len, bytes),
++					      PAGE_SIZE);
++			if (ra_end - index > 1) {
++				DEFINE_READAHEAD(ractl, NULL, NULL, mapping,
++						 index);
++
++				page_cache_ra_unbounded(&ractl, ra_end - index,
++							0);
++			}
++		}
+ 
+-		if (IS_ERR(folio))
+-			return PTR_ERR(folio);
++		if (!filled) {
++			folio = read_mapping_folio(mapping, lbo >> PAGE_SHIFT,
++						   NULL);
++			if (IS_ERR(folio))
++				return PTR_ERR(folio);
++		}
+ 
+ 		off = offset_in_page(lbo);
+ 		op = PAGE_SIZE - off;
+@@ -1555,7 +1602,8 @@ int ntfs_read_write_run(struct ntfs_sb_i
+ 
+ 		kaddr = kmap_local_folio(folio, 0);
+ 		if (wr) {
+-			memcpy(kaddr + off, buf, op);
++			if (!filled)
++				memcpy(kaddr + off, buf, op);
+ 		} else {
+ 			memcpy(buf, kaddr + off, op);
+ 			flush_dcache_folio(folio);
+@@ -1610,6 +1658,7 @@ int ntfs_read_write_run(struct ntfs_sb_i
+ 
+ 		lbo = ((u64)lcn << cluster_bits);
+ 		len = ((u64)clen << cluster_bits);
++		ra_end = 0;
+ 	}
+ }
+ 

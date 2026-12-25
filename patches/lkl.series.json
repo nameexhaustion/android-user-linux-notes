@@ -419,6 +419,110 @@
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "7ef9900b72a0ea7f2effe093a9eb9a05cb499f50ef4f797af9507f322a750342"
+    },
+    {
+      "file": "lkl/lkl-ring-buffer-header.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "270dc7ad30080a46e9992db25516ed052dd36085e884335fe653613210b89763"
+    },
+    {
+      "file": "lkl/ntfs3-compress-readahead.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "046cb2581b26f4bd890d156b096c03f0e62e8583f02ee04972f7cb1326232cc0",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-compress-write-blocks.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "062280d97d2606614690382a401489a9d8e7df3fa1f14a87fd267a6c66011c98",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-root-replace-dirty.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "a5feec40631b66edcab978352a8b065a66a01e018995c34345b046d6276b326e",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-zeroout-cache.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "3dac84d4808c0c1d518b72974b2c60df348ead135cc9d614fba0d138dfc424b1",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-wof-cache.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "3fe1d7b165d6bab307990d18d4b98a7051bea10db545044a1b43bae77719be71",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-fsync-dirty-flag.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "4dea5d2f8229d069983a08180284cbd4a333ff198b30cbfc5bf04d1a0593e585",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-resident-aops.patch",
+      "scope": "downstream-only",
+      "licence": "GPL-2.0-only",
+      "sha256": "68dfa694481213224cb1351d0a87631abd51f2f61636296796cb1fb50bd34103",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-fsync-wait-size.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "f1e1904cd01ad737fdc442393be0135674bc70073f58d72756ddd0913b0215b8",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-wof-tail.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "a1d800c942be32c3e98479eb3c75650ec1561a02da5b58881400af40d6a7112b",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-index-root-move.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "b5b2ce3ab583998009e033950185182f76cb272a33f8a36258768fd7e6251553",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-write-run-no-read.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "d845b205f168cc040c5545ccd8122e785ea07b1ffcb6c8cf8586bf8a9248321e",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-set-flags-empty-run.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "528a51c85593345ef35357feeadb1067eba32107b85a73c51f5d3ba586053bc6",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-name-write-record.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "f6cd7a8c375aec6dfba2221778087b3fb5f702df154da60924341805bd0d9a1e",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/ntfs3-zero-past-eof.patch",
+      "scope": "backport",
+      "licence": "GPL-2.0-only",
+      "sha256": "560be2601e71eea3a880d961b018ae2484dac303e3baec0e2322d1b95a069dc3",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     }
   ]
 }

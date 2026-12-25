@@ -1,0 +1,227 @@
+fs/ntfs3: don't empty a directory when its entries move out of the MFT record
+
+A small directory keeps its names in the index root, inside the directory's
+MFT record. When the root is full, indx_insert_into_root() moves the entries
+into a new index block and then adds the new entry there. It read the number
+of bytes used in the block before the entries were copied into it, so the
+test "does the new entry still fit?" did not count them. With 4 KiB MFT
+records the root can hold nearly a block's worth of entries: a folder of
+about 40 short names, then a file with a 250 character name. The insert
+failed with EINVAL after the root had been emptied and before the new block
+was written, and every file that was in the folder was lost.
+
+Read the used size again after the entries are copied. If the new entry does
+not fit, write the block and split it, as for any other full block. That is
+not done with indx_insert_entry(): the entry being inserted can be a
+separator with a subnode, promoted by a split below, which must not be put
+into a leaf.
+
+Send every other failure after the root has been emptied through the same
+undo, which restores the root. When the block was the first one, remove
+$INDEX_ALLOCATION and $BITMAP too: with the full root back, the record can be
+too small for them.
+
+Both ways of restoring the root keep the attribute id it has by then, as an
+attribute list may have moved it to another record. Whether a block is the
+first one is told by $INDEX_ALLOCATION, not by the runs kept in memory, so
+that a removal that fails half way never leads to a second attribute.
+
+Applies after the patch "fs/ntfs3: don't lose names when a directory can't
+grow", which adds the undo.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/index.c
++++ b/fs/ntfs3/index.c
+@@ -1618,6 +1618,44 @@ out1:
+ 	return err;
+ }
+ 
++static int indx_insert_into_buffer(struct ntfs_index *indx,
++				   struct ntfs_inode *ni,
++				   struct INDEX_ROOT *root,
++				   const struct NTFS_DE *new_de,
++				   const void *ctx, int level,
++				   struct ntfs_fnd *fnd);
++
++/*
++ * indx_drop_allocate - Take back what indx_create_allocate() has added.
++ */
++static void indx_drop_allocate(struct ntfs_index *indx, struct ntfs_inode *ni)
++{
++	const struct INDEX_NAMES *in = &s_index_names[indx->type];
++	int err;
++
++	err = attr_set_size(ni, ATTR_ALLOC, in->name, in->name_len,
++			    &indx->alloc_run, 0, NULL, false, NULL);
++	if (!err && in->name == I30_NAME) {
++		i_size_write(&ni->vfs_inode, 0);
++		inode_set_bytes(&ni->vfs_inode, 0);
++	}
++
++	/*
++	 * $BITMAP first: what a failure here can then leave behind is an
++	 * $INDEX_ALLOCATION without it, which gets no more blocks.
++	 */
++	if (!err)
++		err = ni_remove_attr(ni, ATTR_BITMAP, in->name, in->name_len,
++				     false, NULL);
++	if (!err)
++		err = ni_remove_attr(ni, ATTR_ALLOC, in->name, in->name_len,
++				     false, NULL);
++	if (err)
++		ntfs_set_state(ni->mi.sbi, NTFS_DIRTY_ERROR);
++	else
++		run_close(&indx->alloc_run);
++}
++
+ /*
+  * indx_insert_into_root - Attempt to insert an entry into the index root.
+  *
+@@ -1643,6 +1681,8 @@ static int indx_insert_into_root(struct
+ 	struct ntfs_sb_info *sbi;
+ 	int ds_root;
+ 	struct INDEX_ROOT *root, *a_root;
++	bool first_block;
++	struct ntfs_fnd *fnd_new;
+ 
+ 	/* Get the record this root placed in. */
+ 	root = indx_get_root(indx, ni, &attr, &mi);
+@@ -1745,16 +1785,13 @@ static int indx_insert_into_root(struct
+ 	mi->dirty = true;
+ 
+ 	/* Create alloc and bitmap attributes (if not). */
+-	err = run_is_empty(&indx->alloc_run) ?
+-		      indx_create_allocate(indx, ni, &new_vbn) :
+-		      indx_add_allocate(indx, ni, &new_vbn);
+-
+-	/*
+-	 * Mark the block as used before entries go into it. A failure here can still
+-	 * be undone below. Reading the directory skips a block that isn't marked.
+-	 */
+-	if (!err)
+-		err = indx_mark_used(indx, ni, new_vbn >> indx->idx2vbn_bits);
++	/* Not by alloc_run: a failed undo can leave the attribute without runs. */
++	first_block = !ni_find_attr(ni, NULL, NULL, ATTR_ALLOC,
++				    s_index_names[indx->type].name,
++				    s_index_names[indx->type].name_len, NULL,
++				    NULL);
++	err = first_block ? indx_create_allocate(indx, ni, &new_vbn) :
++			    indx_add_allocate(indx, ni, &new_vbn);
+ 
+ 	/* Layout of record may be changed, so rescan root. */
+ 	root = indx_get_root(indx, ni, &attr, &mi);
+@@ -1768,6 +1805,8 @@ static int indx_insert_into_root(struct
+ 	if (err) {
+ 		/* Restore root. */
+ 		if (mi_resize_attr(mi, attr, -ds_root)) {
++			/* The id may be new, as below. */
++			((struct ATTRIB *)a_root)->id = attr->id;
+ 			memcpy(attr, a_root, asize);
+ 		} else {
+ 			/* Bug? */
+@@ -1776,6 +1815,14 @@ static int indx_insert_into_root(struct
+ 		goto out_free_re;
+ 	}
+ 
++	/*
++	 * Mark the block as used before entries go into it. A failure here can still
++	 * be undone below. Reading the directory skips a block that isn't marked.
++	 */
++	err = indx_mark_used(indx, ni, new_vbn >> indx->idx2vbn_bits);
++	if (err)
++		goto undo_root;
++
+ 	e = (struct NTFS_DE *)(root + 1);
+ 	*(__le64 *)(e + 1) = cpu_to_le64(new_vbn);
+ 	mi->dirty = true;
+@@ -1804,15 +1851,18 @@ static int indx_insert_into_root(struct
+ 	if (to_move > hdr_total - hdr_used) {
+ 		err = -EINVAL;
+ 		ntfs_set_state(sbi, NTFS_DIRTY_ERROR);
+-		goto out_put_n;
++		goto undo_new;
+ 	}
+ 
+ 	/* Copy root entries into new buffer. */
+ 	if (!hdr_insert_head(hdr, re, to_move)) {
+ 		err = -EINVAL;
+-		goto out_put_n;
++		goto undo_new;
+ 	}
+ 
++	/* The buffer now holds the entries of the root too. */
++	hdr_used = le32_to_cpu(hdr->used);
++
+ 	/* Check if we can insert new entry new index buffer. */
+ 	if (hdr_used + new_de_size > hdr_total) {
+ 		/*
+@@ -1821,13 +1871,23 @@ static int indx_insert_into_root(struct
+ 		 * new entry classic case when MFT record is 1K and index
+ 		 * buffer 4K the problem should not occurs.
+ 		 */
+-		kfree(re);
+ 		indx_write(indx, ni, n, 0);
+ 
+-		put_indx_node(n);
+-		fnd_clear(fnd);
+-		err = indx_insert_entry(indx, ni, new_de, ctx, fnd, undo);
+-		goto out_free_root;
++		/*
++		 * Split the buffer. Not indx_insert_entry(): new_de may be a
++		 * separator with a subnode, which must not end up in a leaf.
++		 */
++		fnd_new = fnd_get();
++		if (!fnd_new) {
++			put_indx_node(n);
++			err = -ENOMEM;
++			goto out_free_re;
++		}
++		fnd_push(fnd_new, n, NULL);
++		err = indx_insert_into_buffer(indx, ni, root, new_de, ctx, 0,
++					      fnd_new);
++		fnd_put(fnd_new);
++		goto out_free_re;
+ 	}
+ 
+ 	/*
+@@ -1837,29 +1897,32 @@ static int indx_insert_into_root(struct
+ 	e = hdr_insert_de(indx, hdr, new_de, NULL, ctx);
+ 	if (!e) {
+ 		err = -EINVAL;
+-		goto out_put_n;
++		goto undo_new;
+ 	}
+ 	fnd_push(fnd, n, e);
+ 
+ 	/* Just write updates index into disk. */
+ 	indx_write(indx, ni, n, 0);
+ 
+-	n = NULL;
+-
+-out_put_n:
+-	put_indx_node(n);
+ out_free_re:
+ 	kfree(re);
+ out_free_root:
+ 	kfree(a_root);
+ 	return err;
+ 
++undo_new:
++	put_indx_node(n);
+ undo_root:
+ 	/*
+ 	 * The root is already empty. Free the block again, as it was never written,
+ 	 * and restore the root. Its place in the record may have changed.
++	 * The attributes of a first block go: the record may have no room for
++	 * them beside the full root.
+ 	 */
+-	indx_mark_free(indx, ni, new_vbn >> indx->idx2vbn_bits);
++	if (first_block)
++		indx_drop_allocate(indx, ni);
++	else
++		indx_mark_free(indx, ni, new_vbn >> indx->idx2vbn_bits);
+ 	root = indx_get_root(indx, ni, &attr, &mi);
+ 	if (root && mi_resize_attr(mi, attr, -ds_root)) {
+ 		/*

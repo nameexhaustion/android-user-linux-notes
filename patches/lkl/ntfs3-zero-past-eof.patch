@@ -1,0 +1,42 @@
+fs/ntfs3: don't zero pages past the end of the file
+
+Data can be lost if it is written where a hole was punched past the end of a
+sparse file.
+
+ntfs_zero_range() marks buffers dirty in pages that are wholly past the end of
+the file. Writeback skips such a page and leaves its buffers dirty. A later write
+finds its buffer already dirty, so the page isn't marked and the data is never
+stored.
+
+Stop at the end of the page that holds the end of the file.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs, with clusters of 4 and 64 KiB. On arm64, synced data was lost in 32
+of 104 runs without this change, and in none of 320 with it.
+
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -307,7 +307,7 @@ static int ntfs_zero_range(struct inode
+ 	u32 blocksize = i_blocksize(inode);
+ 	pgoff_t idx = vbo >> PAGE_SHIFT;
+ 	u32 from = vbo & (PAGE_SIZE - 1);
+-	pgoff_t idx_end = (vbo_to + PAGE_SIZE - 1) >> PAGE_SHIFT;
++	pgoff_t idx_end;
+ 	loff_t page_off;
+ 	struct buffer_head *head, *bh;
+ 	u32 bh_next, bh_off, to;
+@@ -315,6 +315,14 @@ static int ntfs_zero_range(struct inode
+ 	struct folio *folio;
+ 	bool dirty = false;
+ 
++	/*
++	 * Writeback skips a folio wholly past EOF and leaves its buffers
++	 * dirty. mark_buffer_dirty() of a later write then returns early, the
++	 * folio stays clean and the data is never written. Dirty nothing there.
++	 */
++	vbo_to = min_t(u64, vbo_to, round_up(i_size_read(inode), PAGE_SIZE));
++	idx_end = (vbo_to + PAGE_SIZE - 1) >> PAGE_SHIFT;
++
+ 	for (; idx < idx_end; idx += 1, from = 0) {
+ 		page_off = (loff_t)idx << PAGE_SHIFT;
+ 		to = (page_off + PAGE_SIZE) > vbo_to ? (vbo_to - page_off) :

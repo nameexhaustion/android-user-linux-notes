@@ -1,0 +1,21 @@
+lkl: generate asm/ring_buffer.h
+
+The Linux Kernel Library doesn't build with Linux 6.12.122. The kernel now
+includes asm/ring_buffer.h, and LKL has no such header.
+
+LKL makes its asm headers from a list. Add this one, so that the generic
+version is used.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/arch/lkl/include/asm/Kbuild
++++ b/arch/lkl/include/asm/Kbuild
+@@ -9,6 +9,7 @@ generic-y += param.h
+ generic-y += parport.h
+ generic-y += pci_iomap.h
+ generic-y += resource.h
++generic-y += ring_buffer.h
+ generic-y += seccomp.h
+ generic-y += signal.h
+ generic-y += statfs.h

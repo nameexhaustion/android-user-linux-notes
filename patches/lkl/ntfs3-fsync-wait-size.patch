@@ -1,0 +1,31 @@
+fs/ntfs3: wait for the inode in fdatasync too
+
+fdatasync() can return before the file's new size is on the disk, so that
+appended data is lost by a power cut.
+
+ntfs_file_fsync() (Linux 6.12.y) passes !datasync to write_inode_now().
+Without waiting, an inode that the flusher is writing at that moment is
+skipped.
+
+Always wait.
+
+Found by reading the code. The loss was not reproduced in 50 rounds.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/file.c
++++ b/fs/ntfs3/file.c
+@@ -1658,7 +1658,11 @@ int ntfs_file_fsync(struct file *file, loff_t start, loff_t end, int datasync)
+ 	if (ret)
+ 		return ret;
+ 
+-	ret = write_inode_now(inode, !datasync);
++	/*
++	 * Wait also for fdatasync, or an inode the flusher is writing is
++	 * skipped and fsync returns before the size is stored.
++	 */
++	ret = write_inode_now(inode, 1);
+ 
+ 	if (!ret) {
+ 		ret = ni_write_parents(ntfs_i(inode), !datasync);

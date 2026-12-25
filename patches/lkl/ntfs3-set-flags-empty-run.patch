@@ -1,0 +1,47 @@
+fs/ntfs3: empty the run list when an empty file becomes sparse or compressed
+
+A file that was written, truncated to 0 and then marked compressed or sparse
+(through system.ntfs_attrib) cannot be written any more: the write fails with
+EIO, and after a remount the file cannot be read.
+
+Such a file keeps a nonresident DATA attribute with no data.
+ni_new_attr_flags() resizes it in place to the extended header of sparse and
+compressed attributes, which has a total_size field where the run list of the
+normal header began. Stale bytes stay there, mi_enum_attr() finds a total_size
+larger than the allocated size, and the record is rejected. The same bytes are
+read as a run list when the flag is cleared again.
+
+Zero everything after the normal header in both directions. Also refuse the
+change while clusters are preallocated (fallocate with FALLOC_FL_KEEP_SIZE on
+an empty file): the run list is not carried over.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs. Linux's master branch had the same code on 2026-12-25.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -1778,7 +1778,8 @@
+ 	if (!attr->non_res)
+ 		goto out;
+ 
+-	if (attr->nres.data_size) {
++	/* Preallocated clusters too: the run list is not moved below. */
++	if (attr->nres.data_size || attr->nres.alloc_size) {
+ 		ntfs_inode_warn(
+ 			&ni->vfs_inode,
+ 			"one can change sparsed/compressed only for empty files");
+@@ -1793,6 +1794,14 @@
+ 	if (!mi_resize_attr(mi, attr, new_asize - le32_to_cpu(attr->size)))
+ 		return -EOPNOTSUPP;
+ 
++	/*
++	 * An empty run list, and total_size in the extended header, which lies
++	 * where the run list of a normal header began: mi_enum_attr() rejects
++	 * the record with stale bytes there.
++	 */
++	memset(Add2Ptr(attr, SIZEOF_NONRESIDENT), 0,
++	       new_asize - SIZEOF_NONRESIDENT);
++
+ 	if (new_aflags & ATTR_FLAG_SPARSED) {
+ 		attr->name_off = SIZEOF_NONRESIDENT_EX_LE;
+ 		/* Windows uses 16 clusters per frame but supports one cluster per frame too. */

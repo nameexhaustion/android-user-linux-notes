@@ -11,17 +11,16 @@ xp opens USB drives and disk images with `lklfuse`, the FUSE server that comes w
 the kernel. The patches are made for commit `d0f76a77e8c2`, which is Linux 6.12.0, with
 kernel.org's [patch-6.12.122.xz](https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.122.xz) applied first.
 
-This page describes 36 patches: 33 of use to others, some only in part, and 3 only for xp. Two of
-the 33 change code that LKL has since replaced, so they aren't for upstream. One is a backport. Patches for
+This page describes 37 patches: 34 of use to others, some only in part, and 3 only for xp. Two of
+the 34 change code that LKL has since replaced, so they aren't for upstream. One is a backport. Patches for
 faults in the kernel's own code are on the [Linux kernel](linux-kernel.md) page.
 
-- **[The patches are in patches/](../patches/README.md#linux-kernel-library):** 38 files for this page, as two of the patches were split. The
-  same list holds the 27 for the kernel's own faults.
+- **[The patches are in patches/](../patches/README.md#linux-kernel-library):** 39 files for this page, as two of the patches were split. The
+  same list holds the 41 for the kernel's own faults.
 - **libfuse 3.17 or newer** is needed to build `lklfuse` with the whole series: the patch for the
   [caller's rights](#only-for-xp) calls `fuse_set_feature_flag`. Ubuntu 24.04 has 3.14.
-- **The `ntfs3` driver of 6.12.122 has faults that these patches don't fix.** One of them hangs reads of compressed files.
-  The [page on ntfs3](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) lists them, with the
-  changes that worked. The tests on 6.12.122 had those changes too. The published patches alone were only checked to apply.
+- **Apply the whole series.** Without `lkl-ring-buffer-header` it doesn't build, and without `ntfs3-compress-readahead` reads of compressed
+  NTFS files hang. The files published here were built on x86-64 on 2026-12-25, and the tests for `ntfs3` passed.
 - **What was compared:** LKL's `HEAD` on 2026-12-22, `276e63de2375`, based on Linux 6.18. Nothing was built or run on it, and open
   issues and pull requests weren't searched. "Not upstream" means that the file still has the faulty code there. "Not
   compared" means that mainline has no such change, but LKL's own copy of the file wasn't checked.
@@ -63,6 +62,7 @@ All in `tools/lkl/lklfuse.c`, which has hardly changed since the pinned commit.
 | An idle mount wakes the host 100 times a second | `arch/lkl/kernel/cpu.c`, `syscalls.c` | After the last host call, gives the CPU back to the kernel's idle task. That parks until an interrupt or a caller arrives | Not upstream |
 | With that change, each host call has to wake the idle task on another core, about 30 µs | `cpu.c`, `syscalls.c`, `kernel/sched/features.h` | Leaves the host task current when nobody waits for the CPU, and parks at the next tick. A call then costs about 2 µs | Not upstream. The patch also turns the scheduler's `DELAY_DEQUEUE` off for every build, which should be limited to LKL |
 | Each direct I/O transfer lowers the reference count of its pages by 1,023 too many, so a page in use can be freed | `mm/gup.c` and `is_zero_pfn`, `pgtable.h`, without an MMU | Leaves the shared zero page alone. The wrong count itself is fixed in 6.12.122 | Upstream: [652d12bc74a0][zeropfn] in 7.1, not in 6.12.122. The count: [da01399b90a7][pin] in 7.4, 6.12.120 and 6.18.65 |
+| LKL doesn't build with 6.12.122: `asm/ring_buffer.h` is missing | `arch/lkl/include/asm/Kbuild` | Adds the header to the list of generated ones | Not in LKL's `master` on 2026-12-25, which may not need it yet |
 | An `O_DIRECT` read across the end of a btrfs file panics LKL | `fault_in_safe_writeable`, `mm/gup.c`, without an MMU | Returns early, as all pages are in memory | Not in Linux 7.4 |
 | The block layer's timeout timer still wakes an idle LKL after all I/O has ended | `block/blk-mq*.c` | With one CPU and one unshared queue, stops the timer when the last request finishes. Checks again before starting it anew | Not compared |
 

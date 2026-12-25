@@ -1,0 +1,29 @@
+fs/ntfs3: mark the record when an index root entry is replaced
+
+After a rename or an unlink, a name in the same directory can be lost, and the
+removed name can point at a freed file. This also happens with a clean unmount.
+
+The small index of a directory is in its MFT record. If the removed name was a
+separator there, the next name takes its place. When both entries have the same
+size, mi_resize_attr() is asked to grow by 0 and returns without marking the
+record. The record is then written only if the times of the directory changed
+too, which they need not within one clock tick of an fsync. The old record stays
+beside the new index blocks.
+
+Mark the record after the entry is inserted.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs. Linux 6.12.0 lost a name in 1 of 30 runs. 6.12.122 lost one in most
+runs, as its fsync also writes the parent directory.
+
+--- a/fs/ntfs3/index.c
++++ b/fs/ntfs3/index.c
+@@ -1671,6 +1671,8 @@ static int indx_insert_into_root(struct ntfs_index *indx, struct ntfs_inode *ni,
+ 		hdr->total = cpu_to_le32(hdr_total + ds_root);
+ 		e = hdr_insert_de(indx, hdr, new_de, root_de, ctx);
+ 		WARN_ON(!e);
++		/* mi_resize_attr(0) does not mark the record. */
++		mi->dirty = true;
+ 		fnd_clear(fnd);
+ 		fnd->root_de = e;
+ 

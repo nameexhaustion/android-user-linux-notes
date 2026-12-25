@@ -9,11 +9,11 @@
 xp runs the kernel's file system drivers as a library, the [Linux Kernel Library](lkl.md) (LKL), to open USB drives
 and disk images. Its patches are made for LKL at commit `d0f76a77e8c2` with the stable patch 6.12.122 applied.
 
-27 patches for faults in the kernel's own code are published here: 24 for ntfs3, two for FAT and one for UDF.
+41 patches for faults in the kernel's own code are published here: 38 for ntfs3, two for FAT and one for UDF.
 Two of them are backports of upstream commits. Patches that only matter inside LKL
 are on [its page](lkl.md), including all those for XFS, btrfs, F2FS, jbd2 and the block layer.
 
-- **[All 27 are in patches/](../patches/README.md#linux-kernel-library)**, listed with LKL's.
+- **[All 41 are in patches/](../patches/README.md#linux-kernel-library)**, listed with LKL's.
 - **"Not upstream"** means that the faulty code was still in mainline at `c912c0c963de` (after 7.4), 6.12.123 and
   6.18.70 on 2026-12-22. That comes from reading the source: nothing was run on those kernels, and the mailing lists
   and the ntfs3 maintainer's queue weren't searched.
@@ -77,13 +77,34 @@ but hasn't recorded yet: they can still be reused too soon.
 `ntfs_rename` also removes the target before it has the new name in place, so a rename over an existing file can lose
 that file if the drive fails. xp has no patch for this.
 
-### Newer faults, without a patch here
+### Faults that 6.12.y added
 
-6.12.96 and 6.12.119 brought new faults that the patches here don't cover, and older ones were found since: names lost
-after a rename, after a very long name is added or after a sync of the folder alone, a crash after turning compression off,
-files that can't be written once emptied and marked compressed, and zeros after a hole past the end of a file.
-[The page above](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) lists them with
-the functions and the changes that worked. One has no known fix: names lost when the power is cut while a folder grows.
+Kernels up to 6.12.95 don't have these. 6.18.y and mainline have them too, by reading.
+[The page above](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) says since which version.
+
+| What goes wrong | Where | What the patch changes | State |
+|---|---|---|---|
+| Reading a compressed file hangs | `ntfs_aops_cmpr`, `inode.c` | Sets `.readahead` again | Not upstream. One line |
+| On a drive with clusters below 4 KiB, a compressed write puts old data into other files | `ntfs_read_write_run`, `fsntfs.c` | Marks only the written blocks dirty, not the page | Not upstream |
+| A compressed write first reads nearly everything it is about to replace | `ntfs_read_write_run`, `fsntfs.c` | Takes a page without reading it if all of it is replaced | Not upstream |
+| `fallocate` on a compressed file shows data from deleted files | `attr_allocate_clusters`, `attrib.c` | Drops the zeroed clusters from the drive's page cache | Not upstream |
+| Overwriting a CompactOS file loses the new data | `ni_decompress_file`, `frecord.c` | Writes the decompressed data out and drops it from the drive's page cache | Not upstream |
+| The first write to some CompactOS files fails, and they can't be read after it | `ni_read_frame`, `frecord.c` | Stops at the file's last cluster | Not upstream |
+| `fsync` marks the drive clean while other files' records are half written | `ntfs_file_fsync`, `file.c` | Leaves the mark to `sync` and unmounting | Not upstream |
+| `fdatasync` can return before the new size is stored | `ntfs_file_fsync`, `file.c` | Always waits for the record | Not upstream. Found by reading, not reproduced |
+
+### Older faults, found on 6.12.122
+
+| What goes wrong | Where | What the patch changes | State |
+|---|---|---|---|
+| New files can't be opened after a power cut if only their folder was synced | `ntfs_create_inode`, `ntfs_link`, `ntfs_rename` | Copies the file's records into the drive's page cache when a name is added | Not upstream |
+| On a drive with 4 KiB file records, a very long name empties a folder of about 40 names | `indx_insert_into_root`, `index.c` | Counts the moved entries, splits the block if needed, and restores the root after an error | Not upstream. Needs the patch above for an index block that can't be marked |
+| A name is lost after a rename or a deletion | `indx_insert_into_root`, `index.c` | Marks the record as changed | Not upstream. One line |
+| A file that was emptied and then marked compressed or sparse can't be written | `ni_new_attr_flags`, `frecord.c` | Clears what follows the normal header, and refuses the change while clusters are reserved | Not upstream |
+| Data written where a hole was punched past the end of a file is lost | `ntfs_zero_range`, `file.c` | Stops at the end of the file's last page | 7.0 has a similar limit. For 6.12.y |
+| The first write to a small file crashes after its compression was turned off | `ni_new_attr_flags`, `frecord.c` | Sets the file's operations for small files too | Probably gone in 7.0, not tested. For 6.12.y and 6.18.y |
+
+One fault has no known fix: names lost when the power is cut while a folder grows.
 
 ### Already upstream
 
@@ -102,8 +123,7 @@ The 4 GiB fix is worth asking for in stable. The title of its commit is about `S
 mention it, which may be why it wasn't picked up.
 
 **How the ntfs3 patches were tested:** through LKL on image files, first on 6.12.0 on an ARM64 virtual machine. They stopped
-every fault that could be reproduced there, except the rename. Later, compressed and ordinary files were tested on 6.12.122 on x86-64 and ARM64,
-together with fixes that aren't published here. Failures caused by test code weren't repeated on 6.12.122. Each patch names its version.
+every fault that could be reproduced there, except the rename. Later, the whole series was tested on 6.12.122 on x86-64 and ARM64. Failures caused by test code weren't repeated on 6.12.122. Each patch names its version.
 An ordinary mount and a real drive weren't tested. The guide page says [how each fault was shown](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#details).
 
 ## exFAT and UDF

@@ -1,0 +1,38 @@
+fs/ntfs3: drop cached device pages over zeroed clusters
+
+fallocate on a compressed file can show the contents of deleted files, and a
+later write can store them in the file.
+
+New clusters that must read as zeros are zeroed with blkdev_issue_zeroout(),
+which writes to the disk past the page cache of the block device. Compressed
+files are read through that cache (Linux 6.12.y, upstream f35590ee26f5), and
+ntfs_unmap_meta() only clears the dirty state of the old pages, so a page left
+from the clusters' earlier use is read back instead of the zeros. A write of
+part of a frame then stores it with the new data.
+
+After the zeroing, truncate that range of the device's mapping. A page shared
+with other clusters keeps their blocks: only the zeroed part of it is cleared.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -200,6 +200,17 @@ int attr_allocate_clusters(struct ntfs_sb_info *sbi, struct runs_tree *run,
+ 						   GFP_NOFS, 0);
+ 			if (err)
+ 				goto out;
++
++			/*
++			 * The zeros went past the page cache of the
++			 * device, through which compressed files are read.
++			 * Drop or zero what it still holds of these clusters.
++			 * Only their part of a page shared with others goes.
++			 */
++			truncate_inode_pages_range(
++				sbi->sb->s_bdev->bd_mapping,
++				(loff_t)lcn << sbi->cluster_bits,
++				((loff_t)(lcn + flen) << sbi->cluster_bits) - 1);
+ 		}
+ 
+ 		if (flen >= len || (opt & ALLOCATE_MFT) ||

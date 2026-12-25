@@ -1,0 +1,56 @@
+fs/ntfs3: mark only the written blocks dirty in a compressed write
+
+On a volume with clusters below 4 KiB, a write to a compressed file can
+overwrite other files.
+
+Since f35590ee26f5 ("fs/ntfs3: remove ntfs_bio_pages and use page cache for
+compressed I/O"), also in 6.12.y, compressed data is written through the page
+cache of the block device, and the whole page is marked dirty. The page also
+holds the clusters next to it. The data of an ordinary file is written past
+this cache, so writeback puts an old copy over it.
+
+Mark only the written blocks dirty, as buffers. ntfs_unmap_meta() cleans those
+when their clusters are allocated again.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs. With 512-byte clusters, 168 of 400 files were wrong after a
+remount without this change, and none with it.
+
+--- a/fs/ntfs3/fsntfs.c
++++ b/fs/ntfs3/fsntfs.c
+@@ -1556,12 +1556,34 @@ int ntfs_read_write_run(struct ntfs_sb_info *sbi, const struct runs_tree *run,
+ 		kaddr = kmap_local_folio(folio, 0);
+ 		if (wr) {
+ 			memcpy(kaddr + off, buf, op);
+-			folio_mark_dirty(folio);
+ 		} else {
+ 			memcpy(buf, kaddr + off, op);
+ 			flush_dcache_folio(folio);
+ 		}
+ 		kunmap_local(kaddr);
++
++		/*
++		 * Dirty only the blocks written. With clusters below a page
++		 * the page also holds other clusters, whose data may have been
++		 * written past this cache (a plain file's): writing the whole
++		 * page back would put the stale copy over it.
++		 */
++		if (wr) {
++			sector_t block = lbo >> sb->s_blocksize_bits;
++			sector_t last = (lbo + op - 1) >> sb->s_blocksize_bits;
++
++			for (; block <= last; block++) {
++				struct buffer_head *bh = sb_getblk(sb, block);
++
++				if (!bh) {
++					folio_put(folio);
++					return -ENOMEM;
++				}
++				set_buffer_uptodate(bh);
++				mark_buffer_dirty(bh);
++				brelse(bh);
++			}
++		}
+ 		folio_put(folio);
+ 
+ 		bytes -= op;

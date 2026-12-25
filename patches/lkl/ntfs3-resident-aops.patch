@@ -1,0 +1,43 @@
+fs/ntfs3: switch the address space operations of small files too
+
+The first write to a small new file can crash the kernel after its compressed
+attribute was cleared through system.ntfs_attrib, on a volume or in a folder
+that is compressed.
+
+ni_new_attr_flags() changes a_ops only for nonresident files. A resident file
+keeps ntfs_aops_cmpr, which has no write_begin, while it is no longer
+compressed. Setting the attribute on a small file leaves ntfs_aops in place,
+too.
+
+Set a_ops for resident files as well, in both directions.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -1797,20 +1797,21 @@ int ni_new_attr_flags(struct ntfs_inode *ni, enum FILE_ATTRIBUTE new_fa)
+ 		attr->name_off = SIZEOF_NONRESIDENT_EX_LE;
+ 		/* Windows uses 16 clusters per frame but supports one cluster per frame too. */
+ 		attr->nres.c_unit = 0;
+-		ni->vfs_inode.i_mapping->a_ops = &ntfs_aops;
+ 	} else if (new_aflags & ATTR_FLAG_COMPRESSED) {
+ 		attr->name_off = SIZEOF_NONRESIDENT_EX_LE;
+ 		/* The only allowed: 16 clusters per frame. */
+ 		attr->nres.c_unit = NTFS_LZNT_CUNIT;
+-		ni->vfs_inode.i_mapping->a_ops = &ntfs_aops_cmpr;
+ 	} else {
+ 		attr->name_off = SIZEOF_NONRESIDENT_LE;
+ 		/* Normal files. */
+ 		attr->nres.c_unit = 0;
+-		ni->vfs_inode.i_mapping->a_ops = &ntfs_aops;
+ 	}
+ 	attr->nres.run_off = attr->name_off;
+ out:
++	/* A resident file too: its next write may make it nonresident. */
++	ni->vfs_inode.i_mapping->a_ops =
++		(new_aflags & ATTR_FLAG_COMPRESSED) ? &ntfs_aops_cmpr :
++						      &ntfs_aops;
+ 	attr->flags = new_aflags;
+ 	mi->dirty = true;
+ 

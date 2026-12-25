@@ -1,0 +1,26 @@
+fs/ntfs3: set readahead for compressed files again
+
+Reading a compressed file can hang.
+
+f35590ee26f5 ("fs/ntfs3: remove ntfs_bio_pages and use page cache for
+compressed I/O"), also in 6.12.y, removed .readahead from ntfs_aops_cmpr. The
+kernel then keeps all folios of the readahead window locked and gives them to
+read_folio one by one. ni_read_folio_cmpr() locks the other folios of the
+frame and waits for them forever.
+
+Set .readahead again, as in 6.12.0. ntfs_readahead() reads nothing for a
+compressed file, and the folios are then read one at a time.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs: reads hung without this change.
+
+--- a/fs/ntfs3/inode.c
++++ b/fs/ntfs3/inode.c
+@@ -2159,6 +2159,7 @@ const struct address_space_operations ntfs_aops = {
+ 
+ const struct address_space_operations ntfs_aops_cmpr = {
+ 	.read_folio	= ntfs_read_folio,
++	.readahead	= ntfs_readahead,
+ 	.dirty_folio	= block_dirty_folio,
+ 	.direct_IO	= ntfs_direct_IO,
+ };

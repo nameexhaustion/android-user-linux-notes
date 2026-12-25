@@ -1,0 +1,98 @@
+fs/ntfs3: write a file's record when its name is added to a directory
+
+After creating files, fsync of the directory alone does not keep them: after a
+crash the names are listed, but stat() of them fails with EINVAL.
+
+The directory index reaches the block device's cache at once or with the
+directory's inode, so the fsync stores the name. The file's MFT record stays
+in memory until the file's own inode is written, which the fsync of the
+directory does not do. A new name from link() or rename() has the same gap:
+the stored record does not know the name.
+
+Copy the file's records (and its attribute list) into the block device's cache
+when a name is added: on create, mkdir, mknod, symlink, link and rename. The
+device sync of any later fsync then stores them with the index. Nothing more
+is written synchronously, and the order of the writes before an fsync returns
+is still not fixed.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library, by killing the
+process right after the fsync of the directory. Linux's master branch had the
+same code on 2026-12-25.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -3417,6 +3417,34 @@
+ }
+ 
+ /*
++ * ni_write_records - put the records of @ni in the device's cache
++ *
++ * For a name just added to a directory. An fsync of the directory syncs the
++ * device but writes no inode of the files in it, so a record left in memory
++ * is missing after a crash and the name in the directory is broken.
++ *
++ * The caller holds ni_lock, or nobody else can see @ni yet. What cannot be
++ * written stays dirty for ni_write_inode().
++ */
++void ni_write_records(struct ntfs_inode *ni)
++{
++	struct rb_node *node;
++
++	if (al_update(ni, 0))
++		return;
++
++	for (node = rb_first(&ni->mi_tree); node; node = rb_next(node)) {
++		struct mft_inode *mi = rb_entry(node, struct mft_inode, node);
++
++		/* An emptied record is left for ni_write_inode() to free. */
++		if (mi_enum_attr(ni, mi, NULL))
++			mi_write(mi, 0);
++	}
++
++	mi_write(&ni->mi, 0);
++}
++
++/*
+  * ni_write_inode - Write MFT base record and all subrecords to disk.
+  */
+ int ni_write_inode(struct inode *inode, int sync, const char *hint)
+--- a/fs/ntfs3/inode.c
++++ b/fs/ntfs3/inode.c
+@@ -1708,6 +1708,9 @@
+ 	if (err)
+ 		goto out6;
+ 
++	/* The record too, for an fsync of the directory alone. */
++	ni_write_records(ni);
++
+ 	/*
+ 	 * Call 'd_instantiate_new' after inode->i_op is set
+ 	 * but before finish_open.
+--- a/fs/ntfs3/namei.c
++++ b/fs/ntfs3/namei.c
+@@ -151,6 +151,7 @@
+ 	err = ntfs_link_inode(inode, de);
+ 
+ 	if (!err) {
++		ni_write_records(ni);
+ 		inode_set_ctime_current(inode);
+ 		inode_set_mtime_to_ts(dir, inode_set_ctime_current(dir));
+ 		mark_inode_dirty(inode);
+@@ -319,6 +320,7 @@
+ 
+ 	err = ni_rename(dir_ni, new_dir_ni, ni, de, new_de);
+ 	if (!err) {
++		ni_write_records(ni);
+ 		simple_rename_timestamp(dir, dentry, new_dir, new_dentry);
+ 		mark_inode_dirty(inode);
+ 		mark_inode_dirty(dir);
+--- a/fs/ntfs3/ntfs_fs.h
++++ b/fs/ntfs3/ntfs_fs.h
+@@ -580,6 +580,7 @@
+ int ni_new_attr_flags(struct ntfs_inode *ni, enum FILE_ATTRIBUTE new_fa);
+ enum REPARSE_SIGN ni_parse_reparse(struct ntfs_inode *ni, struct ATTRIB *attr,
+ 				   struct REPARSE_DATA_BUFFER *buffer);
++void ni_write_records(struct ntfs_inode *ni);
+ int ni_write_inode(struct inode *inode, int sync, const char *hint);
+ #define _ni_write_inode(i, w) ni_write_inode(i, w, __func__)
+ int ni_fiemap(struct ntfs_inode *ni, struct fiemap_extent_info *fieinfo,

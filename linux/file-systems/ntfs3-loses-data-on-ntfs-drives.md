@@ -218,7 +218,9 @@ an ordinary kernel and aren't listed.
   The CompactOS files were made with `ntfs-3g`, and the files with 16-cluster units by editing the image, not by Windows.
 - xp's [patches](../../patches/README.md#linux-kernel-library), in their form for 6.12.0, stopped the faults reproduced there, except the two with
   renames, the hole past the end, the crash after turning compression off, and those with folders and emptied files that were
-  found on 6.12.122. They are now made for 6.12.122, and still don't cover the faults that newer kernels added.
+  found on 6.12.122. They are now made for 6.12.122. There they also stop the
+  faults that newer kernels added and the ones named here, but not the names lost in a power cut while a folder grows, nor the
+  file lost by a rename on a failing drive.
   The tables above say which faults Linux itself has fixed.
 - Source read for later kernels: 6.12.123, 6.18.70, 7.4 and mainline at `c912c0c963de`, all on 2026-12-22. For the faults
   added since 6.12.0, the lost name and the crash after turning compression off: 6.12.123, 6.18.70 and 7.4 on 2026-12-24. For the
@@ -244,6 +246,6 @@ an ordinary kernel and aren't listed.
 [cache]: https://git.kernel.org/linus/f35590ee26f5722bfe12cdff14396c4c057a8f74
 [iomap]: https://git.kernel.org/linus/099ef9ab9203dff327f2d61e44773f9acbc01f13
 
-**Patches from xp:** [23 in Linux Kernel Library](<../../patches/README.md#linux-kernel-library>)
+**Patches from xp:** [37 in Linux Kernel Library](<../../patches/README.md#linux-kernel-library>)
 
 **Also searched as:** NTFS corruption · data loss · zeros after remount · WofCompressedData · 64 KiB clusters · `FALLOC_FL_PUNCH_HOLE` · punch hole · fsync directory · read hangs
