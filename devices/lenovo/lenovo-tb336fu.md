@@ -74,6 +74,7 @@ Worst first.
 | [systemd kills `journald` or `logind` after the app was in the background](../../android/app-sandbox/systemd-watchdog-timeout-after-app-was-frozen.md) | Turn off systemd's service watchdogs |
 | [Chrome opens the front camera although a site asks for the rear one](../../linux/apps/chrome-opens-wrong-camera.md) | Put the camera you want first in Chrome's camera settings |
 | [Programs keep running after a terminal tab closes](../../linux/system/closing-terminal-leaves-programs-running-blocked-read.md) | In the terminal app: wake the thread that reads the terminal before you count on the hang-up |
+| [SSH stops with "Connection timed out during banner exchange"](../../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md) | On the server: set `IPQoS cs0` |
 | [A Flatpak app's window has only a close button](../../linux/x11-and-wayland/gtk-flatpak-window-only-close-button.md) | In the script or launcher: set `DBUS_SESSION_BUS_ADDRESS` |
 | [`ss` and `netstat` list no ports](../../android/app-sandbox/ss-netstat-lsof-show-no-sockets.md) | Run `netstat` over adb |
 | [Landlock is missing](../../android/app-sandbox/landlock-enosys-on-android-kernels.md) | In the program: ask the kernel at run time |

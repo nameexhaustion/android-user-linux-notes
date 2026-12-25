@@ -256,6 +256,8 @@ Find the field notes that cite each source.
 - [issue 39060](<https://github.com/oven-sh/bun/issues/39060>) · [Linux programs die with SIGSYS ("Bad system call") in an Android app: openat2, accept, clone3 and others](<../android/app-sandbox/programs-die-with-sigsys-bad-system-call.md>)
 - [issue 4944](<https://github.com/doitsujin/dxvk/issues/4944>) · ["DXVK: No adapters found": Windows games don't start on Xclipse and Mali GPUs](<../graphics/xclipse/dxvk-no-adapters-found-bc-textures.md>)
 - [its lock names](<https://github.com/containers/podman/blob/main/libpod/define/config.go>) · [Every podman command hangs after the Android app was killed: old locks in /dev/shm](<../android/app-sandbox/podman-hangs-after-app-was-killed-stale-locks.md>)
+- [Linux 5.7](<https://github.com/torvalds/linux/blob/v5.7/fs/utimes.c>) · [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>)
+- [Linux 5.8](<https://github.com/torvalds/linux/blob/v5.8/fs/utimes.c>) · [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>)
 - [Linux 6.5](<https://github.com/torvalds/linux/blob/v6.5/fs/f2fs/xattr.c>) · [setxattr doesn't update a file's change time (ctime) on f2fs, so caches keep old attributes](<../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md>)
 - [Linux 6.6](<https://github.com/torvalds/linux/blob/v6.6/fs/f2fs/xattr.c>) · [setxattr doesn't update a file's change time (ctime) on f2fs, so caches keep old attributes](<../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md>)
 - [media-info.cpp](<https://github.com/gjasny/v4l-utils/blob/master/utils/common/media-info.cpp>) · ["Unable to detect what device /dev/video0 is": a camera works in browsers but not in v4l2-ctl](<../linux/system/virtual-camera-not-found-without-sysfs-udev.md>)
@@ -351,11 +353,16 @@ Find the field notes that cite each source.
 
 - [205156966](<https://issuetracker.google.com/issues/205156966>) · [Programs started by an Android app die with SIGKILL and leave no crash dump: the 32-process phantom limit](<../android/app-sandbox/processes-killed-sigkill-phantom-process-limit.md>)
 
+### man.openbsd.org
+
+- [IPQoS in sshd_config](<https://man.openbsd.org/sshd_config#IPQoS>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
 ### man7.org
 
 - [inotify(7)](<https://man7.org/linux/man-pages/man7/inotify.7.html>) · [FileObserver gets no events and reports no error](<../android/storage-and-usb/fileobserver-receives-no-events.md>)
 - [mount_setattr(2)](<https://man7.org/linux/man-pages/man2/mount_setattr.2.html>) · [On Ubuntu, mount -o ro=recursive leaves the mounts inside a folder writable](<../linux/system/ubuntu-mount-ro-recursive-leaves-submounts-writable.md>)
 - [signal(7)](<https://man7.org/linux/man-pages/man7/signal.7.html>) · [epoll_wait returns EINTR without any signal after an Android app was in the background](<../android/app-sandbox/epoll-wait-eintr-after-app-was-frozen.md>) · ["Broken pipe" errors and private files from Linux programs started by an Android app](<../android/app-sandbox/linux-programs-from-android-app-ignore-sigpipe.md>)
+- [utimensat(2)](<https://man7.org/linux/man-pages/man2/utimensat.2.html>) · [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>)
 
 ### perfetto.dev
 
@@ -419,6 +426,10 @@ Find the field notes that cite each source.
 ### www.honor.com
 
 - [multi-window support page](<https://www.honor.com/cn/support/content/zh-cn15895130/>) · [Opening a third floating window makes the oldest one disappear on Honor's MagicOS](<../devices/honor/honor-magicos-third-floating-window-hides-oldest.md>)
+
+### www.openssh.com
+
+- [OpenSSH 10.1 release notes](<https://www.openssh.com/txt/release-10.1>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
 
 ### www.w3.org
 

@@ -468,9 +468,11 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [process_vm_readv takes 1 to 10 ms at times in programs with many threads](<../linux/system/process-vm-readv-stalls-behind-mmap-lock.md>) · CPH2343 · timing-tested · 2026-10-01
 - [A program crashes when it exits, after it used a custom Vulkan driver or layer](<../linux/system/program-crashes-at-exit-after-vulkan-driver-unloaded.md>) · no device recorded · observed · 2026-10-11
 - [System calls get slower with every seccomp filter, and a rule on arguments turns the kernel's shortcut off](<../linux/system/seccomp-filters-slow-every-system-call.md>) · PKM110 · timing-tested · 2026-11-19
+- [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>) · CPH2343, TB336FU · workaround-tested · 2026-12-25
 - [systemctl --user doesn't work, or sockets disappear, when systemd runs without logind](<../linux/system/systemctl-user-fails-without-logind.md>) · PKM110 · workaround-tested · 2026-11-12
 - [A service with ProtectKernelTunables=yes can still write to /sys](<../linux/system/systemd-protectkerneltunables-leaves-sys-writable.md>) · no device recorded · fixed-upstream · 2026-12-22
 - [On Ubuntu, mount -o ro=recursive leaves the mounts inside a folder writable](<../linux/system/ubuntu-mount-ro-recursive-leaves-submounts-writable.md>) · no device recorded · workaround-tested · 2026-12-23
+- [utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time](<../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md>) · CPH2343 · workaround-tested · 2026-12-25
 - ["Unable to detect what device /dev/video0 is": a camera works in browsers but not in v4l2-ctl](<../linux/system/virtual-camera-not-found-without-sysfs-udev.md>) · CPH2343 · observed · 2026-10-05
 
 ## linux/x11-and-wayland/

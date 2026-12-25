@@ -63,6 +63,8 @@ Worst first.
 - **Linux programs and files:** [crash in `eglCreateContext` with LLVM 22.1.2](../../graphics/mesa/arm64-llvmpipe-stack.md) ·
   [GTK3 apps ignore the keymap](../../linux/x11-and-wayland/gtk3-ignores-compositor-keymap-before-linux-6-7.md) ·
   [`setxattr` doesn't update a file's change time](../../linux/file-systems/file-change-time-not-updated-by-setxattr-f2fs.md) ·
+  [`utimensat` with `AT_EMPTY_PATH` fails with `EINVAL`](../../linux/system/utimensat-at-empty-path-einval-before-linux-5-8.md) ·
+  [SSH stops with "Connection timed out during banner exchange"](../../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md) ·
   [PostgreSQL fails with "could not create shared memory segment: Function not implemented"](../../linux/apps/postgresql-shmget-function-not-implemented.md) ·
   [`process_vm_readv` takes 1 to 10 ms at times in programs with many threads](../../linux/system/process-vm-readv-stalls-behind-mmap-lock.md) ·
   [tapping a button does nothing in X11 apps](../../linux/x11-and-wayland/finger-taps-do-not-click-x11-apps-xwayland.md) ·

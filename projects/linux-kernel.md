@@ -79,10 +79,11 @@ that file if the drive fails. xp has no patch for this.
 
 ### Newer faults, without a patch here
 
-6.12.96 and 6.12.119 brought new faults that xp's patches for 6.12.0 don't cover, and three older ones were found since: a
-name lost after a rename, a crash after turning compression off, and zeros on drives with 64 KiB clusters.
+6.12.96 and 6.12.119 brought new faults that xp's patches for 6.12.0 don't cover, and older ones were found since: names lost
+after a rename, after a very long name is added or after a sync of the folder alone, a crash after turning compression off,
+files that can't be written once emptied and marked compressed, and zeros after a hole past the end of a file.
 [The page above](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) lists them with
-the functions and the changes that worked. All but the one with 64 KiB clusters have a known fix.
+the functions and the changes that worked. One has no known fix: names lost when the power is cut while a folder grows.
 
 ### Already upstream
 
