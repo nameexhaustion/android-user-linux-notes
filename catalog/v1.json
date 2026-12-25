@@ -25194,9 +25194,12 @@
         "scrollback",
         "OverScroller",
         "terminal emulator",
-        "doScroll"
+        "doScroll",
+        "smooth scrolling",
+        "pixel scrolling",
+        "scrolls line by line"
       ],
-      "evidence_date": "2026-12-24",
+      "evidence_date": "2026-12-25",
       "gallery": "none",
       "id": "f718",
       "component": "Termux terminal-view 0.118.3 (TerminalView)",
@@ -25211,6 +25214,10 @@
           "anchor": "what-to-do"
         },
         {
+          "title": "Scroll by pixels, not by lines",
+          "anchor": "scroll-by-pixels-not-by-lines"
+        },
+        {
           "title": "Details",
           "anchor": "details"
         },
@@ -25219,17 +25226,49 @@
           "anchor": "tested-on"
         },
         {
+          "title": "In Termux itself",
+          "anchor": "in-termux-itself"
+        },
+        {
           "title": "References",
           "anchor": "references"
         }
       ],
       "links": [
         {
+          "title": "below",
+          "url": "android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md#scroll-by-pixels-not-by-lines"
+        },
+        {
+          "title": "add the old glide's starting speed",
+          "url": "android/windows-and-input/repeated-flicks-do-not-speed-up-scrolling.md"
+        },
+        {
+          "title": "Distance over time after the same flick at 5000 pixels per second. Termux's TerminalView races through 146 lines, about 5800 pixels, and stops after 0.33 seconds. An Android list glides 1618 pixels and slows down over 0.92 seconds.",
+          "url": "android/windows-and-input/assets/terminal-fling-curves.svg"
+        },
+        {
+          "title": "Termux's first public commit",
+          "url": "https://github.com/termux/termux-app/commit/a18ee58f7"
+        },
+        {
+          "title": "termux/termux-app#5443",
+          "url": "https://github.com/termux/termux-app/pull/5443"
+        },
+        {
+          "title": "smooth scrolling",
+          "url": "https://github.com/termux/termux-app/issues/118"
+        },
+        {
+          "title": "stopping a glide with a touch",
+          "url": "https://github.com/termux/termux-app/issues/1990"
+        },
+        {
           "title": "termux-app",
           "url": "https://github.com/termux/termux-app"
         }
       ],
-      "search_text": "A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView # A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView Any Android version · terminal-view 0.118.3 - Symptom: you flick through a terminal's scrollback. The text races past, farther than in any other app, moves in whole lines and stops after a moment. Another flick during that time is ignored. - Cause: TerminalView gives Android's Scroller a quarter of the finger's speed in pixels per second, and then takes the distance it returns as a number of lines, not pixels. - Fix: in the app: run the fling yourself, in pixels at the finger's full speed, and divide by the height of a line. Built, not tried on a device. ## What to do TerminalView is final, so xp replaces the Scroller in it by reflection and moves the scrollback itself: 1. Start a Scroller with the finger's full speed in pixels per second. 2. In each frame, add the pixels moved to a remainder, scroll by the whole lines in it, and keep the rest. 3. Stop at either end of the scrollback yourself. A Scroller that is given limits spreads its whole time over the shorter way, and creeps. 4. End the glide when a finger or button goes down, on the wheel, a key, a paste or a resize, and when a program takes over the mouse or the alternate screen. Let a new flick start at once. 5. Leave Termux's own fling to programs that track the mouse. They get wheel events, which have no pixels. Correcting only the numbers isn't enough. The glide then lasts about 2 seconds, and Termux's code ignores a second flick during it, works against the finger, and pulls the view back up after a key. A crash to avoid: the fling reads the terminal's session before it checks whether it has ended. If your app detaches the session during a fling, stop the fling first and detach in a message posted after it. This was found by reading the code. ## Details Worked out from the code and Android's formula, on a screen with 2.5 pixels per dp and lines 40 pixels high (assumed): | Flick at 5000 pixels per second | Distance | Time | |---|---|---| | TerminalView | 146 lines, about 5800 pixels | 333 ms | | An Android list | 1618 pixels, about 40 lines | 924 ms | The scrollback's length limits the distance, so a short one hides the fault. ## Tested on - The library's code and bytecode were read on 24 December 2026. The distances of Android's Scroller were measured with a small program on an Honor YLE-W09 (Android 17). The terminal's own were calculated. - The fix passed tests on a computer. Its feel, distance and time weren't checked on a device. - Whether Termux chose this speed on purpose wasn't looked up, so take the fix as one for your own app. ## References - termux-app, which contains terminal-view Termux's TerminalView takes a fling's pixels as lines, so a flick scrolls much too far. Run the fling in pixels in the app. f718 android observed unknown Termux terminal-view 0.118.3 (TerminalView) none momentum scrolling inertia flick scrollback OverScroller terminal emulator doScroll android input"
+      "search_text": "A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView # A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView Any Android version · terminal-view 0.118.3 - Symptom: you flick through a terminal's scrollback. The text races past, farther than in any other app, moves in whole lines and stops after a moment. Another flick during that time is ignored. - Cause: TerminalView gives Android's Scroller a quarter of the finger's speed in pixels per second, and then takes the distance it returns as a number of lines, not pixels. - Fix: in the app: run the fling yourself, in pixels at the finger's full speed, and divide by the height of a line. Built, not tried on a device. ## What to do TerminalView is final, so xp replaces the Scroller in it by reflection and moves the scrollback itself: 1. Start a Scroller with the finger's full speed in pixels per second. 2. In each frame, add the pixels moved to a remainder, scroll by the whole lines in it, and keep the rest. To show the rest too, see below. 3. Stop at either end of the scrollback yourself. A Scroller that is given limits spreads its whole time over the shorter way, and creeps. 4. End the glide when a finger or button goes down, on the wheel, a key, a paste or a resize, and when a program takes over the mouse or the alternate screen. Let a new flick start at once. To let quick flicks add up as in Chrome, add the old glide's starting speed. 5. Leave Termux's own fling to programs that track the mouse. They get wheel events, which have no pixels. Correcting only the numbers isn't enough. The glide then lasts about 2 seconds, and Termux's code ignores a second flick during it, works against the finger, and pulls the view back up after a key. A crash to avoid: the fling reads the terminal's session before it checks whether it has ended. If your app detaches the session during a fling, stop the fling first and detach in a message posted after it. This was found by reading the code. ## Scroll by pixels, not by lines TerminalView stores only the number of its top line, so a slow drag moves in steps of a whole line too. xp moves the view up by the remaining pixels (translationY) and draws the line that comes in at the bottom in a strip of its own. What to watch for: - The drag cancels itself. A view that moves under the finger sees the finger stand still. Give it the finger's position as if the view had stayed where it was when the finger came down. - Touches below the moved view miss it. Pass touches and wheel events in that gap on to it. - The strip can cost as much as the whole screen, because Termux's renderer always draws every line. xp sets the number of lines to 1 for that one call. - Almost at the bottom isn't the bottom. A view that rests a few pixels above it no longer follows new output. xp goes to the bottom from less than half a line away. - Show whole lines while a program tracks the mouse or uses the alternate screen. ## Details Worked out from the code and Android's formula, on a screen with 2.5 pixels per dp and lines 40 pixels high (assumed): !Distance over time after the same flick at 5000 pixels per second. Termux's TerminalView races through 146 lines, about 5800 pixels, and stops after 0.33 seconds. An Android list glides 1618 pixels and slows down over 0.92 seconds. | Flick at 5000 pixels per second | Distance | Time | |---|---|---| | TerminalView | 146 lines, about 5800 pixels | 333 ms | | An Android list | 1618 pixels, about 40 lines | 924 ms | The scrollback's length limits the distance, so a short one hides the fault. ## Tested on - The library's code and bytecode were read on 24 December 2026. The distances of Android's Scroller were measured with a small program on an Honor YLE-W09 (Android 17). The terminal's own were calculated. - The fix passed tests on a computer. Its feel, distance and time weren't checked on a device. - Scrolling by pixels passed the same kind of tests. Its smoothness wasn't checked on a device. ## In Termux itself - The quarter of the speed is in Termux's first public commit, from 2015, without a reason, and was still in the main branch on 25 December 2026. - An open pull request, termux/termux-app#5443, makes TerminalView scroll and glide in pixels at the finger's full speed. Its author reports testing it on a device. It wasn't tried for this page. If it is merged, prefer it to replacing the Scroller. - Older requests: smooth scrolling and stopping a glide with a touch. ## References - termux-app, which contains terminal-view Termux's TerminalView takes a fling's pixels as lines, so a flick scrolls much too far. Run the fling in pixels in the app. f718 android observed unknown Termux terminal-view 0.118.3 (TerminalView) none momentum scrolling inertia flick scrollback OverScroller terminal emulator doScroll smooth scrolling pixel scrolling scrolls line by line android input"
     },
     {
       "summary": "A receiving app that names files from their type adds \".bin\" to a file sent as application/octet-stream. Make an exception for that type, or send */*.",
@@ -25474,6 +25513,140 @@
         }
       ],
       "search_text": "utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time # utimensat with AT_EMPTY_PATH fails with EINVAL on Android's 5.4 kernels, so files keep the wrong time 📱 OPPO CPH2343 · Android 13 (ColorOS 13), kernel 5.4.254 · Snapdragon 695 · Adreno 619 - Symptom: a program sets a file's modification time through an open descriptor. It works on newer devices, but on this one the file keeps the time it was written. - Cause: utimensat accepts AT_EMPTY_PATH only since Linux 5.8. Older kernels answer EINVAL, which is easy to miss if the program ignores the result. - Fix: in the program: call futimens(fd, times), which works on old and new kernels. ## What to do - With a raw system call, pass a null path and no flags: syscall(SYS_utimensat, fd, NULL, times, 0). glibc's own utimensat refuses a null path. - For a descriptor opened with O_PATH, futimens fails with EBADF. Use the path /proc/self/fd/ with utimensat and no flags instead (not tested here). - Check the result. A cache that compares modification times otherwise takes its own copy for an outdated one, and loads the data again each time. ## How to check uname -r shows the kernel's version. Phones and tablets keep the kernel line they were built with, so a device with a recent Android version can still run 5.4 or older. ## Tested on - 📱 OPPO CPH2343, in December 2026: EINVAL with the flag. The raw call with a null path was used as the fix. - The limit of 5.8 comes from Linux's source and the manual page. No other old kernel was tried. ## References - utimensat(2): \"AT_EMPTY_PATH (since Linux 5.8)\" - do_utimes in fs/utimes.c of Linux 5.7, which refuses every flag but AT_SYMLINK_NOFOLLOW, and of Linux 5.8 utimensat with AT_EMPTY_PATH needs Linux 5.8. On Android's older kernels it fails with EINVAL and the file keeps the wrong time. Use futimens. f721 linux workaround-tested Linux 5.8 Linux before 5.8, utimensat none AT_EMPTY_PATH utimensat futimens EINVAL Invalid argument mtime modification time timestamp kernel 5.4 kernel 4.19 android linux syscalls filesystems CPH2343"
+    },
+    {
+      "summary": "An app that stops a glide at the touch loses its speed, so repeated flicks don't add up as in Chrome. Add the old glide's starting speed to the next flick.",
+      "topics": [
+        "android",
+        "input"
+      ],
+      "aliases": [
+        "fling boosting",
+        "FlingBooster",
+        "flywheel",
+        "momentum scrolling",
+        "inertia",
+        "fling velocity",
+        "scroll speed limit",
+        "successive flings",
+        "abortAnimation",
+        "RecyclerView",
+        "ScrollView"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f722",
+      "component": "Android Scroller and OverScroller, as apps use them",
+      "status": "observed",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/windows-and-input/repeated-flicks-do-not-speed-up-scrolling.md",
+      "title": "Flicking again and again doesn't scroll faster in an app, although it does in Chrome",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "Why Android's own flywheel is weaker",
+          "anchor": "why-androids-own-flywheel-is-weaker"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "References",
+          "anchor": "references"
+        }
+      ],
+      "links": [
+        {
+          "title": "6000 on an Honor tablet",
+          "url": "devices/honor/honor-magicos-lower-top-fling-speed.md"
+        },
+        {
+          "title": "Chromium's fling_booster.cc",
+          "url": "https://chromium.googlesource.com/chromium/src/+/main/ui/events/blink/fling_booster.cc"
+        },
+        {
+          "title": "Android's Scroller.java",
+          "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/widget/Scroller.java"
+        },
+        {
+          "title": "OverScroller.java",
+          "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/widget/OverScroller.java"
+        },
+        {
+          "title": "A flick scrolls much too far in a terminal built on Termux's view",
+          "url": "android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md"
+        }
+      ],
+      "search_text": "Flicking again and again doesn't scroll faster in an app, although it does in Chrome # Flicking again and again doesn't scroll faster in an app, although it does in Chrome Any Android version - Symptom: in Chrome, several quick flicks in a row scroll a long page faster and faster. In your app each flick starts from scratch, so a long list or scrollback never moves faster than a single flick can make it. - Cause: the app stops the glide when the finger touches the screen, and its speed is lost. Scroller and OverScroller add up speeds only if the old glide is still running when fling() is called. - Fix: in the app: remember the speed the glide started with, and add it to the next flick if that follows quickly in the same direction. Built, not tried on a device. ## What to do These are the rules of Chrome's FlingBooster, as xp applies them to vertical scrolling. Speeds are in dp per second. | When | Rule | |---|---| | Finger down | Note the glide's starting speed and its present speed. xp stops the glide here; Chrome waits for the scroll | | Finger down until the scroll begins | At most 50 ms | | Between two moves, and from the last move to the lift | At most 50 ms | | Each move | In the glide's direction and, after the first, at 150 or faster | | The lift | The old glide was still at 350 or faster when the finger came down, and the new flick is too | If all of them hold, start the new glide at the new flick's speed plus the old glide's starting speed. Otherwise use the flick's speed alone. The starting speed includes what earlier flicks added: three flicks at 4000 give glides at 4000, 8000 and 12000. - Drop the noted speed when something else ends the glide: a tap, a second finger, the wheel, a key or a resize. - Set a limit of your own. Chrome's class has none, but Scroller keeps the distance in an int. By its formula, that overflows somewhere above 10 million pixels per second. xp stops at 1 million. - Skip positions that Android predicted. To match the screen's refresh, Android may report a finger slightly ahead of where it is. The next real position can then lie behind it and look like a change of direction. From Android 15 on, such a position is marked (PointerCoords.isResampled()). This was found by reasoning, not seen on a device. - Read the finger in coordinates that don't move with the content. ## Why Android's own flywheel is weaker OverScroller promises that \"successive fling motions will keep on increasing scroll speed\", and Scroller does the same by default. Two things limit that: - Many views stop the glide first. ScrollView and RecyclerView call abortAnimation() when a finger lands on a glide, so nothing is left to add. ListView lets the glide run on under the finger for as long as the finger keeps moving with it. - They add only the speed that is left in the old glide, not the speed it started with. One flick is limited too: views commonly cut it at getScaledMaximumFlingVelocity(), 8000 dp per second in Android and 6000 on an Honor tablet. ## Tested on - The gap to Android's Chrome was noticed by hand in xp's terminal. The device wasn't recorded. - Chrome's rules, Scroller, OverScroller, ListView, ScrollView and RecyclerView were read in their main branches on 25 December 2026. No speeds were measured in Chrome or in those views. - xp's version of the rules passed tests on a computer. How it feels, and how often real flicks meet the 50 ms limits, wasn't checked on a device. ## References - Chromium's fling_booster.cc - Android's Scroller.java and OverScroller.java - A flick scrolls much too far in a terminal built on Termux's view An app that stops a glide at the touch loses its speed, so repeated flicks don't add up as in Chrome. Add the old glide's starting speed to the next flick. f722 android observed unknown Android Scroller and OverScroller, as apps use them none fling boosting FlingBooster flywheel momentum scrolling inertia fling velocity scroll speed limit successive flings abortAnimation RecyclerView ScrollView android input"
+    },
+    {
+      "summary": "MagicOS cuts Android's top fling speed to 75%, 6000 dp/s, so the fastest flicks travel less far. Its own scrolling curve is switched off.",
+      "topics": [
+        "android",
+        "magicos",
+        "input"
+      ],
+      "aliases": [
+        "momentum scrolling",
+        "inertia",
+        "flick",
+        "scroll distance",
+        "maximum fling velocity",
+        "ViewConfiguration",
+        "sys.aps.maxFlingVelocity",
+        "uifirst_listview_optimization_enable",
+        "HwSmartSlideOptimizeImpl",
+        "HwSpringBackHelperImpl",
+        "HwRecyclerView",
+        "smart slide",
+        "scroll friction"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f723",
+      "devices": [
+        "YLE-W09"
+      ],
+      "component": "MagicOS ViewConfiguration.getScaledMaximumFlingVelocity",
+      "status": "observed",
+      "area": "devices",
+      "upstream_fix": "unknown",
+      "path": "devices/honor/honor-magicos-lower-top-fling-speed.md",
+      "title": "The fastest flick scrolls less far on Honor's MagicOS: its top fling speed is 6000 dp/s instead of 8000",
+      "sections": [
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Otherwise the glide is Android's",
+          "anchor": "otherwise-the-glide-is-androids"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "See also",
+          "anchor": "see-also"
+        }
+      ],
+      "links": [
+        {
+          "title": "Two charts of the distance a list glides over time. After a slow flick, Android's curve ends at 146 pixels in 0.3 seconds and Honor's at 446 in 1.9. After a fast one, Android's ends at 5392 pixels in 1.5 seconds and Honor's at 3571 in 3.",
+          "url": "devices/honor/assets/fling-curves.svg"
+        },
+        {
+          "title": "Flicking again and again doesn't scroll faster in an app",
+          "url": "android/windows-and-input/repeated-flicks-do-not-speed-up-scrolling.md"
+        }
+      ],
+      "search_text": "The fastest flick scrolls less far on Honor's MagicOS: its top fling speed is 6000 dp/s instead of 8000 # The fastest flick scrolls less far on Honor's MagicOS: its top fling speed is 6000 dp/s instead of 8000 ▤ Honor YLE-W09 · Android 17 (MagicOS 11) - Symptom: a very fast flick through a list travels up to about 40% less far than Android's own numbers predict. Slower flicks travel as far as in Android's source. This is calculated from the measured limit, not seen in an app. - Cause: MagicOS cuts the highest speed an app takes from a flick to 75%. getScaledMaximumFlingVelocity() multiplies Android's 8000 dp per second by the system property sys.aps.maxFlingVelocity, which is 75 here. - Fix: none needed in most apps. In an app that computes its own glide: ask for the limit instead of assuming 8000, or measure the finger with a VelocityTracker and a limit of your own (not tried). ## How to check MagicOS uses values from 1 to 100 as a percentage and ignores others. | | Android | This tablet | |---|---:|---:| | Highest speed of a flick | 8000 dp/s | 6000 dp/s | | In pixels, at 2.5 pixels per dp | 20000 px/s | 15000 px/s | | Distance of a glide at that speed | 17966 px | about 10900 px | | Its time | 2.6 s | 2.1 s | ## Otherwise the glide is Android's Honor's system has a scrolling curve of its own, called \"smart slide\", in the class HwSmartSlideOptimizeImpl. It is switched off here: it needs the property uifirst_listview_optimization_enable, which isn't set. So OverScroller and Scroller glide as in Android's source, and there is nothing to correct for. !Two charts of the distance a list glides over time. After a slow flick, Android's curve ends at 146 pixels in 0.3 seconds and Honor's at 446 in 1.9. After a fast one, Android's ends at 5392 pixels in 1.5 seconds and Honor's at 3571 in 3. Drawn from the two formulas. They agree to a pixel with what the tablet's own classes returned: Android's in distance and time, Honor's also at ten points on the way. | Flick, pixels per second | OverScroller here | Scroller here | Honor's curve, if it were on | |---:|---:|---:|---:| | 1250 | 145 px, 333 ms | 146 px, 333 ms | 446 px, 1910 ms | | 2500 | 485 px, 555 ms | 486 px, 555 ms | 893 px, 2276 ms | | 5000 | 1618 px, 924 ms | 1618 px, 924 ms | 1786 px, 2642 ms | | 10000 | 5392 px, 1540 ms | 5392 px, 1540 ms | 3571 px, 3008 ms | If a device has it on, slow flicks go farther than in Android, fast ones less far, and all take longer. An app that wants the same glide everywhere can use Scroller, which never uses Honor's curve. The ends of lists do differ: Honor's own spring (HwSpringBackHelperImpl) pulls a list back there. ## Tested on - ▤ Honor YLE-W09, 2.5 pixels per dp. The curves and the limit were measured on MagicOS 11.0.0.108 on 24 December 2026, by running the tablet's own classes in a small program. The property was still 75 on 11.0.0.118 a day later. - The switch for Honor's curve was off for the system, Settings, the system UI, the launcher and xp. The launcher and the system UI also have scrolling code of their own, which wasn't read. - The distance and time at 6000 dp/s are calculated with Android's formula, which gives the measured values at the other speeds. No app's scrolling was recorded. - The property isn't set on a Lenovo TB522FU, a Lenovo TB336FU or an OPPO CPH2343. The Honor LDY-AN00 wasn't checked. ## See also - Flicking again and again doesn't scroll faster in an app MagicOS cuts Android's top fling speed to 75%, 6000 dp/s, so the fastest flicks travel less far. Its own scrolling curve is switched off. f723 devices observed unknown MagicOS ViewConfiguration.getScaledMaximumFlingVelocity none momentum scrolling inertia flick scroll distance maximum fling velocity ViewConfiguration sys.aps.maxFlingVelocity uifirst_listview_optimization_enable HwSmartSlideOptimizeImpl HwSpringBackHelperImpl HwRecyclerView smart slide scroll friction android magicos input YLE-W09"
     }
   ]
 }

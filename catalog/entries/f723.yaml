@@ -1,0 +1,6 @@
+path: devices/honor/honor-magicos-lower-top-fling-speed.md
+summary: "MagicOS cuts Android's top fling speed to 75%, 6000 dp/s, so the fastest flicks travel less far. Its own scrolling curve is switched off."
+topics: [android, magicos, input]
+aliases: ["momentum scrolling", "inertia", "flick", "scroll distance", "maximum fling velocity", "ViewConfiguration", "sys.aps.maxFlingVelocity", "uifirst_listview_optimization_enable", "HwSmartSlideOptimizeImpl", "HwSpringBackHelperImpl", "HwRecyclerView", "smart slide", "scroll friction"]
+evidence_date: "2026-12-25"
+gallery: none

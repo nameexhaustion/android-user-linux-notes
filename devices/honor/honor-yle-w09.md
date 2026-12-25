@@ -33,6 +33,7 @@ Worst first.
 | [A maximized see-through window has no title bar in PC mode](honor-magicos-see-through-window-no-title-bar.md) | In the app: make it opaque while maximized (not tested). **Workarounds for users:** turn transparency off |
 | [The split-screen handle covers the top of an app](honor-magicos-split-screen-handle-covers-app.md) | In the app: leave the height of the status bar free |
 | [A mouse pointer stays on the screen after a virtual mouse is removed](honor-yle-w09-leftover-mouse-pointer.md) | None confirmed. In the app: inject mouse events instead of creating a virtual mouse. **Workarounds for users:** connect a mouse and remove it again |
+| [The fastest flick scrolls less far than Android's numbers predict](honor-magicos-lower-top-fling-speed.md) | None needed. In an app with its own glide: ask for the limit |
 
 **Monitors and screen mirrors**
 

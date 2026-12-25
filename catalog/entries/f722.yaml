@@ -1,0 +1,6 @@
+path: android/windows-and-input/repeated-flicks-do-not-speed-up-scrolling.md
+summary: "An app that stops a glide at the touch loses its speed, so repeated flicks don't add up as in Chrome. Add the old glide's starting speed to the next flick."
+topics: [android, input]
+aliases: ["fling boosting", "FlingBooster", "flywheel", "momentum scrolling", "inertia", "fling velocity", "scroll speed limit", "successive flings", "abortAnimation", "RecyclerView", "ScrollView"]
+evidence_date: "2026-12-25"
+gallery: none

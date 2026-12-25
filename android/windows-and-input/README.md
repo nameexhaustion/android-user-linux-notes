@@ -44,6 +44,7 @@ Faults in how Android and its apps handle windows, keys and pointers.
 |---|---|---|
 | [The Back gesture also presses something at the edge of the app](back-gesture-also-presses-app-at-screen-edge.md) | TB522FU | In the app: hold back a finger that lands in the gesture zone (not tested) |
 | [A quick swipe scrolls a terminal much too far](termux-terminal-view-fling-scrolls-too-far.md) | Any, with Termux's `TerminalView` | In the app: run the fling in pixels (not tried on a device) |
+| [Flicking again and again doesn't scroll faster, as it does in Chrome](repeated-flicks-do-not-speed-up-scrolling.md) | Any | In the app: add the old glide's starting speed to the next flick (not tried on a device) |
 | [A forwarded swipe scrolls unevenly or doesn't fling](forwarded-swipe-scrolls-unevenly-or-does-not-fling.md) | Not recorded | In the app: ask for touches without batching, and send each point's time (not measured) |
 
 ## Windows

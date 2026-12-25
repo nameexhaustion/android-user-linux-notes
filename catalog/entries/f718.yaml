@@ -1,6 +1,6 @@
 path: android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md
 summary: "Termux's TerminalView takes a fling's pixels as lines, so a flick scrolls much too far. Run the fling in pixels in the app."
 topics: [android, input]
-aliases: ["momentum scrolling", "inertia", "flick", "scrollback", "OverScroller", "terminal emulator", "doScroll"]
-evidence_date: "2026-12-24"
+aliases: ["momentum scrolling", "inertia", "flick", "scrollback", "OverScroller", "terminal emulator", "doScroll", "smooth scrolling", "pixel scrolling", "scrolls line by line"]
+evidence_date: "2026-12-25"
 gallery: none
