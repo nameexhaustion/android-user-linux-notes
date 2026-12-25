@@ -7,13 +7,13 @@
 > these patches were written with AI help, and none carries a sign-off for the kernel.
 
 xp runs the kernel's file system drivers as a library, the [Linux Kernel Library](lkl.md) (LKL), to open USB drives
-and disk images. Its patches are made for LKL at commit `d0f76a77e8c2`, which is Linux 6.12.0.
+and disk images. Its patches are made for LKL at commit `d0f76a77e8c2` with the stable patch 6.12.122 applied.
 
-xp has 31 patches for faults in the kernel's own code: 26 for ntfs3, two each for exFAT and UDF, and one for FAT.
-Seven of them do what an upstream commit already does, and two more do so in part. Patches that only matter inside LKL
+27 patches for faults in the kernel's own code are published here: 24 for ntfs3, two for FAT and one for UDF.
+Two of them are backports of upstream commits. Patches that only matter inside LKL
 are on [its page](lkl.md), including all those for XFS, btrfs, F2FS, jbd2 and the block layer.
 
-- **[All 31 are in patches/](../patches/README.md#linux-kernel-library)**, listed with LKL's.
+- **[All 27 are in patches/](../patches/README.md#linux-kernel-library)**, listed with LKL's.
 - **"Not upstream"** means that the faulty code was still in mainline at `c912c0c963de` (after 7.4), 6.12.123 and
   6.18.70 on 2026-12-22. That comes from reading the source: nothing was run on those kernels, and the mailing lists
   and the ntfs3 maintainer's queue weren't searched.
@@ -58,7 +58,7 @@ Waiting for the lock in `write_inode` may be unwelcome. The patch should also be
 | A compressed write changes the sizes but doesn't mark the record for writing | `ntfs_compress_write`, `file.c` | Marks the inode dirty at the end | Not upstream. Found by reading |
 | On a fragmented volume, a 16-cluster unit is left with 15 clusters. The next write allocates it again and loses the stored data | `attr_data_get_block`, `attrib.c` | One patch finishes the unit without the limit on fragments, or gives it back. A second one fills only the hole when it meets a partly allocated unit | Similar code in mainline, outcome uncertain |
 | A write to a file split over several records fails with `EINVAL`. On older kernels it can also overwrite kernel memory | `attr_data_get_block`, `attrib.c` | Looks for the segment that holds the start of the unit, and repacks that one | The crash is fixed in 7.1, 6.12.96 and 6.18.39: [d7ea8495fd30][seg]. By reading, the `EINVAL` is still there |
-| After a compressed file is cut and made longer again, old file data can show up instead of zeros | `ni_read_frame`, `frecord.c` | Reads zeros past the valid size when a frame is stored uncompressed, as it already does for a compressed one | Not upstream. In one random run, 3 of 256 files held old data. The patch that zeroes new pages was missing too. By reading, the old data comes from the same file |
+| After a compressed file is cut and made longer again, old file data can show up instead of zeros | `ni_read_frame`, `frecord.c` | Reads zeros past the valid size when a frame is stored uncompressed, as it already does for a compressed one | Not upstream. In one random run, 3 of 256 files held old data. The fix that zeroes new pages was missing too. By reading, the old data comes from the same file |
 | Undoing a failed allocation overwrites the mapping of the next part of the file | `attr_data_get_block`, `attrib.c` | Repacks the runs only up to the old end of the segment it changed | Not upstream |
 
 The undo patch covers three rows (out of space on overwrite, failed append, first growth) and should be split that way
@@ -72,14 +72,14 @@ but hasn't recorded yet: they can still be reused too soon.
 | A large folder grows on a fragmented volume and gets wrong flags. `ntfs-3g` then refuses the volume | `attr_set_size`, `attrib.c` | Saves the attribute's flags before the call that may move the record | Not upstream. Tiny fix |
 | Listing a folder that can't be read in full ends early without an error. `rmdir` removes such a folder with the files in it | `ntfs_readdir`, `dir_is_empty`, `dir.c` | Passes the read error on, and leaves the position at the block that failed | Not upstream |
 | Names are lost when an index block can't be marked as used after entries were moved into it | `indx_insert_into_root` and the split code, `index.c` | Marks the block first and undoes that if a later step fails | Not upstream |
-| A failed truncate is reported as success | `ntfs_truncate`, `file.c` | Returns the error and takes the sizes from the attribute | Upstream in 7.0, 6.12.92 and 6.18.34: [576248a34b92][trunc] |
+| After a failed truncate, the sizes in memory and on the disk differ | `ntfs_truncate`, `file.c` | Takes the sizes from the attribute | Not upstream. Before 7.0, 6.12.92 and 6.18.34, the failure was also reported as success: [576248a34b92][trunc] |
 
 `ntfs_rename` also removes the target before it has the new name in place, so a rename over an existing file can lose
 that file if the drive fails. xp has no patch for this.
 
 ### Newer faults, without a patch here
 
-6.12.96 and 6.12.119 brought new faults that xp's patches for 6.12.0 don't cover, and older ones were found since: names lost
+6.12.96 and 6.12.119 brought new faults that the patches here don't cover, and older ones were found since: names lost
 after a rename, after a very long name is added or after a sync of the folder alone, a crash after turning compression off,
 files that can't be written once emptied and marked compressed, and zeros after a hole past the end of a file.
 [The page above](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) lists them with
@@ -90,29 +90,34 @@ the functions and the changes that worked. One has no known fix: names lost when
 | What goes wrong | Where | What the patch changes | State |
 |---|---|---|---|
 | A compressed write at or past 4 GiB lands at the start of the file | `ntfs_compress_write`, `file.c` | Casts to 64 bits in two lines | Upstream in 7.2: [a82fbf481513][4g]. **Not in 6.12.123 or 6.18.70** |
-| An extended compressed file holds leftover memory | `ntfs_compress_write`, `file.c` | Zeroes new pages in the caller. Upstream zeroes them when they are allocated | Upstream in 7.0, 6.12.75 and 6.18.14: [f223ebffa185][zero] |
-| A write past the valid size of a file crashes the kernel | `ntfs_extend_initialized_size`, `file.c` | Zeroes up to the end of the page, not past it | Only 6.12.0 and 6.12.1 have it. Fixed in 6.13 and 6.12.2: [045fff619312][seg0] |
-| A damaged or crafted drive can name clusters outside the volume | `run_unpack`, `run.c` | Also rejects a run whose end wraps around | Upstream in 7.1, 6.12.86 and 6.18.27: [984a415f0195][bounds]. No crash is known from it |
+| An extended compressed file holds leftover memory or old data | `ntfs_compress_write`, `file.c` | Zeroes the pages that a failed read or write left behind. By reading, only those are left | New pages are zeroed upstream in 7.0, 6.12.75 and 6.18.14: [f223ebffa185][zero]. The rest isn't upstream |
+
+These have no patch here any more, as 6.12.122 has the fixes:
+
+- A write past the valid size of a file crashes the kernel. Only 6.12.0 and 6.12.1 have it. Fixed in 6.13 and 6.12.2: [045fff619312][seg0].
+- A damaged or crafted drive can name clusters outside the volume. Fixed in 7.1, 6.12.86 and 6.18.27: [984a415f0195][bounds].
+  No crash is known from it.
 
 The 4 GiB fix is worth asking for in stable. The title of its commit is about `SEEK_DATA` and `SEEK_HOLE` and doesn't
 mention it, which may be why it wasn't picked up.
 
-**How the ntfs3 patches were tested:** on 6.12.0 only, through LKL, on image files of 16 to 64 MiB on an ARM64 virtual
-machine. They stopped every fault that could be reproduced there, except the rename. An ordinary mount and a real
-drive weren't tested. The guide page says [how each fault was shown](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#details).
+**How the ntfs3 patches were tested:** through LKL on image files, first on 6.12.0 on an ARM64 virtual machine. They stopped
+every fault that could be reproduced there, except the rename. Later, compressed and ordinary files were tested on 6.12.122 on x86-64 and ARM64,
+together with fixes that aren't published here. Failures caused by test code weren't repeated on 6.12.122. Each patch names its version.
+An ordinary mount and a real drive weren't tested. The guide page says [how each fault was shown](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#details).
 
 ## exFAT and UDF
 
-Three of the four patches are backports of commits already in mainline and in 6.12.y.
+Only the last has a patch here. 6.12.122 has the fixes for the other three.
 
-| What goes wrong | Where | What the patch changes | State |
+| What goes wrong | Where | What the fix changes | State |
 |---|---|---|---|
 | [Gaps in a file hold old data](../linux/file-systems/exfat-writes-old-data-into-file-gaps.md) after a write past its end | `exfat_extend_valid_size`, `fs/exfat/file.c` | Zeroes new buffers before they are written | [98e2fb26d1a9][exfat], stable since 6.12.10 ([942c6f91ab8d][exfat-stable]) |
 | [A small file loses its contents](../linux/file-systems/udf-inline-file.md) when it grows out of its inode | `udf_expand_file_adinicb`, `fs/udf/inode.c` | Keeps the data that was stored in the inode when it moves to a block of its own | [62333e480d12][udf] after [97e9d759a419][udf-move], in 7.3 and 6.12.112 |
 | An unaligned `O_DIRECT` write past the valid size fails, but has already filled the file with zeros up to there | `exfat_file_write_iter`, `fs/exfat/file.c` | Checks the alignment first | [2e94e5bb94a3][exfat-dio], and in 6.12.y ([ad6e5bdca39b][exfat-dio-stable]) |
 | [Data written after a file was made longer](../linux/file-systems/udf-loses-data-written-after-growing-file.md) is wrong or zero | `udf_extend_file`, `fs/udf/inode.c` | Finds the last real extent before an empty indirect one, and rounds that up | Not upstream |
 
-**Tested** through LKL on 6.12.0. A random exFAT test failed with 10 of 10 seeds before the backport and with 0 of 200
+**Tested** through LKL on 6.12.0, with the first three fixes as backports. A random exFAT test failed with 10 of 10 seeds before the backport and with 0 of 200
 after it. For UDF, a fixed test that leaves a gap failed before and passed after.
 
 ## FAT
@@ -120,8 +125,9 @@ after it. For UDF, a fixed test that leaves a gap failed before and passed after
 | What goes wrong | Where | What the patch changes | State |
 |---|---|---|---|
 | [Copying many small files is very slow](../linux/file-systems/copying-many-files-to-usb-stick-slow-vfat-flush.md) with the `flush` mount option: every close of a written file sleeps for 0.1 s | `fat_file_release`, `fs/fat/file.c` | Still starts the writes, but doesn't sleep | **Not for upstream.** A [report](https://bugzilla.kernel.org/show_bug.cgi?id=198605) of slow copies with `flush` was closed as intended. Kept in xp only |
+| With `flush`, a close and the background writer can work on the same file at once and split its writes into smaller requests | `fat_flush_inodes`, `fs/fat/inode.c` | Lets only one of them write a file at a time | Backport of [4e5e1c6a26a7][fatsync] |
 
-The sleep is deliberate. The patch changes what `flush` means and is unlikely to be accepted as it is. It is listed for the cost: 2,000
+The sleep is deliberate. The first patch changes what `flush` means and is unlikely to be accepted as it is. It is listed for the cost: 2,000
 files took 441 s with the sleep and 3.5 s without it. xp's setup closes each file twice, which doubles the wait.
 
 ## XFS, btrfs, F2FS, jbd2 and the block layer
@@ -130,6 +136,7 @@ xp's patches here deal with LKL's small, fixed memory without an MMU, or with ti
 fault of an ordinary kernel is claimed. They are listed under
 [Small memory](lkl.md#file-systems-in-a-small-memory-pool) and [Core and library](lkl.md#core-and-library).
 
+[fatsync]: https://git.kernel.org/linus/4e5e1c6a26a7514d2a895e9b4d766040c1b79f55
 [iomap]: https://git.kernel.org/linus/099ef9ab9203dff327f2d61e44773f9acbc01f13
 [trunc]: https://git.kernel.org/linus/576248a34b927e93b2fd3fff7df735ba73ad7d01
 [4g]: https://git.kernel.org/linus/a82fbf481513a9546c06c4120571f75555c04581

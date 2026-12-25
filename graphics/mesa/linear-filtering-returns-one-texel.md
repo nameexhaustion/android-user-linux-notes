@@ -72,4 +72,6 @@ RADV, Mesa's AMD driver.
 - In a private build of Mesa 26.2.4, edges with 4× multisampling also had no intermediate shades on this phone.
   Hiding `VK_EXT_sample_locations` restored them. Mesa 26.0.8 was fine, and the released 26.2.4 was not tested.
 
+**Patches from xp:** [zink-bilinear-filtering-on-xclipse](<../../patches/mesa/zink-bilinear-filtering-on-xclipse.patch>)
+
 **Also searched as:** `GL_CLAMP` · bilinear

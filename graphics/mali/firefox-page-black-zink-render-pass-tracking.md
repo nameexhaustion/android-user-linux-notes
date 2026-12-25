@@ -57,4 +57,6 @@ than those two steps.
 
 - Firefox 158 on the PKM110's screen. Replays on both phones.
 
+**Patches from xp:** [zink-arm-rp-tracking-keeps-depth-and-defers-sampling-barrier](<../../patches/mesa/zink-arm-rp-tracking-keeps-depth-and-defers-sampling-barrier.patch>)
+
 **Also searched as:** WebRender · black page

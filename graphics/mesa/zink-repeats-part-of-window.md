@@ -61,4 +61,6 @@ white blanks: moving the pointer over a paragraph made it disappear.
 - The change was confirmed on screen on the TB710FU. It was not tried on screen with Turnip.
 - Mali showed no fault, even with render-pass tracking on.
 
+**Patches from xp:** [zink-tc-invalidate-hint-not-applied-to-a-pass-zink-ends-early](<../../patches/mesa/zink-tc-invalidate-hint-not-applied-to-a-pass-zink-ends-early.patch>)
+
 **Also searched as:** Skia

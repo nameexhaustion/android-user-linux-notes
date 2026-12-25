@@ -1,424 +1,421 @@
 {
-  "base": "lkl/linux d0f76a77e8c2ca68bd7d96190b8da09040eab072",
+  "base": "lkl/linux d0f76a77e8c2ca68bd7d96190b8da09040eab072, after kernel.org's patch-6.12.122.xz",
   "source_sha256": "ef6e5b7cd66c023bc16193013fdacbc1285b9eb86df864b8c6cefe0ad4e0e168",
   "strip": 1,
   "patches": [
     {
-      "file": "1-upstreamable/lkl/virtio-flush.patch",
+      "file": "lkl/virtio-flush.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only WITH Linux-syscall-note",
       "sha256": "d1afe362f81e69260eb74e1820cc1e2908467136debec5d3eac4bdebdea1c39e"
     },
     {
-      "file": "3-xp-specific/lkl/root-syncfs.patch",
+      "file": "lkl/root-syncfs.patch",
       "scope": "xp-specific",
       "licence": "GPL-2.0-only",
       "sha256": "1d80edca1aedd5218efa5d7a2364d55ca8f786437f5e7638538b9470f0314d76"
     },
     {
-      "file": "1-upstreamable/lkl/lkl-idle.patch",
+      "file": "lkl/lkl-idle.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only WITH Linux-syscall-note",
       "sha256": "af1a803a8687c3ff0c2d585fa727fdb92e353262f3d95608d5c1757f6d2b965c"
     },
     {
-      "file": "1-upstreamable/lkl/blk-mq-idle.patch",
+      "file": "lkl/blk-mq-idle.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "ce9bcea743b6b03fed29ec85239cce94a553af49bf8d5f499b303692d78ce8c5"
     },
     {
-      "file": "1-upstreamable/lkl/mount-ready.patch",
+      "file": "lkl/mount-ready.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "b2d26fa013972b85f61bcfce954bf693bf73492fe6efda2b0248f25c1b972ac1"
     },
     {
-      "file": "1-upstreamable/lkl/readonly-disk.patch",
+      "file": "lkl/readonly-disk.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only AND GPL-2.0-only WITH Linux-syscall-note",
       "sha256": "c4e857680332c854b540fa28aeb6ad41e78e8f679851d97812eac7e9a57a6a39"
     },
     {
-      "file": "4-downstream-only/lkl/ro-fallback.patch",
+      "file": "lkl/ro-fallback.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
-      "sha256": "c24571bfdff079cafd1069ec7eb105a1d8f3f4701118d2a43e9f57154170ba41"
+      "sha256": "c24571bfdff079cafd1069ec7eb105a1d8f3f4701118d2a43e9f57154170ba41",
+      "page": "linux/file-systems/ntfs3-writes-to-hibernated-windows-drive.md"
     },
     {
-      "file": "3-xp-specific/lkl/caller-credentials.patch",
+      "file": "lkl/caller-credentials.patch",
       "scope": "xp-specific",
       "licence": "GPL-2.0-only",
       "sha256": "780bae63f2003c3dac9272223c3bad451480c011deddf57645b283267ac8c49f"
     },
     {
-      "file": "1-upstreamable/lkl/lkl-hot-put.patch",
+      "file": "lkl/lkl-hot-put.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only AND GPL-2.0-only WITH Linux-syscall-note",
       "sha256": "49a9517bdd5a0b81914829e3f86156bd8095707d55792ffaba316d9c7a912f5b"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-malloc-arena.patch",
+      "file": "lkl/lklfuse-malloc-arena.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "2482a38138414bd4fca91d123e756b4713313a26f7e645ff8f0e6837bba597ad"
     },
     {
-      "file": "4-downstream-only/lkl/lklfuse-memory.patch",
+      "file": "lkl/lklfuse-memory.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
       "sha256": "04bb7a98afb8e8d2e27a07f6101f15651d702d0f0e0916ca39231024ab2bb2ed"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-writeback.patch",
+      "file": "lkl/lklfuse-writeback.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "bb53ef165813b87077a09cab8174343b852427b558577c589ba1fd4f60ded9ae"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-jbd2.patch",
+      "file": "lkl/lklfuse-jbd2.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-or-later",
       "sha256": "3d90fd5c11961d927b26317260db2461a271bc3147fee9e26724f3df3686a8bd"
     },
     {
-      "file": "1-upstreamable/lkl/f2fs-host-tables.patch",
+      "file": "lkl/f2fs-host-tables.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "06aed1b135019ea1f4cd53c39c2ca16e7a26d68733d520dce5c899fb88dd02c3"
+      "sha256": "879c98e35869df696a48f856fc10b49f385be55a279c84e253773e9fd14ee346"
     },
     {
-      "file": "1-upstreamable/lkl/f2fs-dirty-threshold.patch",
+      "file": "lkl/f2fs-dirty-threshold.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "3c168a1d2d4348652a555c9b567a0991e4e153dd67bbc1d543f1ab3ffcd79e57"
     },
     {
-      "file": "1-upstreamable/lkl/xfs-cil-limit.patch",
+      "file": "lkl/xfs-cil-limit.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "009395fa4a4ab923ad93075a07a224a7c49e20ffe20db1af5250aeded03cdd5f"
     },
     {
-      "file": "1-upstreamable/lkl/xfs-log-force-reclaim.patch",
+      "file": "lkl/xfs-log-force-reclaim.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "ade957a16653d8e89f9fa238e38f3b8b279687fa97e1a84ae2a68a7e79758da6"
+      "sha256": "8b8dd5232ce89932e1f4c93bd91af4eb7d92cb9f1119a479b1ec4a3c74039b6f"
     },
     {
-      "file": "4-downstream-only/lkl/xfs-buf-reserve.patch",
+      "file": "lkl/xfs-buf-reserve.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
       "sha256": "d2a3a3fc2bbd0ed9014af96689925bfbed8b92a772779d9ae2ffdef0b9737077"
     },
     {
-      "file": "1-upstreamable/lkl/xfs-vmalloc-mayfail.patch",
+      "file": "lkl/xfs-vmalloc-mayfail.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "c62c90673957d6d61c2f9b84ff7ea3ecc370d0927a79b4b9c1b99fd3ca44f74b"
     },
     {
-      "file": "4-downstream-only/lkl/xfs-recovery-memory.patch",
+      "file": "lkl/xfs-recovery-memory.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
-      "sha256": "113e864ac226852d5c9cdb3e7ac7418e0e34d80bda308aa1ba74baecba7648c4"
+      "sha256": "3bbf0902d3e1c37c230430dc76c57af8aadc82af0a2b744799df4ea23ffc4bd1"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-enomem-exit.patch",
+      "file": "lkl/lklfuse-enomem-exit.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only AND GPL-2.0-only WITH Linux-syscall-note",
       "sha256": "3d9b4fe0bc583a144e3cf274cacc407f3123d87bbe734649528aea4c00ee92a2"
     },
     {
-      "file": "1-upstreamable/lkl/btrfs-replay-giveup.patch",
+      "file": "lkl/btrfs-replay-giveup.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "c1cf51d16a73b936c891cfa4bd0c861a94d394e12c0ccc74cf86a262e6ffa99e"
+      "sha256": "7c77690806977293f955940617effce8cec38e06ec6b4977bb8e9788a9c6886e"
     },
     {
-      "file": "1-upstreamable/lkl/lkl-vmalloc-mayfail.patch",
+      "file": "lkl/lkl-vmalloc-mayfail.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "76babe6fc728aeae812c3e15789641b41b0f9b852587ed29093692ffb4c44ceb"
+      "sha256": "46c8e03306ec55b754ea64ce96db0eca8e8a221ebe01ba100900a171d233af40"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-valid-size.patch",
+      "file": "lkl/ntfs3-valid-size.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "426b486af8f1324e168e58842a61bcfe030c5a5b96cf96f0b69d11062c6be8bf"
+      "sha256": "426b486af8f1324e168e58842a61bcfe030c5a5b96cf96f0b69d11062c6be8bf",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "4-downstream-only/lkl/ntfs3-write-end-valid.patch",
+      "file": "lkl/ntfs3-write-end-valid.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
-      "sha256": "a4e7ebfefc2bc64c0b4ba1619696063b7e122a0ad28adbe4a7b51bb57997e22b"
+      "sha256": "d1bf5d9632776494a5823ee9fd69b483e5cb2a0a426443f4fa1069ad99f40df5",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "4-downstream-only/lkl/ntfs3-read-across-valid.patch",
+      "file": "lkl/ntfs3-read-across-valid.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
-      "sha256": "0d73732043dfa7d868d082d3d7beca582d0ff52b4d05e5561ce00027f6934d3e"
+      "sha256": "0d73732043dfa7d868d082d3d7beca582d0ff52b4d05e5561ce00027f6934d3e",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-compress-nommu.patch",
+      "file": "lkl/ntfs3-compress-nommu.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "9028cebafcb11c55c0c3720885710cc681ff3584942e9124197b3ad1fff496b0"
+      "sha256": "61008fd36cd8f0fd4cdfdaafaa362ad91b6fffd0eb3266050f7fa7f2f36f3726"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-compress-write-dirty.patch",
+      "file": "lkl/ntfs3-compress-write-dirty.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "1d32d03fdd0de5cc6453f3c72688a5b545cda134eafebcc4d7bb024171d11929"
+      "sha256": "1d32d03fdd0de5cc6453f3c72688a5b545cda134eafebcc4d7bb024171d11929",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-allocate-zeroout.patch",
+      "file": "lkl/ntfs3-allocate-zeroout.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "dc19d27f5133aeec751fcc952fc53dd346ca93b7c4efe92cfb3b68ba0630e813"
+      "sha256": "dc19d27f5133aeec751fcc952fc53dd346ca93b7c4efe92cfb3b68ba0630e813",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-fsync-wait-lock.patch",
+      "file": "lkl/ntfs3-fsync-wait-lock.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "732803d35917d733e51bf361f6f1fba5bc5c0b9065d0763872be1b108c558f61"
+      "sha256": "732803d35917d733e51bf361f6f1fba5bc5c0b9065d0763872be1b108c558f61",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "2-backports/lkl/ntfs3-compress-write-4g.patch",
+      "file": "lkl/ntfs3-compress-write-4g.patch",
       "scope": "backport",
       "licence": "GPL-2.0-only",
-      "sha256": "82d1230e86aae8ce570cb2a618fad41e9e05bcef84f07b5ca9ae33efedb5131a"
+      "sha256": "82d1230e86aae8ce570cb2a618fad41e9e05bcef84f07b5ca9ae33efedb5131a",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-compress-write-error.patch",
+      "file": "lkl/ntfs3-compress-write-error.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "45c399d3561aeb7d1e672da0f2be3bd74f305950cd03a99814df162eafc4006a"
+      "sha256": "45c399d3561aeb7d1e672da0f2be3bd74f305950cd03a99814df162eafc4006a",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-compress-host-memory.patch",
+      "file": "lkl/ntfs3-compress-host-memory.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "051ba51064d7d69638c41315866fa0ab63d8109ce506cf5984d5cd4fe6d6328b"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-short-write.patch",
+      "file": "lkl/lklfuse-short-write.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "6a15ce184cae6934483a0b8dd03b369c0200913312489290bb964e04e4677b5d"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-hidden-unlink.patch",
+      "file": "lkl/lklfuse-hidden-unlink.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "ecb56e7540e52f60e7f9fdfeb195c31e8c9ef8cabb550d4082943abe94fbb8b7"
+      "sha256": "ecb56e7540e52f60e7f9fdfeb195c31e8c9ef8cabb550d4082943abe94fbb8b7",
+      "page": "linux/file-systems/fuse-hidden-files-stay-after-deleting-open-file.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-attr-frame-alloc.patch",
+      "file": "lkl/ntfs3-attr-frame-alloc.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "0a510360ea48061e8d269d395ab8b15797cd636dfd0ebbe47ec4120c6c1aeac4"
+      "sha256": "0a510360ea48061e8d269d395ab8b15797cd636dfd0ebbe47ec4120c6c1aeac4",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-attr-frame-partial.patch",
+      "file": "lkl/ntfs3-attr-frame-partial.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "8403d8c62d5b412319ceb1a4c50ee7aa1af25d84550be8b7cc299c08f99584d7"
+      "sha256": "8403d8c62d5b412319ceb1a4c50ee7aa1af25d84550be8b7cc299c08f99584d7",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-punch-small.patch",
+      "file": "lkl/ntfs3-punch-small.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "73a33127591ee5aa2e6d4444e104f421acb6a639e25193f118c36a737fd34e0a"
+      "sha256": "73a33127591ee5aa2e6d4444e104f421acb6a639e25193f118c36a737fd34e0a",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-set-size-flags.patch",
+      "file": "lkl/ntfs3-set-size-flags.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "4b9608500b5f44b3779af217140082cb4261b56332dac58e155e949855a1da5b"
+      "sha256": "4b9608500b5f44b3779af217140082cb4261b56332dac58e155e949855a1da5b",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-host-run-tables.patch",
+      "file": "lkl/ntfs3-host-run-tables.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "206d41646130c7568c33eb9657104305001843b0bf0db54f0c5f0dd1665ea289"
     },
     {
-      "file": "4-downstream-only/lkl/lklfuse-mem-retry.patch",
+      "file": "lkl/lklfuse-mem-retry.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
       "sha256": "46d9ea64e2c07c2d9da337fbc136e88ad19fe8cc06a974fc7fd1ee11d637c7af"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-errors-told.patch",
+      "file": "lkl/ntfs3-errors-told.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "5b415551c235e27d9ecbd0fed468d2bb74220f3f756b45e9e0ee462063ad745e"
+      "sha256": "04105b2df3444b51125533b67307a1a09d6d81ac58cf2c24e50819cccaefa90e",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-truncate-error.patch",
+      "file": "lkl/ntfs3-truncate-error.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "c6686971c6ae26ca59d4d9825c225b62c87b5a145d79c57591c26f58d25771d3"
+      "sha256": "3624a63a3276e41722f547eccd585aeaf596ec2339aed517615997b62596d249",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-index-error.patch",
+      "file": "lkl/ntfs3-index-error.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "5dd4812f1031015dbc1e8f0d65aa84a941c454eebefa1398f4dc463edc75b7d2"
+      "sha256": "afaa1292bb377306e854ab95f53e9703d440c0882831ad9faf3d2ef652b02b74"
     },
     {
-      "file": "4-downstream-only/lkl/fat-release-no-sleep.patch",
+      "file": "lkl/fat-release-no-sleep.patch",
       "scope": "downstream-only",
       "licence": "GPL-2.0-only",
-      "sha256": "bf95674945cff5d238f4d2f5d206bcabb9813d40e2a80018d079bb05a779852a"
+      "sha256": "bf95674945cff5d238f4d2f5d206bcabb9813d40e2a80018d079bb05a779852a",
+      "page": "linux/file-systems/copying-many-files-to-usb-stick-slow-vfat-flush.md"
     },
     {
-      "file": "1-upstreamable/lkl/btrfs-dirty-metadata-limit.patch",
+      "file": "lkl/fat-flush-isync.patch",
+      "scope": "backport",
+      "licence": "GPL-2.0-only",
+      "sha256": "f2bdff1660cdf9fb15db15f19d0428ebf96eb88560862f06debdc74da1685d74"
+    },
+    {
+      "file": "lkl/btrfs-dirty-metadata-limit.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "ef41bad1f800d9f84fba4bd5e064d14b58ae4c052dd9b4e50328643c29f45e2a"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-truncate-keeps-data.patch",
+      "file": "lkl/ntfs3-truncate-keeps-data.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "18ab1eb253b67e7e63edc6f3d47a4d859f3574c550af83a389d0145ab08c5f77"
+      "sha256": "d38fdd965ff40239a76fc9f79bdd91bd22ad99d37ee4e4ab679eeb36dd8f21bf",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-run-warn-host.patch",
+      "file": "lkl/ntfs3-run-warn-host.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "921d327cb701549c13236bbaef11a3292d883c9f1749c18ad527fd2cae22067a"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-attr-list-host.patch",
+      "file": "lkl/ntfs3-attr-list-host.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "9c68c584d2c6fd7ff35143c5d4440fa85f66a7558b7561fe0ec2e1ec3818f909"
+      "sha256": "1a807276098d9a3cda09eb96559b34e1fcf20622e3df3109df1b38a10bb1bb50"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-compress-store-used.patch",
-      "scope": "upstreamable",
-      "licence": "GPL-2.0-only",
-      "sha256": "ed2c248dc7f43bc5153f12a95dd1c77a289583ba559e0134bd6d6340c4d57b6f"
-    },
-    {
-      "file": "1-upstreamable/lkl/lklfuse-readdir-rewind.patch",
+      "file": "lkl/lklfuse-readdir-rewind.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "12c958c913a60b91632d8158bf924f81e66766c3b7d1d4029a86541b1fb18908"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-open-excl.patch",
+      "file": "lkl/lklfuse-open-excl.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "ba80572ad03f6378674017f18db2e86f02a7b6c3687655cb09581d435a9904e5"
     },
     {
-      "file": "3-xp-specific/lkl/lklfuse-fileid.patch",
+      "file": "lkl/lklfuse-fileid.patch",
       "scope": "xp-specific",
       "licence": "GPL-2.0-only",
       "sha256": "51c0791948f72bf1a9fe7f4031f4716b97a6ffce7ad93207318a0422039376cc"
     },
     {
-      "file": "2-backports/lkl/exfat-zero-new-buffers.patch",
-      "scope": "backport",
-      "licence": "GPL-2.0-or-later",
-      "sha256": "7c4a483c411dcce2fa1995e8990bed8d9d661c9321be73523c04b3eaa49ced55"
-    },
-    {
-      "file": "2-backports/lkl/udf-inline-expand.patch",
-      "scope": "backport",
-      "licence": "GPL-2.0-only",
-      "sha256": "55cbb23b33afc0675253b227cc20f218a0b45819f6b1b53ade4fe13d28dca201"
-    },
-    {
-      "file": "2-backports/lkl/ntfs3-compress-write-zero.patch",
-      "scope": "backport",
-      "licence": "GPL-2.0-only",
-      "sha256": "feeae6fcd195534180b737d84e595484c62f449fa1df7f865108418cd9d74c68"
-    },
-    {
-      "file": "1-upstreamable/lkl/ntfs3-compress-write-undo.patch",
+      "file": "lkl/ntfs3-compress-write-zero.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "ac89785a65974a21d5b0774f29fdbdf1d79248d25cd3f3898f9ae6a65457181d"
+      "sha256": "9c445bff1fcef1ef427f12e5e485e63a00de125f04b31c42904845b06e65f484",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-run-unpack-sparse.patch",
+      "file": "lkl/ntfs3-compress-write-undo.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "c5dd9c0f50b8c92b438d9dc45f999992ec1dfad1cb6025c7029fdb74caa12375"
+      "sha256": "f3b78b91eb34b027b2f813880a7d513b569dd368ad34c4a8899719a5a06ff8e4",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-attr-frame-undo.patch",
+      "file": "lkl/ntfs3-run-unpack-sparse.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "fe4018592de06517ef5c0d79439844b7a67e5bef3721a47550977a4495ace977"
+      "sha256": "c5dd9c0f50b8c92b438d9dc45f999992ec1dfad1cb6025c7029fdb74caa12375",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-fallocate-grown.patch",
+      "file": "lkl/ntfs3-attr-frame-undo.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "0bdc9b45f455e9bccd9122aac635089a745e4ecfc1d06034a4aa819406f427b4"
+      "sha256": "fe4018592de06517ef5c0d79439844b7a67e5bef3721a47550977a4495ace977",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-allocate-undo-length.patch",
+      "file": "lkl/ntfs3-fallocate-grown.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "24eb0cc683096582557f48595ef1b084d8bccf66fd5ba88721689902827569a7"
+      "sha256": "0bdc9b45f455e9bccd9122aac635089a745e4ecfc1d06034a4aa819406f427b4",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "2-backports/lkl/ntfs3-zero-segment.patch",
-      "scope": "backport",
-      "licence": "GPL-2.0-only",
-      "sha256": "fce379b7a8c968ae71a1f4c58d41857ac59d4f50b2dca65f418d1aa594eed966"
-    },
-    {
-      "file": "1-upstreamable/lkl/ntfs3-compress-read-valid.patch",
+      "file": "lkl/ntfs3-allocate-undo-length.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "e25ce19f2663dc6b5d35cd8e5f774437f3f0b29a63f2dc172aa75392a776c279"
+      "sha256": "24eb0cc683096582557f48595ef1b084d8bccf66fd5ba88721689902827569a7",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "1-upstreamable/lkl/ntfs3-attr-frame-segment.patch",
+      "file": "lkl/ntfs3-compress-read-valid.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
-      "sha256": "4e21e7df5374a8e8aa9f3d8f08682ad396f4b491ce0a7457cb0a81468671bddf"
+      "sha256": "52516afdfed4604da3b6f0afbb5cc952e85cb4fd61973e3395c0b81b3ed874e8",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
     },
     {
-      "file": "2-backports/lkl/ntfs3-run-unpack-bounds.patch",
+      "file": "lkl/ntfs3-attr-frame-segment.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "c1db8b28048e9f8061e098dfc956e9a0ec7c81837074274d9fd04531ddbc0caa",
+      "page": "linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md"
+    },
+    {
+      "file": "lkl/udf-extend-empty-indirect.patch",
+      "scope": "upstreamable",
+      "licence": "GPL-2.0-only",
+      "sha256": "824bebfa5d41d0708bca14edf66fbb9bd7397f03fb5b7a93f17d8b66fa5024e7",
+      "page": "linux/file-systems/udf-loses-data-written-after-growing-file.md"
+    },
+    {
+      "file": "lkl/lkl-nommu-gup-pin.patch",
       "scope": "backport",
       "licence": "GPL-2.0-only",
-      "sha256": "faed2761771adf4d2f158cfad84c91f077ad24d369c09901fdc927faac98f809"
+      "sha256": "535b01b9a0cf1f6b1e5007dbef82482e979c5d6607c2385d982da819cfec42d1"
     },
     {
-      "file": "1-upstreamable/lkl/udf-extend-empty-indirect.patch",
-      "scope": "upstreamable",
-      "licence": "GPL-2.0-only",
-      "sha256": "824bebfa5d41d0708bca14edf66fbb9bd7397f03fb5b7a93f17d8b66fa5024e7"
-    },
-    {
-      "file": "2-backports/lkl/exfat-unaligned-direct-write.patch",
-      "scope": "backport",
-      "licence": "GPL-2.0-or-later",
-      "sha256": "3c910eed5b7c67da11b88bcdea26ec95b947df0fb0f861c817acd3219b07f31a"
-    },
-    {
-      "file": "2-backports/lkl/lkl-nommu-gup-pin.patch",
-      "scope": "backport",
-      "licence": "GPL-2.0-only",
-      "sha256": "878031cce1e8c726538b9eeafb730c6a17b7e189c5a6dc76e5034fe1bdcc3c0b"
-    },
-    {
-      "file": "1-upstreamable/lkl/lkl-nommu-fault-in.patch",
+      "file": "lkl/lkl-nommu-fault-in.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "1aee77bbeec4c047fdd255535271fe2736bda68370bfcf9dcae961144d3aef66"
     },
     {
-      "file": "1-upstreamable/lkl/lklfuse-odirect.patch",
+      "file": "lkl/lklfuse-odirect.patch",
       "scope": "upstreamable",
       "licence": "GPL-2.0-only",
       "sha256": "7ef9900b72a0ea7f2effe093a9eb9a05cb499f50ef4f797af9507f322a750342"

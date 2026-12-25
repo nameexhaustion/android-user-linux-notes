@@ -4,7 +4,7 @@
   "strip": 1,
   "patches": [
     {
-      "file": "3-xp-specific/mesa/egl-drm-gbm-device-is-foreign-in-the-guest.patch",
+      "file": "mesa/egl-drm-gbm-device-is-foreign-in-the-guest.patch",
       "scope": "xp-specific",
       "licence": "MIT",
       "sha256": "88ed46e71efd5c0be94cd7afd2670afa4549610e589aee46ff71a28548f4ad69"

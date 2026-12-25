@@ -1,0 +1,16 @@
+pipewire/bionic-no-gettext.patch
+pipewire/bionic-data-loop-stop.patch
+pipewire/bionic-thread-affinity.patch
+pipewire/android-unversioned-soname.patch
+pipewire/pulse-stream-ring-1mb.patch
+pipewire/pulse-send-at-once.patch
+pipewire/pulse-staged-reads.patch
+pipewire/pulse-upload-whole-sample.patch
+pipewire/user-name-copy.patch
+pipewire/pulse-requested-minreq.patch
+pipewire/node-xrun-count.patch
+pipewire/pulse-stream-xruns.patch
+pipewire/pulse-stream-client-format.patch
+pipewire/android-embedded-config.patch
+pipewire/native-lock-file-no-follow.patch
+pipewire/android-no-follow-runtime-leaves.patch

@@ -86,4 +86,6 @@ wrote them on purpose here to see the Adreno 619 reset. Why the hardware does th
 - Armada: [pull request 1154](https://github.com/armada-os/armada/pull/1154), December 2026, reports resets from the same flags in games on
   the Adreno 650.
 
+**Patches from xp:** [tu-zero-ubwc-flags-when-an-image-leaves-undefined](<../../patches/mesa/tu-zero-ubwc-flags-when-an-image-leaves-undefined.patch>)
+
 **Also searched as:** stale compression flags · `R16_SFLOAT` · phone reboots · HDR10 · `PS_HOLD` · `VK_ERROR_DEVICE_LOST` · KGSL

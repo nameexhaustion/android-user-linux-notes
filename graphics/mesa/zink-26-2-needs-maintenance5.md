@@ -66,4 +66,6 @@ Vulkan 1.4 has it built in. A newer Vulkan loader doesn't add it.
 - Mesa: [merge request 41729](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/41729), May 2026, adds it to Zink's documented
   requirements
 
+**Patches from xp:** [zink-support-drivers-without-maintenance5](<../../patches/mesa/zink-support-drivers-without-maintenance5.patch>)
+
 **Also searched as:** Zink fails to start · software rendering

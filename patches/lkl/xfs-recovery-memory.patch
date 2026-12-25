@@ -1,0 +1,249 @@
+xfs: fail the mount if log recovery needs too much memory on LKL
+
+If an XFS volume wasn't unmounted cleanly, mounting it can panic the Linux
+Kernel Library (LKL) or never end.
+
+Recovery reads the log in parts called checkpoints. It keeps a whole one in
+memory, and all buffers that it changes, until the checkpoint is complete.
+A checkpoint can be as large as all the memory that LKL has.
+
+On LKL, count the memory that recovery holds. Fail the mount with ENOMEM
+when it is more than half of all memory, or when recovery has waited five
+seconds for a buffer and none was freed. The volume can then be mounted
+with more memory: the log is kept, and checkpoints that were already
+replayed are replayed again.
+
+A mount that would just fit may be refused, because half of the memory is an
+estimate. After recovery, buffers are waited for without a limit.
+
+This builds on the change that keeps a reserve of larger blocks for XFS
+buffers. The code for these buffers is different in LKL based on Linux
+6.18.
+
+Tested with lklfuse on an arm64 Ubuntu VM: volumes with a log that is too
+large for 32 MiB fail to mount with ENOMEM and can be mounted with more
+memory.
+
+--- a/fs/xfs/libxfs/xfs_log_recover.h
++++ b/fs/xfs/libxfs/xfs_log_recover.h
+@@ -109,6 +109,9 @@ struct xlog_recover {
+ 	int			r_state;	/* not needed */
+ 	xfs_lsn_t		r_lsn;		/* xact lsn */
+ 	struct list_head	r_itemq;	/* q for items */
++#ifdef CONFIG_LKL
++	size_t			r_xp_bytes;	/* memory held by its items */
++#endif
+ };
+ 
+ #define ITEM_TYPE(i)	(*(unsigned short *)(i)->ri_buf[0].iov_base)
+--- a/fs/xfs/xfs_buf.c
++++ b/fs/xfs/xfs_buf.c
+@@ -306,6 +306,9 @@ static struct list_head xp_br_list[XP_BR_MAXORD] = {
+ 	LIST_HEAD_INIT(xp_br_list[3]), LIST_HEAD_INIT(xp_br_list[4]),
+ };
+ static int xp_br_n[XP_BR_MAXORD], xp_br_target[XP_BR_MAXORD], xp_br_refs;
++/* counts freed buffers, to see whether log recovery still gets on */
++static atomic_t xp_br_progress = ATOMIC_INIT(0);
++#define XP_RECOVERY_IDLE	(5 * HZ)
+ 
+ void xfs_buf_reserve_get(void)
+ {
+@@ -399,13 +402,30 @@ static bool xp_br_put(struct page *pg, int order)
+ 	return ok;
+ }
+ 
+-static struct page *xp_br_alloc(struct xfs_buf *bp, gfp_t gfp, int order, bool readahead)
++static void xp_br_progress_note(void)
++{
++	atomic_inc(&xp_br_progress);
++	if (waitqueue_active(&xp_br_wq))
++		wake_up(&xp_br_wq);
++}
++
++/*
++ * Log recovery keeps every buffer it changes until a checkpoint is complete
++ * (xfs_log_recover.c). If the checkpoint is too big for LKL's memory, no buffer is freed
++ * any more. Stop waiting after XP_RECOVERY_IDLE without one (*giveup), so that the mount
++ * fails with ENOMEM. The log is kept and can be replayed with more memory. After
++ * recovery, wait as long as it takes, because giving up would shut the file system down.
++ */
++static struct page *xp_br_alloc(struct xfs_buf *bp, gfp_t gfp, int order, bool readahead, bool *giveup)
+ {
+ 	struct xfs_mount *mp = bp->b_mount;
+ 	gfp_t try = (gfp & ~__GFP_NOFAIL) | __GFP_RETRY_MAYFAIL | __GFP_NOWARN;
++	bool recovery = mp && mp->m_log && xlog_in_recovery(mp->m_log);
++	unsigned long idle = jiffies;
++	int seen = atomic_read(&xp_br_progress);
+ 	struct page *pg;
+ 
+-	if (order < 1 || order >= XP_BR_MAXORD || xfs_buftarg_is_mem(bp->b_target))
++	if (order >= XP_BR_MAXORD || xfs_buftarg_is_mem(bp->b_target) || (order < 1 && !recovery))
+ 		return alloc_pages(gfp, order);
+ 	if (readahead)
+ 		return alloc_pages(gfp | __GFP_NORETRY, order);
+@@ -417,12 +437,22 @@ static struct page *xp_br_alloc(struct xfs_buf *bp, gfp_t gfp, int order, bool r
+ 				memset(page_address(pg), 0, PAGE_SIZE << order);
+ 			return pg;
+ 		}
+-		/* dirty and pinned buffers can be freed only after they are written */
+-		if (mp && mp->m_log && mp->m_ail && !xlog_in_recovery(mp->m_log)) {
++		if (recovery) {
++			if (atomic_read(&xp_br_progress) != seen) {
++				seen = atomic_read(&xp_br_progress);
++				idle = jiffies;
++			} else if (time_after(jiffies, idle + XP_RECOVERY_IDLE)) {
++				xfs_warn(mp, "log recovery: out of memory (no buffer of order %d for %d s)",
++					 order, XP_RECOVERY_IDLE / HZ);
++				*giveup = true;
++				return NULL;
++			}
++		} else if (mp && mp->m_log && mp->m_ail) {
++			/* dirty and pinned buffers can be freed only after they are written */
+ 			xfs_ail_push_all(mp->m_ail);
+ 			xfs_log_force(mp, 0);
+ 		}
+-		wait_event_timeout(xp_br_wq, xp_br_n[order] > 0, HZ / 50);
++		wait_event_timeout(xp_br_wq, xp_br_n[order] > 0 || (recovery && atomic_read(&xp_br_progress) != seen), HZ / 50);
+ 		pg = alloc_pages(try, order);
+ 	}
+ 	return pg;
+@@ -457,6 +487,9 @@ xfs_buf_free_pages(
+ 		free_pages((unsigned long)page_to_virt(bp->b_pages[0]),
+ 			order_base_2(bp->b_page_count));
+ 		mm_account_reclaimed_pages(bp->b_page_count);
++#ifdef CONFIG_LKL
++		xp_br_progress_note();
++#endif
+ 	}
+ #endif
+ 
+@@ -567,7 +600,13 @@ xfs_buf_alloc_pages(
+ 		int count = bp->b_page_count;
+ 
+ #ifdef CONFIG_LKL
+-		pages = xp_br_alloc(bp, gfp_mask, order_base_2(count), flags & XBF_READ_AHEAD);
++		bool giveup = false;
++
++		pages = xp_br_alloc(bp, gfp_mask, order_base_2(count), flags & XBF_READ_AHEAD, &giveup);
++		if (giveup) {
++			xfs_buf_free_pages(bp);
++			return -ENOMEM;
++		}
+ #else
+ 		pages = alloc_pages(gfp_mask, order_base_2(count));
+ #endif
+--- a/fs/xfs/xfs_log_priv.h
++++ b/fs/xfs/xfs_log_priv.h
+@@ -457,6 +457,9 @@ struct xlog {
+ 
+ 	/* log recovery lsn tracking (for buffer submission */
+ 	xfs_lsn_t		l_recovery_lsn;
++#ifdef CONFIG_LKL
++	size_t			l_xp_queued;	/* bytes of buffers that recovery holds */
++#endif
+ 
+ 	uint32_t		l_iclog_roundoff;/* padding roundoff */
+ };
+--- a/fs/xfs/xfs_log_recover.c
++++ b/fs/xfs/xfs_log_recover.c
+@@ -2000,6 +2000,52 @@ xlog_recover_intent_item(
+ 	lip->li_ops->iop_unpin(lip, 0);
+ }
+ 
++#ifdef CONFIG_LKL
++/*
++ * Log recovery keeps a whole checkpoint in memory, and every buffer that it changes
++ * until the checkpoint is complete. They are written together then, as a buffer must not
++ * be written twice for one LSN (see xlog_recover_process_ophdr()). A checkpoint can take
++ * up to 32 MiB of log, which may be more than LKL has. Its allocations can't fail, so the
++ * OOM killer would panic LKL, or recovery would wait for ever.
++ *
++ * Fail the mount with ENOMEM before that. Nothing of this checkpoint has been written, and
++ * a mount with more memory replays the log again. The limit is half of memory. The rest is
++ * for the kernel itself and the buffers of inodes that recovery reads.
++ */
++static int
++xp_recover_charge(
++	struct xlog		*log,
++	struct xlog_recover	*trans,
++	size_t			bytes)
++{
++	size_t			limit = (totalram_pages() << PAGE_SHIFT) / 2;
++
++	trans->r_xp_bytes += bytes;
++	if (trans->r_xp_bytes + log->l_xp_queued <= limit)
++		return 0;
++	xfs_warn(log->l_mp,
++"log recovery: a checkpoint of the log needs more memory than the pool allows (%zu KiB held, limit %zu KiB)",
++		 (trans->r_xp_bytes + log->l_xp_queued) >> 10, limit >> 10);
++	return -ENOMEM;
++}
++
++/* count the buffers queued after LAST; they are kept until the checkpoint ends */
++static int
++xp_recover_queued(
++	struct xlog		*log,
++	struct xlog_recover	*trans,
++	struct list_head	*buffer_list,
++	struct list_head	*last)
++{
++	struct list_head	*l;
++
++	for (l = last->next; l != buffer_list; l = l->next)
++		/* the buffer, its struct, log item and maps */
++		log->l_xp_queued += BBTOB(list_entry(l, struct xfs_buf, b_list)->b_length) + 512;
++	return xp_recover_charge(log, trans, 0);
++}
++#endif
++
+ STATIC int
+ xlog_recover_items_pass2(
+ 	struct xlog                     *log,
+@@ -2010,13 +2056,24 @@ xlog_recover_items_pass2(
+ 	struct xlog_recover_item	*item;
+ 	int				error = 0;
+ 
++#ifdef CONFIG_LKL
++	if (list_empty(buffer_list))
++		log->l_xp_queued = 0;
++#endif
+ 	list_for_each_entry(item, item_list, ri_list) {
++#ifdef CONFIG_LKL
++		struct list_head	*last = buffer_list->prev;
++#endif
+ 		trace_xfs_log_recover_item_recover(log, trans, item,
+ 				XLOG_RECOVER_PASS2);
+ 
+ 		if (item->ri_ops->commit_pass2)
+ 			error = item->ri_ops->commit_pass2(log, buffer_list,
+ 					item, trans->r_lsn);
++#ifdef CONFIG_LKL
++		if (!error)
++			error = xp_recover_queued(log, trans, buffer_list, last);
++#endif
+ 		if (error)
+ 			return error;
+ 	}
+@@ -2143,6 +2200,10 @@ xlog_recover_add_to_cont_trans(
+ 	old_ptr = item->ri_buf[item->ri_cnt-1].iov_base;
+ 	old_len = item->ri_buf[item->ri_cnt-1].iov_len;
+ 
++#ifdef CONFIG_LKL
++	if (xp_recover_charge(log, trans, len))
++		return -ENOMEM;
++#endif
+ 	ptr = kvrealloc(old_ptr, len + old_len, GFP_KERNEL);
+ 	if (!ptr)
+ 		return -ENOMEM;
+@@ -2205,6 +2266,11 @@ xlog_recover_add_to_trans(
+ 		return 0;
+ 	}
+ 
++#ifdef CONFIG_LKL
++	/* the region, its slack in the allocator, its iovec and its share of the item */
++	if (xp_recover_charge(log, trans, kmalloc_size_roundup(len) + 48))
++		return -ENOMEM;
++#endif
+ 	ptr = xlog_kvmalloc(len);
+ 	memcpy(ptr, dp, len);
+ 	in_f = (struct xfs_inode_log_format *)ptr;

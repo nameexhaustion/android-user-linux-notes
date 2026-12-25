@@ -66,4 +66,6 @@ prevents.
 - The ChatGPT desktop app, which uses ANGLE's OpenGL on [Mesa Zink](https://docs.mesa3d.org/drivers/zink.html)
   through Xwayland, with Mesa 26.0.8 and downstream changes. A stock or current Mesa was not measured.
 
+**Patches from xp:** [zink-kopper-readback-copies-only-after-reads-that-need-one](<../../patches/mesa/zink-kopper-readback-copies-only-after-reads-that-need-one.patch>)
+
 **Also searched as:** `zink_kopper_acquire_readback` · slow scrolling

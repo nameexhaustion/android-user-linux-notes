@@ -22,7 +22,7 @@ structure keeps the same bad pointer.
 
 Until you can patch PipeWire, start the server from a thread that lives as long as it does.
 
-xp keeps one copy for the life of the process. A change meant for upstream should also handle two
+xp's patch reads the name once and keeps the copy for the life of the process. It allows for two
 threads starting at once and names of any length.
 
 ## How to check
@@ -41,10 +41,13 @@ returns the pointer it gets from `getpwuid`.
 keeps that result in thread-local storage. The server stores the pointer as part of its core
 information and reads it again for each new client.
 
-With the copy in place, `pactl info` and `pw-cli info 0` still show the expected user.
+With an earlier form of the patch, `pactl info` and `pw-cli info 0` still show the expected user.
 
 ## Tested on
 
-- ▤ TB710FU, with the server embedded in xp.
+- ▤ TB710FU, with the server embedded in xp and an earlier form of the patch, which copied the name into a fixed buffer.
+  The present form was tested on a Linux computer only.
+
+**Patches from xp:** [user-name-copy](<../../patches/pipewire/user-name-copy.patch>)
 
 **Also searched as:** SIGSEGV

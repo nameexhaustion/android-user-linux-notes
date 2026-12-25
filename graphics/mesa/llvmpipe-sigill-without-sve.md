@@ -86,4 +86,6 @@ OpenBLAS and OpenJDK avoided them. Only callers that pass a bare CPU name are at
   fixes [issue 13314](https://gitlab.freedesktop.org/mesa/mesa/-/work_items/13314). Its message names the
   same fault on another chip, SM8550, whose Cortex-X3 runs without SVE.
 
+**Patches from xp:** [llvmpipe-no-sve-when-kernel-has-none](<../../patches/mesa/llvmpipe-no-sve-when-kernel-has-none.patch>)
+
 **Also searched as:** AArch64 · illegal instruction · MediaSupervisor · getauxval

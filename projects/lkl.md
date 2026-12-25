@@ -8,22 +8,20 @@
 
 xp opens USB drives and disk images with `lklfuse`, the FUSE server that comes with the
 [Linux Kernel Library](https://github.com/lkl/linux) (LKL). Each mount gets its own process with 32 MiB of memory for
-the kernel. The patches are made for commit `d0f76a77e8c2`, which is Linux 6.12.0.
+the kernel. The patches are made for commit `d0f76a77e8c2`, which is Linux 6.12.0, with
+kernel.org's [patch-6.12.122.xz](https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.122.xz) applied first.
 
-This page describes 37 patches: 34 of use to others, some only in part, and 3 only for xp. Two of
-the 34 change code that LKL has since replaced, so they aren't for upstream. One is a backport. Patches for
+This page describes 36 patches: 33 of use to others, some only in part, and 3 only for xp. Two of
+the 33 change code that LKL has since replaced, so they aren't for upstream. One is a backport. Patches for
 faults in the kernel's own code are on the [Linux kernel](linux-kernel.md) page.
 
-- **[The patches are in patches/](../patches/README.md#linux-kernel-library):** 39 files for this page, as two of the patches were split. The
-  same list holds the 31 for the kernel's own faults.
+- **[The patches are in patches/](../patches/README.md#linux-kernel-library):** 38 files for this page, as two of the patches were split. The
+  same list holds the 27 for the kernel's own faults.
 - **libfuse 3.17 or newer** is needed to build `lklfuse` with the whole series: the patch for the
   [caller's rights](#only-for-xp) calls `fuse_set_feature_flag`. Ubuntu 24.04 has 3.14.
-- **Two btrfs fixes are missing.** The series applies to Linux 6.12.0 and doesn't include them, so a build from it still has
-  these faults. Apply these commits from the stable kernel too (not tried on top of the series):
-  - [A drive no longer mounts after a power cut](../linux/file-systems/btrfs-does-not-mount-after-power-cut-moved-folder.md):
-    [d478f50727c3](https://git.kernel.org/stable/c/d478f50727c3ee46d0359f0d2ae114f70191816e).
-  - [An emptied file has its old size again](../linux/file-systems/btrfs-truncated-file-returns-to-old-size-after-power-cut.md):
-    [91990732ec4c](https://git.kernel.org/stable/c/91990732ec4ce5c09361d498c6d621f5a76ee1f2).
+- **The `ntfs3` driver of 6.12.122 has faults that these patches don't fix.** One of them hangs reads of compressed files.
+  The [page on ntfs3](../linux/file-systems/ntfs3-loses-data-on-ntfs-drives.md#faults-that-newer-kernels-added) lists them, with the
+  changes that worked. The tests on 6.12.122 had those changes too. The published patches alone were only checked to apply.
 - **What was compared:** LKL's `HEAD` on 2026-12-22, `276e63de2375`, based on Linux 6.18. Nothing was built or run on it, and open
   issues and pull requests weren't searched. "Not upstream" means that the file still has the faulty code there. "Not
   compared" means that mainline has no such change, but LKL's own copy of the file wasn't checked.
@@ -64,7 +62,7 @@ All in `tools/lkl/lklfuse.c`, which has hardly changed since the pinned commit.
 | A read-only XFS mount on a read-only disk fails with an I/O error, because XFS tries to write its log | `virtio_blk.c`, `struct lkl_disk` in `lkl.h` | Adds a read-only field and offers the virtio read-only feature. Callers must set the new field to zero otherwise | Not upstream |
 | An idle mount wakes the host 100 times a second | `arch/lkl/kernel/cpu.c`, `syscalls.c` | After the last host call, gives the CPU back to the kernel's idle task. That parks until an interrupt or a caller arrives | Not upstream |
 | With that change, each host call has to wake the idle task on another core, about 30 µs | `cpu.c`, `syscalls.c`, `kernel/sched/features.h` | Leaves the host task current when nobody waits for the CPU, and parks at the next tick. A call then costs about 2 µs | Not upstream. The patch also turns the scheduler's `DELAY_DEQUEUE` off for every build, which should be limited to LKL |
-| Each direct I/O transfer lowers the reference count of its pages by 1,023 too many, so a page in use can be freed | `mm/gup.c` and `is_zero_pfn`, `pgtable.h`, without an MMU | Counts a pin as a pin, and leaves the shared zero page alone | Upstream: [da01399b90a7][pin] in 7.4, 6.12.120 and 6.18.65, and [652d12bc74a0][zeropfn] in 7.1 |
+| Each direct I/O transfer lowers the reference count of its pages by 1,023 too many, so a page in use can be freed | `mm/gup.c` and `is_zero_pfn`, `pgtable.h`, without an MMU | Leaves the shared zero page alone. The wrong count itself is fixed in 6.12.122 | Upstream: [652d12bc74a0][zeropfn] in 7.1, not in 6.12.122. The count: [da01399b90a7][pin] in 7.4, 6.12.120 and 6.18.65 |
 | An `O_DIRECT` read across the end of a btrfs file panics LKL | `fault_in_safe_writeable`, `mm/gup.c`, without an MMU | Returns early, as all pages are in memory | Not in Linux 7.4 |
 | The block layer's timeout timer still wakes an idle LKL after all I/O has ended | `block/blk-mq*.c` | With one CPU and one unshared queue, stops the timer when the last request finishes. Checks again before starting it anew | Not compared |
 
@@ -98,7 +96,7 @@ for that and turns `CONFIG_EROFS_FS_ZIP` off.
 
 | What goes wrong | Where | What the patch changes | State |
 |---|---|---|---|
-| Opening a compressed file crashes: `vmap` is a `BUG()` without an MMU | `ni_read_frame`, `ni_write_frame` in `fs/ntfs3/frecord.c` | Copies each frame through contiguous 64 KiB buffers, kept until unmount and guarded by one lock per mount. A second patch copies only the pages that hold data | Mainline still calls `vmap` here, so other builds without an MMU should be affected too |
+| Opening a compressed file crashes: `vmap` is a `BUG()` without an MMU | `ni_read_frame`, `ni_write_frame` in `fs/ntfs3/frecord.c` | Copies each frame through contiguous 64 KiB buffers, kept until unmount and guarded by one lock per mount. | Mainline still calls `vmap` here, so other builds without an MMU should be affected too |
 | Compressing needs one 128 KiB block, which a fragmented pool can't give | The compression context and frame buffers | Takes them from host memory | Not compared. Needs the F2FS host allocator |
 | Very large folders list only in part, or LKL panics | Run arrays and bitmap tables | Takes those larger than a page from host memory. A second patch silences the kernel's warning about large run arrays | As above |
 | Heavily fragmented files fail with `ENOMEM` | Attribute lists | Takes lists larger than a page from host memory | As above |

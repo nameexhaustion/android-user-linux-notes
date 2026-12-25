@@ -70,4 +70,6 @@ arrived in Linux 6.0. It ran at 30 fps in a floating window, and that isn't fixe
   driver, for X11 only ([merge request 45723](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45723)). It keeps the wait on Wayland, "since the
   compositor reads the buffer".
 
+**Patches from xp:** [zink-no-implicit-sync-wait-under-xp-vk](<../../patches/mesa/zink-no-implicit-sync-wait-under-xp-vk.patch>)
+
 **Also searched as:** slow scrolling · low fps

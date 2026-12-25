@@ -57,4 +57,6 @@ The patch made no measurable difference to the speed of large writes or many sma
 [Small UDF files that lose their contents when they grow](udf-inline-file.md) is another fault, with a fix in
 current kernels.
 
+**Patches from xp:** [udf-extend-empty-indirect](<../../patches/lkl/udf-extend-empty-indirect.patch>)
+
 **Also searched as:** allocation extent descriptor

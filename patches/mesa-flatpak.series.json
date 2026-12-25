@@ -4,7 +4,7 @@
   "strip": 1,
   "patches": [
     {
-      "file": "1-upstreamable/mesa/softpipe-dmabuf-import.patch",
+      "file": "mesa/softpipe-dmabuf-import.patch",
       "scope": "upstreamable",
       "licence": "MIT",
       "sha256": "411ae770657a9bd204f251bf38c541cae0c01ed8b08d2e56b071ff8adf27a45f"

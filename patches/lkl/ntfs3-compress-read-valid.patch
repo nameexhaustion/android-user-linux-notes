@@ -1,0 +1,40 @@
+fs/ntfs3: read zeros past the valid size of a stored frame
+
+After a compressed file is shortened and extended again, the new part can
+hold old data from the disk instead of zeros.
+
+ni_read_frame() copies a frame that is stored without compression as it is on
+the disk, and returns. The other frames are zeroed past the valid size on the
+way out, but this one isn't.
+
+Zero the rest of the frame past the valid size after that read too.
+
+Not fixed in Linux 6.12.122, nor in 7.4, by reading. What came back in our
+tests was data cut from the same file. Whether other data can appear wasn't
+settled.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs, with random writes, truncates and fallocates on compressed files.
+With 6.12.0, 3 of 256 files held old data in one random run, before this patch
+and the one that zeroes the pages of a frame before a compressed write.
+
+--- a/fs/ntfs3/frecord.c
++++ b/fs/ntfs3/frecord.c
+@@ -2745,6 +2745,17 @@ int ni_read_frame(struct ntfs_inode *ni, u64 frame_vbo, struct page **pages,
+ 			err = ntfs_read_run(sbi, run, frame_mem, frame_vbo,
+ 					    ondisk_size);
+ 			up_read(&ni->file.run_lock);
++			/*
++			 * Clusters past the valid size may be allocated but never
++			 * written. They hold what was on the disk before, and must
++			 * read as zeros, as they do for decompressed frames below.
++			 * The read above filled the whole frame.
++			 */
++			if (!err && valid_size < frame_vbo + frame_size) {
++				size_t ok = valid_size - frame_vbo;
++
++				memset(frame_mem + ok, 0, frame_size - ok);
++			}
+ 			goto out1;
+ 		}
+ 		vbo_disk = frame_vbo;

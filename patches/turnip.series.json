@@ -4,10 +4,11 @@
   "strip": 1,
   "patches": [
     {
-      "file": "1-upstreamable/mesa/tu-zero-ubwc-flags-when-an-image-leaves-undefined.patch",
+      "file": "mesa/tu-zero-ubwc-flags-when-an-image-leaves-undefined.patch",
       "scope": "upstreamable",
       "licence": "MIT",
-      "sha256": "2d4385fcfc1f0b83006d50c50acb4464dacd38d88a96b2d5eb28cdd4c04348a8"
+      "sha256": "2d4385fcfc1f0b83006d50c50acb4464dacd38d88a96b2d5eb28cdd4c04348a8",
+      "page": "graphics/adreno/chrome-hdr-video-restarts-phone-adreno-619.md"
     }
   ]
 }

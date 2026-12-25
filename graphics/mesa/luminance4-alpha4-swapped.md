@@ -38,4 +38,6 @@ expect RGBA (0, 0, 0, 255) and read (255, 255, 255, 0).
 - The SM-S731B swapped the values too, and the same change corrected them.
 - Newer Mali drivers were not checked.
 
+**Patches from xp:** [zink-l4a4-not-on-r4g4-on-arm](<../../patches/mesa/zink-l4a4-not-on-r4g4-on-arm.patch>) · [zink-l4a4-fallback-on-samsung](<../../patches/mesa/zink-l4a4-fallback-on-samsung.patch>)
+
 **Also searched as:** R4G4

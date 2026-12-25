@@ -47,4 +47,6 @@ The remaining gap to Android's Chrome is about three times. Both Linux paths sha
   the panel's refresh rate, so draws per second are compared instead.
 - Zink on Turnip. Mesa's main branch had the same code on 2 October 2026. By 22 December the code around it had changed.
 
+**Patches from xp:** [zink-defer-unsampled-attachment-barrier](<../../patches/mesa/zink-defer-unsampled-attachment-barrier.patch>)
+
 **Also searched as:** draw calls

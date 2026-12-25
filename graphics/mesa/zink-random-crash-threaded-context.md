@@ -43,4 +43,6 @@ points to freed memory.
 - Render-pass tracking had another fault, which filled
   [Discord's icons](discord-icons-solid-squares.md). Its fix doesn't cover this one.
 
+**Patches from xp:** [tc-renderpass-info-array-never-moves](<../../patches/mesa/tc-renderpass-info-array-never-moves.patch>)
+
 **Also searched as:** use-after-free

@@ -55,4 +55,6 @@ One keyboard run had 35 bad frames. With the change, two further runs had none.
 - [Mesa !45224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45224), the upstream fix. It was
   written for triangles followed by lines, a different way to reach the same mistake.
 
+**Patches from xp:** [zink-mode-change-rebinds-pipeline-without-dynamic-topology](<../../patches/mesa/zink-mode-change-rebinds-pipeline-without-dynamic-topology.patch>)
+
 **Also searched as:** black wedges

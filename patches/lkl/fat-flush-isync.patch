@@ -1,0 +1,112 @@
+From 4e5e1c6a26a7514d2a895e9b4d766040c1b79f55 Mon Sep 17 00:00:00 2001
+Date: Tue, 8 Dec 2026 02:29:12 -0600
+Subject: fat: flush with new writeback_inode() helper that sets I_SYNC
+
+Backport Bryanna Marihugh's Linux commit 4e5e1c6a26a7514d2a895e9b4d766040c1b79f55.
+https://github.com/torvalds/linux/commit/4e5e1c6a26a7514d2a895e9b4d766040c1b79f55
+
+Serialize writeback on a FAT inode when the flush mount option is set so
+close and the background flusher do not split writes into smaller
+requests. Close can wait for the flusher to finish its writeback pass,
+but does not wait for newly submitted I/O to complete.
+
+Adjusted context for the pinned LKL kernel and named the new helper
+writeback_inode_for_flush() to avoid colliding with NTFS3's static
+writeback_inode() helper.
+
+diff --git a/fs/fat/inode.c b/fs/fat/inode.c
+--- a/fs/fat/inode.c
++++ b/fs/fat/inode.c
+@@ -1850,27 +1850,6 @@ int fat_fill_super(struct super_block *sb, struct fs_context *fc,
+ 
+ EXPORT_SYMBOL_GPL(fat_fill_super);
+ 
+-/*
+- * helper function for fat_flush_inodes.  This writes both the inode
+- * and the file data blocks, waiting for in flight data blocks before
+- * the start of the call.  It does not wait for any io started
+- * during the call
+- */
+-static int writeback_inode(struct inode *inode)
+-{
+-
+-	int ret;
+-
+-	/* if we used wait=1, sync_inode_metadata waits for the io for the
+-	* inode to finish.  So wait=0 is sent down to sync_inode_metadata
+-	* and filemap_fdatawrite is used for the data blocks
+-	*/
+-	ret = sync_inode_metadata(inode, 0);
+-	if (!ret)
+-		ret = filemap_fdatawrite(inode->i_mapping);
+-	return ret;
+-}
+-
+ /*
+  * write data and metadata corresponding to i1 and i2.  The io is
+  * started but we do not wait for any of it to finish.
+@@ -1885,9 +1864,9 @@ int fat_flush_inodes(struct super_block *sb, struct inode *i1, struct inode *i2)
+ 	if (!MSDOS_SB(sb)->options.flush)
+ 		return 0;
+ 	if (i1)
+-		ret = writeback_inode(i1);
++		ret = writeback_inode_for_flush(i1);
+ 	if (!ret && i2)
+-		ret = writeback_inode(i2);
++		ret = writeback_inode_for_flush(i2);
+ 	if (!ret)
+ 		ret = sync_blockdev_nowait(sb->s_bdev);
+ 	return ret;
+diff --git a/fs/fs-writeback.c b/fs/fs-writeback.c
+--- a/fs/fs-writeback.c
++++ b/fs/fs-writeback.c
+@@ -2830,6 +2830,38 @@ int write_inode_now(struct inode *inode, int sync)
+ }
+ EXPORT_SYMBOL(write_inode_now);
+ 
++/**
++ * writeback_inode_for_flush - write an inode to disk without waiting
++ * @inode: the inode to write
++ *
++ * Write an inode and its data to disk without waiting for I/O to
++ * complete. Sets I_SYNC, waiting for it if writeback is already running,
++ * so the flusher does not write the inode at the same time.
++ *
++ * Note: sets for_sync, so only for filesystems that do not rely on a later
++ * ->sync_fs() for that flag.
++ *
++ * Return: 0 on success or a negative error code.
++ */
++int writeback_inode_for_flush(struct inode *inode)
++{
++	struct writeback_control wbc = {
++		.nr_to_write = LONG_MAX,
++		.sync_mode = WB_SYNC_ALL,
++		.range_start = 0,
++		.range_end = LLONG_MAX,
++		.for_sync = 1,	/* don't wait for completion */
++	};
++
++	might_sleep();
++
++	if (!mapping_can_writeback(inode->i_mapping))
++		wbc.nr_to_write = 0;
++
++	return writeback_single_inode(inode, &wbc);
++}
++EXPORT_SYMBOL_GPL(writeback_inode_for_flush);
++
+ /**
+  * sync_inode_metadata - write an inode to disk
+  * @inode: the inode to sync
+diff --git a/include/linux/writeback.h b/include/linux/writeback.h
+--- a/include/linux/writeback.h
++++ b/include/linux/writeback.h
+@@ -198,6 +198,7 @@ void wakeup_flusher_threads(enum wb_reason reason);
+ void wakeup_flusher_threads_bdi(struct backing_dev_info *bdi,
+ 				enum wb_reason reason);
+ void inode_wait_for_writeback(struct inode *inode);
++int writeback_inode_for_flush(struct inode *inode);
+ void inode_io_list_del(struct inode *inode);
+ 
+ /* writeback.h requires fs.h; it, too, is not included from here. */

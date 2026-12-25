@@ -1,0 +1,70 @@
+fs/ntfs3: repack the right part of a sparse file's mapping
+
+A write into a hole of a sparse or compressed file can fail with EINVAL, if
+the file is so fragmented that its mapping is split over several records.
+
+NTFS allocates these files in units of 16 clusters. A unit can start in one
+part of the mapping and end in the next. attr_data_get_block() then looks up
+the part with the start of the unit. The search starts after the first entry
+of the attribute list, so a unit that starts in the first part isn't found.
+
+If the part is found, the function takes over only its end, and then stores
+the part with the requested cluster. By reading, that can lose a piece of the
+mapping. We didn't try it.
+
+Search from the start of the list, and take the record, the attribute, its
+list entry and its range from what was found. Loading the runs of the
+requested cluster doesn't change that choice any more.
+
+Linux 6.12.0 could also crash here, because it paired the record of one part
+with the attribute of another. That is fixed in 7.1, 6.12.96 and 6.18.39 by
+d7ea8495fd30 ("fs/ntfs3: fix missing run load for vcn0 in
+attr_data_get_block_locked()"). By reading, the EINVAL is still there in 7.4.
+
+Tested with Linux 6.12.122 through the Linux Kernel Library on x86-64 and arm64
+Ubuntu VMs, on images edited to have such units: the writes work and are read
+back after a remount. The EINVAL was seen with 6.12.0, without this patch.
+
+--- a/fs/ntfs3/attrib.c
++++ b/fs/ntfs3/attrib.c
+@@ -1096,13 +1096,22 @@ int attr_data_get_block(struct ntfs_inode *ni, CLST vcn, CLST clen, CLST *lcn,
+ 		/* Check if 'vcn' and 'vcn0' in different attribute segments. */
+ 		if (vcn < svcn || evcn1 <= vcn) {
+ 			struct ATTRIB *attr2;
+-			/* Load runs for truncated vcn. */
+-			attr2 = ni_find_attr(ni, attr_b, &le_b, ATTR_DATA, NULL,
+-					     0, &vcn, &mi);
++			struct ATTR_LIST_ENTRY *le2 = NULL;
++			/*
++			 * Load runs for truncated vcn. This segment is the one to repack,
++			 * so take its attribute, list entry and range too, not only its
++			 * record. Search from the start of the list: vcn may be in the
++			 * base segment.
++			 */
++			attr2 = ni_find_attr(ni, NULL, &le2, ATTR_DATA, NULL, 0,
++					     &vcn, &mi);
+ 			if (!attr2) {
+ 				err = -EINVAL;
+ 				goto out;
+ 			}
++			attr = attr2;
++			le = le2;
++			svcn = le64_to_cpu(attr2->nres.svcn);
+ 			evcn1 = le64_to_cpu(attr2->nres.evcn) + 1;
+ 			err = attr_load_runs(attr2, ni, run, NULL);
+ 			if (err)
+@@ -1111,9 +1120,12 @@ int attr_data_get_block(struct ntfs_inode *ni, CLST vcn, CLST clen, CLST *lcn,
+ 
+ 		if (vcn0 < svcn || evcn1 <= vcn0) {
+ 			struct ATTRIB *attr2;
++			struct ATTR_LIST_ENTRY *le2 = NULL;
++			/* Only the runs: the segment repacked stays the one of 'vcn'. */
++			struct mft_inode *mi2;
+ 
+-			attr2 = ni_find_attr(ni, attr_b, &le_b, ATTR_DATA, NULL,
+-					       0, &vcn0, &mi);
++			attr2 = ni_find_attr(ni, NULL, &le2, ATTR_DATA, NULL,
++					       0, &vcn0, &mi2);
+ 			if (!attr2) {
+ 				err = -EINVAL;
+ 				goto out;

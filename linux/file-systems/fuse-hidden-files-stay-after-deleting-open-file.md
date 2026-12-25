@@ -50,4 +50,6 @@ not empty".
   vfat, exFAT and NTFS, and the change removed them on all four.
 - Run on an ARM64 Ubuntu virtual machine. Other FUSE servers were not tested.
 
+**Patches from xp:** [lklfuse-hidden-unlink](<../../patches/lkl/lklfuse-hidden-unlink.patch>)
+
 **Also searched as:** EACCES · ENOTEMPTY

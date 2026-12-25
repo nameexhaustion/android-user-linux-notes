@@ -27,8 +27,7 @@ Not faults of PipeWire, but easily met: [every program hangs at a small server](
 | Doesn't build with Android's C library, which lacks `pthread_cancel`, `pthread_setaffinity_np` and gettext | `data-loop.c`, `thread.c`, `pipewire.c` | Stops the data loop by asking it to quit, sets the affinity by thread ID, and makes translation do nothing | In part: [aa4ae0614](https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/aa4ae0614) (2026-11-18) builds without `pthread_setaffinity_np`, but returns `-ENOTSUP`. The rest isn't upstream |
 | A node's count of missed cycles can be read only through the profiler | `impl-node.c`, `impl-node.h` | Adds a public function to read the count, and one to add to it | Not upstream |
 
-xp's copy of the user name is a plain static buffer of 256 bytes without a lock. Upstream should rather call `getpwuid_r` once and
-keep the result.
+The patch for the user name calls `getpwuid_r` once and keeps the result. This form was tested on a Linux computer only.
 
 For the Android build, checks in Meson for each function would be better than xp's checks for Android. Someone should
 also confirm that asking the data loop to quit can't hang where `pthread_cancel` would have ended it.

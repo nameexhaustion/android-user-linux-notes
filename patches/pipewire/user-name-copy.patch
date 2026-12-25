@@ -1,0 +1,67 @@
+pipewire: keep a copy of the user name
+
+pw_get_user_name() returns a pointer from getpwuid(). Android's C library keeps
+that result in storage of the calling thread. If the thread that started a
+PipeWire server ends, the pointer is invalid, and the next client to connect
+crashes the server in strlen.
+
+Read the name once, with getpwuid_r() under pthread_once(), into a heap buffer
+that is kept for the life of the process, and return that. The buffer grows until
+the whole entry fits. If there is no name, the function returns NULL, as before;
+that answer is kept too.
+
+Tested: the crash was seen on a Lenovo TB710FU with a server inside an Android
+app, and traced to this pointer. That was fixed there with an earlier form of
+this patch, which copied the name into a static buffer. This form has been tested
+on a Linux host only, not on a device.
+
+Upstream: not there on 2026-12-22.
+
+diff --git a/src/pipewire/pipewire.c b/src/pipewire/pipewire.c
+--- a/src/pipewire/pipewire.c
++++ b/src/pipewire/pipewire.c
+@@ -713,16 +713,39 @@ const char *pw_get_prgname(void)
+ 	return prgname;
+ }
+ 
++static const char *user_name;
++
++/* bionic's getpwuid() result lives in the calling thread's TLS, so the core info's user name
++ * would dangle once that thread has exited: read it once into a buffer that is never freed */
++static void read_user_name(void)
++{
++	struct passwd pw, *res = NULL;
++	char *buf = NULL, *grown;
++	size_t size = 256;
++	int err;
++
++	do {
++		if ((grown = realloc(buf, size)) == NULL)
++			break;
++		buf = grown;
++		err = getpwuid_r(getuid(), &pw, buf, size, &res);
++		size *= 2;
++	} while (err == ERANGE);
++
++	if (res != NULL)
++		user_name = pw.pw_name;
++	else
++		free(buf);
++}
++
+ /** Get the user name */
+ SPA_EXPORT
+ const char *pw_get_user_name(void)
+ {
+-	struct passwd *pw;
+-
+-	if ((pw = getpwuid(getuid())))
+-		return pw->pw_name;
++	static pthread_once_t once = PTHREAD_ONCE_INIT;
+ 
+-	return NULL;
++	pthread_once(&once, read_user_name);
++	return user_name;
+ }
+ 
+ /** Get the host name */

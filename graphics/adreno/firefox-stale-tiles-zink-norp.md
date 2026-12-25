@@ -62,4 +62,6 @@ A frame counts as wrong when more than 2,000 pixels differ by over 48 in any cha
 - This does not explain every report of rectangles on Turnip. They were also reported there, but one
   affected frame replayed on Turnip was clean.
 
+**Patches from xp:** [zink-keep-invalidated-depth-without-rp-tracking-on-qualcomm](<../../patches/mesa/zink-keep-invalidated-depth-without-rp-tracking-on-qualcomm.patch>)
+
 **Also searched as:** picture cache · glInvalidateFramebuffer · solid tiles
