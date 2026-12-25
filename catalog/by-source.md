@@ -353,6 +353,12 @@ Find the field notes that cite each source.
 
 - [205156966](<https://issuetracker.google.com/issues/205156966>) · [Programs started by an Android app die with SIGKILL and leave no crash dump: the 32-process phantom limit](<../android/app-sandbox/processes-killed-sigkill-phantom-process-limit.md>)
 
+### lists.mindrot.org
+
+- [change the default](<https://lists.mindrot.org/pipermail/openssh-unix-dev/2026-April/042419.html>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+- [reported the same fault](<https://lists.mindrot.org/pipermail/openssh-unix-dev/2025-October/042212.html>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+- [the marked packets came through again](<https://lists.mindrot.org/pipermail/openssh-unix-dev/2026-February/042358.html>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
 ### man.openbsd.org
 
 - [IPQoS in sshd_config](<https://man.openbsd.org/sshd_config#IPQoS>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
@@ -430,6 +436,10 @@ Find the field notes that cite each source.
 ### www.openssh.com
 
 - [OpenSSH 10.1 release notes](<https://www.openssh.com/txt/release-10.1>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
+
+### www.rfc-editor.org
+
+- [RFC 3246](<https://www.rfc-editor.org/rfc/rfc3246#section-3>) · [SSH connects, then stops with "Connection timed out during banner exchange" (OpenSSH 10.1 and later)](<../linux/system/ssh-times-out-during-banner-exchange-ipqos-ef.md>)
 
 ### www.w3.org
 
