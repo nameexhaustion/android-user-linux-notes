@@ -79,6 +79,9 @@ Worst first.
 | What you notice | What helps |
 |---|---|
 | [A camera preview turns almost white with a brightness effect](../../android/video/camera-preview-white-agsl-brightness-shader.md) | Turn the effect off. In the app: compute on 0–1 instead of 0–255 |
+| [Large HEVC key frames and bursts when scrolling starts, even at a low bitrate](../../graphics/video-codecs/qualcomm-hevc-large-key-frames-and-scroll-bursts.md) | In the sending app, allow for bursts when sizing the stream |
+| [Text still loses detail after the app asks the HEVC encoder to reset the minimum QP](../../graphics/video-codecs/qualcomm-hevc-text-detail-after-qp-reset.md) | In the sending app, leave both minima unset from the start |
+| [Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate](../../graphics/video-codecs/qualcomm-hevc-no-long-term-reference-vbr.md) | None known at variable bitrate. For a fresh picture, request a key frame |
 | [Blender has no floor grid](../../graphics/adreno/blender-grid-missing-adreno-750.md) | Run OpenGL on Turnip |
 | [Blender's grid is still missing with the fix for Adreno 750](../../graphics/adreno/blender-grid-missing-adreno-829.md) | Run Blender on Turnip or on the CPU |
 | [Blender EEVEE renders are too dark](../../graphics/adreno/blender-eevee-world-light-too-dark.md) | Use OpenGL on Turnip, or Cycles |

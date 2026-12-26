@@ -143,6 +143,8 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [An empty window with a title bar appears under an app's panel in desktop mode](<../android/windows-and-input/empty-window-under-translucent-panel-desktop-mode.md>) · SM-S731B, TB522FU, YLE-W09 · workaround-tested · 2026-12-21
 - [A whole pane or menu turns grey after a key press because of Android's focus highlight](<../android/windows-and-input/focus-highlight-greys-whole-pane.md>) · TB522FU, CPH2343 · observed · 2026-12-13
 - [A swipe sent to another program or device scrolls unevenly or stops without a fling](<../android/windows-and-input/forwarded-swipe-scrolls-unevenly-or-does-not-fling.md>) · no device recorded · observed · 2026-12-16
+- [Gboard deletes the wrong text after you move the cursor, or repeats a word in another field](<../android/windows-and-input/gboard-corrects-wrong-word-after-caret-moves.md>) · TB336FU, CPH2343 · workaround-tested · 2026-12-25
+- [Space keeps repeating after you switch languages in Gboard](<../android/windows-and-input/gboard-space-repeats-after-language-switch.md>) · TB336FU · workaround-tested · 2026-12-25
 - [Ctrl+Shift+V doesn't paste in an Android app while Gboard is the keyboard](<../android/windows-and-input/gboard-takes-ctrl-shift-v-shortcut.md>) · no device recorded · observed · 2026-10-19
 - [Gboard types 7 instead of & in a remote-control or terminal app, and capitals turn lowercase](<../android/windows-and-input/gboard-types-7-instead-of-ampersand.md>) · CPH2343 · observed · 2026-11-02
 - [A held key keeps repeating after another app opens on the second display](<../android/windows-and-input/held-key-repeats-after-switching-to-app-on-other-display.md>) · TB522FU · observed · 2026-11-26
@@ -350,6 +352,9 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [MediaTek's VP9 decoder fails with -10000 before the first picture of a stream with three spatial layers (L3T3_KEY)](<../graphics/video-codecs/mediatek-vp9-spatial-layers-decoder-error.md>) · TB336FU · reproduced · 2026-12-24
 - [Qualcomm's decoder holds frames back when a program needs each one at once](<../graphics/video-codecs/qualcomm-decoder-holds-frames-decode-order.md>) · TB710FU · workaround-tested · 2026-09-30
 - [Qualcomm's H.264 encoder stalls after a few seconds when frame timestamps are too close together](<../graphics/video-codecs/qualcomm-h264-encoder-stalls-timestamps-too-close.md>) · TB710FU · workaround-tested · 2026-10-05
+- [Qualcomm's HEVC encoder produces large key frames and bursts at the start of a scroll](<../graphics/video-codecs/qualcomm-hevc-large-key-frames-and-scroll-bursts.md>) · TB522FU · reproduced · 2026-12-25
+- [Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate](<../graphics/video-codecs/qualcomm-hevc-no-long-term-reference-vbr.md>) · TB522FU · reproduced · 2026-12-25
+- [Text still loses detail after an app asks Qualcomm's HEVC encoder to reset the minimum QP](<../graphics/video-codecs/qualcomm-hevc-text-detail-after-qp-reset.md>) · TB522FU · observed · 2026-12-25
 - [A VA-API video driver works in FFmpeg but fails in Chrome](<../graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md>) · TB710FU · workaround-tested · 2026-09-30
 
 ## graphics/xclipse/

@@ -97,6 +97,8 @@ Worst first.
 
 | What you notice | What helps |
 |---|---|
+| [Space keeps repeating after a language switch in Gboard](../../android/windows-and-input/gboard-space-repeats-after-language-switch.md) | In the app: save an early release until the press arrives. **Workarounds for users:** leave the screen keyboard open when switching languages |
+| [Gboard deletes the wrong text or repeats a word after you move the cursor](../../android/windows-and-input/gboard-corrects-wrong-word-after-caret-moves.md) | In the app: limit corrections to text typed there and reset an interrupted composition |
 | [Clicks from a virtual mouse or a touchpad tap do nothing in one app](../../android/windows-and-input/clicks-do-nothing-without-button-press-event.md) | In the app: take clicks without `ACTION_BUTTON_PRESS` (not tested on a device). **Workarounds for users:** use a real mouse |
 | [An overlay stays under the soft keyboard while the app's window floats](../../android/windows-and-input/keyboard-covers-overlay-no-ime-inset-below-floating-window.md) | In the app: read the keyboard inset from a screen-sized context (position not checked) |
 | [After `recreate()`, an edge-to-edge app is padded by the system bars again](../../android/windows-and-input/recreate-brings-back-system-bar-padding-android-15.md) | In the app: let the content root pass the insets on |

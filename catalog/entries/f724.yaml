@@ -1,0 +1,6 @@
+path: android/windows-and-input/gboard-space-repeats-after-language-switch.md
+summary: "Gboard can return a physical key's release before its press after a language switch. Save the release and forward it just after the matching press."
+topics: [android, input, keyboard]
+aliases: ["Gboard", "stuck key", "key repeat", "ACTION_UP before ACTION_DOWN", "getDownTime", "Korean", "Chinese", "physical keyboard"]
+evidence_date: "2026-12-25"
+gallery: none

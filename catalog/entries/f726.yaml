@@ -1,0 +1,6 @@
+path: graphics/video-codecs/qualcomm-hevc-no-long-term-reference-vbr.md
+summary: "Qualcomm's HEVC encoder accepted a long-term reference request at variable bitrate but used the reference only at constant bitrate."
+topics: [android, mediacodec, hevc, qualcomm]
+aliases: [MediaCodec, c2.qti.hevc.encoder, H.265, LTR, VBR, CBR, long_term_ref_pics_present_flag, vendor.qti-ext-enc-ltr.use-frame]
+evidence_date: "2026-12-25"
+gallery: none

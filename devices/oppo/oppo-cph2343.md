@@ -42,6 +42,7 @@ Worst first.
   [Android asks twice for permission when Chrome for Linux shares once](../../android/display-and-capture/two-capture-dialogs-one-chrome-share.md)
 - **Input:** [Gboard types 7 instead of &](../../android/windows-and-input/gboard-types-7-instead-of-ampersand.md) ·
   [a whole pane turns grey after a key press](../../android/windows-and-input/focus-highlight-greys-whole-pane.md) ·
+  [Gboard corrects the wrong word after a click](../../android/windows-and-input/gboard-corrects-wrong-word-after-caret-moves.md) ·
   [a uinput keyboard types nothing on Android 13](../../android/windows-and-input/virtual-uinput-keyboard-types-nothing-android-13.md)
 - **Programs inside an Android app:** [programs die with "Bad system call"](../../android/app-sandbox/programs-die-with-sigsys-bad-system-call.md) ·
   [GLib can't start programs](../../android/app-sandbox/close-range-einval-glib-cannot-start-programs.md) ·

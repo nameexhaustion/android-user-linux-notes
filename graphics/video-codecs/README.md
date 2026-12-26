@@ -12,6 +12,9 @@ programs use Android's video hardware.
 | [H.264 video is black in Chrome on a MediaTek device](chrome-black-video-mediatek-h264-overlay.md) | TB336FU | In the video driver: leave out overlay output |
 | [Some videos on a page turn green in Firefox](firefox-video-green-hardware-decoder-sessions.md) | YLE-W09, TB710FU | In the video driver: three separate fixes. **Workarounds for users:** set `media.hardware-video-decoding.enabled` to `false` |
 | [Shared text stays blurry after a window closes or a page scrolls](mediatek-hevc-blur.md) | TB336FU | In the sending app: request a key frame during the change |
+| [Large HEVC key frames and bursts when scrolling starts, even at a low bitrate](qualcomm-hevc-large-key-frames-and-scroll-bursts.md) | TB522FU | In the sending app, allow for bursts when sizing the stream |
+| [Text still loses detail after the app asks the HEVC encoder to reset the minimum QP](qualcomm-hevc-text-detail-after-qp-reset.md) | TB522FU | In the sending app, leave both minima unset from the start |
+| [Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate](qualcomm-hevc-no-long-term-reference-vbr.md) | TB522FU | None known at variable bitrate. For a fresh picture, request a key frame |
 | [Chrome flashes between old and new scenes after seeking](chrome-old-frames-after-seeking-mediatek.md) | LDY-AN00 | In the video driver: hold back work while pictures are still being decoded |
 | [Chrome for Linux doesn't use the hardware H.264 encoder on a MediaTek phone](chrome-software-encoding-mediatek-h264-vbr-only.md) | PKM110 | In the VA-API driver: offer CBR |
 | [MediaTek's encoder drops to 6 frames per second when `operating-rate` is set](mediatek-encoder-stalls-operating-rate.md) | PKM110 | In the app: leave the key out |

@@ -1,0 +1,6 @@
+path: graphics/video-codecs/qualcomm-hevc-large-key-frames-and-scroll-bursts.md
+summary: "Qualcomm's HEVC encoder produced a 479,886-byte first key frame at a target of 2 Mbps. Fast scrolling caused bursts even with the target unchanged."
+topics: [android, mediacodec, hevc, qualcomm, screen-sharing]
+aliases: [MediaCodec, c2.qti.hevc.encoder, H.265, VBR, bitrate overshoot, keyframe, screen sharing]
+evidence_date: "2026-12-25"
+gallery: none

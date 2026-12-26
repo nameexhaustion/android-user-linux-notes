@@ -1,0 +1,6 @@
+path: graphics/video-codecs/qualcomm-hevc-text-detail-after-qp-reset.md
+summary: "Asking Qualcomm's running HEVC encoder to reset both minimum QPs after scrolling didn't restore text detail. Leave the minima unset from the start."
+topics: [android, mediacodec, hevc, qualcomm, screen-sharing]
+aliases: [MediaCodec, c2.qti.hevc.encoder, H.265, video-qp-i-min, video-qp-p-min, blurry text, screen sharing]
+evidence_date: "2026-12-25"
+gallery: none

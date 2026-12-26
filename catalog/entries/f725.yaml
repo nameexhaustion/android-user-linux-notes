@@ -1,0 +1,6 @@
+path: android/windows-and-input/gboard-corrects-wrong-word-after-caret-moves.md
+summary: "Gboard can correct an old word at the new cursor. Limit corrections to text typed there and ask Gboard to start over if a move interrupts a composition."
+topics: [android, input, keyboard]
+aliases: ["Gboard", "autocorrect", "caret", "IME", "InputConnection", "deleteSurroundingText", "commitText", "invalidateInput", "beginBatchEdit", "endBatchEdit", "Japanese", "Korean"]
+evidence_date: "2026-12-25"
+gallery: illustration

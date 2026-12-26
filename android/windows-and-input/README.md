@@ -10,6 +10,8 @@ Faults in how Android and its apps handle windows, keys and pointers.
 |---|---|---|
 | [Gboard types 7 instead of &, and capitals turn lowercase](gboard-types-7-instead-of-ampersand.md) | CPH2343 | In the app: send the character instead of the key |
 | [Gboard offers no Chinese and no emoji in a terminal or remote-desktop app](keyboard-no-chinese-or-emoji-in-password-type-field.md) | TB710FU, PKM110 | In the app: ask for plain text without suggestions |
+| [Space keeps repeating after a language switch in Gboard](gboard-space-repeats-after-language-switch.md) | TB336FU | In the app: save an early release until the press arrives. **Workarounds for users:** leave the screen keyboard open when switching languages |
+| [Gboard deletes the wrong text or repeats a word after you move the cursor](gboard-corrects-wrong-word-after-caret-moves.md) | TB336FU, CPH2343 | In the app: limit corrections to text typed there and reset an interrupted composition |
 | [Backspace stays held down and repeats](backspace-stays-held-and-keeps-deleting.md) | YLE-W09 | In the app: send a key's release the same way as its press. **Workarounds for users:** press the key again, or reconnect |
 | [The Sogou keyboard bobs up and down while you type on a physical keyboard](sogou-keyboard-pops-up-with-physical-keyboard.md) | PKM110 | None known in the keyboard. In other apps: `FLAG_ALT_FOCUSABLE_IM` (not tried). **Workarounds for users:** try another keyboard app (not tested) |
 | [A whole pane or menu turns grey after a key press](focus-highlight-greys-whole-pane.md) | TB522FU, CPH2343 | In the app: turn off the default focus highlight on the container (effect not checked) |

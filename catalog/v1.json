@@ -25647,6 +25647,276 @@
         }
       ],
       "search_text": "The fastest flick scrolls less far on Honor's MagicOS: its top fling speed is 6000 dp/s instead of 8000 # The fastest flick scrolls less far on Honor's MagicOS: its top fling speed is 6000 dp/s instead of 8000 ▤ Honor YLE-W09 · Android 17 (MagicOS 11) - Symptom: a very fast flick through a list travels up to about 40% less far than Android's own numbers predict. Slower flicks travel as far as in Android's source. This is calculated from the measured limit, not seen in an app. - Cause: MagicOS cuts the highest speed an app takes from a flick to 75%. getScaledMaximumFlingVelocity() multiplies Android's 8000 dp per second by the system property sys.aps.maxFlingVelocity, which is 75 here. - Fix: none needed in most apps. In an app that computes its own glide: ask for the limit instead of assuming 8000, or measure the finger with a VelocityTracker and a limit of your own (not tried). ## How to check MagicOS uses values from 1 to 100 as a percentage and ignores others. | | Android | This tablet | |---|---:|---:| | Highest speed of a flick | 8000 dp/s | 6000 dp/s | | In pixels, at 2.5 pixels per dp | 20000 px/s | 15000 px/s | | Distance of a glide at that speed | 17966 px | about 10900 px | | Its time | 2.6 s | 2.1 s | ## Otherwise the glide is Android's Honor's system has a scrolling curve of its own, called \"smart slide\", in the class HwSmartSlideOptimizeImpl. It is switched off here: it needs the property uifirst_listview_optimization_enable, which isn't set. So OverScroller and Scroller glide as in Android's source, and there is nothing to correct for. !Two charts of the distance a list glides over time. After a slow flick, Android's curve ends at 146 pixels in 0.3 seconds and Honor's at 446 in 1.9. After a fast one, Android's ends at 5392 pixels in 1.5 seconds and Honor's at 3571 in 3. Drawn from the two formulas. They agree to a pixel with what the tablet's own classes returned: Android's in distance and time, Honor's also at ten points on the way. | Flick, pixels per second | OverScroller here | Scroller here | Honor's curve, if it were on | |---:|---:|---:|---:| | 1250 | 145 px, 333 ms | 146 px, 333 ms | 446 px, 1910 ms | | 2500 | 485 px, 555 ms | 486 px, 555 ms | 893 px, 2276 ms | | 5000 | 1618 px, 924 ms | 1618 px, 924 ms | 1786 px, 2642 ms | | 10000 | 5392 px, 1540 ms | 5392 px, 1540 ms | 3571 px, 3008 ms | If a device has it on, slow flicks go farther than in Android, fast ones less far, and all take longer. An app that wants the same glide everywhere can use Scroller, which never uses Honor's curve. The ends of lists do differ: Honor's own spring (HwSpringBackHelperImpl) pulls a list back there. ## Tested on - ▤ Honor YLE-W09, 2.5 pixels per dp. The curves and the limit were measured on MagicOS 11.0.0.108 on 24 December 2026, by running the tablet's own classes in a small program. The property was still 75 on 11.0.0.118 a day later. - The switch for Honor's curve was off for the system, Settings, the system UI, the launcher and xp. The launcher and the system UI also have scrolling code of their own, which wasn't read. - The distance and time at 6000 dp/s are calculated with Android's formula, which gives the measured values at the other speeds. No app's scrolling was recorded. - The property isn't set on a Lenovo TB522FU, a Lenovo TB336FU or an OPPO CPH2343. The Honor LDY-AN00 wasn't checked. ## See also - Flicking again and again doesn't scroll faster in an app MagicOS cuts Android's top fling speed to 75%, 6000 dp/s, so the fastest flicks travel less far. Its own scrolling curve is switched off. f723 devices observed unknown MagicOS ViewConfiguration.getScaledMaximumFlingVelocity none momentum scrolling inertia flick scroll distance maximum fling velocity ViewConfiguration sys.aps.maxFlingVelocity uifirst_listview_optimization_enable HwSmartSlideOptimizeImpl HwSpringBackHelperImpl HwRecyclerView smart slide scroll friction android magicos input YLE-W09"
+    },
+    {
+      "summary": "Gboard can return a physical key's release before its press after a language switch. Save the release and forward it just after the matching press.",
+      "topics": [
+        "android",
+        "input",
+        "keyboard"
+      ],
+      "aliases": [
+        "Gboard",
+        "stuck key",
+        "key repeat",
+        "ACTION_UP before ACTION_DOWN",
+        "getDownTime",
+        "Korean",
+        "Chinese",
+        "physical keyboard"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f724",
+      "devices": [
+        "TB336FU"
+      ],
+      "component": "Apps that forward physical keys after Gboard handles them",
+      "status": "workaround-tested",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/windows-and-input/gboard-space-repeats-after-language-switch.md",
+      "title": "Space keeps repeating after you switch languages in Gboard",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "Backspace stays held down",
+          "url": "android/windows-and-input/backspace-stays-held-and-keeps-deleting.md"
+        }
+      ],
+      "search_text": "Space keeps repeating after you switch languages in Gboard # Space keeps repeating after you switch languages in Gboard ▤ Lenovo TB336FU · Android 15 (ZUI 17) - Symptom: switch to Korean and tap Space once on a physical keyboard. The program you're typing into gets a row of spaces, until you press another key or change focus. - Cause: Gboard can take so long over the first press that it hands the release back first. The app ignores the release because the key isn't down yet. It then forwards the press and leaves the key down. - Fix: in the app, keep an early release and send it just after the matching press. - Workarounds for users: switch focus to stop the repeat. Leave the screen keyboard open when switching languages. ## What to do 1. When a release comes back for a key you haven't sent down, save its scan code, keyboard ID and getDownTime() (when the press began). 2. When the press comes back, check that it's the same key on the same keyboard and that its down time is no later than the one on the release. If so, send the press and release together. 3. Keep the latest release for each key. It can cover two delayed presses after two quick taps. Ignore it for a press that began later, or you could cut short a real hold. ## How to check Hide the screen keyboard before switching to Korean. Log the order in which the app gets the two events back. On the TB336FU, Gboard returned the release (ACTION_UP) 65 ms after a Space tap and the press (ACTION_DOWN) 85 ms after the same tap. If the release never comes back, see Backspace stays held down. ## Tested on - In xp on the TB336FU, the first Space stuck in 31 of 60 trials. After the fix, all 60 gave one space, including 31 where the release came first. Holding Space still repeated until release. - With the fix, Korean Tab and Chinese Space also worked in 20 of 20 trials each. Both came back in reverse order in some trials. With the keyboard left open, Korean Space hadn't stuck even before the fix. Gboard can return a physical key's release before its press after a language switch. Save the release and forward it just after the matching press. f724 android workaround-tested unknown Apps that forward physical keys after Gboard handles them none Gboard stuck key key repeat ACTION_UP before ACTION_DOWN getDownTime Korean Chinese physical keyboard android input keyboard TB336FU"
+    },
+    {
+      "summary": "Gboard can correct an old word at the new cursor. Limit corrections to text typed there and ask Gboard to start over if a move interrupts a composition.",
+      "topics": [
+        "android",
+        "input",
+        "keyboard"
+      ],
+      "aliases": [
+        "Gboard",
+        "autocorrect",
+        "caret",
+        "IME",
+        "InputConnection",
+        "deleteSurroundingText",
+        "commitText",
+        "invalidateInput",
+        "beginBatchEdit",
+        "endBatchEdit",
+        "Japanese",
+        "Korean"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "illustration",
+      "id": "f725",
+      "devices": [
+        "TB336FU",
+        "CPH2343"
+      ],
+      "component": "Apps that forward Gboard edits to another program",
+      "status": "workaround-tested",
+      "area": "android",
+      "upstream_fix": "unknown",
+      "path": "android/windows-and-input/gboard-corrects-wrong-word-after-caret-moves.md",
+      "title": "Gboard deletes the wrong text after you move the cursor, or repeats a word in another field",
+      "sections": [
+        {
+          "title": "What to do",
+          "anchor": "what-to-do"
+        },
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "Both notes have the title “To do”. On the left, autocorrect changes “Bring a tent” to “Bring a don't”. On the right, “Bring a tent” stays intact.",
+          "url": "android/windows-and-input/assets/gboard-correction.svg"
+        }
+      ],
+      "search_text": "Gboard deletes the wrong text after you move the cursor, or repeats a word in another field # Gboard deletes the wrong text after you move the cursor, or repeats a word in another field ▤ Lenovo TB336FU · Android 15 (ZUI 17) · Gboard 18.8.4 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Gboard 18.8.4 - Symptom: click elsewhere while typing, finish a word and press Space. Autocorrect can erase unrelated letters there. In Japanese or Korean, the start of a word can appear again in the second field. - Cause: the Android app forwards input to another program. Its InputConnection can't tell Gboard where the cursor moved or what text is there. Gboard carries on editing the word it remembers. - Fix: in the app, let Gboard correct only text it typed since the last move or other input. If it was still composing a word, ask it to reread the field. !Both notes have the title “To do”. On the left, autocorrect changes “Bring a tent” to “Bring a don't”. On the right, “Bring a tent” stays intact. Illustration with invented text. Type “To do” in the title. Click after “te” in “Bring a te”, type “nt” and press Space. Gboard remembers “do” and adds “nt”. To correct “dont” to “don't”, it deletes the four letters before the cursor. In the note, those letters spell “tent”. ## What to do - Corrections: keep track of the letters Gboard has put just before the cursor. Forget them on a click, a change of field or input from outside Gboard. If a correction reaches further back, drop both the deletion and its replacement. Asking for TYPE_TEXT_FLAG_NO_SUGGESTIONS didn't stop corrections. - A word still being composed: when other input interrupts it, leave the unfinished word where it is and call InputMethodManager.invalidateInput on the view. The next letters start a new word. updateSelection alone didn't clear the old one. If you count batches of edits, return true from beginBatchEdit and have endBatchEdit return whether a batch is still open. On Android 15, when asking the field for fresh text, Android only ends the batch if the first call returned true. Counting it but returning false left the next word from the screen keyboard waiting indefinitely. A physical key could flush the batch and hide the fault. ## How to check Use two test fields with disposable text. Start a word in one, click in the middle of the other and finish typing. Log the calls and lengths. In English, Gboard sent deleteSurroundingText followed by commitText at the space. Check that the letters already in the second field survive. ## Tested on - In xp's GTK3 fields on the TB336FU, both the screen keyboard and a physical keyboard with Gboard's bar visible could erase unrelated text. - On the CPH2343, xp limited corrections in English GTK3 and X11 fields. Older text survived a click, a switch to a second field and a suggestion chosen after a click. - On the TB336FU, after the batch fix, interrupted Japanese and Korean words came out right in 18 of 18 screen keyboard trials (click, field change or arrow key) and 8 of 8 physical keyboard trials (click or field change). In five more trials, Space sent immediately after a tap reached the program before the click and finished the word at the old cursor. - xp can lose a letter typed after it asks for a reset and before Gboard responds. It also can't detect a program silently changing its own text. That can still leave Gboard out of date. Gboard can correct an old word at the new cursor. Limit corrections to text typed there and ask Gboard to start over if a move interrupts a composition. f725 android workaround-tested unknown Apps that forward Gboard edits to another program illustration Gboard autocorrect caret IME InputConnection deleteSurroundingText commitText invalidateInput beginBatchEdit endBatchEdit Japanese Korean android input keyboard TB336FU CPH2343"
+    },
+    {
+      "summary": "Qualcomm's HEVC encoder accepted a long-term reference request at variable bitrate but used the reference only at constant bitrate.",
+      "topics": [
+        "android",
+        "mediacodec",
+        "hevc",
+        "qualcomm"
+      ],
+      "aliases": [
+        "MediaCodec",
+        "c2.qti.hevc.encoder",
+        "H.265",
+        "LTR",
+        "VBR",
+        "CBR",
+        "long_term_ref_pics_present_flag",
+        "vendor.qti-ext-enc-ltr.use-frame"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f726",
+      "devices": [
+        "TB522FU"
+      ],
+      "component": "Qualcomm HEVC encoder (c2.qti.hevc.encoder)",
+      "status": "reproduced",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/video-codecs/qualcomm-hevc-no-long-term-reference-vbr.md",
+      "title": "Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate",
+      "sections": [
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Does it recover from a gap?",
+          "anchor": "does-it-recover-from-a-gap"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [],
+      "search_text": "Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate # Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate ▤ Lenovo TB522FU · Snapdragon 8 Elite - Symptom: an app asks the encoder to keep an earlier picture and use it again much later. Neither call reports an error, but the stream has no long-term reference at variable bitrate (VBR). - Cause: unknown. At constant bitrate (CBR) the same requests worked. - Fix: none known for VBR. If the app needs a fresh picture, an ordinary key frame request worked in both modes. ## How to check Check the stream itself. With FFmpeg's trace_headers filter, look for long_term_ref_pics_present_flag in the HEVC sequence parameter set. At VBR it was 0 in all 34 copies of the header across eight runs. At CBR the two pictures that were asked to use a long-term reference both named picture zero. The test set vendor.qti-ext-enc-ltr-count.num-ltr-frames to 1, then used MediaCodec.setParameters before drawing these input frames, counting from zero. | Input frame | Key | Value | |---|---|---| | 2 | vendor.qti-ext-enc-ltr.mark-frame | 0 | | 43 | vendor.qti-ext-enc-ltr.use-frame | 1 | The encoder skipped some inputs. At CBR the pictures that used the reference came out at positions 41 and 42 in the two runs. ## Does it recover from a gap? In the two CBR runs that used a long-term reference, the test removed the pictures between the first and the one that referred back to it. FFmpeg reported a missing reference and decoded only the first picture. With the full files it decoded 49 and 50 pictures. No Android decoder was tested. ## Tested on - TB522FU, 25 December 2026, 2416 × 1616 at 60 Hz, 28 Mbps, 52 input frames per run. - Two runs per bitrate mode with no request, with the mark alone, with both requests and with request-sync in place of the second request. - The gap was made by omitting pictures from a file. Network packet loss wasn't tested. Qualcomm's HEVC encoder accepted a long-term reference request at variable bitrate but used the reference only at constant bitrate. f726 graphics reproduced unknown Qualcomm HEVC encoder (c2.qti.hevc.encoder) none MediaCodec c2.qti.hevc.encoder H.265 LTR VBR CBR long_term_ref_pics_present_flag vendor.qti-ext-enc-ltr.use-frame android mediacodec hevc qualcomm TB522FU"
+    },
+    {
+      "summary": "Asking Qualcomm's running HEVC encoder to reset both minimum QPs after scrolling didn't restore text detail. Leave the minima unset from the start.",
+      "topics": [
+        "android",
+        "mediacodec",
+        "hevc",
+        "qualcomm",
+        "screen-sharing"
+      ],
+      "aliases": [
+        "MediaCodec",
+        "c2.qti.hevc.encoder",
+        "H.265",
+        "video-qp-i-min",
+        "video-qp-p-min",
+        "blurry text",
+        "screen sharing"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f727",
+      "devices": [
+        "TB522FU"
+      ],
+      "component": "Qualcomm HEVC encoder (c2.qti.hevc.encoder)",
+      "status": "observed",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/video-codecs/qualcomm-hevc-text-detail-after-qp-reset.md",
+      "title": "Text still loses detail after an app asks Qualcomm's HEVC encoder to reset the minimum QP",
+      "sections": [
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "See also",
+          "anchor": "see-also"
+        }
+      ],
+      "links": [
+        {
+          "title": "Blurry text after a window closes or a page scrolls on MediaTek",
+          "url": "graphics/video-codecs/mediatek-hevc-blur.md"
+        }
+      ],
+      "search_text": "Text still loses detail after an app asks Qualcomm's HEVC encoder to reset the minimum QP # Text still loses detail after an app asks Qualcomm's HEVC encoder to reset the minimum QP ▤ Lenovo TB522FU · Snapdragon 8 Elite - Symptom: an app sets minimum quantization parameters (QP) when it starts the encoder. After scrolling stops, the app asks for both minima to be set to zero. The edges of the decoded digits still have less contrast than with the defaults. - Cause: unknown. A higher minimum QP limits how much fine detail the encoder can keep. The calls to reset it returned normally, but there's no evidence that the encoder applied the change. - Fix: in the sending app, leave video-qp-i-min and video-qp-p-min unset from the start if text detail matters. ## How to check Scroll a page of digits, stop, then compare the edges of the decoded digits with the original. Keep feeding the encoder after the scroll stops. Try the same page with the encoder's defaults. At startup the test set a minimum of 38 for key frames (I) and 32 for predicted frames (P). Scrolling stopped at input frame 180. At frame 184 the app asked for zero for both minima with MediaCodec.setParameters. It didn't ask for a key frame. ## Details The table shows how much of the original contrast remained at the edges of the digits in frames 260–309. | Minimum QP | Plain grey background | Textured background | |---|---:|---:| | Left unset | 97.2% | 94.1% | | 38 and 32 throughout | 89.7–90.5% | 83.0–83.2% | | 38 and 32, then zero requested for both | 89.7–90.9% | 83.0–83.1% | Each setting ran twice. The ranges cover the two averages, with four or five samples per run. In a separate test, even minima of 35 and 29 left less contrast than the defaults after scrolling. A key frame after the reset request. In another test the app asked for a key frame at input frame 210 and raised the target to 56.221 Mbps until it arrived. The text still lost detail. On plain grey the digits kept 87.5–88.0% of their edge contrast after the reset request, against 98.2–98.3% with the minima left unset. Each setting ran twice. ## Tested on - TB522FU, 25 December 2026, 2416 × 1616, 120 fps requested, variable bitrate at 28.11 Mbps. - The test measured synthetic digits decoded locally. It didn't check what a viewer could see on a screen or how long the difference lasted beyond the test. ## See also - Blurry text after a window closes or a page scrolls on MediaTek. There the app asked for a key frame while the picture was changing. Asking Qualcomm's running HEVC encoder to reset both minimum QPs after scrolling didn't restore text detail. Leave the minima unset from the start. f727 graphics observed unknown Qualcomm HEVC encoder (c2.qti.hevc.encoder) none MediaCodec c2.qti.hevc.encoder H.265 video-qp-i-min video-qp-p-min blurry text screen sharing android mediacodec hevc qualcomm screen-sharing TB522FU"
+    },
+    {
+      "summary": "Qualcomm's HEVC encoder produced a 479,886-byte first key frame at a target of 2 Mbps. Fast scrolling caused bursts even with the target unchanged.",
+      "topics": [
+        "android",
+        "mediacodec",
+        "hevc",
+        "qualcomm",
+        "screen-sharing"
+      ],
+      "aliases": [
+        "MediaCodec",
+        "c2.qti.hevc.encoder",
+        "H.265",
+        "VBR",
+        "bitrate overshoot",
+        "keyframe",
+        "screen sharing"
+      ],
+      "evidence_date": "2026-12-25",
+      "gallery": "none",
+      "id": "f728",
+      "devices": [
+        "TB522FU"
+      ],
+      "component": "Qualcomm HEVC encoder (c2.qti.hevc.encoder)",
+      "status": "reproduced",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/video-codecs/qualcomm-hevc-large-key-frames-and-scroll-bursts.md",
+      "title": "Qualcomm's HEVC encoder produces large key frames and bursts at the start of a scroll",
+      "sections": [
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Details",
+          "anchor": "details"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        },
+        {
+          "title": "See also",
+          "anchor": "see-also"
+        }
+      ],
+      "links": [
+        {
+          "title": "In both runs each of the first three draws produced about 148 to 211 kB. Each of the next nine produced less than 25 kB.",
+          "url": "graphics/video-codecs/assets/hevc-scroll-burst.svg"
+        },
+        {
+          "title": "Text still loses detail after the app asks to reset the minimum QP",
+          "url": "graphics/video-codecs/qualcomm-hevc-text-detail-after-qp-reset.md"
+        }
+      ],
+      "search_text": "Qualcomm's HEVC encoder produces large key frames and bursts at the start of a scroll # Qualcomm's HEVC encoder produces large key frames and bursts at the start of a scroll ▤ Lenovo TB522FU · Snapdragon 8 Elite - Symptom: the first key frame alone would take 1.92 seconds to send at the target rate of 2 Mbps. A fast scroll also produced a burst even when the target stayed at 9 Mbps. - Cause: a variable bitrate target sets no size limit on any one frame. These results don't establish a driver fault. - Fix: in the sending app, allow for bursts. Check how many bytes the encoder actually produces before deciding how much video the link can carry. ## How to check Record the size of the first key frame and of each key frame the app asks for later. Count the bytes in the first few frames of a fast scroll too. Keep the bitrate unchanged in one run so you can tell whether the burst needs a change of setting. ## Details A non-key frame can be bigger than the first key frame. Both runs used 2416 × 1616 at 60 Hz with a target of 2 Mbps. The calculated times assume a steady 2 Mbps link with no other traffic or overhead. | Frame | Run | Bytes | Ideal send time | |---|---|---:|---:| | First key frame | Both | 479,886 | 1.92 s | | Largest non-key frame | 1 | 531,459 | 2.13 s | | Largest non-key frame | 2 | 673,984 | 2.70 s | Halving the frame rate left the first key frame the same size. Reducing the picture to 1600 × 1072 at 60 Hz brought it down to 270,001 bytes, but the decoded edges lost contrast. Requested key frame. In a separate test the app requested 120 fps. It raised the target from 28.11 to 56.221 Mbps when it asked for a key frame after scrolling. It restored the old rate as soon as the key frame arrived. With no minimum quantization parameter (QP) set, that frame took 1,401,958 bytes in two runs and 1,472,223 in another two. Start of a fast scroll. At 60 Hz the app asked for 9 Mbps just as the page started moving. The test matched encoded bytes to input draws by timestamp. The rates use the nominal time for those draws at 60 Hz. | Target before and after the request | First 3 input draws (50 ms), two runs | Next 37 input draws, same runs | |---|---|---| | 28 to 9 Mbps | 154.8 and 147.4 Mbps | 10.0 and 10.0 Mbps | | 9 to 9 Mbps | 77.0 and 92.8 Mbps | 6.2 and 5.6 Mbps | !In both runs each of the first three draws produced about 148 to 211 kB. Each of the next nine produced less than 25 kB. With the target unchanged at 9 Mbps, the first three draws (50 ms at 60 Hz) produced 481 kB in one run and 580 kB in the other. One kB is 1,000 bytes. To check the rate cut separately, the app repeated the test with the request ten frames into the scroll. Over the last 40 frames of the next 280, the runs that started at 28 Mbps still produced 16.7% more data on average than those that started at 9 Mbps. ## Tested on - TB522FU, 25 December 2026, synthetic pages encoded locally at 2416 × 1616 unless noted. The tests measured encoder output. They didn't measure network delay. ## See also - Text still loses detail after the app asks to reset the minimum QP. Qualcomm's HEVC encoder produced a 479,886-byte first key frame at a target of 2 Mbps. Fast scrolling caused bursts even with the target unchanged. f728 graphics reproduced unknown Qualcomm HEVC encoder (c2.qti.hevc.encoder) none MediaCodec c2.qti.hevc.encoder H.265 VBR bitrate overshoot keyframe screen sharing android mediacodec hevc qualcomm screen-sharing TB522FU"
     }
   ]
 }
