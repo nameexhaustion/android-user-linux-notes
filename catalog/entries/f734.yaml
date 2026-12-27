@@ -1,6 +1,6 @@
 path: devices/honor/honor-yle-w09-refresh-rate-requests.md
 summary: "The Honor MagicPad 4 can run at 60 Hz after Android accepts an app's request for 120 Hz, or stay at 120 Hz when idle. On High, the per-app switch allowed 60–120 Hz for xp when on and only 60 Hz when off."
 topics: [android, display, magicos, refresh-rate, surfaceflinger]
-aliases: ["MagicPad 4", "Manage apps using high refresh rate", "preferredDisplayModeId", "stuck at 60 Hz", "idle refresh rate", "stuck at 120 Hz", "ambient light", "agp_config.xml", "hw_screen_freq", "Dynamic", "Medium", "165 Hz", "DisplayManager"]
+aliases: ["MagicPad 4", "touch boost", "Manage apps using high refresh rate", "preferredDisplayModeId", "stuck at 60 Hz", "idle refresh rate", "stuck at 120 Hz", "ambient light", "agp_config.xml", "hw_screen_freq", "Dynamic", "Medium", "165 Hz", "DisplayManager"]
 evidence_date: "2026-12-28"
 gallery: none

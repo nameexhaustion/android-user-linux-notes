@@ -97,6 +97,43 @@ Settings got 60 Hz in one run and 165 Hz in the other. The reason is unknown.
 Check again a few seconds after switching apps. In the dim room xp briefly got 120 Hz on
 Dynamic and Medium just after the switch.
 
+## What a swipe changes
+
+On **Dynamic** a swipe took Settings and Home from 90 to 120 Hz in both rooms. In xp the
+screen stayed at 60 Hz, although the app asked for 120 Hz and Android picked that mode.
+
+Each pair gives the screen's rate in Hz **after 10 seconds idle → during a swipe**. A single
+number means no change. The dim room gave 13–16 lux at the sensor and 94–114 nits on the
+screen, bright light 2,426–25,940 lux and 190–229 nits.
+
+| Setting | Light | xp | Android's Chrome | Honor's Settings | Home |
+|---|---|---:|---:|---:|---:|
+| Standard | Dim | 60 | 60 | 60 | 60 |
+| Standard | Bright | 60 | 60 | 60 | 60 |
+| High | Dim | 120 | 120 | 60 → 165 | 90 → 120 |
+| High | Bright | 60 → 120 | 60 → 120 | 165 | 90 → 120 |
+| Dynamic | Dim | 60 | 90 | 90 → 120 | 90 → 120 |
+| Dynamic | Bright | 60 | 60 → 90 | 90 → 120 | 90 → 120 |
+| Medium | Dim | 90 | 90 | 90 | 90 |
+| Medium | Bright | 60 → 90 | 60 → 90 | 90 | 60 → 90 |
+
+**On High in the dim room**, the screen stayed at 120 Hz in xp and Chrome but the render rate
+rose from 60 to 120 Hz during the swipe. Everywhere else the two rates matched. At the first
+reading after the swipe command returned, both rates were back at the idle values except on
+Home on High. In both rooms Home still gave 120 Hz then and 90 Hz about five seconds later.
+
+Each cell covers one 80-pixel swipe over 1.5 seconds with `adb shell input touchscreen swipe`.
+The test used a different window of the same xp instance from the mouse wheel test. The per-app
+switches stayed unchanged. The samples give neither the duration of the boost nor the number
+of frames the app drew. App requests and frame rate hints also changed. No matching MagicOS
+touch messages appeared in the filtered log. A separate system timer for touch isn't established
+by these readings.
+
+**Finger swipes gave the same rates in xp in bright light.** A separate check used repeated
+finger swipes for 10 seconds per setting. Excluding the first 3 seconds after each switch,
+the screen and render rates both varied between 60 and 120 Hz on High and between 60 and
+90 Hz on Medium. On Dynamic and Standard both stayed at 60 Hz even when xp asked for 120 Hz.
+
 ## Where MagicOS sets the limits
 
 MagicOS 11 lists the rates in `/product_h/region_comm/oversea/xml/agp_config.xml`. Find the
@@ -164,4 +201,4 @@ reports that Samsung's Galaxy Note20 Ultra stays at 120 Hz below 40 lux. Honor's
 - The same tablet on Android 16, MagicOS 10.0.0.169, on 19 October and 6 November 2026. The
   effect of light wasn't checked then.
 
-**Also searched as:** preferredDisplayModeId · stuck at 60 Hz · idle refresh rate · stuck at 120 Hz · DisplayManager
+**Also searched as:** touch boost · preferredDisplayModeId · stuck at 60 Hz · idle refresh rate · stuck at 120 Hz · DisplayManager
