@@ -57,10 +57,10 @@ from another app.
 In both runs, on **all four settings**, both numbers read 4 (120 Hz) during wheel input and
 1 (60 Hz) afterwards. The screen ran at these rates.
 
-| What xp asked for | Standard | High | Dynamic | Medium |
+| What xp asked for | Dynamic | Standard | Medium | High |
 |---|---:|---:|---:|---:|
-| 120 Hz, either run | 60 Hz | 120 Hz | 60 Hz | 90 Hz |
-| 60 Hz, dim room | 60 Hz | 120 Hz | 60 Hz | 60 Hz |
+| 120 Hz, either run | 60 Hz | 60 Hz | 90 Hz | 120 Hz |
+| 60 Hz, dim room | 60 Hz | 60 Hz | 60 Hz | 120 Hz |
 | 60 Hz, bright light | 60 Hz | 60 Hz | 60 Hz | 60 Hz |
 
 Read the actual rate in SurfaceFlinger. Under `--displays`, look for `activeDisplayMode` and
@@ -77,14 +77,14 @@ in bright light.
 
 | Setting | Light | xp | Android's Chrome | Honor's Settings | Home |
 |---|---|---:|---:|---:|---:|
-| Standard | Dim | 60 | 60 | 60 | 60 |
-| Standard | Bright | 60 | 60 | 60 | 60 |
-| High | Dim | 120 | 120 | 60 | 90 |
-| High | Bright | 60 | 60 | 165 | 90 |
 | Dynamic | Dim | 60 | 90 | 90 | 90 |
 | Dynamic | Bright | 60 | 60 | 90 | 90 |
+| Standard | Dim | 60 | 60 | 60 | 60 |
+| Standard | Bright | 60 | 60 | 60 | 60 |
 | Medium | Dim | 90 | 90 | 90 | 90 |
 | Medium | Bright | 60 | 60 | 90 | 60 |
+| High | Dim | 120 | 120 | 60 | 90 |
+| High | Bright | 60 | 60 | 165 | 90 |
 
 The render rate matched except on **High in the dim room**, where xp and Chrome both gave
 60 Hz for drawing. In the separate test with xp already in front in the dim room, both rates
@@ -108,14 +108,14 @@ screen, bright light 2,426–25,940 lux and 190–229 nits.
 
 | Setting | Light | xp | Android's Chrome | Honor's Settings | Home |
 |---|---|---:|---:|---:|---:|
-| Standard | Dim | 60 | 60 | 60 | 60 |
-| Standard | Bright | 60 | 60 | 60 | 60 |
-| High | Dim | 120 | 120 | 60 → 165 | 90 → 120 |
-| High | Bright | 60 → 120 | 60 → 120 | 165 | 90 → 120 |
 | Dynamic | Dim | 60 | 90 | 90 → 120 | 90 → 120 |
 | Dynamic | Bright | 60 | 60 → 90 | 90 → 120 | 90 → 120 |
+| Standard | Dim | 60 | 60 | 60 | 60 |
+| Standard | Bright | 60 | 60 | 60 | 60 |
 | Medium | Dim | 90 | 90 | 90 | 90 |
 | Medium | Bright | 60 → 90 | 60 → 90 | 90 | 60 → 90 |
+| High | Dim | 120 | 120 | 60 → 165 | 90 → 120 |
+| High | Bright | 60 → 120 | 60 → 120 | 165 | 90 → 120 |
 
 **On High in the dim room**, the screen stayed at 120 Hz in xp and Chrome but the render rate
 rose from 60 to 120 Hz during the swipe. Everywhere else the two rates matched. At the first
@@ -142,10 +142,10 @@ profile number and the range in Hz. A dash means there's no entry for that packa
 
 | Refresh rate setting | Default for apps | Chrome | Honor's Settings | Home |
 |---|---|---|---|---|
-| Standard (0) | 2 (60) | — | — | — |
-| High (1) | 22 (60–120) | — | 24 (60–165) | 25 (90–120) |
 | Dynamic (2) | 2 (60) | 21 (60–90) | 25 (90–120) | 25 (90–120) |
+| Standard (0) | 2 (60) | — | — | — |
 | Medium (3) | 21 (60–90) | — | 3 (90) | — |
+| High (1) | 22 (60–120) | — | 24 (60–165) | 25 (90–120) |
 
 Honor's `libagp.so` starts with `app_default`. A non-zero profile for the kind of app overrides
 the default. A non-zero profile for the package in `app_pkg_list` wins over both. The user's
