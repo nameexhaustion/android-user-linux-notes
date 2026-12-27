@@ -355,6 +355,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Qualcomm's HEVC encoder produces large key frames and bursts at the start of a scroll](<../graphics/video-codecs/qualcomm-hevc-large-key-frames-and-scroll-bursts.md>) · TB522FU · reproduced · 2026-12-25
 - [Qualcomm's HEVC encoder accepts a long-term reference request but leaves it out at variable bitrate](<../graphics/video-codecs/qualcomm-hevc-no-long-term-reference-vbr.md>) · TB522FU · reproduced · 2026-12-25
 - [Text still loses detail after an app asks Qualcomm's HEVC encoder to reset the minimum QP](<../graphics/video-codecs/qualcomm-hevc-text-detail-after-qp-reset.md>) · TB522FU · observed · 2026-12-25
+- [A V4L2 client misses the last 50 or 51 frames of a VP9 clip that changes resolution](<../graphics/video-codecs/v4l2-vp9-missing-last-frames.md>) · CPH2343 · workaround-tested · 2026-12-24
 - [A VA-API video driver works in FFmpeg but fails in Chrome](<../graphics/video-codecs/vaapi-driver-works-in-ffmpeg-fails-in-chrome.md>) · TB710FU · workaround-tested · 2026-09-30
 
 ## graphics/xclipse/
@@ -414,7 +415,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Obsidian from Flathub stays light after the system switches back to dark](<../linux/apps/obsidian-flatpak-stays-light-adwaita-dark-missing.md>) · TB522FU · workaround-tested · 2026-11-29
 - [Parsec for Linux disconnects at once with decode_frame\[341\] = -17 on FFmpeg 8](<../linux/apps/parsec-no-video-decoder-with-ffmpeg-8.md>) · no device recorded · observed · 2026-10-19
 - [PostgreSQL on Android fails: "could not create shared memory segment: Function not implemented"](<../linux/apps/postgresql-shmget-function-not-implemented.md>) · CPH2343, PKM110 · workaround-tested · 2026-10-06
-- [Two live videos freeze in Chrome or Discord because one lock covers every VA-API call](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>) · TB710FU · workaround-tested · 2026-12-25
+- [Two streams freeze in Discord or play at a low frame rate in Chrome](<../linux/apps/two-videos-freeze-chromium-vaapi-lock.md>) · TB710FU, CPH2343 · workaround-tested · 2026-12-25
 - [apt install firefox installs no browser in a container or Android app: "System doesn't have a working snapd"](<../linux/apps/ubuntu-firefox-no-working-snapd.md>) · no device recorded · workaround-tested · 2026-11-29
 
 ## linux/fex-and-wine/

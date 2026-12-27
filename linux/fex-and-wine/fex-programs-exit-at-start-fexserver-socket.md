@@ -1,6 +1,6 @@
 ---
 devices: [YLE-W09]
-component: FEX, FEXServer's abstract socket
+component: FEX, FEXServer sockets
 status: workaround-tested
 ---
 
@@ -12,9 +12,9 @@ status: workaround-tested
   first try. FEX prints "Couldn't connect to FEXServer socket after launching the process".
 - **Cause:** a second Linux environment on the same machine already runs a FEXServer for the same user number.
   Both use one socket name that isn't tied to a folder, so they collide.
-- **Fix:** in FEX: build it without the abstract socket, so that it uses only the socket file in `/tmp`.
+- **Fix:** build FEX without the abstract socket. Put a socket beside the server lock and keep the one in `/tmp` as a fallback.
   - **Workarounds for users:** stop the other environment's x86 programs and wait for its FEXServer to end.
-- **Also:** a FEX built that way shows the same error
+- **Also:** a build with a socket only in `/tmp` gives the same error
   [after `/tmp` was emptied](#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp).
 
 ## What to do
@@ -22,33 +22,32 @@ status: workaround-tested
 This needs two environments that share a network namespace. On Android, all apps do, so two apps that each run a
 Linux system with user 1000 collide. A `chroot` shares the name with the system around it as well.
 
-**In FEX,** build it without the abstract socket. It then uses only the socket file in `/tmp`, which must be
-separate for each environment. Always use `/tmp`, whatever `XDG_RUNTIME_DIR` says, or programs of the same
-environment can miss each other's server. Better still, put a socket next to FEX's lock as well
-([below](#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp)).
+**In FEX,** give each environment its own data folder and `/tmp`. Have clients try the socket beside the lock
+first, then the one in `/tmp`. Keep that fallback path the same whatever `XDG_RUNTIME_DIR` says, or programs
+in the same environment can miss each other's server.
 
 A network namespace of its own should also separate a container. That wasn't tested.
 
 ### After `/tmp` was emptied, or in a sandbox with its own `/tmp`
 
-FEX's server keeps a lock in FEX's data folder, but its socket file is only in `/tmp`. If someone empties `/tmp` while an x86
+FEXServer keeps a lock in FEX's data folder. If its only socket is in `/tmp` and someone empties that folder while an x86
 program is open, the lock is still held and the socket is gone. The next x86 program can't start a second server and can't
 find the first. It gives up after about 5 seconds, until the old server ends. The same happens to a program that has a `/tmp` of its
 own, for example through systemd's `PrivateTmp=`.
 
 - **For users:** don't empty `/tmp` while an x86 program runs. If it has happened, close all x86 programs and start again. This
   follows from the cause and wasn't tested.
-- **In FEX:** the socket needs a place next to the lock, so that whoever finds the lock also finds the socket. `/tmp` is still
-  needed as a second place, for paths over 107 bytes and for file systems that can't hold a socket.
+- **In FEX:** the tested FEX build also listens beside the lock. The socket in `/tmp` still serves older clients and works when
+  the other path exceeds 107 bytes or its file system can't hold a socket.
 
-FEX as published also has the abstract socket, which doesn't depend on `/tmp`. According to the source, it is affected only where
+On 24 December 2026, upstream FEX still had the abstract socket, which works independently of `/tmp`. An empty `/tmp` should matter only where
 that name can't be reached, as in a sandbox with a network namespace of its own. That wasn't tested.
 
 ### Several programs started at once
 
 If no server runs yet, each program starts one, and all but one of them end at the lock. A program that asks before the remaining
 server listens prints the error and waits a whole second before it tries again, up to five times. It then starts normally, only
-late. Trying again every 10 ms within the same 5 seconds removed the errors and the wait.
+late. The tested FEX build retries every 10 ms for up to 5 seconds and reports errors only on the last attempt.
 
 ### apt in a chroot
 

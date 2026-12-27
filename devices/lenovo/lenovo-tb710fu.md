@@ -72,7 +72,7 @@ Worst first.
 | [Chrome's share picker keeps flashing back](../../graphics/adreno/chrome-share-picker-keeps-flashing-back.md) | In the compatibility layer: keep the Android buffer alive as long as its dma-buf |
 | [A Discord screen share freezes](../../android/video/screen-share-freezes-imagereader-limit.md) | In the app: acquire an image only when there is room for one |
 | [A Discord stream shows frames out of order](../../linux/apps/discord-live-stream-frames-out-of-order.md) | In the VA-API driver: wait for the frame when it is drawn. **Workarounds for users:** turn off hardware decoding (not tested) |
-| [Two live videos freeze in Chrome or Discord](../../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | In the VA-API driver: don't wait inside a call, wait when the frame is drawn |
+| [Two Go Live streams freeze in Discord](../../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | In the VA-API driver: don't wait inside a call, wait when the frame is drawn |
 | [AV1 video in Chrome jumps back and forth](../../linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md) | Turn hardware decoding off, or use Firefox |
 | [Black blocks in Firefox in a remote desktop](../../graphics/video-codecs/firefox-black-blocks-qualcomm-av1-minimum-size.md) | In the decoder's client: decode small streams in software |
 | [Firefox tiles flash solid or show old content](../../graphics/adreno/firefox-stale-tiles-zink-norp.md) | Remove `norp` from `ZINK_DEBUG` |

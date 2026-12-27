@@ -2,9 +2,8 @@
 
 # FEX: patches and faults
 
-xp runs x86 programs such as Chrome, Slack and Discord with [FEX](https://github.com/FEX-Emu/FEX). It carries 20
-patches for FEX-2612 (`76adaa0f69d5`): 16 for general faults or costs, four of them only in part, and 4 only for xp. One
-of the 16 is for range-v3, which FEX bundles. None is a backport.
+xp runs x86 programs such as Chrome, Slack and Discord with [FEX](https://github.com/FEX-Emu/FEX).
+This page covers selected changes to FEX-2612 (`76adaa0f69d5`) and its bundled range-v3 library.
 
 > **This page describes faults. It doesn't offer code.** FEX's
 > [CONTRIBUTING.md](https://github.com/FEX-Emu/FEX/blob/main/CONTRIBUTING.md) allows no AI-generated code
@@ -110,6 +109,17 @@ V8's `sin` went from 251 to 223 instructions. Other tests didn't change.
 - **`RLIMIT_AS` and `RLIMIT_DATA` are reported to the program but not applied.** Chrome's sandbox lowers them, and FEX's own
   reservations count towards them, so V8 fails to reserve its code range. The problem is general. FEX has started to solve it
   by reserving less.
-- **No abstract socket for FEXServer,** only the one in `/tmp`. On Android, all apps share the abstract names, so
-  [two environments collide](../linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md). An option for this could be useful to
-  others.
+- **FEXServer uses socket files.** Two Android apps can
+  [collide over the same abstract socket name](../linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md).
+  Clients try a socket beside the server lock first, so they can still connect after someone empties `/tmp`.
+  The socket in `/tmp` remains a fallback. When several programs start together, clients retry every 10 ms
+  while the server starts.
+
+## Room for the native stack
+
+When choosing fixed addresses for guest memory, leave room for the emulator’s native stack to grow.
+
+On the Lenovo TB522FU, an x86-64 program could map memory at a fixed address where FEX's own ARM64 stack
+might need to grow. On 27 December 2026, a test build rejected the same mapping and passed the stack
+placement checks. Parsec sometimes hung before opening a window. Both builds could open one, and the
+cause of the hang remains unconfirmed. Upstream wasn't checked for this fault.

@@ -1,0 +1,6 @@
+path: graphics/video-codecs/v4l2-vp9-missing-last-frames.md
+summary: "A V4L2 client stops at a resolution change while draining VP9 on an OPPO CPH2343. Rebuilding the capture queue recovers all 450 frames."
+topics: [linux, video, v4l2]
+aliases: ["VP9", "L3T3_KEY", "spatial layers", "V4L2_BUF_FLAG_LAST", "VIDIOC_DQBUF", "EPIPE", "VIDIOC_G_FMT", "V4L2_EVENT_SOURCE_CHANGE", "end of stream", "EOS", "dynamic resolution change"]
+evidence_date: "2026-12-24"
+gallery: none

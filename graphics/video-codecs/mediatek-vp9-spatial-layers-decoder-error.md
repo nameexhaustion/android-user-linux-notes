@@ -16,6 +16,8 @@ status: reproduced
 `L3T3_KEY` is a [scalability mode](https://www.w3.org/TR/webrtc-svc/): the same video in three sizes and three frame
 rates within one stream. It is meant for video calls.
 
+If only the [last frames are missing](v4l2-vp9-missing-last-frames.md), check how the V4L2 client handles a change of resolution.
+
 ## What to do
 
 For authors of apps, and of drivers that offer MediaCodec to Linux programs:
@@ -40,7 +42,7 @@ Play the stream with Android's MediaCodec directly, and a plain VP9 clip as a co
 - ▤ TB336FU on 24 December 2026: one run of each clip in a small Android program. The same clip had failed in the same way in
   runs through xp's V4L2 driver. The control's pictures were counted, not compared.
 - 📱 OPPO CPH2343 (Snapdragon 695) isn't affected: its decoder gave all 450 pictures of this clip, each equal to the
-  reference, in 2 of 2 runs.
+  reference, in both completed runs. One further attempt yielded no data to compare.
 - One clip. Other modes with spatial layers, and other MediaTek chips, weren't tried. No real call was seen to fail.
 
 **Also searched as:** scalable video coding · simulcast · `AMEDIA_ERROR_UNKNOWN`

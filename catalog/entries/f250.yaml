@@ -1,5 +1,5 @@
 path: linux/apps/two-videos-freeze-chromium-vaapi-lock.md
-summary: "Chromium holds one lock around every VA-API call unless the driver says it is Mesa or Intel iHD, so two live streams freeze."
+summary: "Waiting for frames under Chromium's VA-API lock can freeze two streams. Use the driver's own name and wait when drawing each frame."
 topics: [android, video, vaapi, chrome, discord]
 aliases: ["GlobalVaapiLock", "IsThreadSafeDriver", "vaapi_wrapper.cc", "vaEndPicture", "Too many frames backed up in the decoder", "Go Live", "Electron"]
 evidence_date: "2026-12-25"

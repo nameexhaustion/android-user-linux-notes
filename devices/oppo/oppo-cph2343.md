@@ -36,7 +36,9 @@ Worst first.
   [`ocl-icd` skips the OpenCL library](../../graphics/adreno/opencl-icd-qualcomm-library-skipped.md) ·
   [rusticl finds no OpenCL device](../../graphics/mesa/rusticl-opencl-no-device-zink.md)
 - **Video:** [a 4K decoder fails to start with -10000, though the phone's codec file lists 4K](../../graphics/video-codecs/decoder-size-limit-lower-than-vendor-xml.md) ·
+  [a V4L2 client misses the last frames of a VP9 clip](../../graphics/video-codecs/v4l2-vp9-missing-last-frames.md) ·
   [video is 1088 lines high instead of 1080](../../android/video/mediacodec-output-size-unknown-before-first-frame.md) ·
+  [Chrome 159 shows too few frames when playing two H.264 videos together](../../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) ·
   [hardware video decoding still takes most of a CPU core](../../android/video/hardware-decoding-high-cpu-byte-buffers.md) ·
   [an app that shares the screen stops responding when the phone is rotated](../../android/display-and-capture/app-freezes-when-rotating-during-screen-share.md) ·
   [Android asks twice for permission when Chrome for Linux shares once](../../android/display-and-capture/two-capture-dialogs-one-chrome-share.md)

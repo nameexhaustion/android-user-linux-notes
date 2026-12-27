@@ -57,7 +57,7 @@ Chrome for Linux, and the Electron apps that build on it. Most of these faults l
 | [Chrome flashes between old and new scenes after seeking](../graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md) | LDY-AN00 | In the video driver: hold back work while pictures are still being decoded |
 | [Chrome for Linux doesn't use the hardware H.264 encoder on a MediaTek phone](../graphics/video-codecs/chrome-software-encoding-mediatek-h264-vbr-only.md) | PKM110 | In the VA-API driver: offer CBR |
 | [A Discord stream shows frames out of order](../linux/apps/discord-live-stream-frames-out-of-order.md) | TB710FU, TB336FU | In the VA-API driver: wait for the frame when it is drawn. **Workarounds for users:** turn off hardware decoding (not tested) |
-| [Two live videos freeze in Chrome or Discord](../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | TB710FU | In the VA-API driver: don't wait inside a call, wait when the frame is drawn |
+| [Two streams freeze in Discord or play at a low frame rate in Chrome](../linux/apps/two-videos-freeze-chromium-vaapi-lock.md) | TB710FU, CPH2343 | Use the VA-API driver's own name and wait when drawing each frame, outside the lock |
 | [AV1 video in Chrome jumps back and forth](../linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md) | TB710FU | In the VA-API driver: output hidden frames at once. **Workarounds for users:** turn off hardware decoding, or use Firefox |
 
 ## In the compositor, container or host app

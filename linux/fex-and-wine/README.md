@@ -6,7 +6,7 @@ FEX runs x86 Linux programs on ARM64, and Wine runs Windows programs.
 
 | Symptom | Devices | Fix |
 |---|---|---|
-| ["Couldn't connect to FEXServer socket"](fex-programs-exit-at-start-fexserver-socket.md) | YLE-W09 | In FEX: build without the abstract socket. **Workarounds for users:** stop the other environment's x86 programs first |
+| ["Couldn't connect to FEXServer socket"](fex-programs-exit-at-start-fexserver-socket.md) | YLE-W09 | Build FEX without the abstract socket. Put a socket beside the server lock and keep the one in `/tmp` as a fallback. **Workarounds for users:** stop the other environment's x86 programs first |
 | [x86 Discord or Slack can't find `libffmpeg.so`](fex-app-cannot-find-its-own-library-through-link.md) | YLE-W09 | In FEX: report the program's real path. **Workarounds for users:** start the program by its real path |
 | [x86 Chrome fails and `ls /proc` is empty](fex-empty-proc-breaks-chrome-in-x86-rootfs.md) | TB710FU, PKM110 | In FEX: never take `/proc` from the x86 root filesystem. **Workarounds for users:** remove the empty folders there |
 | [x86 Chrome fails with `VALIDATION_ERROR_MESSAGE_HEADER_UNKNOWN_METHOD`](fex-x86-chrome-starts-arm64-chrome.md) | PKM110 | In FEX: look `/proc/self/exe` up in the x86 root filesystem first. **Workarounds for users:** remove the ARM64 copy (not tried) |

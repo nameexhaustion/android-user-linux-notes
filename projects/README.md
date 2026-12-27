@@ -19,7 +19,7 @@ patches won't be published here: its page only describes the faults.
 | [Mesa](mesa.md) | Zink, the threaded context, Turnip, llvmpipe, softpipe, EGL and GBM | 46 patches [here](../patches/README.md#mesa) |
 | [Linux](linux-kernel.md) | The kernel's own file system code: ntfs3, exFAT, UDF and FAT | 31 patches [here](../patches/README.md#linux-kernel-library), listed with LKL's |
 | [LKL](lkl.md) | Linux as a library, which xp uses for USB drives and disk images | 39 patches [here](../patches/README.md#linux-kernel-library) |
-| [FEX](fex.md) | x86 and x86-64 programs on ARM64 | 20 patches |
+| [FEX](fex.md) | x86 and x86-64 programs on ARM64 | Selected faults and fixes |
 | [PipeWire](pipewire.md) | Sound, cameras and screen sharing | 16 patches [here](../patches/README.md#pipewire) |
 
 ## Libraries and system programs without patches
