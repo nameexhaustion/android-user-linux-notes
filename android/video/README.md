@@ -21,7 +21,7 @@ Faults in how apps use Android's cameras, codecs and image buffers.
 
 | Symptom | Devices | Fix |
 |---|---|---|
-| [A camera preview turns almost white with a brightness effect](camera-preview-white-agsl-brightness-shader.md) | TB522FU | In the app: compute on 0–1 instead of 0–255. **Workarounds for users:** turn the effect off |
+| [A camera preview turns almost white with a brightness effect](camera-preview-white-agsl-brightness-shader.md) | TB522FU | In the app, work on 0–1 or divide before multiplying. **Workarounds for users:** turn the effect off |
 | [The camera picture is much darker than in the camera app](camera-picture-dark-fixed-frame-rate-range.md) | Not recorded | In the app: ask for a range such as 15–30 fps. **Workarounds for users:** add light, or choose a lower frame rate |
 | [A mirrored screen stays blurry until something moves](remote-screen-stays-blurry-key-frame-never-comes.md) | TB336FU | In the tool: restart the stream if no key frame comes within 250 ms. **Workarounds for users:** move something on the mirrored screen |
 | [10-bit video comes out of MediaCodec as 8-bit](ten-bit-video-becomes-eight-bit-p010.md) | TB710FU | In the app: ask for `COLOR_FormatYUVP010` |

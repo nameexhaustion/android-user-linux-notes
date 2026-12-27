@@ -1,18 +1,18 @@
 ---
 devices: [TB522FU]
-component: AGSL shader that computes on 0–255 values
+component: AGSL shadow lift in a camera preview
 status: workaround-tested
 ---
 
-# A camera preview turns almost white when a brightness shader computes on 0–255 values
+# A camera preview turns almost white when a brightness shader lifts the shadows
 
 ▤ Lenovo TB522FU · Android 17 (ZUXOS) · Snapdragon 8 Elite · Adreno 830
 
 - **Symptom:** a camera preview is nearly pure white as soon as a brightness or shadow effect is on, even
   at its lowest setting. With the effect off, the picture is normal.
-- **Cause:** probably an overflow. The shader's intermediate values reached about 200 million, and
-  half-precision numbers end at 65,504. A mix-up of colour ranges wasn't ruled out.
-- **Fix:** in the app: compute on 0–1 instead of 0–255.
+- **Cause:** the shader multiplies three brightness values and a percentage before dividing. The product can reach
+  nearly 200 million. The result fits an overflow even though the shader uses `float`.
+- **Fix:** work on 0–1, or scale the factors before multiplying them.
   - **Workarounds for users:** turn the effect off.
 
 ![The same camera preview twice. Computed on 0–255, it is almost completely white. Computed on 0–1, it is normal.](assets/camera-lift-white.svg)
@@ -21,28 +21,55 @@ status: workaround-tested
 
 ## What to do
 
-Keep every intermediate value small in an AGSL `RuntimeShader`, whatever type you declare. This shader
-declared `float`, and the result still looked like reduced precision.
+For a shadow lift of 15%, pass **15** as `pct`. Read the pixel with `half4 c = content.eval(p);` and compute its
+brightness `x` and the new brightness `l` on 0–1. This is what fixed xp's preview.
 
-For a lift of the shadows, with `x` as brightness and `k` as strength:
+```glsl
+float x = clamp(dot(float3(c.rgb), float3(0.299, 0.587, 0.114)), 0.0, 1.0);
+float l = min(1.0, x + x * (1.0 - x) * (1.0 - x) * pct * 0.01);
+return half4(clamp(c.rgb + half(l - x), 0.0, 1.0), c.a);
+```
 
-| | Formula | Largest intermediate |
-|---|---|---:|
-| Fails | `x·(255 − x)²·k`, with `x` from 0 to 255 and `k` as a percentage | about 200,000,000 |
-| Works | `x + x·(1 − x)²·k`, with `x` from 0 to 1 and `k` from 0 to 1 | 1 |
+**You can keep 0–255 too.** The old shader multiplied the weighted brightness by 255 and used this curve.
 
-Both describe the same curve. Clamp `x` to 0–1 first.
+```glsl
+float l = min(255.0, x + x * (255.0 - x) * (255.0 - x) * pct / 6502500.0);
+```
 
-## How to check
+At gray 85 and 80% lift the numerator is `85 × 170 × 170 × 80`, or 196,520,000. The divisor is
+`255 × 255 × 100`. Divide each factor by its share first and you get the same curve without the large product.
 
-Turn the effect to its lowest step. A real brightness curve changes the picture a little. With this fault the
-lowest step is as white as the highest.
+```glsl
+float l = min(255.0, x + x * ((255.0 - x) / 255.0) * ((255.0 - x) / 255.0) * (pct / 100.0));
+```
 
-## Details
+In both 0–255 versions, add `(l - x) / 255.0` to each colour channel.
 
-Average brightness of the preview in screenshots, from 0 to 255:
+## How to check without a camera
 
-| Strength | On 0–255 | On 0–1 |
+Draw [a strip of 256 grays through the shader](../../graphics/adreno/agsl-float-sampled-pixels.md#how-to-check).
+Read the red channel at each pixel. At 15% lift, gray 85 should come out at about 91. At 80% it should reach
+about 115. The old shader gave **255 both times**.
+
+| Shader | Red channel in three runs |
+|---|---|
+| Pass-through shader (`return content.eval(p);`) | Every gray came back unchanged |
+| Old, on 0–255 | Every gray from 2 through 238 came back at 255 at both settings |
+| Old, with the divisor passed in as a uniform | The same grays still came back at 255 |
+| On 0–255, dividing first | Within 1 of the rounded curve at every gray |
+| On 0–1 | Within 1 of the rounded curve at every gray |
+
+Changing the order of operations was enough. A [test of the product alone](../../graphics/adreno/agsl-float-sampled-pixels.md)
+also found the error at the limits of half precision. It didn't establish the precision used.
+
+## What the camera showed
+
+In xp's settings, turn Shadow lift from Off to its lowest step. With the old shader the picture went as white as
+at the highest step. The camera stream sent to Linux programs looked normal. It used a table on the CPU.
+
+We measured the **average brightness of the preview** in screenshots, on a scale of 0 to 255.
+
+| Strength | Old shader, on 0–255 | New shader, on 0–1 |
 |---|---:|---:|
 | Off | 153.9 | 147.7 |
 | 15% | 253.1 | 151.3 |
@@ -52,12 +79,11 @@ Average brightness of the preview in screenshots, from 0 to 255:
 
 The camera's scene and exposure moved between captures, so the two columns differ even with the effect off.
 
-The change to 0–1 fixed the picture, and it changes both the size of the numbers and the range. That is why
-the test can't tell an overflow from a wrong colour range.
-
 ## Tested on
 
-- The camera preview in the settings of xp. Android drew its interface with Vulkan.
-- The old shader wasn't compared on another GPU.
+- Lenovo TB522FU, API 37. The camera test on 28 November 2026 used xp's GPU preview. Android drew the interface
+  with Vulkan.
+- The strip test on 28 December 2026 used an offscreen `HardwareRenderer` on the same tablet. Only the 0–1 fix
+  was tried with the camera. No other GPU was tested.
 
-**Also searched as:** RenderEffect · half precision · mediump · 65504 · white preview · shadow lift
+**Also searched as:** RuntimeShader · RenderEffect · mediump · 65504 · white preview

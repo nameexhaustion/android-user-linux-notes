@@ -117,7 +117,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 
 - [A command-line tool that uses MediaCodec crashes every time it exits](<../android/video/app-process-tool-crashes-at-exit-after-mediacodec.md>) · PKM110 · workaround-tested · 2026-10-29
 - [The camera picture is much darker in your app than in the camera app](<../android/video/camera-picture-dark-fixed-frame-rate-range.md>) · no device recorded · observed · 2026-10-19
-- [A camera preview turns almost white when a brightness shader computes on 0–255 values](<../android/video/camera-preview-white-agsl-brightness-shader.md>) · TB522FU · workaround-tested · 2026-11-28
+- [A camera preview turns almost white when a brightness shader lifts the shadows](<../android/video/camera-preview-white-agsl-brightness-shader.md>) · TB522FU · workaround-tested · 2026-12-28
 - [The camera picture freezes when a second app opens the same camera](<../android/video/camera-stops-when-second-app-opens-it.md>) · CPH2343 · workaround-tested · 2026-11-30
 - [An app aborts in fdsan after AImageReader_acquireLatestImageAsync returned a fence](<../android/video/fdsan-abort-aimagereader-acquirelatestimageasync.md>) · no device recorded · observed · 2026-10-15
 - [Hardware video decoding still takes most of a CPU core](<../android/video/hardware-decoding-high-cpu-byte-buffers.md>) · TB710FU, PKM110, CPH2343 · timing-tested · 2026-09-30
@@ -276,6 +276,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 
 ## graphics/adreno/
 
+- [An AGSL float gives the wrong result for a sampled pixel but the right one for a uniform](<../graphics/adreno/agsl-float-sampled-pixels.md>) · TB522FU · reproduced · 2026-12-28
 - [Blender EEVEE renders too dark on Adreno because the world light is missing](<../graphics/adreno/blender-eevee-world-light-too-dark.md>) · TB710FU, TB522FU · workaround-tested · 2026-11-24
 - [Blender shows the cube but no floor grid on Adreno 750](<../graphics/adreno/blender-grid-missing-adreno-750.md>) · TB710FU, TB522FU · workaround-tested · 2026-11-24
 - [Blender's floor grid is missing on Adreno 829 and 830](<../graphics/adreno/blender-grid-missing-adreno-829.md>) · YLE-W09, TB522FU · workaround-tested · 2026-11-24

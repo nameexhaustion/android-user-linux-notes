@@ -10298,7 +10298,7 @@
       "search_text": "A mirrored monitor shows one flat dark brown when an app puts a night-light or dimming overlay on it # A mirrored monitor shows one flat dark brown when an app puts a night-light or dimming overlay on it 📱 Samsung SM-S731B · Android 17 (One UI) · Xclipse 940 ▤ Lenovo TB522FU · Android 17 (ZUXOS) · Adreno 830 - Symptom: a monitor that mirrors the phone or tablet shows nothing but one dark colour. The built-in screen is fine. - Cause: an app has added its own overlay window to the monitor. While the monitor mirrors, Android shows only the overlay's colour, not the mirrored picture. Why was not traced. - Fix: in the app that draws the overlay: never add one to a mirroring display. - Workarounds for users: turn off the app that tints or dims the screen, or switch the monitor from mirroring to DeX or Extend. !A monitor that mirrors another screen. With an overlay of its own it is one flat dark brown. When only the built-in screen is tinted, the monitor shows the mirrored desktop in warm colours. Drawn from measured values: the brown is the recorded colour, and the ratio of blue to red on the right is the recorded one. The desktop and the green level are invented. ## What to do In an app that tints or dims screens, put the overlay on the built-in screen only while a monitor mirrors it. The mirror already carries the tint. An app has no public way to ask whether a display mirrors. The field that says so, canHostTasks, is hidden, and Android refused it to an app. The secure setting mirror_built_in_display was 1 while mirroring and 0 otherwise on both devices. It can't be trusted everywhere: - On the SM-S731B it is also 1 with no monitor connected. - On Honor's MagicOS it can be 1 in every mode. Read external_display_mode there: 1 means Extend, and 0 and 2 mean that the monitor mirrors. A helper that runs from adb shell may read the hidden field. DisplayManagerGlobal.getDisplayInfo with type 2 (external) and canHostTasks false means that the monitor mirrors. This was right in every mode on the SM-S731B, the TB522FU and a ▤ Honor YLE-W09. On the two tablets the display's number stays the same when the mode changes. The Samsung phone removes the monitor and adds it again under a new number. In both cases, listen for the change. ## How to check Close the app that draws the overlay. If the picture comes back, this is the fault. To read the monitor's colour, run adb shell screencap -d , with the id from adb shell dumpsys SurfaceFlinger --display-id. ## Details | Monitor | SM-S731B | TB522FU | |---|---|---| | Mirroring, with an overlay | (60, 25, 0) everywhere | (64, 27, 0) everywhere | | Mirroring, built-in screen tinted only | Mirrored picture, tinted like the built-in screen | Mirrored picture, tinted like the built-in screen | | DeX or Extend, with an overlay | Tinted correctly | Tinted correctly | On the SM-S731B the overlay's opacity was 0.235, and 60 is 0.235 of 255. So the colour is what a warm overlay gives over black. Turning Samsung's Eye comfort shield on or off changed nothing, and every colour transform in SurfaceFlinger was neutral. ## Tested on - The night-light overlay of xp, with 1920 × 1080 monitors, on 30 November 2026. - On the SM-S731B the fault was seen on the monitor itself. On the TB522FU it was seen only in a capture of the monitor. - Overlays of other apps, and wireless mirroring, weren't tried. An app's night-light or dimming overlay on a monitor that mirrors the built-in screen replaces the picture with one flat dark brown. Tint the built-in screen only. f303 android workaround-tested unknown App overlays on a display that mirrors another one reconstruction night light overlay blue light filter screen dimmer TYPE_APPLICATION_OVERLAY Screen mirroring DeX mirror_built_in_display external_display_mode canHostTasks brown screen android display one-ui zui colour SM-S731B TB522FU"
     },
     {
-      "summary": "A camera preview turned almost white when an AGSL brightness shader computed on 0-255 values. Computing on 0-1 fixed it.",
+      "summary": "Shadow lift turned a camera preview almost white. Computing on 0–1 fixed it. On a strip of grays, dividing before multiplying also worked on 0–255.",
       "topics": [
         "android",
         "camera",
@@ -10316,30 +10316,30 @@
         "white preview",
         "shadow lift"
       ],
-      "evidence_date": "2026-11-28",
+      "evidence_date": "2026-12-28",
       "gallery": "illustration",
       "id": "f304",
       "devices": [
         "TB522FU"
       ],
-      "component": "AGSL shader that computes on 0–255 values",
+      "component": "AGSL shadow lift in a camera preview",
       "status": "workaround-tested",
       "area": "android",
       "upstream_fix": "unknown",
       "path": "android/video/camera-preview-white-agsl-brightness-shader.md",
-      "title": "A camera preview turns almost white when a brightness shader computes on 0–255 values",
+      "title": "A camera preview turns almost white when a brightness shader lifts the shadows",
       "sections": [
         {
           "title": "What to do",
           "anchor": "what-to-do"
         },
         {
-          "title": "How to check",
-          "anchor": "how-to-check"
+          "title": "How to check without a camera",
+          "anchor": "how-to-check-without-a-camera"
         },
         {
-          "title": "Details",
-          "anchor": "details"
+          "title": "What the camera showed",
+          "anchor": "what-the-camera-showed"
         },
         {
           "title": "Tested on",
@@ -10350,9 +10350,17 @@
         {
           "title": "The same camera preview twice. Computed on 0–255, it is almost completely white. Computed on 0–1, it is normal.",
           "url": "android/video/assets/camera-lift-white.svg"
+        },
+        {
+          "title": "a strip of 256 grays through the shader",
+          "url": "graphics/adreno/agsl-float-sampled-pixels.md#how-to-check"
+        },
+        {
+          "title": "test of the product alone",
+          "url": "graphics/adreno/agsl-float-sampled-pixels.md"
         }
       ],
-      "search_text": "A camera preview turns almost white when a brightness shader computes on 0–255 values # A camera preview turns almost white when a brightness shader computes on 0–255 values ▤ Lenovo TB522FU · Android 17 (ZUXOS) · Snapdragon 8 Elite · Adreno 830 - Symptom: a camera preview is nearly pure white as soon as a brightness or shadow effect is on, even at its lowest setting. With the effect off, the picture is normal. - Cause: probably an overflow. The shader's intermediate values reached about 200 million, and half-precision numbers end at 65,504. A mix-up of colour ranges wasn't ruled out. - Fix: in the app: compute on 0–1 instead of 0–255. - Workarounds for users: turn the effect off. !The same camera preview twice. Computed on 0–255, it is almost completely white. Computed on 0–1, it is normal. Illustration. The scene is invented. The recorded average brightness was 253 of 255 on the left. ## What to do Keep every intermediate value small in an AGSL RuntimeShader, whatever type you declare. This shader declared float, and the result still looked like reduced precision. For a lift of the shadows, with x as brightness and k as strength: | | Formula | Largest intermediate | |---|---|---:| | Fails | x·(255 − x)²·k, with x from 0 to 255 and k as a percentage | about 200,000,000 | | Works | x + x·(1 − x)²·k, with x from 0 to 1 and k from 0 to 1 | 1 | Both describe the same curve. Clamp x to 0–1 first. ## How to check Turn the effect to its lowest step. A real brightness curve changes the picture a little. With this fault the lowest step is as white as the highest. ## Details Average brightness of the preview in screenshots, from 0 to 255: | Strength | On 0–255 | On 0–1 | |---|---:|---:| | Off | 153.9 | 147.7 | | 15% | 253.1 | 151.3 | | 30% | 253.0 | 154.3 | | 50% | not measured | 159.0 | | 80% | 253.1 | 167.1 | The camera's scene and exposure moved between captures, so the two columns differ even with the effect off. The change to 0–1 fixed the picture, and it changes both the size of the numbers and the range. That is why the test can't tell an overflow from a wrong colour range. ## Tested on - The camera preview in the settings of xp. Android drew its interface with Vulkan. - The old shader wasn't compared on another GPU. A camera preview turned almost white when an AGSL brightness shader computed on 0-255 values. Computing on 0-1 fixed it. f304 android workaround-tested unknown AGSL shader that computes on 0–255 values illustration AGSL RuntimeShader RenderEffect half precision mediump overflow 65504 white preview shadow lift android camera video adreno TB522FU"
+      "search_text": "A camera preview turns almost white when a brightness shader lifts the shadows # A camera preview turns almost white when a brightness shader lifts the shadows ▤ Lenovo TB522FU · Android 17 (ZUXOS) · Snapdragon 8 Elite · Adreno 830 - Symptom: a camera preview is nearly pure white as soon as a brightness or shadow effect is on, even at its lowest setting. With the effect off, the picture is normal. - Cause: the shader multiplies three brightness values and a percentage before dividing. The product can reach nearly 200 million. The result fits an overflow even though the shader uses float. - Fix: work on 0–1, or scale the factors before multiplying them. - Workarounds for users: turn the effect off. !The same camera preview twice. Computed on 0–255, it is almost completely white. Computed on 0–1, it is normal. Illustration. The scene is invented. The recorded average brightness was 253 of 255 on the left. ## What to do For a shadow lift of 15%, pass 15 as pct. Read the pixel with half4 c = content.eval(p); and compute its brightness x and the new brightness l on 0–1. This is what fixed xp's preview. You can keep 0–255 too. The old shader multiplied the weighted brightness by 255 and used this curve. At gray 85 and 80% lift the numerator is 85 × 170 × 170 × 80, or 196,520,000. The divisor is 255 × 255 × 100. Divide each factor by its share first and you get the same curve without the large product. In both 0–255 versions, add (l - x) / 255.0 to each colour channel. ## How to check without a camera Draw a strip of 256 grays through the shader. Read the red channel at each pixel. At 15% lift, gray 85 should come out at about 91. At 80% it should reach about 115. The old shader gave 255 both times. | Shader | Red channel in three runs | |---|---| | Pass-through shader (return content.eval(p);) | Every gray came back unchanged | | Old, on 0–255 | Every gray from 2 through 238 came back at 255 at both settings | | Old, with the divisor passed in as a uniform | The same grays still came back at 255 | | On 0–255, dividing first | Within 1 of the rounded curve at every gray | | On 0–1 | Within 1 of the rounded curve at every gray | Changing the order of operations was enough. A test of the product alone also found the error at the limits of half precision. It didn't establish the precision used. ## What the camera showed In xp's settings, turn Shadow lift from Off to its lowest step. With the old shader the picture went as white as at the highest step. The camera stream sent to Linux programs looked normal. It used a table on the CPU. We measured the average brightness of the preview in screenshots, on a scale of 0 to 255. | Strength | Old shader, on 0–255 | New shader, on 0–1 | |---|---:|---:| | Off | 153.9 | 147.7 | | 15% | 253.1 | 151.3 | | 30% | 253.0 | 154.3 | | 50% | not measured | 159.0 | | 80% | 253.1 | 167.1 | The camera's scene and exposure moved between captures, so the two columns differ even with the effect off. ## Tested on - Lenovo TB522FU, API 37. The camera test on 28 November 2026 used xp's GPU preview. Android drew the interface with Vulkan. - The strip test on 28 December 2026 used an offscreen HardwareRenderer on the same tablet. Only the 0–1 fix was tried with the camera. No other GPU was tested. Shadow lift turned a camera preview almost white. Computing on 0–1 fixed it. On a strip of grays, dividing before multiplying also worked on 0–255. f304 android workaround-tested unknown AGSL shadow lift in a camera preview illustration AGSL RuntimeShader RenderEffect half precision mediump overflow 65504 white preview shadow lift android camera video adreno TB522FU"
     },
     {
       "summary": "On a monitor connected to an Honor YLE-W09, video stays in normal colours under a per-layer colour transform, because the display hardware leaves the transform out.",
@@ -26185,6 +26193,72 @@
         }
       ],
       "search_text": "The panel drops from 90 to 60 Hz while you scroll a page with no video # The panel drops from 90 to 60 Hz while you scroll a page with no video ▤ Samsung SM-X610 · Android 16 (One UI 8.5) · Exynos 1380 · Mali-G68 - Symptom: a few swipes into a long page in Chrome for Linux, the panel switches to 60 Hz and scrolling slows to about 30 frames per second. - Cause: xp mistook the regular frames of slow scrolling for a 30 fps video playing on its own. It asked Android for 60 Hz so each video frame would last two refreshes. - Fix: For three seconds after input to a window, require a decoder or presentation timer to confirm video before lowering the refresh rate. ## How to check As you swipe, compare the refresh rate your app requests, the panel's active rate in adb shell dumpsys SurfaceFlinger --scheduler and the number of frames the page draws per second. If the app asks for a lower rate and the panel follows, check what the app took for video. In xp, run adb logcat -s xp-refresh to see the requested mode and why xp chose it. - 90 to 60 Hz: look for mode 60.0 Hz and video 30000 mHz alone on the same line. In one run the panel switched about eight seconds into the swipes. Chrome went from 36–38 to 29–30 fps. If each frame takes two refreshes, the switch cuts the most Chrome can show from 45 to 30 fps. - Steady 90 Hz: Chrome also scrolled slowly while xp asked for 90 Hz and the panel delivered it. Check which window layers the GPU has to draw. ## What to do Track the last input to each window. Give the user time for the next swipe before letting frame timing alone trigger a switch to a video rate. Keep following confirmed video throughout. For example, xp waits three seconds. Each touch, mouse drag, wheel or other scroll event, or key press in that window restarts the wait. Moving the pointer without pressing a button doesn't count. The old one-second boost for pointer movement could expire between swipes. Three seconds is how long xp remembers a possible video after the frames stop arriving at a regular pace. ## Tested on - Chrome for Linux in xp on the SM-X610, 3–4 December 2026. The builds tested with this change also reduced the number of layers. The tests didn't isolate how much the input change alone improved scrolling. - Before the first input, or after three seconds without any, a page can still trigger a switch. In one of three runs with the first fix, the page's own animation loop looked like a 60 fps video before anyone touched it, and the panel went to 60 Hz. Just after input, don't infer video from regular frame timing alone. On the SM-X610, xp mistook scrolling at 30 fps for video and asked for 60 Hz. f732 hardware workaround-tested unknown xp video detection and refresh-rate requests none 90 Hz 60 Hz slow scrolling video 30000 mHz alone xp-refresh UnsureVideoVote preferredDisplayModeId android display refresh-rate video chrome one-ui SM-X610"
+    },
+    {
+      "summary": "An AGSL float product gave the wrong red value for a sampled pixel on the TB522FU. The same input passed as a uniform gave the right result.",
+      "topics": [
+        "graphics",
+        "android",
+        "adreno"
+      ],
+      "aliases": [
+        "AGSL",
+        "RuntimeShader",
+        "RenderEffect",
+        "content.eval",
+        "highp",
+        "half precision",
+        "mediump",
+        "overflow",
+        "65504",
+        "FP16",
+        "Adreno 830"
+      ],
+      "evidence_date": "2026-12-28",
+      "gallery": "none",
+      "id": "f733",
+      "devices": [
+        "TB522FU"
+      ],
+      "component": "Android RuntimeShader (AGSL) on Adreno 830",
+      "status": "reproduced",
+      "area": "graphics",
+      "upstream_fix": "unknown",
+      "path": "graphics/adreno/agsl-float-sampled-pixels.md",
+      "title": "An AGSL float gives the wrong result for a sampled pixel but the right one for a uniform",
+      "sections": [
+        {
+          "title": "How to check",
+          "anchor": "how-to-check"
+        },
+        {
+          "title": "Why 238 and 239?",
+          "anchor": "why-238-and-239"
+        },
+        {
+          "title": "Tested on",
+          "anchor": "tested-on"
+        }
+      ],
+      "links": [
+        {
+          "title": "camera brightness effect",
+          "url": "android/video/camera-preview-white-agsl-brightness-shader.md"
+        },
+        {
+          "title": "full brightness effect",
+          "url": "android/video/camera-preview-white-agsl-brightness-shader.md"
+        },
+        {
+          "title": "Android's AGSL reference",
+          "url": "https://developer.android.com/develop/ui/views/graphics/agsl/agsl-quick-reference"
+        },
+        {
+          "title": "fix was tested with the full brightness effect",
+          "url": "android/video/camera-preview-white-agsl-brightness-shader.md"
+        }
+      ],
+      "search_text": "An AGSL float gives the wrong result for a sampled pixel but the right one for a uniform # An AGSL float gives the wrong result for a sampled pixel but the right one for a uniform ▤ Lenovo TB522FU · Android 17 (ZUXOS) · Snapdragon 8 Elite · Adreno 830 - Symptom: at gray 238 a shader gives 255 in the red channel instead of 134. One shade lighter, at 239, it gives the right answer, 119. Pass 238 in from the app as a shader parameter (a uniform) and you get the expected 134. - Cause: the product at 238 is just too large for half precision. The error follows that limit even though the shader declares the product as float. The test didn't show why. - Fix: scale the factors before multiplying them. Check the result on pixels read from an image. A test with uniforms alone can pass. ## How to check Draw a strip of gray from black to white, one column for each value from 0 to 255. Use an opaque bitmap 256 pixels wide and 32 high. Draw it at its own size into a RenderNode and give the node a RenderEffect.createRuntimeShaderEffect(shader, \"content\") with this RuntimeShader. The last line divides the product by 131,072 so you can read it back as a shade of red. This tests just one product from a camera brightness effect. It leaves out the rest of the effect. 1. Draw with HardwareRenderer into an ImageReader set to RGBA_8888. Copy the frame to an sRGB ARGB_8888 bitmap and read Color.red(bitmap.getPixel(x, 16)). With just return content.eval(p); you should get the column number back at every pixel. 2. Run the shader above. Then replace float x = float(c.r) 255.0; with float x = pct; and draw once per input, setting it with shader.setFloatUniform(\"pct\", value). Here the parameter holds the gray level. | Input | Product before division | Expected red | From the pixel | From the uniform | |---:|---:|---:|---:|---:| | 1 | 64,516 | 126 | 126 | 126 | | 2 | 128,018 | 249 | 255 | 249 | | 238 | 68,782 | 134 | 255 | 134 | | 239 | 61,184 | 119 | 119 | 119 | ## Why 238 and 239? The largest finite half-precision number is 65,504. For integer inputs from 0 to 255, the product exceeds it from 2 through 238. Those are exactly the columns where the shader returned 255. In this test, min should clamp grays 3 through 231 to 255 even after the division. Only gray 2 and grays 232 through 238 gave 255 in error. In the full brightness effect, 255 was wrong for every gray from 2 through 238 at both strengths tested. Android's AGSL reference lists float as highp (single precision). The numbers fit an overflow at half precision, but the pixels alone can't tell us what precision the multiplication used, whether it gave infinity or which part of Android's graphics stack was responsible. ## Tested on - Lenovo TB522FU, API 37, on 28 December 2026. All three runs gave the same values. The unchanged strip came back exactly. - A software Canvas rejected RuntimeShader even when the shader just returned the input pixel. That left no software result to compare with the GPU's. - No other device was tried. The fix was tested with the full brightness effect. An AGSL float product gave the wrong red value for a sampled pixel on the TB522FU. The same input passed as a uniform gave the right result. f733 graphics reproduced unknown Android RuntimeShader (AGSL) on Adreno 830 none AGSL RuntimeShader RenderEffect content.eval highp half precision mediump overflow 65504 FP16 Adreno 830 graphics android adreno TB522FU"
     }
   ]
 }

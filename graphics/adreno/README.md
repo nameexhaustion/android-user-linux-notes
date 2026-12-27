@@ -32,6 +32,7 @@ a quick first test.
 
 | Symptom | Devices | Fix |
 |---|---|---|
+| [An AGSL float gives the wrong result for a pixel but passes a test with a uniform](agsl-float-sampled-pixels.md) | TB522FU | Divide before multiplying and test with an image |
 | [<code>a &#124;&#124; !b</code> gives the wrong result, driver 512.800](shader-or-not-wrong-result-512-800.md) | TB522FU | In the shader: write `!(!a && b)`. **Workarounds for users:** use the Turnip driver instead |
 | [Clip planes have no effect under Zink](clip-planes-ignored-standalone-clipdistance.md) | TB522FU, YLE-W09 | In a driver layer: put the outputs into one block. **Workarounds for users:** use the Turnip driver instead |
 | [Shaders with `OpCopyLogical` don't compile, driver 512.762](opcopylogical-shader-compilation-failed.md) | TB710FU | In the program: compile for SPIR-V 1.3 or older. **Workarounds for users:** use the Turnip driver instead |

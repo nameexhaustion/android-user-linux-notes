@@ -1,0 +1,6 @@
+path: graphics/adreno/agsl-float-sampled-pixels.md
+summary: "An AGSL float product gave the wrong red value for a sampled pixel on the TB522FU. The same input passed as a uniform gave the right result."
+topics: [graphics, android, adreno]
+aliases: ["AGSL", "RuntimeShader", "RenderEffect", "content.eval", "highp", "half precision", "mediump", "overflow", "65504", "FP16", "Adreno 830"]
+evidence_date: "2026-12-28"
+gallery: none
