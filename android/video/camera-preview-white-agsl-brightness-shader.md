@@ -51,6 +51,11 @@ Draw [a strip of 256 grays through the shader](../../graphics/adreno/agsl-float-
 Read the red channel at each pixel. At 15% lift, gray 85 should come out at about 91. At 80% it should reach
 about 115. The old shader gave **255 both times**.
 
+![At 80% lift, the old shader turns almost the whole strip white. Gray 85 becomes 255 on the left and 115 on the right.](assets/camera-lift-ramp.svg)
+
+*The strips show the measured red channel in gray. The original 0–255 shader on the left multiplies before
+dividing. Dividing first also works on 0–255.*
+
 | Shader | Red channel in three runs |
 |---|---|
 | Pass-through shader (`return content.eval(p);`) | Every gray came back unchanged |

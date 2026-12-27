@@ -15,6 +15,10 @@ status: reproduced
 - **Fix:** scale the factors before multiplying them. Check the result on pixels read from an image. A test
   with uniforms alone can pass.
 
+![At gray 238, red is 255 from the image and 134 from a uniform. At 239, both give 119.](assets/agsl-sampled-red.svg)
+
+*The output swatches show only the red channel. This test isolates one product from the brightness effect.*
+
 ## How to check
 
 Draw a strip of gray from black to white, one column for each value from 0 to 255. Use an opaque bitmap 256 pixels
