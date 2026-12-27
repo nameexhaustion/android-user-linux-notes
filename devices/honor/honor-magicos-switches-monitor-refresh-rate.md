@@ -64,8 +64,8 @@ manager still asked for 120 Hz throughout, so the decision is made below it.
 removed the monitor from Android's display list for between 65 ms and 9 s. It came back at 60 Hz
 before returning to 120 Hz.
 
-The rate of the tablet's own screen also depends on the app in front, in a way that isn't explained:
-see [the YLE-W09's page](honor-yle-w09.md#seen-not-explained).
+The rate of the tablet's own screen depends on
+[the app in front, the screen brightness and the light in the room](honor-yle-w09-refresh-rate-requests.md).
 
 ## Tested on
 

@@ -13,6 +13,7 @@ Find the field notes that cite each source.
 - [additions for all processes](<https://android.googlesource.com/platform/bionic/+/refs/heads/main/libc/SECCOMP_ALLOWLIST_COMMON.TXT>) · [Linux programs die with SIGSYS ("Bad system call") in an Android app: openat2, accept, clone3 and others](<../android/app-sandbox/programs-die-with-sigsys-bad-system-call.md>)
 - [Android 16's backup agent manager](<https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-16.0.0_r1/services/backup/java/com/android/server/backup/BackupAgentConnectionManager.java#196>) · [Dozens of unrelated Android apps are killed within seconds overnight, foreground services included](<../android/app-sandbox/apps-killed-overnight-during-backup.md>)
 - [Android's C library](<https://android.googlesource.com/platform/bionic/+/refs/tags/android-16.0.0_r1/libc/bionic/grp_pwd.cpp#553>) · [An embedded PipeWire server crashes when the next client connects](<../linux/system/pipewire-startup-thread.md>)
+- [Android's display settings](<https://android.googlesource.com/platform/frameworks/base/+/android17-release/core/res/res/values/config.xml#6052>) · [The Honor MagicPad 4 (YLE-W09) ignores an app's refresh rate request](<../devices/honor/honor-yle-w09-refresh-rate-requests.md>)
 - [Android's logging library](<https://android.googlesource.com/platform/system/logging/+/refs/heads/android16-release/liblog/properties.cpp>) · [An app's log lines never appear in logcat on Honor's MagicOS](<../devices/honor/honor-logcat-drops-app-log-lines.md>)
 - [Android's main branch](<https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/ndk/NdkImageReader.cpp>) · [An app aborts in fdsan after AImageReader_acquireLatestImageAsync returned a fence](<../android/video/fdsan-abort-aimagereader-acquirelatestimageasync.md>)
 - [Android's screen recorder](<https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/cmds/screenrecord/screenrecord.cpp>) · [A window disappears from scrcpy and other screen mirrors while you resize it on MagicOS](<../devices/honor/honor-magicos-resized-window-missing-from-mirror.md>)
@@ -38,6 +39,7 @@ Find the field notes that cite each source.
 - [framework's](<https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/os/FileUtils.java>) · [A shared file arrives with ".bin" added to its name](<../android/storage-and-usb/shared-file-saved-with-bin-extension.md>)
 - [FuseBridgeLoop.cc](<https://android.googlesource.com/platform/system/core/+/refs/heads/main/libappfuse/FuseBridgeLoop.cc>) · [ftruncate fails with ENOSYS on openProxyFileDescriptor files, and vim can leave old text at the end](<../android/storage-and-usb/proxy-file-descriptors-ftruncate-enosys-vim-old-text.md>)
 - [GestureConverter.cpp](<https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android16-release/services/inputflinger/reader/mapper/gestures/GestureConverter.cpp>) · [A two-finger touchpad swipe selects text instead of scrolling](<../android/windows-and-input/two-finger-swipe-selects-text.md>)
+- [Google's Pixel 4 XL (coral)](<https://android.googlesource.com/device/google/coral/+/f9283b3aef2d558a8a43b7dc1b7f17cd173976b9/coral/overlay/frameworks/base/core/res/res/values/config.xml#196>) · [The Honor MagicPad 4 (YLE-W09) ignores an app's refresh rate request](<../devices/honor/honor-yle-w09-refresh-rate-requests.md>)
 - [GraphicBufferSource](<https://android.googlesource.com/platform/frameworks/av/+/android-15.0.0_r1/media/module/bqhelper/GraphicBufferSource.cpp#769>) · [Shared screen stays blurry after a window closes or a page scrolls on MediaTek's HEVC encoder](<../graphics/video-codecs/mediatek-hevc-blur.md>)
 - [InputDispatcher.cpp](<https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android16-release/services/inputflinger/dispatcher/InputDispatcher.cpp>) · [A menu flashes open and closes when clicked with a real mouse](<../android/windows-and-input/menu-closes-on-mouse-click-hover-exit.md>)
 - [IoBridge.read in Android 15](<https://android.googlesource.com/platform/prebuilts/fullsdk/sources/+/refs/heads/androidx-constraintlayout-release/android-35/libcore/io/IoBridge.java#603>) · [Socket read timeout returns 0 bytes instead of an exception on Android](<../android/app-sandbox/socket-read-timeout-returns-zero-bytes.md>)
@@ -440,6 +442,10 @@ Find the field notes that cite each source.
 ### www.honor.com
 
 - [multi-window support page](<https://www.honor.com/cn/support/content/zh-cn15895130/>) · [Opening a third floating window makes the oldest one disappear on Honor's MagicOS](<../devices/honor/honor-magicos-third-floating-window-hides-oldest.md>)
+
+### www.oled-a.org
+
+- [OLED Association](<https://www.oled-a.org/samsungrsquos-implementation-of-vrr-on-ltpo-panels_020720.html>) · [The Honor MagicPad 4 (YLE-W09) ignores an app's refresh rate request](<../devices/honor/honor-yle-w09-refresh-rate-requests.md>)
 
 ### www.openssh.com
 

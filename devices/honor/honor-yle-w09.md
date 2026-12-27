@@ -34,6 +34,7 @@ Worst first.
 | [The split-screen handle covers the top of an app](honor-magicos-split-screen-handle-covers-app.md) | In the app: leave the height of the status bar free |
 | [A mouse pointer stays on the screen after a virtual mouse is removed](honor-yle-w09-leftover-mouse-pointer.md) | None confirmed. In the app: inject mouse events instead of creating a virtual mouse. **Workarounds for users:** connect a mouse and remove it again |
 | [The fastest flick scrolls less far than Android's numbers predict](honor-magicos-lower-top-fling-speed.md) | None needed. In an app with its own glide: ask for the limit |
+| [The screen runs at 60 Hz although Android accepted an app's request for 120 Hz](honor-yle-w09-refresh-rate-requests.md) | None known. **Workarounds for users:** on High, turn the app's switch on to allow higher rates or off for 60 Hz |
 
 **Monitors and screen mirrors**
 
@@ -139,8 +140,7 @@ Worst first.
 
 | What was seen | Version | What is known |
 |---|---|---|
-| With the refresh rate set to **Dynamic**, the tablet's screen ran at 60 Hz with xp in front, 90 Hz with Chrome and 120 Hz with Honor's Settings | Android 16, firmware 10.0.0.169, 19 October | xp had asked for 120 Hz and Android's display manager accepted it, but SurfaceFlinger was limited to 60 Hz. A second request with `Surface.setFrameRate` didn't help. Read the active mode in `dumpsys SurfaceFlinger` while the app draws |
-| With **Medium**, all three apps got 90 Hz on 19 October. On 6 November the screen ran at 165 Hz with xp in front, just after the display manager had picked 120 Hz | Same firmware on both dates | The reason for the change is unknown. The tap that keeps the prime cores available was running in some tests, but pausing it for 34 s didn't change the rate |
+| On 6 November the screen ran at 165 Hz with xp in front on **Medium**, just after the display manager had picked 120 Hz | Android 16, firmware 10.0.0.169 | [The rates on 19 October](honor-yle-w09-refresh-rate-requests.md#where-magicos-sets-the-limits) fit the rules found on Android 17. Those rules don't explain 165 Hz here. The tap that keeps the prime cores available was running in some tests, but pausing it for 34 s didn't change the rate |
 | Blur behind a translucent terminal flashes while you type and a 1920 × 1080 monitor mirrors the tablet ([picture below](#blur-that-flashes-in-mirror-mode)). Once the monitor showed no blur, and the tablet a cropped corner of the wallpaper | Android 17 (MagicOS 11), 14 December | A cached background drops out for 40–250 ms ([Perfetto](https://perfetto.dev/docs/) layer trace). Screen recordings don't show it. It doesn't happen without the monitor. The refresh rate and the on-screen keyboard were ruled out |
 | An Honor LDY-AN00 phone on the USB port stays listed but doesn't answer: 103 bytes of cached USB details can be read, and live requests fail with `EPROTO` | Android 16; again on Android 17 (MagicOS 11.0.0.108) | Another cable, tried on Android 16, didn't help. A TB522FU reaches the same phone by cable. Wireless debugging works |
 | A USB stick stopped mounting after an app had driven it directly. The tablet reported that it had formatted the stick, but the old volume was still there | MagicOS, 28 November | An SM-S731B mounted the same stick. After that phone formatted it, which erases it, the stick mounted here too. Whether formatting was needed is unknown |

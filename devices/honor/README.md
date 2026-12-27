@@ -31,6 +31,7 @@
 - [The split-screen handle covers the top of an app](honor-magicos-split-screen-handle-covers-app.md) · YLE-W09
 - [A mouse pointer stays on the screen after a virtual mouse is removed](honor-yle-w09-leftover-mouse-pointer.md) · YLE-W09
 - [The fastest flick scrolls less far: the top fling speed is 6000 dp/s](honor-magicos-lower-top-fling-speed.md) · YLE-W09
+- [The screen runs at 60 Hz although Android accepted an app's request for 120 Hz](honor-yle-w09-refresh-rate-requests.md) · YLE-W09
 
 **Monitors and screen mirrors**
 

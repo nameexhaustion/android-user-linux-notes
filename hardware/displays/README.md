@@ -21,7 +21,8 @@ Panels that run slower than they can, and monitors that turn off.
 
 Seen on one maker's devices only:
 
-- Honor: [a USB-C monitor flashes black](../../devices/honor/honor-magicos-switches-monitor-refresh-rate.md)
+- Honor: [the tablet ignores an app's refresh rate request](../../devices/honor/honor-yle-w09-refresh-rate-requests.md), and
+  [a USB-C monitor flashes black](../../devices/honor/honor-magicos-switches-monitor-refresh-rate.md)
 - Lenovo: [ZUI undoes a refresh-rate limit set with adb](../../devices/lenovo/lenovo-zui-refresh-rate-setting-changes-by-itself.md)
 - OPPO: [an app drops to 60 Hz while it is animating](../../devices/oppo/oppo-coloros-caps-animating-app-at-60-hz.md), and
   [the refresh rate callback misses changes](../../devices/oppo/oppo-coloros-refresh-rate-callback-misses-changes.md)

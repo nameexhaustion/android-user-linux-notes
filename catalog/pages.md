@@ -212,6 +212,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A mouse pointer stays on the tablet's screen after a virtual mouse is removed on the Honor YLE-W09](<../devices/honor/honor-yle-w09-leftover-mouse-pointer.md>) · YLE-W09 · observed · 2026-12-04
 - [Honor MagicPad 4 holds its CPU near its lowest clocks at 41–43 °C, well below critical heat](<../devices/honor/honor-yle-w09-near-lowest-clocks-at-non-critical-heat.md>) · YLE-W09 · reproduced · 2026-11-13
 - [Benchmarks and builds run at about half speed because the Honor MagicPad 4 parks its prime cores](<../devices/honor/honor-yle-w09-parks-prime-cores.md>) · YLE-W09 · workaround-tested · 2026-12-05
+- [The Honor MagicPad 4 (YLE-W09) ignores an app's refresh rate request](<../devices/honor/honor-yle-w09-refresh-rate-requests.md>) · YLE-W09 · workaround-tested · 2026-12-28
 - [Resizing a floating window shows the lock screen after the display density was changed](<../devices/honor/honor-yle-w09-resizing-window-locks-screen.md>) · YLE-W09 · observed · 2026-11-16
 - [Parts of Blender's window are black on the Honor MagicPad 4 because the window uses 10-bit colour](<../devices/honor/honor-yle-w09-ten-bit-window-black.md>) · YLE-W09 · workaround-tested · 2026-10-19
 
