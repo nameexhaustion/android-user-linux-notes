@@ -12,14 +12,17 @@ status: reproduced
   2 Mbps. A fast scroll also produced a burst even when the target stayed at 9 Mbps.
 - **Cause:** a variable bitrate target sets no size limit on any one frame. These results don't
   establish a driver fault.
-- **Fix:** in the sending app, allow for bursts. Check how many bytes the encoder actually produces
-  before deciding how much video the link can carry.
+- **Fix:** in the sending app, compare the bytes encoded for the first three draws of a scroll at
+  60 Hz with what the link can send in 50 ms. Allow for excess bytes to queue.
 
 ## How to check
 
 Record the size of the first key frame and of each key frame the app asks for later. Count the
-bytes in the first few frames of a fast scroll too. Keep the bitrate unchanged in one run so you
-can tell whether the burst needs a change of setting.
+bytes from the first three draws of a fast scroll at 60 Hz. Keep the target bitrate unchanged in
+one run to see whether scrolling alone produces a burst.
+
+A 9 Mbps link can carry 56,250 bytes in 50 ms before overhead. With the target steady at 9 Mbps,
+the first three draws alone took about 481,000 bytes in one run and 580,000 in the other.
 
 ## Details
 

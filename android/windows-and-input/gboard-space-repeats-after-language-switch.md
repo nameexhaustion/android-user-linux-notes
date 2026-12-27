@@ -8,8 +8,9 @@ status: workaround-tested
 
 ▤ Lenovo TB336FU · Android 15 (ZUI 17)
 
-- **Symptom:** switch to Korean and tap Space once on a physical keyboard. The program you're typing into
-  gets a row of spaces, until you press another key or change focus.
+- **Symptom:** with the screen keyboard hidden, switch to Korean and tap Space once on a physical
+  keyboard. In an app that forwards keys to another program, spaces keep appearing until you press
+  another key or change focus.
 - **Cause:** Gboard can take so long over the first press that it hands the release back first. The app
   ignores the release because the key isn't down yet. It then forwards the press and leaves the key down.
 - **Fix:** in the app, keep an early release and send it just after the matching press.

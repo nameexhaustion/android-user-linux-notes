@@ -8,9 +8,9 @@ status: observed
 
 ▤ Lenovo TB522FU · Snapdragon 8 Elite
 
-- **Symptom:** an app sets minimum quantization parameters (QP) when it starts the encoder. After
-  scrolling stops, the app asks for both minima to be set to zero. The edges of the decoded digits
-  still have less contrast than with the defaults.
+- **Symptom:** after scrolling stops, the edges of decoded digits have less contrast than with the
+  encoder's defaults. The app set two minimum quantization parameters (QP) at startup and asked
+  the encoder to reset both to zero just after the scroll stopped.
 - **Cause:** unknown. A higher minimum QP limits how much fine detail the encoder can keep. The calls
   to reset it returned normally, but there's no evidence that the encoder applied the change.
 - **Fix:** in the sending app, leave `video-qp-i-min` and `video-qp-p-min` unset from the start if

@@ -9,10 +9,11 @@ status: workaround-tested
 ▤ Lenovo TB336FU · Android 15 (ZUI 17) · Gboard 18.8.4<br>
 📱 OPPO CPH2343 · Android 13 (ColorOS 13) · Gboard 18.8.4
 
-- **Symptom:** click elsewhere while typing, finish a word and press Space. Autocorrect can erase unrelated
-  letters there. In Japanese or Korean, the start of a word can appear again in the second field.
-- **Cause:** the Android app forwards input to another program. Its `InputConnection` can't tell Gboard
-  where the cursor moved or what text is there. Gboard carries on editing the word it remembers.
+- **Symptom:** in an app that forwards typing to another program, start a word, click elsewhere,
+  finish the word and press Space. Autocorrect can erase unrelated letters at the new cursor
+  position. In Japanese or Korean, the start of the word can reappear in a second field.
+- **Cause:** the app's `InputConnection` can't tell Gboard where the cursor moved or what text is there.
+  Gboard carries on editing the word it remembers.
 - **Fix:** in the app, let Gboard correct only text it typed since the last move or other input. If it was
   still composing a word, ask it to reread the field.
 

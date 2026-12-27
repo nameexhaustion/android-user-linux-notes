@@ -8,9 +8,10 @@ status: reproduced
 
 ▤ Lenovo TB522FU · Snapdragon 8 Elite
 
-- **Symptom:** an app asks the encoder to keep an earlier picture and use it again much later. Neither
-  call reports an error, but the stream has no long-term reference at variable bitrate (VBR).
-- **Cause:** unknown. At constant bitrate (CBR) the same requests worked.
+- **Symptom:** an app asks the encoder to mark a picture as a long-term reference. Much later it asks
+  the encoder to use that picture. Both calls return without error, but at variable bitrate (VBR)
+  the stream contains no long-term reference. At constant bitrate (CBR) the same requests worked.
+- **Cause:** unknown.
 - **Fix:** none known for VBR. If the app needs a fresh picture, an ordinary key frame request worked
   in both modes.
 
@@ -18,8 +19,8 @@ status: reproduced
 
 Check the stream itself. With FFmpeg's `trace_headers` filter, look for
 `long_term_ref_pics_present_flag` in the HEVC sequence parameter set. At VBR it was 0 in all 34
-copies of the header across eight runs. At CBR the two pictures that were asked to use a long-term
-reference both named picture zero.
+copies of the header across eight runs. In both CBR runs with the two requests, the encoded picture
+named picture zero as its long-term reference.
 
 The test set `vendor.qti-ext-enc-ltr-count.num-ltr-frames` to 1, then used
 `MediaCodec.setParameters` before drawing these input frames, counting from zero.
