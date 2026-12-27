@@ -19,7 +19,7 @@ Faults between programs and the display server, on X11, Xwayland and Wayland.
 
 | Symptom | Devices | Fix |
 |---|---|---|
-| [Chrome and Electron drop up to half their frames](chrome-electron-drop-frames-buffer-released-late.md) | TB522FU, TB710FU | In the compositor: put the display's release fence into the dma-buf and release it at once |
+| [Chrome and Electron drop up to half their frames](chrome-electron-drop-frames-buffer-released-late.md) | TB522FU, TB710FU | For Chromium clients, import the display's release fence into the dma-buf and release the buffer at once |
 | [Chrome's frames arrive one refresh late](chrome-frames-one-refresh-late-presentation-times.md) | TB710FU | In the compositor: move the reported presentation times to just before the deadline |
 | [VS Code or Discord is blurry with black strips on one monitor](electron-blurry-black-strips-scale-below-one.md) | Not recorded | In the compositor: never send a scale below 1. **Workarounds for users:** choose a larger display size |
 | [Firefox plays 30 fps video at about 20 fps](firefox-video-20-fps-frame-callback-clock.md) | TB710FU | In the compositor: send `CLOCK_MONOTONIC` times in frame callbacks |

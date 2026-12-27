@@ -8,72 +8,54 @@ status: workaround-tested
 
 📱 Honor LDY-AN00 · Android 17 (MagicOS 11) · MediaTek MT6993 · Mali-G1-Ultra
 
-- **Symptom:** an app that opens a performance hint session scrolls less smoothly than without one. In
-  Linux Chrome, about 16.5% of frames came late with the session and 12% without it.
-- **Cause:** the phone runs every thread in the session on its slowest cores, CPUs 0–3. Which part of
-  the system decides this is unknown. On Android 16, the same session made scrolling smoother.
-- **Fix:** in the app: compare thread placement with the session open and closed, and close it if it
-  moves the threads to the slow cores.
-  - **Workarounds for users:** in xp, set **Settings → Display → Frame performance hints (ADPF)** to Auto, which makes
-    this check, or to Off.
+- **Symptom:** scrolling in Chrome for Linux gets less smooth when xp asks Android for help meeting frame
+  deadlines. About 16.5% of frames came late with performance hints on and 12% with them off.
+- **Cause:** with hints on, Chrome's Viz compositor and xp's compositor spent nearly all their CPU time on the
+  slowest cores (CPUs 0–3). What makes the phone put them there is unknown.
+- **Fix:** compare where the threads run with the hint session open and closed. Keep it closed if it repeatedly
+  moves them to slower cores and more frames arrive late.
+  - **Workarounds for users:** in xp, try **Settings → Display → Frame performance hints (ADPF) → Auto** first.
+    If scrolling stays uneven, try **Off**. Auto leaves hints on when its check is inconclusive.
 
-## What to do
+## How to check your app
 
-These steps are for an app that uses Android's
-[performance hint API](https://developer.android.com/ndk/reference/group/a-performance-hint).
+1. **Repeat the same gesture on the same page** with the hint session open, closed and open again. Let the
+   page finish loading first. While the session is open, check that Android's
+   [performance hint API](https://developer.android.com/ndk/reference/group/a-performance-hint) accepts your
+   reports of how long the work took. An app can draw occasional frames without sending a report.
+2. **Check whether scrolling gets worse.** In a [Perfetto](https://perfetto.dev/docs/) trace, compare the
+   share of frames that arrived late in each period. Count dropped frames too.
+3. **Check where the threads ran.** For each [thread you're testing](../../hardware/cpu-and-thermal/choose-threads-for-android-performance-hints.md),
+   compare the share of its running time on the slowest cores. To sample this in the app, read the last
+   core used (field 39 of `/proc/<pid>/task/<tid>/stat`) and weight each sample by the thread's running time.
 
-1. During steady drawing, sample the core each session thread last ran on (field 39 of
-   `/proc/<pid>/task/<tid>/stat`) and weight it by the thread's running time.
-2. Do this for a few seconds with the session open, then closed, then open again. Discard the
-   comparison if the frame rates of the periods differ by more than a factor of two.
-3. If both open periods spend far more time on the slowest cores than the closed one, keep the session
-   closed. xp's limit is 40 percentage points.
-4. Check again after a system update. This phone went from better to worse with its Android 17 update.
+If threads spend more time on slow cores and more frames arrive late with hints on, repeat the test to see if the
+effect holds. **If the threads stay on slow cores even with hints off,** the comparison may be inconclusive.
+[Another session can hide the change](#how-another-hint-session-can-hide-the-change).
 
-**To choose the threads,** see [which threads to put in a session](../../hardware/cpu-and-thermal/choose-threads-for-android-performance-hints.md).
+## How another hint session can hide the change
 
-**Open only one session.** On Android 16 a second session, for audio threads, cancelled the benefit of
-the first.
+Run `adb shell dumpsys performance_hint` before and after closing your session. Check which sessions and
+threads remain. If you can, repeat the test without the other sessions, even ones that report no work.
 
-**These changes to the session didn't help:** marking it as a graphics pipeline, reporting real work
-times instead of frame intervals, reporting three times the work, and calling
-`APerformanceHint_notifyWorkloadIncrease`. Being in the session is enough to move a thread.
+In an experiment on Android 17, a helper running as Android's shell opened a hint session for **its own thread
+only** and reported no work. Even while xp closed its own session, Chrome's Viz compositor and xp's compositor
+each spent over 98% of their CPU time on the slowest cores.
 
-## How to check
+With the helper's session open, xp's Auto check saw little change in where the threads ran and kept hints
+on in both runs. Without that session, Auto turned hints off in both runs. Auto checks thread placement
+only. Start a fresh app process to repeat the check.
 
-`adb shell dumpsys performance_hint` lists the open sessions and their threads. Record a
-[Perfetto](https://perfetto.dev/docs/) trace of the same scrolling with the session open and closed, and
-compare how much time the session's threads spend on each core.
+In a separate test with xp's hints off, a shell helper that did report work for itself moved both compositors
+to slower cores. Chrome's renderer has a compositor of its own, which stayed mostly on faster cores.
+**Whether one ordinary app can affect another this way wasn't tested.**
 
-## Details
+## Why the workload needs to match
 
-Each run was 60 seconds of scrolling by hand, in the order off, on, off, on, without restarting the app.
-The shares are running time on CPUs 0–3, averaged over the two pairs.
-
-| Thread | Session closed | Session open |
-|---|---:|---:|
-| xp's compositor | 15% | 98% |
-| Chrome's Viz compositor | 16% | 96% |
-| Chrome's GPU process, main thread | 14% | 85% |
-| Chrome's renderer, main thread | 9% | 35% |
-
-| Run | Session | Late frames (over 1.5 refresh periods) | Dropped frames |
-|---|---|---:|---:|
-| Pair 1 | closed | 434 / 3,664 (11.8%) | 15 |
-| Pair 1 | open | 661 / 3,930 (16.8%) | 89 |
-| Pair 2 | closed | 360 / 2,996 (12.0%) | 15 |
-| Pair 2 | open | 856 / 5,296 (16.2%) | 121 |
-| Extra | open, as a graphics pipeline | 852 / 5,079 (16.8%) | 86 |
-
-**The slow cores also run slower.** The moved threads ran at a lower average clock, and the Viz
-compositor's median wait for a free core rose from 46 to 82 µs. Threads outside the session stayed where
-they were. With the session open, the compositor finished its frames a median 7.6 ms before their
-deadline, against 8.8 ms with it closed. No setting visible in the trace explains the move: the minimum utilization clamp
-(`uclamp.min`) stayed at zero and the power service's counters didn't change.
-
-**The check in practice.** In a later run xp's own check compared three seconds of drawing with the
-session open, closed and open again, sampling each thread's core every 250 ms. Its first attempt compared a loading page (51 frames per second,
-46% on the slow cores) with scrolling (116 and 4%), so it was discarded. The second attempt matched:
+One test compared loading a page (51 frames per second, 46% of CPU time on the slow cores) with scrolling
+it (116 frames per second, 4%). Either the work or the hints could explain that difference. On the second
+try the frame rates were similar throughout, and the threads moved back to the slow cores when hints came
+back on.
 
 | Session | Frames per second | Time on the slow cores |
 |---|---:|---:|
@@ -83,9 +65,48 @@ session open, closed and open again, sampling each thread's core every 250 ms. I
 
 xp then kept the session closed, and 10.3% of the run's frames came late (527 of 5,123).
 
-**Android 16 gave the opposite result.** The test there counted refreshes skipped while a Wikipedia
-article scrolled under four short swipes. The first row is five runs with each
-setting, the last row three.
+In another run xp kept the session open. The first period wasn't recorded, so the reason is unknown.
+
+## Which threads moved on Android 17?
+
+The two compositors spent nearly all their time on the slowest cores with the session open. Chrome's renderer
+main thread still spent most of its time on faster cores. The table gives each thread's share of running time
+on CPUs 0–3, averaged over two pairs of runs.
+
+| Thread | Session closed | Session open |
+|---|---:|---:|
+| xp's compositor | 15% | 98% |
+| Chrome's Viz compositor | 16% | 96% |
+| Chrome's GPU process, main thread | 14% | 85% |
+| Chrome's renderer, main thread | 9% | 35% |
+
+The threads that moved ran at a lower average clock. Viz also waited longer for a free core, a median of 82 µs
+against 46 µs. The compositor finished its frames a median 7.6 ms before their deadline with the session open,
+against 8.8 ms with it closed. Other threads sampled outside the session showed little change in these runs.
+
+The trace gave no explanation for the move. The minimum utilization clamp (`uclamp.min`) stayed at zero and
+the power service's counters didn't change. The phone's [clock limits on Linux Chrome](honor-chrome-clock-limits.md)
+are a separate problem.
+
+**More frames came late in both pairs.** Each run was 60 seconds of scrolling by hand, without restarting
+the app. Marking the session as a graphics pipeline didn't help either.
+
+| Run | Session | Late frames (over 1.5 refresh periods) | Dropped frames |
+|---|---|---:|---:|
+| Pair 1 | closed | 434 / 3,664 (11.8%) | 15 |
+| Pair 1 | open | 661 / 3,930 (16.8%) | 89 |
+| Pair 2 | closed | 360 / 2,996 (12.0%) | 15 |
+| Pair 2 | open | 856 / 5,296 (16.2%) | 121 |
+| Extra | open, as a graphics pipeline | 852 / 5,079 (16.8%) | 86 |
+
+Reporting actual work times instead of frame intervals, reporting three times the work and calling
+`APerformanceHint_notifyWorkloadIncrease` didn't help.
+
+## Check again after a system update
+
+On Android 16 the display session alone made scrolling smoother. Opening a second session for audio cancelled
+the benefit. This test counted refreshes skipped as a Wikipedia article scrolled under four short swipes.
+The first row covers five runs per setting and the last covers three.
 
 | Android 16 test | Skipped, sessions closed | Skipped, sessions open |
 |---|---:|---:|
@@ -93,16 +114,14 @@ setting, the last row three.
 | Display session, separate runs | 7.8–9.3% | 4.2–5.8% |
 | Display and audio sessions | 6.9–11.5% | 9.2–10.9% |
 
+The tests on the two Android versions used different pages, gestures and measures. They can't tell us whether
+the update alone caused the change.
+
 ## Tested on
 
-- 📱 Honor Magic8 Pro Air (LDY-AN00), 120 Hz. Android 17 (MagicOS 11) on 11 December 2026, with Chrome
-  Stable from a Linux environment on Ars Technica; Android 16 on 30 October 2026.
-- The two Android versions were tested with different pages, input and measures, so the comparison
-  doesn't prove that the update alone caused the change.
-- The check looks only at thread placement. It doesn't measure whether frames arrive on time.
-- One other run of the check kept the session open. Its first period wasn't recorded, so the reason is
-  unknown.
-- The clock limits this phone puts on Linux Chrome are
-  [a separate problem](honor-chrome-clock-limits.md).
+- 📱 Honor Magic8 Pro Air (LDY-AN00), 120 Hz. Android 16 on 30 October 2026 and Android 17 (MagicOS 11)
+  on 11 December 2026. The Android 17 comparison used Chrome Stable for Linux on Ars Technica.
+- The shell helper tests used Linux Chrome on Android 17 on 27 December 2026. The silent helper test
+  used a diagnostic build that forced Auto in a fresh process each run.
 
 **Also searched as:** PerformanceHintManager · APerformanceHint · cpuset · jank

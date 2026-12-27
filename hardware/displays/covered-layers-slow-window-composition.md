@@ -74,11 +74,9 @@ An earlier comparison, before any change, included Android's own browsers:
 | Linux Chrome | 26–34 fps | 27–36 fps |
 | Linux Firefox | 26 fps | not tested |
 
-Two other causes were found on this tablet. Linux Firefox also
-[waited for the GPU before each frame](../../graphics/mesa/zink-waits-for-gpu-before-each-frame.md). The
-panel's drop from 90 to 60 Hz came from xp itself, which took scrolling at 30 fps for a video and asked
-for 60 Hz. xp now ignores uncertain video for three seconds after input. The slow scrolling also
-appeared at a steady 90 Hz.
+Scrolling was slow even at a steady 90 Hz. If the panel itself
+[drops from 90 to 60 Hz while you scroll](scrolling-mistaken-for-video.md), check xp's video detection.
+Firefox for Linux also [waited for the GPU before each frame](../../graphics/mesa/zink-waits-for-gpu-before-each-frame.md).
 
 ## Tested on
 
@@ -87,4 +85,4 @@ appeared at a steady 90 Hz.
 - The compositor's rate and an app's scrolling rate are different measurements. Compare each only within
   its own table.
 
-**Also searched as:** HWC · CLIENT composition · 40 fps · desktop mode
+**Also searched as:** HWC · CLIENT composition · 40 fps · desktop mode · slow scrolling

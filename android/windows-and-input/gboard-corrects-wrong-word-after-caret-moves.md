@@ -32,10 +32,8 @@ deletes the four letters before the cursor. In the note, those letters spell “
   and call `InputMethodManager.invalidateInput` on the view. The next letters start a new word.
   `updateSelection` alone didn't clear the old one.
 
-If you count batches of edits, return `true` from `beginBatchEdit` and have `endBatchEdit` return whether
-a batch is still open. On Android 15, when asking the field for fresh text, Android only ends the batch
-if the first call returned `true`. Counting it but returning `false` left the next word from the screen
-keyboard waiting indefinitely. A physical key could flush the batch and hide the fault.
+If the next word never appears after `invalidateInput`, check for
+[an edit batch that never ends](on-screen-typing-stalls-until-physical-key.md).
 
 ## How to check
 

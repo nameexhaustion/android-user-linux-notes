@@ -1,0 +1,6 @@
+path: devices/honor/honor-ldy-an00-claude-desktop-blocks-and-specks.md
+summary: "Solid blocks replaced letters in Claude Desktop on the Honor LDY-AN00. Quitting and reopening Claude cleared the only incident."
+topics: [linux, graphics, electron, mali, zink]
+aliases: ["Claude Desktop", "missing text", "solid squares", "coloured specks", "garbled text", "rendering artefacts"]
+evidence_date: "2026-12-27"
+gallery: reconstruction

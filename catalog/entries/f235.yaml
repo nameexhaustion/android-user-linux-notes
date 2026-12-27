@@ -1,5 +1,5 @@
 path: linux/fex-and-wine/fex-programs-exit-at-start-fexserver-socket.md
-summary: "x86 programs can fail to reach FEXServer when environments share an abstract socket name or the only socket disappears from /tmp. Starting several programs at once can delay them."
+summary: "A socket name collision or a missing socket in /tmp can stop x86 programs from starting. During simultaneous launches, a warning with a socket path and error number may precede a retry."
 topics: [linux, android, fex, emulation]
 aliases: ["Couldn't connect to FEXServer socket after launching the process", "EADDRINUSE", "EACCES", "abstract socket", "Parsec", "rm -rf /tmp", "PrivateTmp", "empty /tmp", "FEXServer lock"]
 evidence_date: "2026-12-23"

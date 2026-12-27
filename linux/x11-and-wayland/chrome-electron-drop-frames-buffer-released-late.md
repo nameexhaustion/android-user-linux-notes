@@ -36,11 +36,12 @@ them before they connect.
 
 ## How to check
 
-Start the same Electron program twice, the second time through a symbolic link named `chrome`. If your
-compositor decides by name, only the second one scrolls evenly.
-
 In a Chrome trace, compare `BACKEND_SEND_BUFFER_POST_SUBMIT` with `BACKEND_FINISH_BUFFER_SWAP`. The gap is the
 time from the commit to its acknowledgement.
+
+If the compositor checks the program's name, try the same Electron app through a symbolic link named
+`chrome`. On the TB522FU, xp's compositor released buffers early for `chrome` but missed the same
+program launched as `obsidian`. Chrome itself scrolled worse when launched as `notchrome`.
 
 ## Details
 
@@ -55,7 +56,8 @@ On the TB710FU, with scripted flings in Chrome for Linux:
 Chrome on Android had 3.3% delayed scroll frames there. [Presentation times and
 deadlines](chrome-frames-one-refresh-late-presentation-times.md) explain most of the remaining gap.
 
-On the TB522FU, with a page that scrolls on every frame, the share of late frames was:
+On the TB522FU without an external display, a page scrolled on every frame for 8 seconds.
+The table gives the share of frames that took more than 1.5 times the median interval in three runs per case.
 
 | Program | Before | After the check by file |
 |---|---|---|
@@ -63,7 +65,8 @@ On the TB522FU, with a page that scrolls on every frame, the share of late frame
 | Chrome 158, renamed | 40% | 1.1–1.5% |
 | Chrome 158, named `chrome`, already released early before | 10–11% | 1.3–1.4% |
 
-The last row got better too, so part of the difference comes from a tablet that was less busy.
+Chrome under its usual name already got early release, yet it improved too. The tablet may have been
+busier in the first runs. The comparison can't tell how much of the gain came from checking the files.
 
 ## Tested on
 

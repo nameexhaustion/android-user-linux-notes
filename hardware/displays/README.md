@@ -14,6 +14,7 @@ Panels that run slower than they can, and monitors that turn off.
 | [A 60 fps video gets stuck at 30 fps](video-locks-panel-at-30-hz.md) | TB710FU | In the app: take the video's rate from the decoder |
 | [One window's 60 Hz request drops the whole app to 48 fps](frame-rate-request-slows-whole-app.md) | TB710FU | In the app: use `preferredDisplayModeId` instead |
 | [Gboard's floating toolbar is jerky while you drag it](gboard-floating-toolbar-drags-at-30-fps.md) | TB522FU | Partial. In the app: drop low rate requests (not checked) |
+| [The panel drops from 90 to 60 Hz while you scroll a page with no video](scrolling-mistaken-for-video.md) | SM-X610 | Just after input, don't infer video from regular frame timing alone |
 | [Scrolling is slow with several windows open](covered-layers-slow-window-composition.md) | TB522FU, SM-X610 | Partial. In the app: hide covered layers. **Workarounds for users:** close or minimize windows |
 | [Limiting queued frames adds 66 ms of delay](egl-backpressure-adds-latency.md) | TB522FU | In the app: leave back pressure off |
 | [The mouse pointer moves at 30 Hz over a still window](mouse-pointer-moves-at-30-hz-over-still-window.md) | TB710FU | In the app: ask for a fast rate while the mouse moves |

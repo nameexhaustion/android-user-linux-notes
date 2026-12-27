@@ -14,7 +14,10 @@ status: workaround-tested
   Both use one socket name that isn't tied to a folder, so they collide.
 - **Fix:** build FEX without the abstract socket. Put a socket beside the server lock and keep the one in `/tmp` as a fallback.
   - **Workarounds for users:** stop the other environment's x86 programs and wait for its FEXServer to end.
-- **Also:** a build with a socket only in `/tmp` gives the same error
+- **Check the end of the message.** If "Couldn't connect to FEXServer socket" ends with a socket path and an
+  error number, FEX may still retry. This can delay startup when [several programs start at once](#several-programs-started-at-once)
+  (tested only on ARM64 Linux). The ending "after launching the process" means FEX gave up.
+- **If the program quits,** a build with a socket only in `/tmp` can also give the final error
   [after `/tmp` was emptied](#after-tmp-was-emptied-or-in-a-sandbox-with-its-own-tmp).
 
 ## What to do
@@ -45,9 +48,10 @@ that name can't be reached, as in a sandbox with a network namespace of its own.
 
 ### Several programs started at once
 
-If no server runs yet, each program starts one, and all but one of them end at the lock. A program that asks before the remaining
-server listens prints the error and waits a whole second before it tries again, up to five times. It then starts normally, only
-late. The tested FEX build retries every 10 ms for up to 5 seconds and reports errors only on the last attempt.
+If no server runs yet, each program starts one. Only one server gets the lock. Before that server starts listening,
+a client can print the socket path and error number and wait a whole second before trying again. If a later attempt
+connects, the program starts after a delay. The old build made up to five attempts. The updated xp build retries
+every 10 ms for up to 5 seconds and reports errors only on the last attempt.
 
 ### apt in a chroot
 
@@ -81,10 +85,12 @@ the socket file only, x86 programs started in 34 to 49 ms while the other enviro
 
 ## Tested on
 
-- FEX-2610 in two copies of xp. The change is in xp's own FEX build.
-- An emptied `/tmp`, and 8 programs started at once with a server that was slow to listen: xp's build of FEX-2612 on an ARM64 Linux
-  computer, 23 December 2026. Before the change, the first failed and all 8 printed errors. After it, neither happened. The emptied
-  `/tmp` was also tried in xp's Linux environment there. It wasn't tried on an Android device.
+- On the Honor YLE-W09, two copies of xp running FEX-2610 collided over the abstract socket name.
+- On an ARM64 Linux computer, xp's build of FEX-2612, 23 December 2026. Emptying `/tmp` prevented the next program
+  from starting. With the change, it started. This test also ran in xp's Linux environment on that computer.
+- On the same computer, 8 programs launched at once while the server was slow to listen. All 8 printed errors
+  before the change and none did afterwards. The test ignored exit codes, so it didn't establish whether all 8
+  started successfully. Neither this test nor the empty `/tmp` test ran on Android.
 - On 24 December 2026, FEX's main branch still tried the abstract name first and `/tmp` second, and waited 1 second between
   attempts. This was read in the source, not run.
 

@@ -9,17 +9,20 @@ status: workaround-tested
 ▤ Lenovo TB710FU · Android 16 · Snapdragon 8 Gen 3 · Adreno 750<br>
 📱 OPPO CPH2343 · Android 13 · Snapdragon 695 · Adreno 619
 
-- **Symptom:** on the TB710FU, opening a second Discord Go Live stream freezes both. On the CPH2343,
-  Chrome 159 kept playing both H.264 videos at a low frame rate.
-- **Cause:** in Discord, Chromium holds one lock around every VA-API call in its GPU process, unless the driver's
-  vendor string says Mesa or Intel iHD. If the driver waits for a frame inside `vaEndPicture`, all
-  streams take turns behind that lock.
+- **Symptom:** one Discord Go Live stream plays on the TB710FU. Open a second and both freeze,
+  even though the decoder keeps producing frames for both.
+- **Cause:** in Discord, Chromium's GPU process holds one lock across all streams for this driver.
+  While `vaEndPicture` waits for one stream's frame, the other stream can't make its next VA-API call.
 - **Fix:** use the VA-API driver's own name. Return from `vaEndPicture` without waiting for the frame, and
-  [wait when it is drawn](discord-live-stream-frames-out-of-order.md).
+  [wait when it is drawn](discord-live-stream-frames-out-of-order.md). This wasn't rechecked in Discord.
+- **In [Chrome 159 on the CPH2343](#playback-in-chrome-159-on-the-cph2343),** both H.264 videos kept playing slowly.
+  With both driver changes together, each video reached nearly 30 frames per second (fps) with 30 fps input
+  but fell well short of 60 fps with 60 fps input. The test didn't establish the cause of the slowdown
+  or which change helped.
 
 ![Numbered frames with two live streams side by side, a balloon and a sailing boat at sunset. In the first row both stop after frame 2. In the second row both move on until the moon is out.](assets/two-streams-freeze.svg)
 
-*Illustration. The scenes and the moment of the freeze are invented. The second row is the intended result, which was not rechecked in Discord.*
+*Illustration. The scenes and the moment of the freeze are invented. The second row shows the intended result.*
 
 ## What to do
 

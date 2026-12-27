@@ -80,7 +80,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A mirroring tool misses display changes on Android 17 because its listener mask means something else](<../android/display-and-capture/display-listener-misses-changes-android-17.md>) · YLE-W09, TB522FU · workaround-tested · 2026-11-30
 - [Sharing the entire screen shows the tablet instead of the extended monitor](<../android/display-and-capture/entire-screen-share-misses-extended-monitor.md>) · YLE-W09 · observed · 2026-12-01
 - [A small floating window dims the whole screen as soon as it opens](<../android/display-and-capture/floating-window-dims-whole-screen-screenbrightness.md>) · no device recorded · observed · 2026-12-11
-- [SurfaceFlinger drops frames that were submitted in time because their acquire fence is still pending](<../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md>) · TB522FU · workaround-tested · 2026-12-10
+- [On the Lenovo TB522FU, SurfaceFlinger drops frames submitted in time because their acquire fence is still pending](<../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md>) · TB522FU, LDY-AN00 · workaround-tested · 2026-12-27
 - [OpenGL ES draws black without an error because a uniform's location was looked up without a context](<../android/display-and-capture/gl-black-uniform-location-without-context.md>) · TB336FU · workaround-tested · 2026-12-22
 - [The whole window gets brighter while an HDR video plays](<../android/display-and-capture/hdr-video-brightens-whole-window.md>) · TB710FU · workaround-tested · 2026-10-01
 - [A mirrored monitor shows one flat dark brown when an app puts a night-light or dimming overlay on it](<../android/display-and-capture/mirrored-monitor-flat-brown-app-overlay.md>) · SM-S731B, TB522FU · workaround-tested · 2026-11-30
@@ -159,6 +159,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A mouse's Back and Forward buttons do nothing because Android sends them as keys](<../android/windows-and-input/mouse-side-buttons-arrive-as-keys.md>) · YLE-W09, TB522FU · observed · 2026-11-27
 - [A dotted box with "OBJ" appears at the end of a shortened line of text in an Android app](<../android/windows-and-input/obj-box-in-ellipsized-text.md>) · TB522FU · observed · 2026-12-09
 - [An on-screen trackpad stops following the finger when the pointer moves under it](<../android/windows-and-input/on-screen-trackpad-stops-when-pointer-passes-under-it.md>) · no device recorded · workaround-tested · 2026-10-23
+- [On-screen typing stalls until you press a physical key](<../android/windows-and-input/on-screen-typing-stalls-until-physical-key.md>) · TB336FU · reproduced · 2026-12-25
 - [An app's floating overlay disappears after adb install, while a Play Protect dialog is open](<../android/windows-and-input/overlays-disappear-while-play-protect-dialog-is-open.md>) · TB336FU · workaround-tested · 2026-11-10
 - [A password field shows the typed password in clear text](<../android/windows-and-input/password-field-shows-clear-text-setsingleline.md>) · no device recorded · observed · 2026-10-08
 - [The previous app flashes when a full-screen panel closes onto another window](<../android/windows-and-input/previous-app-flashes-when-panel-closes.md>) · YLE-W09 · workaround-tested · 2026-10-21
@@ -186,7 +187,8 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [adb install hangs on an Honor phone until you confirm two prompts on its screen](<../devices/honor/honor-adb-install-hangs-until-confirmed.md>) · LDY-AN00 · workaround-tested · 2026-10-24
 - [Installing an APK fails with a signature mismatch on Honor although the app was uninstalled (App Twin)](<../devices/honor/honor-app-twin-keeps-old-signature.md>) · LDY-AN00 · observed · 2026-10-24
 - [Chrome in a Linux environment gets lower CPU clocks than Android's Chrome on the Honor LDY-AN00](<../devices/honor/honor-chrome-clock-limits.md>) · LDY-AN00 · observed · 2026-12-10
-- [Android performance hints (ADPF) move an app's threads to slower cores and drop frames on the Honor LDY-AN00](<../devices/honor/honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md>) · LDY-AN00 · workaround-tested · 2026-12-11
+- [Android performance hints (ADPF) move an app's threads to slower cores and drop frames on the Honor LDY-AN00](<../devices/honor/honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md>) · LDY-AN00 · workaround-tested · 2026-12-27
+- [Claude Desktop on the Honor LDY-AN00 shows coloured specks and solid blocks instead of letters](<../devices/honor/honor-ldy-an00-claude-desktop-blocks-and-specks.md>) · LDY-AN00 · observed · 2026-12-27
 - [An app's log lines never appear in logcat on Honor's MagicOS](<../devices/honor/honor-logcat-drops-app-log-lines.md>) · YLE-W09, LDY-AN00 · workaround-tested · 2026-10-21
 - [An app's own maximize button does nothing in a floating window on Honor's MagicOS](<../devices/honor/honor-magicos-app-maximize-button-does-nothing.md>) · YLE-W09, LDY-AN00 · workaround-tested · 2026-12-14
 - [An app can't tell PC mode, Mirror or Extend apart on Honor's MagicOS: Android's usual signals don't change](<../devices/honor/honor-magicos-detect-pc-and-projection-mode.md>) · YLE-W09, LDY-AN00 · observed · 2026-12-14
@@ -388,6 +390,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A monitor goes black for a moment whenever an app starts or stops drawing](<../hardware/displays/monitor-goes-black-when-app-sets-display-mode.md>) · no device recorded · observed · 2026-10-19
 - [External monitor turns off when an Android tablet gets hot and stays off after it cools](<../hardware/displays/monitor-stays-off-after-heat.md>) · YLE-W09 · reproduced · 2026-11-13
 - [The mouse pointer moves at 30 Hz while the app under it doesn't draw](<../hardware/displays/mouse-pointer-moves-at-30-hz-over-still-window.md>) · TB710FU · timing-tested · 2026-10-03
+- [The panel drops from 90 to 60 Hz while you scroll a page with no video](<../hardware/displays/scrolling-mistaken-for-video.md>) · SM-X610 · workaround-tested · 2026-12-04
 - [A 60 fps video gets stuck at 30 fps when the app lowers the panel to the rate it measures](<../hardware/displays/video-locks-panel-at-30-hz.md>) · TB710FU · workaround-tested · 2026-10-12
 
 ## linux/apps/

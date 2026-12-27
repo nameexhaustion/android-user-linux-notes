@@ -1,0 +1,6 @@
+path: android/windows-and-input/on-screen-typing-stalls-until-physical-key.md
+summary: "After a field change, on-screen typing stalled until a physical key flushed the edits. Return true from beginBatchEdit when opening a batch."
+topics: [android, input, keyboard]
+aliases: [Gboard, IME, InputConnection, invalidateInput, beginBatchEdit, endBatchEdit, finishComposingText, sendKeyEvent, soft keyboard, hardware keyboard, Japanese, Korean]
+evidence_date: "2026-12-25"
+gallery: none

@@ -1,5 +1,5 @@
 path: linux/apps/two-videos-freeze-chromium-vaapi-lock.md
-summary: "Waiting for frames under Chromium's VA-API lock can freeze two streams. Use the driver's own name and wait when drawing each frame."
+summary: "Opening a second Discord stream freezes both while the driver waits under Chromium's VA-API lock. In Chrome, changing the driver name and moving the wait together improved playback for two videos."
 topics: [android, video, vaapi, chrome, discord]
 aliases: ["GlobalVaapiLock", "IsThreadSafeDriver", "vaapi_wrapper.cc", "vaEndPicture", "Too many frames backed up in the decoder", "Go Live", "Electron"]
 evidence_date: "2026-12-25"

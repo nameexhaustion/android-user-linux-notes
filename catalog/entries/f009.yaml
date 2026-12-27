@@ -1,6 +1,6 @@
 path: android/display-and-capture/surfaceflinger-client-composition.md
-summary: "A window can be composed on the GPU because of the device, a floating window, an idle screen or a missing rotator. Compare a native app first; rotate the buffer yourself if only one orientation is affected."
+summary: "On the Samsung SM-X610, a one- or two-pixel strip could push every layer above it onto the GPU. Compare layer order, window mode, activity and rotation with a native app."
 topics: [android, display, surfaceflinger, hwc]
 controls: [TB522FU]
-aliases: [CLIENT, DEVICE, Hardware Composer, freeform, GPU_TARGET, getBufferTransformHint, ROT_90, resource is not assigned]
+aliases: [CLIENT, DEVICE, Hardware Composer, freeform, GPU_TARGET, getBufferTransformHint, ROT_90, resource is not assigned, layer order, thin strips, overlay, SOLID_COLOR]
 evidence_date: "2026-12-14"

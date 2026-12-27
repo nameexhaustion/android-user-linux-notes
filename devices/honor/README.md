@@ -15,10 +15,11 @@
 - [Benchmarks and builds run at about half speed because the prime cores are parked](honor-yle-w09-parks-prime-cores.md) · YLE-W09
 - [The CPU is held near its lowest clocks at 41–43 °C, well below critical heat](honor-yle-w09-near-lowest-clocks-at-non-critical-heat.md) · YLE-W09
 - [Chrome in a Linux environment gets lower clocks than Android's Chrome](honor-chrome-clock-limits.md) · LDY-AN00
-- [ADPF hints slow threads down on MagicOS 11: every hinted thread runs on the slowest cores](honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md) · LDY-AN00
+- [ADPF hints moved two compositors to slower cores on MagicOS 11](honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md) · [How a silent shell session hid the change](honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md#how-another-hint-session-can-hide-the-change) · LDY-AN00
 
 **Windows and screen**
 
+- [Claude Desktop shows coloured specks and blocks instead of letters](honor-ldy-an00-claude-desktop-blocks-and-specks.md) · LDY-AN00
 - [Parts of Blender's window are black because the window uses 10-bit colour](honor-yle-w09-ten-bit-window-black.md) · YLE-W09
 - [Resizing a floating window shows the lock screen after a display density change](honor-yle-w09-resizing-window-locks-screen.md) · YLE-W09
 - [A density override cuts off the dock and pushes apps up](honor-yle-w09-density-override-clips-dock.md) · YLE-W09

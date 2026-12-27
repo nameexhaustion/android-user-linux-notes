@@ -8,12 +8,15 @@ status: reproduced
 
 ▤ Lenovo TB522FU · Snapdragon 8 Elite
 
-- **Symptom:** an app asks the encoder to mark a picture as a long-term reference. Much later it asks
-  the encoder to use that picture. Both calls return without error, but at variable bitrate (VBR)
-  the stream contains no long-term reference. At constant bitrate (CBR) the same requests worked.
-- **Cause:** unknown.
-- **Fix:** none known for VBR. If the app needs a fresh picture, an ordinary key frame request worked
-  in both modes.
+- **Symptom:** ask the encoder to save a picture and refer back to it much later. Both
+  calls succeed. At variable bitrate (VBR) the stream has no long-term reference. At constant
+  bitrate (CBR) the later picture refers to the first, but FFmpeg still stops after the first
+  picture if you cut out the pictures in between.
+- **Cause:** why the encoder ignores the requests at VBR is unknown. At CBR the later picture
+  also lists its immediate predecessor, marked unused. FFmpeg reports that missing picture
+  while building the list of reference pictures.
+- **Fix:** none known for the missing reference at VBR. If you need a picture that can be decoded
+  on its own, request a key frame. The encoder supplied one in both modes.
 
 ## How to check
 
@@ -35,10 +38,10 @@ The encoder skipped some inputs. At CBR the pictures that used the reference cam
 
 ## Does it recover from a gap?
 
-In the two CBR runs that used a long-term reference, the test removed the pictures between
-the first and the one that referred back to it.
-FFmpeg reported a missing reference and decoded only the first picture. With the full files it
-decoded 49 and 50 pictures. No Android decoder was tested.
+The test kept picture zero and resumed the file at the picture that referred back to it.
+In one CBR run that was picture 41 and FFmpeg reported picture 40 missing. In the other it was
+picture 42 and FFmpeg reported picture 41 missing. It decoded just picture zero in each file,
+compared with 49 and 50 pictures in the full files. No Android decoder was tested.
 
 ## Tested on
 

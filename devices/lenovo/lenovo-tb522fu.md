@@ -71,7 +71,7 @@ Worst first.
 | [The CPU runs at half speed while Android reports no throttling](../../hardware/cpu-and-thermal/cpu-limits-while-thermal-status-none.md) | None found. Read the clock limits instead of the thermal status |
 | [A battery monitor shows negative watts while charging](../../hardware/cpu-and-thermal/battery-power-negative-or-zero-watts.md) | In the app: check the sign and unit first |
 | [A mirroring tool misses display changes on Android 17](../../android/display-and-capture/display-listener-misses-changes-android-17.md) | In the tool: look up the listener's event constants by name |
-| [Frames submitted in time never appear, about 3% of a fling](../../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md) | In the app: name the next frame timeline while the buffer's fence is pending |
+| [Some frames submitted in time never appear](../../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md) | If the buffer's fence is still pending near the deadline, target the next refresh |
 | [A temperature monitor warns at the wrong time](../../hardware/cpu-and-thermal/thermal-thresholds-differ-dumpsys-formats.md) | In the app: read the device's own limits |
 
 ### Graphics and camera

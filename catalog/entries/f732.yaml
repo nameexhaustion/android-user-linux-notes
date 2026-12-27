@@ -1,0 +1,6 @@
+path: hardware/displays/scrolling-mistaken-for-video.md
+summary: "Just after input, don't infer video from regular frame timing alone. On the SM-X610, xp mistook scrolling at 30 fps for video and asked for 60 Hz."
+topics: [android, display, refresh-rate, video, chrome, one-ui]
+aliases: ["90 Hz", "60 Hz", "slow scrolling", "video 30000 mHz alone", "xp-refresh", "UnsureVideoVote", "preferredDisplayModeId"]
+evidence_date: "2026-12-04"
+gallery: none

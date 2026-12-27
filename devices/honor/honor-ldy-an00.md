@@ -15,7 +15,7 @@ Worst first.
 |---|---|
 | [An install or file transfer stalls because MagicOS froze the app](honor-magicos-freezes-running-app.md) | None known. **Workarounds for users:** open the app and leave it visible |
 | [Linux Chrome gets lower CPU clocks than Android's Chrome](honor-chrome-clock-limits.md) | In the app: close its performance hint session, which helps a little. None known for the limits |
-| [Performance hints move an app's threads to slower cores](honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md) | In the app: close the session if that happens. **Workarounds for users:** in xp, set the hints to Auto or Off |
+| [Performance hints move two compositors to slower cores](honor-ldy-an00-adpf-hints-move-threads-to-slower-cores.md) | Close the session if this repeatedly makes more frames arrive late. **Workarounds for users:** in xp, try Auto first. If scrolling stays uneven, try Off |
 | [`adb install` hangs](honor-adb-install-hangs-until-confirmed.md) | None known. **Workarounds for users:** confirm two prompts on the phone. A developer option may turn them off (not tried) |
 | [An APK is refused for its signature after the app was uninstalled](honor-app-twin-keeps-old-signature.md) | None known. **Workarounds for users:** run `adb uninstall <package>`, which also deletes the App Twin copy |
 | [An app's own maximize button does nothing in a floating window](honor-magicos-app-maximize-button-does-nothing.md) | In the app: start a full-screen task from a service. **Workarounds for users:** press the square button in Android's title bar |
@@ -36,6 +36,7 @@ Worst first.
   [the GPU process crashes without Android's Vulkan loader](../../graphics/mali/gpu-process-crash-r54p1-instance-dispatch.md) ·
   [a shader picks the wrong mip level](../../graphics/mali/wrong-mip-level-negative-lod-with-bias.md) ·
   [OpenCL doesn't load in a native program](../../android/app-sandbox/opencl-library-not-accessible-for-namespace.md)
+- **Display:** [Chrome scrolling at two acquire fence thresholds](../../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md#choosing-between-6-and-2-ms). The cause of the skipped frames is unknown.
 - **Video:** [Chrome flashes old scenes after seeking](../../graphics/video-codecs/chrome-old-frames-after-seeking-mediatek.md) ·
   [HEVC video never shows its first frame](../../android/video/hevc-no-first-frame-after-early-flush.md)
 - **Power:** [a battery monitor shows 0 W](../../hardware/cpu-and-thermal/battery-power-negative-or-zero-watts.md) ·
@@ -49,6 +50,7 @@ Worst first.
 
 | What was seen | Version | What is known |
 |---|---|---|
+| [Claude Desktop shows coloured specks and blocks instead of letters](honor-ldy-an00-claude-desktop-blocks-and-specks.md) | Claude Desktop 20.3155.1 | Quit and reopen Claude. That worked once with graphics acceleration still on |
 | Connected to a YLE-W09 by USB, the phone is listed but doesn't answer | Tablet on Android 16 and 17 | Live requests fail with `EPROTO`. The same phone answers a Lenovo TB522FU. More on [the tablet's page](honor-yle-w09.md#seen-not-explained) |
 | The screen rests at 60 Hz when an app asks for 30 | Not recorded | It drops to 60 Hz about 0.6 s after the last frame. That is what Android reports; the panel itself wasn't measured |
 | Blender's Vulkan backend doesn't start | Driver r54p1 | It needs `shaderClipDistance`, which this driver doesn't offer |

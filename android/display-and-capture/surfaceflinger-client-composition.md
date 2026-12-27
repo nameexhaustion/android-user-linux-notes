@@ -14,10 +14,13 @@ status: workaround-tested
 
 - **Symptom:** `dumpsys SurfaceFlinger` lists your window as `CLIENT`, so the GPU combines it with the
   rest of the screen, although your app supplies a buffer that the display hardware could show.
-- **Cause:** often not your buffer. The device may do this for every app, for floating windows, on an idle
-  screen, or because the display hardware can't rotate one more layer.
-- **Fix:** in the app: compare with a native app in the same position. If that is `CLIENT` too, there is
-  nothing to fix in yours. If only yours is, and only in one orientation, rotate the buffer before you post it.
+- **Cause:** the display hardware may have refused a layer underneath yours. On the Samsung SM-X610,
+  a strip just one or two pixels wide could send **every layer above it** to the GPU. Elsewhere
+  `CLIENT` can be normal for every app, for floating windows or for an idle screen. The hardware
+  may also lack a spare unit to rotate your buffer.
+- **Fix:** compare the layer order with a native app in the same position. On the SM-X610, combine
+  background fills and remove thin strips under the content. If only one orientation fails, check
+  whether your app can rotate its buffer before posting it.
 
 `DEVICE` means that the display hardware reads the layer directly. Android's
 [Hardware Composer overview](https://source.android.com/docs/core/graphics/hwc) explains the split.
@@ -25,7 +28,8 @@ Neither label says how your app drew the contents of its buffer.
 
 ## What to do
 
-**Compare with a native app first,** such as Android's Settings, in the same place and orientation:
+Compare with a native app such as Android's Settings in the same place and orientation. Read the
+layers from the bottom up. Find the first `CLIENT` layer even if both apps show `CLIENT`.
 
 | Pattern | Meaning |
 |---|---|
@@ -72,14 +76,21 @@ both landscape orientations and in portrait.
 **SM-S731B: floating windows.** A floating Linux window was `CLIENT`, and so was a floating Settings
 window. A full-screen window under them stayed `DEVICE`.
 
-**SM-X610: one refused layer takes the rest with it.** The hardware showed only the two lowest layers. From the
-first layer it refused, everything above went to the GPU. The refused ones were thin strips of colour, 1 or 2
-pixels wide, and a second background fill. So a native app can be `DEVICE` only because its layer is the lowest.
+**SM-X610: one refused layer takes the rest with it.** In the captures the hardware showed only the
+two lowest layers directly. Native Firefox was at the bottom. Under maximized Chrome for Linux, xp put
+two background fills and strips 1 and 2 pixels wide. The first strip and everything above it went to
+the GPU. Removing the strips alone still left both fills below the content.
 
-The remedy in the app was one opaque fill under the content and no strips: a gap of up to 4 pixels at the edge
-is left alone, and larger free areas are drawn by a layer *above* the content. In Chrome for Linux on 4 December
-2026, fast scrolling went from 31–37 to 47–63 frames per second, and GPU load from 72–78% to 27–32%. Native
-Chromium reached 60 and 86. Floating windows stay `CLIENT`, because One UI adds a colour layer of its own.
+With one opaque fill underneath, Chrome became `DEVICE`. xp let the fill show through gaps of up to
+4 pixels and put the layer that painted the 36 pixels below the page *above* Chrome in the stack.
+That layer stayed `CLIENT`. In floating windows One UI added its own colour layer below the app,
+so the app stayed `CLIENT`.
+
+On 4 December 2026, [Chrome for Linux](../../hardware/displays/covered-layers-slow-window-composition.md)
+went from 31–37 to 47–59 fps with scripted scrolling and from 33–34 to 58–63 fps with swipes.
+GPU load fell from 72–78% to 27–32%. In an earlier comparison, Brave for Android reached 60 fps
+with scripted scrolling and 86 fps with swipes. The final xp build also changed
+[how xp picked the refresh rate](../../hardware/displays/scrolling-mistaken-for-video.md).
 
 **TB336FU: everything.** All layers were `CLIENT`, in the stock launcher too, with Night Light off, on and
 off again. With five visible layers, the display section reported one committed layer.
@@ -97,6 +108,8 @@ monitor at 60 Hz. SurfaceFlinger then used about 48% of the GPU.
 - 📱 CPH2343 on 10 and 14 December 2026, with three matching captures for each Chrome case. Native apps
   weren't captured on an idle screen.
 - 📱 SM-S731B and ▤ TB336FU on 10 December 2026.
+- ▤ SM-X610 on 3–4 December 2026. The two-layer limit is inferred from captures. The hardware
+  composer's dump gave no reason in words for refusing a layer.
 - ▤ YLE-W09 in desktop mode on 21 October 2026, and with a monitor on 23 October, without a native app for
   comparison.
 - The rotation remedy was tested on a transparent layer: on the SM-S731B, and in portrait on the YLE-W09,
@@ -108,4 +121,4 @@ monitor at 60 Hz. SurfaceFlinger then used about 48% of the GPU.
 - These captures show which path was chosen. Power wasn't measured, and nothing here points to a driver
   fault or shows that another buffer format would help.
 
-**Also searched as:** freeform
+**Also searched as:** freeform · overlay · `SOLID_COLOR`
