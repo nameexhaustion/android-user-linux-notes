@@ -12,7 +12,7 @@ status: workaround-tested
   scrolling slows to about 30 frames per second.
 - **Cause:** xp mistook the regular frames of slow scrolling for a 30 fps video playing on its own.
   It asked Android for 60 Hz so each video frame would last two refreshes.
-- **Fix:** For three seconds after input to a window, require a decoder or presentation timer to
+- **Fix:** for three seconds after input to a window, require a decoder or presentation timer to
   confirm video before lowering the refresh rate.
 
 ## How to check
@@ -35,10 +35,16 @@ Track the last input to each window. Give the user time for the next swipe befor
 frame timing alone trigger a switch to a video rate. Keep following confirmed video throughout.
 
 For example, xp waits three seconds. Each touch, mouse drag, wheel or other scroll event, or
-key press in that window restarts the wait. Moving the pointer without pressing a button doesn't count.
+key press in that window restarts the wait. Captured mouse movement counts even with no button down.
 
-The old one-second boost for pointer movement could expire between swipes. Three seconds is how
-long xp remembers a possible video after the frames stop arriving at a regular pace.
+xp normally requests the lowest available whole multiple of the video frame rate when video
+plays alone, and the highest up to 120 Hz during the pointer boost or when something else draws.
+One exception is 24 fps video playing alone. xp prefers 60 Hz over 120 Hz to save power
+at the cost of some smoothness.
+
+On a screen with only 60 and 90 Hz modes, mistaking scrolling for 60 fps video
+still makes xp request 60 Hz during the boost. The boost lasted one second in
+the tests below and now lasts three. Ordinary mouse hover restarts only the boost.
 
 ## Tested on
 

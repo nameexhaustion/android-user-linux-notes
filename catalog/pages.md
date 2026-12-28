@@ -210,6 +210,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Ctrl+Shift+V doesn't paste with the HONOR Smart Touch Keyboard](<../devices/honor/honor-smart-touch-keyboard-drops-ctrl-shift-v.md>) · YLE-W09 · observed · 2026-10-21
 - [A density override cuts off the dock and pushes apps up on the Honor YLE-W09](<../devices/honor/honor-yle-w09-density-override-clips-dock.md>) · YLE-W09 · workaround-tested · 2026-11-16
 - [A mouse pointer stays on the tablet's screen after a virtual mouse is removed on the Honor YLE-W09](<../devices/honor/honor-yle-w09-leftover-mouse-pointer.md>) · YLE-W09 · observed · 2026-12-04
+- [Connecting a monitor over USB-C to HDMI restarts Android on the Honor MagicPad 4](<../devices/honor/honor-yle-w09-monitor-restarts-android.md>) · YLE-W09 · workaround-tested · 2026-12-28
 - [Honor MagicPad 4 holds its CPU near its lowest clocks at 41–43 °C, well below critical heat](<../devices/honor/honor-yle-w09-near-lowest-clocks-at-non-critical-heat.md>) · YLE-W09 · reproduced · 2026-11-13
 - [Benchmarks and builds run at about half speed because the Honor MagicPad 4 parks its prime cores](<../devices/honor/honor-yle-w09-parks-prime-cores.md>) · YLE-W09 · workaround-tested · 2026-12-05
 - [The Honor MagicPad 4 (YLE-W09) ignores an app's refresh rate request](<../devices/honor/honor-yle-w09-refresh-rate-requests.md>) · YLE-W09 · workaround-tested · 2026-12-28

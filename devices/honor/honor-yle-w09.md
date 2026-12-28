@@ -40,6 +40,7 @@ Worst first.
 
 | Problem | Fix |
 |---|---|
+| [Connecting a monitor over USB-C to HDMI restarts Android](honor-yle-w09-monitor-restarts-android.md) | None known. **Workarounds for users:** unplug the monitor if restarts repeat. Selecting Standard before connecting worked once |
 | [A USB-C monitor flashes black when a refresh rate changes or the camera opens](honor-magicos-switches-monitor-refresh-rate.md) | Partial, in the app: stop its refresh-rate requests. **Workarounds for users:** keep the camera closed |
 | [A dialog or window has tiny contents on the monitor](honor-magicos-tiny-dialog-on-monitor.md) | In the app: size from the window's own density (not checked). **Workarounds for users:** open it on the tablet and move it over |
 | [An app can't tell PC mode, Mirror and Extend apart](honor-magicos-detect-pc-and-projection-mode.md) | In the app: read Honor's settings |

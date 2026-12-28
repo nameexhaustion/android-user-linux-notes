@@ -1,0 +1,6 @@
+path: devices/honor/honor-yle-w09-monitor-restarts-android.md
+summary: "Connecting a USB-C to HDMI monitor can restart Android on the Honor MagicPad 4. High was already selected before the crash. Selecting Standard (60 Hz) before connecting the AOC 24G2W1G5 worked once."
+topics: [android, display, magicos, refresh-rate, surfaceflinger]
+aliases: ["MagicPad 4", "boot loop", "HDMI adapter", "registerDisplay", "No matching frame rate modes for primary range", "Zygote"]
+evidence_date: "2026-12-28"
+gallery: none

@@ -35,6 +35,7 @@
 
 **Monitors and screen mirrors**
 
+- [Connecting a monitor over USB-C to HDMI restarts Android](honor-yle-w09-monitor-restarts-android.md) · YLE-W09
 - [A USB-C monitor flashes black when the refresh rate changes or the camera opens](honor-magicos-switches-monitor-refresh-rate.md) · YLE-W09
 - [A dialog or app window has tiny contents on a monitor](honor-magicos-tiny-dialog-on-monitor.md) · YLE-W09
 - [An app can't tell PC mode, Mirror and Extend apart](honor-magicos-detect-pc-and-projection-mode.md) · both models
