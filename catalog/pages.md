@@ -170,7 +170,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [The Sogou keyboard bobs up and down while you type on a physical keyboard](<../android/windows-and-input/sogou-keyboard-pops-up-with-physical-keyboard.md>) · PKM110 · observed · 2026-10-29
 - [The status bar turns black when a transparent activity opens over an app](<../android/windows-and-input/status-bar-black-under-transparent-activity.md>) · TB522FU · observed · 2026-11-28
 - [A SurfaceView app flashes black when it opens or returns to the front](<../android/windows-and-input/surfaceview-window-flashes-black-on-open.md>) · TB522FU · observed · 2026-11-30
-- [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>) · no device recorded · observed · 2026-12-25
+- [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>) · no device recorded · observed · 2026-12-28
 - [A centred title shows only its first letters, such as "Con" for "Connecting…", in an Android LinearLayout](<../android/windows-and-input/title-cut-to-first-letters-linearlayout.md>) · no device recorded · observed · 2026-12-15
 - [An overlay window that lets touches through looks faded](<../android/windows-and-input/touch-through-overlay-looks-faded.md>) · no device recorded · observed · 2026-10-22
 - [A window's caption turns black when an app makes it transparent on Lenovo's ZUI or Samsung DeX](<../android/windows-and-input/transparent-caption-turns-black.md>) · TB522FU, SM-S731B, SM-X610 · workaround-tested · 2026-12-04

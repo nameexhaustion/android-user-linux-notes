@@ -11,8 +11,7 @@ Any Android version · terminal-view 0.118.3
   lines and stops after a moment. Another flick during that time is ignored.
 - **Cause:** `TerminalView` gives Android's `Scroller` a quarter of the finger's speed in pixels per second, and then takes the
   distance it returns as a number of **lines**, not pixels.
-- **Fix:** in the app: run the fling yourself, in pixels at the finger's full speed, and divide by the height of a line. Built,
-  not tried on a device.
+- **Fix:** run the fling in pixels at the finger's full speed. Divide by the height of a line and keep the remainder.
 
 ## What to do
 
@@ -48,6 +47,19 @@ the remaining pixels (`translationY`) and draws the line that comes in at the bo
   the bottom from less than half a line away.
 - **Show whole lines** while a program tracks the mouse or uses the alternate screen.
 
+## Reuse lines during a fast glide
+
+Termux draws the whole screen again each time the top line changes. On Android 10 (API 29) or later, an app can
+record each line's drawing commands in a `RenderNode`. At build time, xp redirects the call to Termux's renderer
+in `TerminalView.onDraw`. It keeps one screenful of nodes. Replay the lines still in view at their new positions
+and record only the incoming lines in the slots that just became free.
+
+- Reuse lines only while the whole screen shows scrollback during one glide. Draw normally for live lines,
+  selection, reverse video or a canvas without hardware acceleration.
+- Drop the cache on new output, a resize, a change of renderer, terminal, buffer or colours, or when the glide ends
+  or the view detaches. Compare colours with a saved copy. The same palette can change in place.
+- Leave the recordings intact when dropping the cache. Android may still use them to draw the last frame.
+
 ## Details
 
 Worked out from the code and Android's formula, on a screen with 2.5 pixels per dp and lines 40 pixels high (assumed):
@@ -65,14 +77,29 @@ The scrollback's length limits the distance, so a short one hides the fault.
 
 - The library's code and bytecode were read on 24 December 2026. The distances of Android's `Scroller` were measured with a small
   program on an Honor YLE-W09 (Android 17). The terminal's own were calculated.
-- The fix passed tests on a computer. Its feel, distance and time weren't checked on a device.
-- Scrolling by pixels passed the same kind of tests. Its smoothness wasn't checked on a device.
+- The fling and pixel scrolling passed tests on a computer. On 28 December 2026 a driver started flings in a debug
+  build of xp on the same tablet. It used a synthetic terminal with 176 columns and 48 lines of coloured and bold
+  text, wide characters and combining marks. No Linux program ran in the terminal.
+
+The table gives median CPU time for the whole xp process per fling. Each case had one warm-up and three measured flings.
+
+| Starting speed | Redraw every line | Reuse lines | CPU time saved |
+|---|---|---|---|
+| 12,000 pixels/s | 1,060 ms | 702 ms | 33.8% |
+| 32,000 pixels/s | 3,258 ms | 1,583 ms | 51.4% |
+
+At one saved position from each fling speed, `PixelCopy` captured identical images with caching on and off.
+A separate check moved the view 185 pixels in one step. The images still matched after xp reused 42 lines and
+drew 6 new ones. Adding a line and calling `onTextChanged` cleared the cache.
+
+The tests ran in a fixed order. The refresh rate during each glide was unknown. These runs didn't check how a
+finger flick felt, how far or how long it went, how smoothly frames appeared or how much power the tablet used.
 
 ## In Termux itself
 
 - The quarter of the speed is in [Termux's first public commit](https://github.com/termux/termux-app/commit/a18ee58f7), from 2015,
   without a reason, and was still in the main branch on 25 December 2026.
-- An open pull request, [termux/termux-app#5443](https://github.com/termux/termux-app/pull/5443), makes `TerminalView` scroll and glide in
+- On 25 December 2026 the open pull request [termux/termux-app#5443](https://github.com/termux/termux-app/pull/5443) proposed making `TerminalView` scroll and glide in
   pixels at the finger's full speed. Its author reports testing it on a device. It wasn't tried for this page. If it is merged,
   prefer it to replacing the `Scroller`.
 - Older requests: [smooth scrolling](https://github.com/termux/termux-app/issues/118) and
@@ -82,4 +109,4 @@ The scrollback's length limits the distance, so a short one hides the fault.
 
 - [termux-app](https://github.com/termux/termux-app), which contains `terminal-view`
 
-**Also searched as:** momentum scrolling · inertia · OverScroller · terminal emulator · doScroll · pixel scrolling · scrolls line by line
+**Also searched as:** momentum scrolling · inertia · OverScroller · terminal emulator · doScroll · scrolls line by line
