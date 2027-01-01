@@ -1,0 +1,6 @@
+path: linux/apps/claude-desktop-update-available-opens-another-app.md
+summary: "Update available in Claude Desktop for Linux only opens a documentation link. With no web browser installed, ChatGPT got the link and stayed behind. Update with apt."
+topics: [linux, electron, wayland, xwayland]
+aliases: ["openExternal", "shell.openExternal", "_NET_ACTIVE_WINDOW", "_NET_STARTUP_ID", "XDG_ACTIVATION_TOKEN", "xdg_activation_v1", "x-scheme-handler/https", "link opens behind", "apt"]
+evidence_date: "2027-01-01"
+gallery: none

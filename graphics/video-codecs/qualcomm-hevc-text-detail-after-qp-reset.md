@@ -21,13 +21,14 @@ status: observed
 Scroll a page of digits, stop, then compare the edges of the decoded digits with the original.
 Keep feeding the encoder after the scroll stops. Try the same page with the encoder's defaults.
 
+## Details
+
 At startup the test set a minimum of 38 for key frames (I) and 32 for predicted frames (P).
 Scrolling stopped at input frame 180. At frame 184 the app asked for zero for both minima with
 `MediaCodec.setParameters`. It didn't ask for a key frame.
 
-## Details
-
-The table shows how much of the original contrast remained at the edges of the digits in frames 260–309.
+Asking for the reset made next to no difference. The table shows how much of the original contrast remained at the
+edges of the digits in frames 260–309.
 
 | Minimum QP | Plain grey background | Textured background |
 |---|---:|---:|

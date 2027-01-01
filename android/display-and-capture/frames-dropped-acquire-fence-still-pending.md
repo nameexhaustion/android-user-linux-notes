@@ -27,7 +27,8 @@ These steps apply to compositors, video players and games that draw through `ASu
 3. Move the frame by at most one refresh. Don't aim the following frame at an earlier refresh than this one.
 
 **Why 6 ms?** In the first Lenovo trace at 120 Hz, most dropped frames had less time left than that, and ordinary
-frames had about 10 ms. With the 6 ms rule, which xp uses, drops fell from 2.95% to 0.06%.
+frames had about 10 ms. With the 6 ms rule, which xp used in that test, drops fell from 2.95% to 0.06%. xp now
+defaults to 2 ms by choice. The tests don't settle which is better in general.
 
 **Why try 2 ms too?** Asking for the next refresh gives the buffer time to finish, but the old picture can stay on
 screen for another refresh. At 2 ms you move fewer frames. While Chrome glided between swipes on the Lenovo at
@@ -36,12 +37,9 @@ The more frequent updates cost xp and Chrome together an extra 86 ms of CPU time
 
 ## Choosing between 6 and 2 ms
 
-**Watch what happens after a skip.** At 2 ms on the Lenovo at 144 Hz, the page typically jumped about two
-refreshes' worth of motion. In all 52 skips we could follow in the same glide, the new position then stayed on
-screen for at least two refreshes. A skip can give you a jump and then a pause.
-
-The table counts each refresh that repeated a position on the Lenovo. On the Honor it counts long gaps between
-updates, however many refreshes each gap lasted. Compare the two settings on each device separately.
+At 2 ms the picture stood still less often on both devices, but more frames were skipped. The table counts each
+refresh that repeated a position on the Lenovo. On the Honor it counts long gaps between updates, whatever their
+length. Compare the two settings on each device separately.
 
 | Device and measure | 6 ms | 2 ms |
 |---|---:|---:|
@@ -53,10 +51,20 @@ updates, however many refreshes each gap lasted. Compare the two settings on eac
 At 2 ms each update cost less CPU time on average on both devices, but there were more updates per second.
 On the Honor the extra CPU time came to 9 ms per second (0.81%) during and between swipes.
 
-**A frame moved to a later refresh rarely paused again.** In a separate comparison, the new position stayed
-for at least two refreshes after only 4 of 383 moves without a skip, against all 87 skips we could follow.
-Five more skips had no usable next interval. This comparison pooled glides on the Honor at 120 Hz and the
-Lenovo at 120 and 144 Hz.
+Long drags on a heavier page on the Honor went the same way: long gaps fell from 135 of 1,093 (12.35%) at 6 ms
+to 42 of 1,189 (3.53%) at 2 ms, while skipped layer frames rose from 4 to 6.
+
+**On three other devices the rule never acted.** While Chrome scrolled on the Lenovo TB336FU
+at 90 Hz, the Honor YLE-W09 at 120 Hz and the OPPO CPH2343 at 60 Hz, the rule moved no frame at 6 or 2 ms.
+
+**A skip can give you a jump and then a pause.** At 2 ms on the Lenovo at 144 Hz, the page typically jumped
+about two refreshes' worth of motion. In all 52 skips we could follow in the same glide, the new position then
+stayed on screen for at least two refreshes.
+
+**Moving a frame to a later refresh rarely caused such a pause.** In a separate comparison, the new position
+stayed for at least two refreshes after only 4 of 383 moves without a skip, but after all 87 skips we could
+follow. Five more skips had no usable next interval. This comparison pooled glides on the Honor at 120 Hz and
+the Lenovo at 120 and 144 Hz.
 
 ## How to check why a frame disappeared
 
@@ -70,13 +78,14 @@ followed by a commit that takes two of your transactions.
 - **Honor at 120 Hz.** Many skipped buffers reached Android after xp's estimated deadline. What caused the skips
   is unknown. The Honor tests here compare the two cutoffs only.
 
-**A late fence alone doesn't tell you the frame was lost.** Two more Lenovo runs at 144 Hz and 2 ms recorded
-when the fences signalled. Between swipes, all 42 skipped buffers had fences that signalled after the chosen
-deadline. So did 38 of 2,360 displayed buffers with usable timings.
+**A late fence alone doesn't tell you the frame was lost.** In two more Lenovo runs at 144 Hz and 2 ms, all 42
+buffers skipped between swipes had fences that signalled after the chosen deadline. But so did 38 of 2,360
+displayed buffers with usable timings.
 
 ## What the 6 ms rule fixed on the Lenovo at 120 Hz
 
-In the first test the median time to the screen stayed the same. The slowest frames took longer.
+In the first test the rule removed almost all drops. The median time to the screen stayed the same, but the
+slowest frames took longer.
 
 | | Without | With the later timeline |
 |---|---|---|
@@ -85,7 +94,7 @@ In the first test the median time to the screen stayed the same. The slowest fra
 | Draw to screen, median | 10.4 ms | 10.4 ms |
 | Draw to screen, slowest 1% | 15.0 ms | 17.8 ms |
 
-Only 70 frames were moved. Those after them kept the later timeline until a pause. Most moved frames
+Only 70 frames were moved, and the frames after each kept the later timeline until a pause. Most moved frames
 appeared at about the usual time, though a gap of two refreshes followed 20 of them.
 
 **When it won't help.** With many windows in ZUI's desktop mode, 17.5% of frames were still dropped. The GPU
@@ -98,6 +107,8 @@ was missing its deadlines for combining the windows, which moving a frame doesn'
 - The 6 and 2 ms table uses Chrome runs on 27 December 2026 with performance hints off. Each run had 34 short
   swipes. The Honor rows cover swipes and the glides between them, four runs per setting. The Lenovo rows cover
   only the glides, two runs per setting at fixed 144 Hz. Other apps and refresh rates may need different cutoffs.
+- The long drags and the TB336FU, YLE-W09 and CPH2343 runs were made on 27 December 2026, two runs per setting.
+  The three devices had about 1,430 to 3,230 matched frames per setting over both runs.
 - How SurfaceFlinger decides was read from the trace, not from its source.
 
 ## See also

@@ -58,9 +58,10 @@ It leaves out the rest of the effect.
 The largest finite half-precision number is 65,504. For integer inputs from 0 to 255, the product exceeds it
 from 2 through 238. Those are exactly the columns where the shader returned 255.
 
-In this test, `min` **should** clamp grays 3 through 231 to 255 even after the division. Only gray 2 and
-grays 232 through 238 gave 255 in error. In the [full brightness effect](../../android/video/camera-preview-white-agsl-brightness-shader.md),
-255 was wrong for **every gray from 2 through 238** at both strengths tested.
+Not every one of those 255s is wrong in this test, because `min` **should** clamp grays 3 through 231 to 255 even
+after the division. Only gray 2 and grays 232 through 238 gave 255 in error. In the [full brightness
+effect](../../android/video/camera-preview-white-agsl-brightness-shader.md), 255 was wrong for **every gray from 2
+through 238** at both strengths tested.
 
 [Android's AGSL reference](https://developer.android.com/develop/ui/views/graphics/agsl/agsl-quick-reference)
 lists `float` as `highp` (single precision). The numbers fit an overflow at half precision, but the pixels alone

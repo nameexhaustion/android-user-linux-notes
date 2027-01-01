@@ -20,6 +20,7 @@ Worst first.
 | [A window disappears when it is restored](oppo-coloros-13-restored-window-is-invisible.md) to a floating window | In the app: stay full screen |
 | [The status bar is black with unreadable dark icons](oppo-android-13-black-status-bar-native-layer.md) | In the app: create the layer with Java's `SurfaceControl` |
 | [adb can't grant permissions, and installs wait for a tap](oppo-coloros-adb-installs-and-permissions.md) | None known. **Workarounds for users:** answer on the phone |
+| [`grep -m 1 -A` prints only the match](oppo-android-13-grep-m1-drops-context-lines.md), without the lines after it | In the script: cut the output with `head`, or use `awk` |
 
 ## Also affects it
 

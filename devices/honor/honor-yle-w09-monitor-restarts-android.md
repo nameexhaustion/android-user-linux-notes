@@ -11,8 +11,8 @@ status: workaround-tested
 - **Symptom:** connecting an AOC 24G2W1G5 over USB-C to HDMI interrupted the whole Android session.
   Android appeared to restart repeatedly while connected. The tablet's
   refresh rate was already set to **High** before the crash. Whether High caused the crashes is unknown.
-- **Cause:** Android's display service (SurfaceFlinger) crashes as it registers a display.
-  It can't find a refresh rate that fits its rules. What made the rules fail is unknown.
+- **Cause:** Android's display service (SurfaceFlinger) crashes as it registers a display, because
+  it can't find a refresh rate that fits its rules. Why no rate fits is unknown.
 - **Fix:** none known.
   - **Workarounds for users:** **unplug the monitor if Android keeps restarting.** Save work
     before connecting again. Set the tablet's refresh rate to **Standard** (60 Hz) before
@@ -21,12 +21,13 @@ status: workaround-tested
 ## What to do
 
 With the monitor unplugged, open **Settings → Display & brightness → Refresh rate** on the tablet.
-Choose **Standard**, then connect the monitor. The tablet stays at 60 Hz on Standard.
+Choose **Standard**, then connect the monitor. The cost is that the tablet's own screen stays at 60 Hz.
 
 ## How to check
 
-If only the [monitor flashes black](honor-magicos-switches-monitor-refresh-rate.md), check
-whether its refresh rate changed. After Android recovers, use adb to check the crash records and display settings.
+If the monitor only flashes black and Android keeps running, that is likely
+[another fault](honor-magicos-switches-monitor-refresh-rate.md): check whether the monitor's refresh rate changed.
+For this one, use adb after Android recovers to check the crash records and display settings.
 
 ```sh
 adb shell dumpsys dropbox --print SYSTEM_TOMBSTONE

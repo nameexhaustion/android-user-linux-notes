@@ -22,7 +22,8 @@ status: workaround-tested
 1. **Repeat the same gesture on the same page** with the hint session open, closed and open again. Let the
    page finish loading first. While the session is open, check that Android's
    [performance hint API](https://developer.android.com/ndk/reference/group/a-performance-hint) accepts your
-   reports of how long the work took. An app can draw occasional frames without sending a report.
+   reports of how long the work took. Seeing frames on screen isn't enough, because an app can draw occasional frames
+   without sending a report.
 2. **Check whether scrolling gets worse.** In a [Perfetto](https://perfetto.dev/docs/) trace, compare the
    share of frames that arrived late in each period. Count dropped frames too.
 3. **Check where the threads ran.** For each [thread you're testing](../../hardware/cpu-and-thermal/choose-threads-for-android-performance-hints.md),
@@ -35,8 +36,10 @@ effect holds. **If the threads stay on slow cores even with hints off,** the com
 
 ## How another hint session can hide the change
 
-Run `adb shell dumpsys performance_hint` before and after closing your session. Check which sessions and
-threads remain. If you can, repeat the test without the other sessions, even ones that report no work.
+A session in another process can keep your threads on the slow cores while yours is closed, so closing yours
+seems to make no difference. Run `adb shell dumpsys performance_hint` before and after closing your session,
+and check which sessions and threads remain. If you can, repeat the test without the other sessions, even ones
+that report no work.
 
 In an experiment on Android 17, a helper running as Android's shell opened a hint session for **its own thread
 only** and reported no work. Even while xp closed its own session, Chrome's Viz compositor and xp's compositor
@@ -52,10 +55,11 @@ to slower cores. Chrome's renderer has a compositor of its own, which stayed mos
 
 ## Why the workload needs to match
 
-One test compared loading a page (51 frames per second, 46% of CPU time on the slow cores) with scrolling
-it (116 frames per second, 4%). Either the work or the hints could explain that difference. On the second
-try the frame rates were similar throughout, and the threads moved back to the slow cores when hints came
-back on.
+Compare periods that do the same work, or a change in the work can look like an effect of the hints. In xp's
+first attempt, the period with the session open caught a page loading (51 frames per second, 46% of CPU time on
+the slow cores) and the closed period caught scrolling (116 frames per second, 4%). Either the work or the hints
+could explain that difference. On the second try the frame rates were similar throughout, and the threads moved
+back to the slow cores when hints came back on:
 
 | Session | Frames per second | Time on the slow cores |
 |---|---:|---:|
@@ -65,7 +69,7 @@ back on.
 
 xp then kept the session closed, and 10.3% of the run's frames came late (527 of 5,123).
 
-In another run xp kept the session open. The first period wasn't recorded, so the reason is unknown.
+An earlier run ended with xp keeping the session open. Its first period wasn't recorded, so the reason is unknown.
 
 ## Which threads moved on Android 17?
 
@@ -81,8 +85,9 @@ on CPUs 0–3, averaged over two pairs of runs.
 | Chrome's renderer, main thread | 9% | 35% |
 
 The threads that moved ran at a lower average clock. Viz also waited longer for a free core, a median of 82 µs
-against 46 µs. The compositor finished its frames a median 7.6 ms before their deadline with the session open,
-against 8.8 ms with it closed. Other threads sampled outside the session showed little change in these runs.
+against 46 µs. xp's compositor also had less time to spare with the session open: it finished its frames a median
+7.6 ms before their deadline, against 8.8 ms with it closed. Other threads sampled outside the session showed little
+change in these runs.
 
 The trace gave no explanation for the move. The minimum utilization clamp (`uclamp.min`) stayed at zero and
 the power service's counters didn't change. The phone's [clock limits on Linux Chrome](honor-chrome-clock-limits.md)
@@ -100,7 +105,8 @@ the app. Marking the session as a graphics pipeline didn't help either.
 | Extra | open, as a graphics pipeline | 852 / 5,079 (16.8%) | 86 |
 
 Reporting actual work times instead of frame intervals, reporting three times the work and calling
-`APerformanceHint_notifyWorkloadIncrease` didn't help.
+`APerformanceHint_notifyWorkloadIncrease` didn't help either: the two compositors still ran almost entirely on the
+slowest cores.
 
 ## Check again after a system update
 

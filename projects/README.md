@@ -29,8 +29,8 @@ patches won't be published here: its page only describes the faults.
 | [LLVM](llvm.md) | 2 |
 | [systemd and util-linux](systemd.md) | 6 |
 | [Wine and DXVK](wine-and-dxvk.md) | 3 |
-| [GTK, GLib and Qt](gtk.md) | 8 |
-| [Xwayland and window managers](xwayland.md) | 8 |
+| [GTK, GLib and Qt](gtk.md) | 10 |
+| [Xwayland and window managers](xwayland.md) | 11 |
 | [Android's developer tools](android-tools.md) | 14 |
 
 ## Applications without patches
@@ -39,7 +39,7 @@ Most faults met in an application lie below it, in a driver, in Mesa or in the p
 
 | Project | Faults listed |
 |---|---:|
-| [Chromium and Electron](chromium.md) | 41 |
+| [Chromium and Electron](chromium.md) | 47 |
 | [Firefox](firefox.md) | 13 |
 | [Blender](blender.md) | 4 |
-| [LibreOffice, Parsec and Minecraft](other-applications.md) | 5 |
+| [LibreOffice, Parsec and Minecraft](other-applications.md) | 6 |

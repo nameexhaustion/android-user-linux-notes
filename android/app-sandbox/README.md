@@ -10,7 +10,7 @@ Android app that starts the Linux programs.
 
 | Symptom | Devices | Fix |
 |---|---|---|
-| [Programs die with SIGKILL and leave no crash dump](processes-killed-sigkill-phantom-process-limit.md) | PKM110 | In the app: turn off Android's limit of 32 child processes, once the user has granted the permission. **Workarounds for users:** turn it off with a developer option or one adb command |
+| [Programs die with SIGKILL and leave no crash dump](processes-killed-sigkill-phantom-process-limit.md) | PKM110 | In the app: on Android 14 and later, ask the user to turn off the limit of 32 child processes in Developer options. On 12L and 13, write the setting. **Workarounds for users:** turn it off with a developer option or one adb command |
 | ["Bad system call" (SIGSYS)](programs-die-with-sigsys-bad-system-call.md) | CPH2343, TB336FU, TB710FU | In an app that hosts Linux programs: catch the signal and return `ENOSYS`. In your own code: use the older call |
 | [systemd kills journald or logind with "Watchdog timeout" after the app was in the background](systemd-watchdog-timeout-after-app-was-frozen.md) | TB336FU | In the host app: start systemd with `--service-watchdogs=no`. **Workarounds for users:** turn the watchdogs off with one command |
 | [Firefox's tabs crash in a loop, `EACCES` on a memfd](firefox-tabs-crash-memfd-reopen-eacces.md) | TB710FU, TB522FU | In the host app: answer with a duplicate descriptor |

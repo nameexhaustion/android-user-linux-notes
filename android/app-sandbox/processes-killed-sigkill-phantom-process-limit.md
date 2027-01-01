@@ -12,8 +12,9 @@ status: observed
   no crash dump, because the processes are killed with SIGKILL.
 - **Cause:** since Android 12, the system allows 32 child processes for all apps together. It calls them
   phantom processes, and kills the surplus.
-- **Fix:** in the app: on Android 12L and later, turn the limit off with the setting below, once the user has
-  granted `WRITE_SECURE_SETTINGS` over adb. No before-and-after trial was recorded.
+- **Fix:** in the app: on Android 14 and later, ask the user to turn on **Disable child process restrictions**.
+  On Android 12L and 13, turn the limit off with the setting below, once the user has granted
+  `WRITE_SECURE_SETTINGS` over adb. No before-and-after trial was recorded.
   - **Workarounds for users:** turn it off once, with a developer option on Android 14 and later, or with one adb command
     on Android 12L and 13.
 
@@ -21,9 +22,12 @@ status: observed
 
 If you develop such an app:
 
-- **Write `settings_enable_monitor_phantom_procs` from the app** (`false`, as in the command below) if the
-  user has granted `WRITE_SECURE_SETTINGS` once with `adb shell pm grant <package>
+- **On Android 12L and 13, write `settings_enable_monitor_phantom_procs` from the app** (`false`, as in the
+  command below) if the user has granted `WRITE_SECURE_SETTINGS` once with `adb shell pm grant <package>
   android.permission.WRITE_SECURE_SETTINGS`.
+- **Don't write it on Android 14 and later.** Once written, the setting overrides the developer option, so the
+  switch does nothing, even if the user changes it later. If your app wrote `false` there before, remove it,
+  but only a value your app recorded writing.
 - **Detaching doesn't help.** A double fork or `setsid` leaves the child in the app's cgroup, and that is
   where Android counts.
 - **These don't count:** threads, and services that Android starts itself in a process of their own
@@ -34,13 +38,20 @@ If you develop such an app:
 If you use one:
 
 - **Android 14 and later:** turn on **Disable child process restrictions** in Developer options.
-- **Android 12L and later, with adb:**
+- **Android 12L and 13, with adb:**
 
   ```sh
   adb shell settings put global settings_enable_monitor_phantom_procs false
   ```
 
   Android reads the setting each time, so no restart is needed. Use `true` to turn the limit back on.
+- **Android 14 and later, if the switch has no effect:** an app or an adb command may have written the setting.
+  This should remove it (not tested). The limit comes back if the switch is off.
+
+  ```sh
+  adb shell settings delete global settings_enable_monitor_phantom_procs
+  ```
+
 - **Android 12:** only a limit in `device_config` exists, and Google Play Services resets it unless you
   stop the syncing. [Phantom, cached and empty processes](https://github.com/agnostic-apollo/Android-Docs/blob/master/en/docs/apps/processes/phantom-cached-and-empty-processes.md)
   has the commands.
@@ -79,7 +90,8 @@ setting turns it off. A foreground service doesn't protect against the limit of 
 - 📱 OPPO PKM110, on 5 October 2026, with Linux programs started by xp.
 - The rules come from Android's source, read in September 2026. The limit was on by default on the PKM110
   and on an OPPO CPH2343 with Android 13.
-- xp writes the same setting as the command above. No before-and-after trial of it was recorded.
+- xp writes the same setting as the command above on Android 13. Since December 2026 it leaves Android 14 and
+  later to the developer option. Neither was checked for its effect on a device.
 
 ## References
 

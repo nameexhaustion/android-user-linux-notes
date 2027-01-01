@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/electron-x11-app-keeps-drawing-while-hidden.md
+summary: "A hidden Electron X11 app kept using CPU under Xwayland. Reporting about 15 Hz to Xwayland while nothing is shown cut Electron's CPU by 57.9% in a test."
+topics: [linux, xwayland, electron, wayland, refresh-rate, performance]
+aliases: ["ChatGPT", "background CPU", "occluded window", "RandR", "_NET_WM_STATE_HIDDEN", "ozone-platform=wayland", "battery drain"]
+evidence_date: "2026-12-28"
+gallery: none

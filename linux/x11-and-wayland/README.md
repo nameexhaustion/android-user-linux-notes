@@ -25,6 +25,8 @@ Faults between programs and the display server, on X11, Xwayland and Wayland.
 | [Firefox plays 30 fps video at about 20 fps](firefox-video-20-fps-frame-callback-clock.md) | TB710FU | In the compositor: send `CLOCK_MONOTONIC` times in frame callbacks |
 | [Browser video stutters on a compositor with its own frame timer](video-uneven-frame-callbacks-not-on-vsync.md) | TB710FU | In the compositor: follow the screen's refresh, and offer `wp_presentation` |
 | [A compositor uses a whole CPU core while a GTK 3 app is open](gtk3-busy-loop-kde-decoration-request.md) | Not recorded | In the compositor: don't answer a request for a mode you refuse |
+| [An Electron app under Xwayland keeps using the CPU while its window is hidden](electron-x11-app-keeps-drawing-while-hidden.md) | YLE-W09, CPH2343 | In the compositor: report about 15 Hz to Xwayland while no window shows. **Workarounds for users:** start the app on Wayland |
+| [Xwayland copies every frame while a program owns the compositor selection](xwayland-copies-frames-compositor-selection-owned.md) | YLE-W09 | None recommended: giving up the selection saves CPU but may cost transparency |
 | [Chrome keeps the screen in HDR mode, or uses twice the GPU time](chrome-hdr-mode-fp16-every-window.md) | TB710FU | In the compositor: prefer plain SDR until HDR content plays. **Workarounds for users:** `--disable-features=WaylandWpColorManagerV1` |
 
 ## Compositors: windows and dialogs

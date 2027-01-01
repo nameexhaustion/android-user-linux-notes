@@ -12,8 +12,9 @@ status: reproduced
   2 Mbps. A fast scroll also produced a burst even when the target stayed at 9 Mbps.
 - **Cause:** a variable bitrate target sets no size limit on any one frame. These results don't
   establish a driver fault.
-- **Fix:** in the sending app, compare the bytes encoded for the first three draws of a scroll at
-  60 Hz with what the link can send in 50 ms. Allow for excess bytes to queue.
+- **Fix:** in the sending app, allow for bursts: excess bytes have to queue. To size them, compare
+  the bytes encoded for the first three draws of a scroll at 60 Hz with what the link can send in
+  50 ms.
 
 ## How to check
 
@@ -59,9 +60,10 @@ those draws at 60 Hz.
 *With the target unchanged at 9 Mbps, the first three draws (50 ms at 60 Hz) produced
 481 kB in one run and 580 kB in the other. One kB is 1,000 bytes.*
 
-To check the rate cut separately, the app repeated the test with the request ten frames into
-the scroll. Over the last 40 frames of the next 280, the runs
-that started at 28 Mbps still produced 16.7% more data on average than those that started at 9 Mbps.
+**The old rate still showed after a cut.** To check the rate cut separately, the app repeated
+the test with the request ten frames into the scroll. Over the last 40 of the 280 frames that
+followed, the runs that started at 28 Mbps still produced 16.7% more data on average than those
+that started at 9 Mbps.
 
 ## Tested on
 

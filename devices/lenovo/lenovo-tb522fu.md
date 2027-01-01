@@ -49,6 +49,7 @@ Worst first.
 | [An app flashes black when it opens or comes back](../../android/windows-and-input/surfaceview-window-flashes-black-on-open.md) | In the app: cover the `SurfaceView` until its first frame (not confirmed by eye) |
 | [A whole pane or menu turns grey after a key press](../../android/windows-and-input/focus-highlight-greys-whole-pane.md) | In the app: turn off the default focus highlight on the large view |
 | [A two-finger touchpad swipe selects text](../../android/windows-and-input/two-finger-swipe-selects-text.md) | In the app: read the two-finger classification and scroll |
+| [A remote-control app's forwarded swipe flings backwards from the edge](../../android/windows-and-input/swipe-flings-backwards-position-clamped-at-edge.md) | In the app: keep the travel past the edge and check the direction at release |
 | [With a monitor connected, a remote control's clicks land on the monitor](../../android/windows-and-input/remote-mouse-clicks-go-to-monitor.md) | In the tool: tie the virtual mouse to the display it shows |
 | [A mouse's Back and Forward buttons do nothing](../../android/windows-and-input/mouse-side-buttons-arrive-as-keys.md) | In the app: handle them as keys too |
 | [A dotted "OBJ" box ends a shortened line of text](../../android/windows-and-input/obj-box-in-ellipsized-text.md) | Harmless. In the app: don't cut inside an icon |

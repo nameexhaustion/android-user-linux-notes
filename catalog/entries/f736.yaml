@@ -1,0 +1,6 @@
+path: android/windows-and-input/swipe-flings-backwards-position-clamped-at-edge.md
+summary: "Android's VelocityTracker can report the opposite direction after a swipe stays on one point. Apps that clamp a forwarded position should keep the travel and check the direction at release."
+topics: [android, input]
+aliases: ["VelocityTracker", "reversed velocity", "scroll jumps back", "touchpad", "remote desktop", "clamp", "two-finger swipe", "computeCurrentVelocity"]
+evidence_date: "2026-12-29"
+gallery: none

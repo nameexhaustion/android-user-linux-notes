@@ -28,6 +28,9 @@ Limits that `MediaCodecInfo` reported on three devices:
 | PKM110, Dimensity 8350 | 4096 × 4096 | 4096 × 2176 | Yes, limit not noted |
 | TB710FU, Snapdragon 8 Gen 3 | 8192 × 8192 | 4096 × 4096 | 8192 × 8192 |
 
+A TB336FU's hardware HEVC Main decoder reports 64 × 64 to 2560 × 1440. Its screen is 2560 × 1600, so a full-size
+picture of it likely doesn't fit.
+
 There is a [lower limit](firefox-black-blocks-qualcomm-av1-minimum-size.md) too.
 
 ## Details
@@ -39,6 +42,8 @@ it is called again after the buffer marked as the end of the stream. Stop asking
 
 - The CPH2343, 29 September 2026. 1080p at 60 fps decoded in real time.
 - The other two devices only for the limits they report.
+- The TB336FU's HEVC Main range is from a single reading on 28 December 2026, not probed again. Its other codecs
+  weren't checked.
 
 ## References
 

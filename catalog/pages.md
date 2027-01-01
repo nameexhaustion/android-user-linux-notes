@@ -47,7 +47,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Permission or fingerprint prompt hides behind the app's own window, and the app waits forever](<../android/app-sandbox/permission-or-fingerprint-prompt-hidden-behind-app-window.md>) · TB710FU, PKM110, CPH2343 · workaround-tested · 2026-10-06
 - [Every podman command hangs after the Android app was killed: old locks in /dev/shm](<../android/app-sandbox/podman-hangs-after-app-was-killed-stale-locks.md>) · PKM110 · workaround-tested · 2026-10-12
 - [Scanning local ports is slow on Android because connect() asks netd first](<../android/app-sandbox/port-scan-slow-bionic-connect-netd.md>) · YLE-W09 · timing-tested · 2026-10-21
-- [Programs started by an Android app die with SIGKILL and leave no crash dump: the 32-process phantom limit](<../android/app-sandbox/processes-killed-sigkill-phantom-process-limit.md>) · PKM110 · observed · 2026-10-05
+- [Programs started by an Android app die with SIGKILL and leave no crash dump: the 32-process phantom limit](<../android/app-sandbox/processes-killed-sigkill-phantom-process-limit.md>) · PKM110 · observed · 2026-12-28
 - [Programs started with run-as survive an app update, keep their ports and are invisible to the app](<../android/app-sandbox/processes-started-with-run-as-hidden-and-keep-ports.md>) · PKM110 · workaround-tested · 2026-10-29
 - [Linux programs die with SIGSYS ("Bad system call") in an Android app: openat2, accept, clone3 and others](<../android/app-sandbox/programs-die-with-sigsys-bad-system-call.md>) · CPH2343, TB336FU, TB710FU · reproduced · 2026-11-30
 - [Programs started over adb die when Wireless debugging turns off, even with setsid or nohup](<../android/app-sandbox/programs-started-over-adb-die-with-wireless-debugging.md>) · YLE-W09 · reproduced · 2026-10-31
@@ -80,7 +80,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A mirroring tool misses display changes on Android 17 because its listener mask means something else](<../android/display-and-capture/display-listener-misses-changes-android-17.md>) · YLE-W09, TB522FU · workaround-tested · 2026-11-30
 - [Sharing the entire screen shows the tablet instead of the extended monitor](<../android/display-and-capture/entire-screen-share-misses-extended-monitor.md>) · YLE-W09 · observed · 2026-12-01
 - [A small floating window dims the whole screen as soon as it opens](<../android/display-and-capture/floating-window-dims-whole-screen-screenbrightness.md>) · no device recorded · observed · 2026-12-11
-- [On the Lenovo TB522FU, SurfaceFlinger drops frames submitted in time because their acquire fence is still pending](<../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md>) · TB522FU, LDY-AN00 · workaround-tested · 2026-12-27
+- [On the Lenovo TB522FU, SurfaceFlinger drops frames submitted in time because their acquire fence is still pending](<../android/display-and-capture/frames-dropped-acquire-fence-still-pending.md>) · TB522FU, LDY-AN00 · workaround-tested · 2026-12-29
 - [OpenGL ES draws black without an error because a uniform's location was looked up without a context](<../android/display-and-capture/gl-black-uniform-location-without-context.md>) · TB336FU · workaround-tested · 2026-12-22
 - [The whole window gets brighter while an HDR video plays](<../android/display-and-capture/hdr-video-brightens-whole-window.md>) · TB710FU · workaround-tested · 2026-10-01
 - [A mirrored monitor shows one flat dark brown when an app puts a night-light or dimming overlay on it](<../android/display-and-capture/mirrored-monitor-flat-brown-app-overlay.md>) · SM-S731B, TB522FU · workaround-tested · 2026-11-30
@@ -140,7 +140,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [A pointer or overlay drawn by an app is invisible over its video or remote screen](<../android/windows-and-input/cursor-drawn-by-app-hidden-behind-surface-layers.md>) · YLE-W09 · reproduced · 2026-11-29
 - [A drag from one window of an app to another is ignored, or never ends (getLocalState() is null)](<../android/windows-and-input/drag-between-own-windows-ignored-or-never-ends.md>) · TB710FU, SM-S731B · workaround-tested · 2026-12-10
 - [A mouse drag lets go by itself when the app captures the pointer](<../android/windows-and-input/drag-stops-when-app-captures-pointer.md>) · YLE-W09 · workaround-tested · 2026-11-04
-- [An empty window with a title bar appears under an app's panel in desktop mode](<../android/windows-and-input/empty-window-under-translucent-panel-desktop-mode.md>) · SM-S731B, TB522FU, YLE-W09 · workaround-tested · 2026-12-21
+- [An empty window with a title bar appears under an app's panel in desktop mode](<../android/windows-and-input/empty-window-under-translucent-panel-desktop-mode.md>) · SM-S731B, TB522FU, YLE-W09 · workaround-tested · 2027-01-01
 - [A whole pane or menu turns grey after a key press because of Android's focus highlight](<../android/windows-and-input/focus-highlight-greys-whole-pane.md>) · TB522FU, CPH2343 · observed · 2026-12-13
 - [A swipe sent to another program or device scrolls unevenly or stops without a fling](<../android/windows-and-input/forwarded-swipe-scrolls-unevenly-or-does-not-fling.md>) · no device recorded · observed · 2026-12-16
 - [Gboard deletes the wrong text after you move the cursor, or repeats a word in another field](<../android/windows-and-input/gboard-corrects-wrong-word-after-caret-moves.md>) · TB336FU, CPH2343 · workaround-tested · 2026-12-25
@@ -170,6 +170,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [The Sogou keyboard bobs up and down while you type on a physical keyboard](<../android/windows-and-input/sogou-keyboard-pops-up-with-physical-keyboard.md>) · PKM110 · observed · 2026-10-29
 - [The status bar turns black when a transparent activity opens over an app](<../android/windows-and-input/status-bar-black-under-transparent-activity.md>) · TB522FU · observed · 2026-11-28
 - [A SurfaceView app flashes black when it opens or returns to the front](<../android/windows-and-input/surfaceview-window-flashes-black-on-open.md>) · TB522FU · observed · 2026-11-30
+- [A swipe flings backwards when an app holds the finger's position at the edge of the screen](<../android/windows-and-input/swipe-flings-backwards-position-clamped-at-edge.md>) · TB522FU · reproduced · 2026-12-29
 - [A quick swipe scrolls much too far and stops abruptly in a terminal built on Termux's TerminalView](<../android/windows-and-input/termux-terminal-view-fling-scrolls-too-far.md>) · no device recorded · observed · 2026-12-28
 - [A centred title shows only its first letters, such as "Con" for "Connecting…", in an Android LinearLayout](<../android/windows-and-input/title-cut-to-first-letters-linearlayout.md>) · no device recorded · observed · 2026-12-15
 - [An overlay window that lets touches through looks faded](<../android/windows-and-input/touch-through-overlay-looks-faded.md>) · no device recorded · observed · 2026-10-22
@@ -258,6 +259,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 ## devices/oppo/
 
 - [Black status bar with unreadable dark icons because ASurfaceControl_createFromWindow returns null](<../devices/oppo/oppo-android-13-black-status-bar-native-layer.md>) · CPH2343 · workaround-tested · 2026-12-14
+- [grep -m 1 -A prints only the match, without the lines after it, in an Android 13 shell](<../devices/oppo/oppo-android-13-grep-m1-drops-context-lines.md>) · CPH2343 · workaround-tested · 2026-12-29
 - [An app's window disappears when it is restored to a floating window on ColorOS 13](<../devices/oppo/oppo-coloros-13-restored-window-is-invisible.md>) · CPH2343 · workaround-tested · 2026-12-14
 - [adb can't grant permissions on ColorOS, and installs wait for a tap on the phone](<../devices/oppo/oppo-coloros-adb-installs-and-permissions.md>) · CPH2343, PKM110 · workaround-tested · 2026-11-13
 - [An app drops to 60 Hz on a 120 Hz OPPO phone while it is animating](<../devices/oppo/oppo-coloros-caps-animating-app-at-60-hz.md>) · PKM110 · observed · 2026-10-01
@@ -408,6 +410,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Chrome on Linux never loads a page: a keyring dialog waits behind its window](<../linux/apps/chrome-stuck-loading-hidden-keyring-dialog.md>) · PKM110 · workaround-tested · 2026-10-05
 - [AV1 video in Chrome jumps back and forth through the clip with a VA-API driver](<../linux/apps/chrome-video-jumps-back-and-forth-vaapi-av1.md>) · TB710FU · workaround-tested · 2026-09-30
 - [A virtual webcam looks too dark in Chrome on Linux: dark areas turn black and bright ones white](<../linux/apps/chrome-webcam-dark-areas-black-full-range.md>) · no device recorded · observed · 2026-10-19
+- ["Update available" in Claude Desktop for Linux seems to do nothing, or opens ChatGPT](<../linux/apps/claude-desktop-update-available-opens-another-app.md>) · YLE-W09 · observed · 2027-01-01
 - [Text has coloured fringes in Linux apps on a tablet or its monitor](<../linux/apps/coloured-fringes-around-text-rotating-screen.md>) · TB710FU · workaround-tested · 2026-10-17
 - [A Discord call has no call volume, because its sound isn't marked as a call](<../linux/apps/discord-call-plays-as-media-no-role.md>) · YLE-W09 · observed · 2026-12-21
 - [A Discord stream in Chrome shows frames out of order: the picture jumps back for a moment](<../linux/apps/discord-live-stream-frames-out-of-order.md>) · TB710FU, TB336FU · workaround-tested · 2026-11-01
@@ -497,6 +500,7 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [Chrome's "is sharing your screen" bar fills the whole screen, and Hide does nothing](<../linux/x11-and-wayland/chrome-sharing-bar-full-screen-window.md>) · no device recorded · workaround-tested · 2026-10-05
 - [YouTube's fullscreen button does nothing in Chrome on a Wayland compositor](<../linux/x11-and-wayland/chrome-wayland-page-fullscreen-does-nothing.md>) · PKM110 · workaround-tested · 2026-12-14
 - [VS Code or Discord is blurry with black strips at the right and bottom on a screen with a scale below 1](<../linux/x11-and-wayland/electron-blurry-black-strips-scale-below-one.md>) · no device recorded · reproduced · 2026-10-16
+- [An Electron app under Xwayland keeps using the CPU while its window is hidden](<../linux/x11-and-wayland/electron-x11-app-keeps-drawing-while-hidden.md>) · YLE-W09, CPH2343 · timing-tested · 2026-12-28
 - [Emoji typed through a virtual keyboard show as boxes in Chrome on Wayland](<../linux/x11-and-wayland/emoji-typed-as-keys-show-boxes-in-chrome.md>) · no device recorded · observed · 2026-10-19
 - [An Electron app looks frozen because its file chooser opened as a separate window](<../linux/x11-and-wayland/file-chooser-opens-as-separate-window-xdg-foreign.md>) · no device recorded · workaround-tested · 2026-12-11
 - [Tapping a button does nothing in X11 apps under Xwayland, though a mouse click works](<../linux/x11-and-wayland/finger-taps-do-not-click-x11-apps-xwayland.md>) · CPH2343 · workaround-tested · 2026-10-06
@@ -521,4 +525,5 @@ One line per page: title, devices, status and the date of the evidence. Generate
 - [X11 apps are oversized on a tablet or after moving to a monitor](<../linux/x11-and-wayland/x11-apps-oversized.md>) · TB522FU, TB710FU · workaround-tested · 2026-12-22
 - [An X11 Chromium or Electron window is frozen and takes no input after it is shown again](<../linux/x11-and-wayland/x11-electron-window-frozen-net-wm-state-hidden.md>) · TB522FU · reproduced · 2026-11-28
 - [Clicks in X11 apps land above and to the left of the pointer in a large Xwayland window](<../linux/x11-and-wayland/xwayland-clicks-land-off-target.md>) · YLE-W09 · workaround-tested · 2026-10-20
+- [Xwayland copies every frame instead of flipping when a program owns the X11 compositor selection](<../linux/x11-and-wayland/xwayland-copies-frames-compositor-selection-owned.md>) · YLE-W09 · timing-tested · 2026-12-28
 - [Xwayland exits right after it reports its display number (-displayfd)](<../linux/x11-and-wayland/xwayland-exits-when-displayfd-pipe-closes.md>) · no device recorded · workaround-tested · 2026-10-06

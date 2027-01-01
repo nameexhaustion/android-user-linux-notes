@@ -56,6 +56,11 @@ could repair that.
 - The changes were built, and tested only without a device. The causes come from reading Android's and Chromium's
   source.
 
+## See also
+
+[A swipe flings backwards when the forwarded position stops at the edge](swipe-flings-backwards-position-clamped-at-edge.md):
+there the positions are at fault, not the times.
+
 ## References
 
 - AOSP:

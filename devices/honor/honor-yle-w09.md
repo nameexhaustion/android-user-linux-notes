@@ -96,6 +96,8 @@ Worst first.
   [a very short tap is missed](../../android/windows-and-input/zero-length-click-is-missed.md) ·
   [the previous app flashes when a panel closes](../../android/windows-and-input/previous-app-flashes-when-panel-closes.md) ·
   [Xwayland clicks land off target](../../linux/x11-and-wayland/xwayland-clicks-land-off-target.md) ·
+  [Hidden Electron app keeps using the CPU under Xwayland](../../linux/x11-and-wayland/electron-x11-app-keeps-drawing-while-hidden.md) ·
+  [Xwayland copies every frame](../../linux/x11-and-wayland/xwayland-copies-frames-compositor-selection-owned.md) ·
   [Backspace stays held down and repeats](../../android/windows-and-input/backspace-stays-held-and-keeps-deleting.md) ·
   [a mouse drag lets go when the app captures the pointer](../../android/windows-and-input/drag-stops-when-app-captures-pointer.md) ·
   [an empty window appears under an app's panel in desktop mode](../../android/windows-and-input/empty-window-under-translucent-panel-desktop-mode.md) ·
@@ -114,6 +116,7 @@ Worst first.
   [Electron's child programs keep memory](../../linux/apps/electron-child-processes-keep-window-buffers.md) ·
   [scanning local ports is slow](../../android/app-sandbox/port-scan-slow-bionic-connect-netd.md) ·
   [a socket's read timeout returns 0 bytes instead of an exception](../../android/app-sandbox/socket-read-timeout-returns-zero-bytes.md) ·
+  ["Update available" in Claude Desktop opens ChatGPT](../../linux/apps/claude-desktop-update-available-opens-another-app.md) ·
   [Chrome 156 follows each switch between light and dark one step late](../../linux/apps/chrome-156-light-dark-switch-one-step-late.md) ·
   [installing Flatpak or GNOME Software pulls in systemd, or leaves polkit out](../../linux/system/installing-flatpak-or-polkit-pulls-in-systemd.md) ·
   [Wine or Samba needs folders that ignore upper and lower case](../../linux/file-systems/case-insensitive-folders-in-android-app-casefold.md) ·

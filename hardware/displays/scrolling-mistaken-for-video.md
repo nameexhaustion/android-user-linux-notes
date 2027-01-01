@@ -15,6 +15,23 @@ status: workaround-tested
 - **Fix:** for three seconds after input to a window, require a decoder or presentation timer to
   confirm video before lowering the refresh rate.
 
+## What to do
+
+Track the last input to each window. Give the user time for the next swipe before letting
+frame timing alone trigger a switch to a video rate. Keep following confirmed video throughout.
+
+For example, xp waits three seconds. Each touch, mouse drag, wheel or other scroll event, or
+key press in that window restarts the wait. Captured mouse movement counts even with no button down.
+
+For confirmed video playing alone, xp normally requests the lowest available whole multiple of the video's frame
+rate. It requests the highest one, up to 120 Hz, when something else draws too, or during the boost: a short time
+after pointer or other input in which xp asks for a fast rate. One exception is 24 fps video playing alone, where
+xp prefers 60 Hz over 120 Hz to save power at the cost of some smoothness.
+
+On a screen with only 60 and 90 Hz modes, mistaking scrolling for 60 fps video
+still makes xp request 60 Hz during the boost. The boost lasted one second in
+the tests below and now lasts three. Ordinary mouse hover restarts only the boost, not the wait above.
+
 ## How to check
 
 As you swipe, compare the refresh rate your app requests, the panel's active rate in
@@ -28,23 +45,6 @@ In xp, run `adb logcat -s xp-refresh` to see the requested mode and why xp chose
   If each frame takes two refreshes, the switch cuts the most Chrome can show from 45 to 30 fps.
 - **Steady 90 Hz:** Chrome also scrolled slowly while xp asked for 90 Hz and the panel delivered it.
   Check [which window layers the GPU has to draw](covered-layers-slow-window-composition.md).
-
-## What to do
-
-Track the last input to each window. Give the user time for the next swipe before letting
-frame timing alone trigger a switch to a video rate. Keep following confirmed video throughout.
-
-For example, xp waits three seconds. Each touch, mouse drag, wheel or other scroll event, or
-key press in that window restarts the wait. Captured mouse movement counts even with no button down.
-
-xp normally requests the lowest available whole multiple of the video frame rate when video
-plays alone, and the highest up to 120 Hz during the pointer boost or when something else draws.
-One exception is 24 fps video playing alone. xp prefers 60 Hz over 120 Hz to save power
-at the cost of some smoothness.
-
-On a screen with only 60 and 90 Hz modes, mistaking scrolling for 60 fps video
-still makes xp request 60 Hz during the boost. The boost lasted one second in
-the tests below and now lasts three. Ordinary mouse hover restarts only the boost.
 
 ## Tested on
 

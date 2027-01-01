@@ -77,11 +77,12 @@ The scrollback's length limits the distance, so a short one hides the fault.
 
 - The library's code and bytecode were read on 24 December 2026. The distances of Android's `Scroller` were measured with a small
   program on an Honor YLE-W09 (Android 17). The terminal's own were calculated.
-- The fling and pixel scrolling passed tests on a computer. On 28 December 2026 a driver started flings in a debug
-  build of xp on the same tablet. It used a synthetic terminal with 176 columns and 48 lines of coloured and bold
-  text, wide characters and combining marks. No Linux program ran in the terminal.
+- The fling and pixel scrolling passed tests on a computer. On 28 December 2026 a test driver started flings in a
+  debug build of xp on the same tablet. It used a synthetic terminal with 176 columns and 48 lines of coloured and
+  bold text, wide characters and combining marks. No Linux program ran in the terminal.
 
-The table gives median CPU time for the whole xp process per fling. Each case had one warm-up and three measured flings.
+Reusing lines saved a third to half of the CPU time. The table gives the median for the whole xp process per
+fling. Each case had one warm-up and three measured flings.
 
 | Starting speed | Redraw every line | Reuse lines | CPU time saved |
 |---|---|---|---|

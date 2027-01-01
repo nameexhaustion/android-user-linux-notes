@@ -10,8 +10,8 @@ status: workaround-tested
 
 - **Symptom:** a camera preview is nearly pure white as soon as a brightness or shadow effect is on, even
   at its lowest setting. With the effect off, the picture is normal.
-- **Cause:** the shader multiplies three brightness values and a percentage before dividing. The product can reach
-  nearly 200 million. The result fits an overflow even though the shader uses `float`.
+- **Cause:** the shader multiplies three brightness values and a percentage before dividing, so the product can
+  reach nearly 200 million. The wrong results fit an overflow, even though the shader uses `float`.
 - **Fix:** work on 0–1, or scale the factors before multiplying them.
   - **Workarounds for users:** turn the effect off.
 
@@ -36,7 +36,7 @@ return half4(clamp(c.rgb + half(l - x), 0.0, 1.0), c.a);
 float l = min(255.0, x + x * (255.0 - x) * (255.0 - x) * pct / 6502500.0);
 ```
 
-At gray 85 and 80% lift the numerator is `85 × 170 × 170 × 80`, or 196,520,000. The divisor is
+At gray 85 and 80% lift the numerator is `85 × 170 × 170 × 80`, or 196,520,000, and the divisor is
 `255 × 255 × 100`. Divide each factor by its share first and you get the same curve without the large product.
 
 ```glsl
@@ -56,6 +56,8 @@ about 115. The old shader gave **255 both times**.
 *The strips show the measured red channel in gray. The original 0–255 shader on the left multiplies before
 dividing. Dividing first also works on 0–255.*
 
+Changing the order of operations was enough:
+
 | Shader | Red channel in three runs |
 |---|---|
 | Pass-through shader (`return content.eval(p);`) | Every gray came back unchanged |
@@ -64,15 +66,16 @@ dividing. Dividing first also works on 0–255.*
 | On 0–255, dividing first | Within 1 of the rounded curve at every gray |
 | On 0–1 | Within 1 of the rounded curve at every gray |
 
-Changing the order of operations was enough. A [test of the product alone](../../graphics/adreno/agsl-float-sampled-pixels.md)
-also found the error at the limits of half precision. It didn't establish the precision used.
+A [test of the product alone](../../graphics/adreno/agsl-float-sampled-pixels.md) also found the error at the
+limits of half precision. It didn't establish which precision was used.
 
 ## What the camera showed
 
 In xp's settings, turn Shadow lift from Off to its lowest step. With the old shader the picture went as white as
-at the highest step. The camera stream sent to Linux programs looked normal. It used a table on the CPU.
+at the highest step. The camera stream sent to Linux programs looked normal; it used a table on the CPU.
 
-We measured the **average brightness of the preview** in screenshots, on a scale of 0 to 255.
+The table gives the **average brightness of the preview** in screenshots, on a scale of 0 to 255. The old shader
+stayed near white at every strength measured, while the new one brightened the picture step by step.
 
 | Strength | Old shader, on 0–255 | New shader, on 0–1 |
 |---|---:|---:|

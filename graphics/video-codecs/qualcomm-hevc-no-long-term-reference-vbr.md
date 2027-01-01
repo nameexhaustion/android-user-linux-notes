@@ -13,8 +13,8 @@ status: reproduced
   bitrate (CBR) the later picture refers to the first, but FFmpeg still stops after the first
   picture if you cut out the pictures in between.
 - **Cause:** why the encoder ignores the requests at VBR is unknown. At CBR the later picture
-  also lists its immediate predecessor, marked unused. FFmpeg reports that missing picture
-  while building the list of reference pictures.
+  also lists its immediate predecessor, marked unused. With that picture cut out, FFmpeg reports
+  it missing while building the list of reference pictures.
 - **Fix:** none known for the missing reference at VBR. If you need a picture that can be decoded
   on its own, request a key frame. The encoder supplied one in both modes.
 
@@ -38,10 +38,10 @@ The encoder skipped some inputs. At CBR the pictures that used the reference cam
 
 ## Does it recover from a gap?
 
-The test kept picture zero and resumed the file at the picture that referred back to it.
-In one CBR run that was picture 41 and FFmpeg reported picture 40 missing. In the other it was
-picture 42 and FFmpeg reported picture 41 missing. It decoded just picture zero in each file,
-compared with 49 and 50 pictures in the full files. No Android decoder was tested.
+Not in FFmpeg. The test kept picture zero and resumed the file at the picture that referred back to it. In one CBR run
+that was picture 41 and FFmpeg reported picture 40 missing. In the other it was picture 42 and FFmpeg reported picture
+41 missing. It decoded just picture zero in each file, compared with 49 and 50 pictures in the full files. No Android
+decoder was tested.
 
 ## Tested on
 

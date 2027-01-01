@@ -2,5 +2,5 @@ path: android/display-and-capture/frames-dropped-acquire-fence-still-pending.md
 summary: "On the Lenovo TB522FU, SurfaceFlinger skipped frames with pending acquire fences. Tests on the Honor LDY-AN00 compared 6 and 2 ms thresholds. The cause of its skips is unknown."
 topics: [android, surfaceflinger, frame-pacing, display]
 aliases: ["ASurfaceTransaction_setFrameTimeline", "shouldLatchUnsignaled", "fence unsignaled", "Dropped Frame", "acquire fence", "ASurfaceTransaction_setBuffer", "jank"]
-evidence_date: "2026-12-27"
+evidence_date: "2026-12-29"
 gallery: none

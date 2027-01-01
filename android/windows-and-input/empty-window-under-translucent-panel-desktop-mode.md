@@ -12,9 +12,11 @@ status: workaround-tested
 
 - **Symptom:** you open an app's translucent panel, such as a launcher or window switcher. An empty window
   with a title bar appears underneath it, in the middle of the screen. On the Honor, one flashed when a notification
-  was tapped.
-- **Cause:** the panel is a separate overlay window, and the activity that opened it is empty. Desktop mode
-  ignores that activity's request for full screen and gives it a floating window of its own.
+  was tapped. On the Lenovo's monitor with Desk mode off, closing a panel could also flash another window of
+  the app.
+- **Cause:** the panel is a separate overlay window, and the activity that opened it is empty. Desktop mode ignores
+  that activity's request for full screen and gives it a floating window of its own. For the flash, Android's
+  default close transition brought in the app's other full-screen task.
 - **Fix:** in the app: show the panel without an activity in desktop mode.
 
 ![A desktop with a translucent panel along the bottom. Opened from an activity, an empty white window with a title bar lies under the panel. Opened without one, there is only the panel.](assets/empty-window-under-panel.svg)
@@ -26,8 +28,19 @@ window's white are invented.*
 
 **Open the panel without an activity.** Create the overlay with a window context for the target display
 (`createWindowContext` with `TYPE_APPLICATION_OVERLAY`), from a service or from an activity with no display of
-its own that finishes at once. The app needs the permission to draw over other apps. Close the panel yourself
-when the session ends, since no activity does it for you.
+its own that finishes at once. The app needs the permission to draw over other apps.
+
+**Close the panel yourself, and watch the window below it.** A panel without an activity gets no `onStop` and no
+top-resumed change, so it can stay above other apps. Follow those events on your window below it instead:
+
+| Your window below the panel | What xp does with the panel |
+|---|---|
+| Loses or regains the top | Keeps it open. Closing it here would make the panel close itself |
+| Stops, or another activity of your app gains the top | Closes it |
+| Hasn't regained the top 600 ms after losing it | Closes it. The longest harmless loss seen was 189 ms |
+
+The last rule is for ZUI, where a floating window stays visible under another app and never stops. xp doesn't use it
+with a second display, because a touch there looks the same as a loss to another app.
 
 Decide this for the display the panel opens on, not for the device:
 
@@ -64,8 +77,15 @@ With the panel open, run `adb shell dumpsys activity activities` and look for a 
   another in the panel. It had the first copy's name in its title bar, and stayed until the second copy's
   panel closed.
 
+- **Flash on closing, TB522FU monitor, Desk mode off:** 10 of 10 closes of a docked panel showed another
+  window of the app for about 0.3 s. A trace of the task order showed the close transition taking in the other
+  full-screen task. Without an activity, 0 of 10 closes did, docked or full screen.
+
 ## Tested on
 
+- The flash was measured on Android 17 on 1 January 2027. The faults in watching the window below were found by
+  reading xp's code and reproduced on a Lenovo TB336FU, where the 189 ms was also measured. Other makers'
+  desktops weren't tried for either.
 - xp, and on the TB522FU also a small test app.
 - Without an activity, no empty window was left on the SM-S731B's monitor or in the TB522FU's Desk mode.
 - On the YLE-W09, 21 December 2026, one tap each: a notification that named its window brought it forward without a

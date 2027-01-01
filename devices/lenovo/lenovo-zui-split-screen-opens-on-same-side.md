@@ -32,11 +32,19 @@ Run `adb logcat -b system` and minimize and restore a window on the monitor:
   `enabled=true` when the last one is minimized.
 - `WindowManager` prints `Using specified launch-adjacent task` for a launch that goes to the other half.
 
+## Details
+
+**A launch from `adb shell` can't test this.** `am start` with `FLAG_ACTIVITY_LAUNCH_ADJACENT` (`0x1000`) opened a
+full-screen window over the split in all 4 launches on a TB336FU, 3 of them with the flag. Android 15
+[clears the flag when there is no source activity](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/wm/ActivityStarter.java#2723),
+and the shell has none. The result says nothing about whether an app's own launch works.
+
 ## Tested on
 
 - One session with several windows. Restoring Chrome alone was enough to bring the fault back.
 - With Android 16 (ZUXOS 2.0.15) on the same model, both apps opened on one side for about 20 minutes and then
   stopped doing so by themselves. The trigger is unknown. Other launch flags, a delay and a launch through a
   `PendingIntent` didn't help.
+- The shell launches: TB336FU, ZUI 17.0.10.260 (Android 15), 29 December 2026.
 
 **Also searched as:** launchAdjacent · extended desktop

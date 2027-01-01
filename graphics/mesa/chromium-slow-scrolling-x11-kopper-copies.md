@@ -35,6 +35,9 @@ xp's Mesa has these changes and keeps the original threshold of three reads.
 Count the full-frame `vkCmdCopyImage` calls while the app scrolls, and how many reads are served from a
 copy. Copies on nearly every frame that nothing reads are this fault.
 
+If the copies show up as Present completions of Xwayland instead, see
+[the compositor selection](../../linux/x11-and-wayland/xwayland-copies-frames-compositor-selection-owned.md).
+
 To test a change, use an app that reads the current image, one that needs an older image, and one that
 switches between them after the swapchain is recreated. Check the pixels it reads and what stays on
 screen, because fetching an older image can briefly show it again.

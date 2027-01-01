@@ -9,6 +9,8 @@ X11 programs, with xp's compositor as the window manager. xp carries no patch fo
 | Symptom | Devices | Fix |
 |---|---|---|
 | [An X11 Chromium or Electron window is frozen and takes no input after it is shown again](../linux/x11-and-wayland/x11-electron-window-frozen-net-wm-state-hidden.md) | TB522FU | In the compositor: clear `_NET_WM_STATE_HIDDEN` for X11 windows too. **Workarounds for users:** focus another window, then go back |
+| [An Electron app under Xwayland keeps using the CPU while its window is hidden](../linux/x11-and-wayland/electron-x11-app-keeps-drawing-while-hidden.md) | YLE-W09, CPH2343 | In the compositor: report about 15 Hz to Xwayland while no window shows. **Workarounds for users:** start the app on Wayland |
+| [Xwayland copies every frame while a program owns the compositor selection](../linux/x11-and-wayland/xwayland-copies-frames-compositor-selection-owned.md) | YLE-W09 | None recommended: giving up the selection saves CPU but may cost transparency |
 | [X11 apps are oversized](../linux/x11-and-wayland/x11-apps-oversized.md) | TB522FU, TB710FU | In the window manager: publish the scale without `GDK_SCALE`. **Workarounds for users:** remove `GDK_SCALE`, or restart the app on the monitor |
 | [Clicks in X11 apps land above and to the left of the pointer](../linux/x11-and-wayland/xwayland-clicks-land-off-target.md) | YLE-W09 | In the compositor: report a large enough output. **Workarounds for users:** try a smaller window |
 | [Xwayland exits right after it reports its display number](../linux/x11-and-wayland/xwayland-exits-when-displayfd-pipe-closes.md) | Not recorded | In the program that starts it: read up to the line break before you close the `-displayfd` pipe, or keep it open |

@@ -1,0 +1,6 @@
+path: linux/x11-and-wayland/xwayland-copies-frames-compositor-selection-owned.md
+summary: "Xwayland copied every frame of a scrolling Electron app while a program owned the compositor selection, and flipped them without an owner. Apps may then lose transparency."
+topics: [linux, xwayland, electron, performance]
+aliases: ["_NET_WM_CM_S0", "Present", "CompleteNotify", "PresentCompleteModeCopy", "page flip", "composite manager"]
+evidence_date: "2026-12-28"
+gallery: none

@@ -22,3 +22,4 @@
 - [Wireless debugging disconnects when the phone is locked](oppo-wireless-debugging-stops-when-locked.md) · CPH2343
 - [adb can't grant permissions, and installs wait for a tap on the phone](oppo-coloros-adb-installs-and-permissions.md) · both models
 - [A 5 GHz Wi-Fi network that other devices see doesn't show up](oppo-pkm110-misses-5-ghz-networks.md) · PKM110
+- [`grep -m 1 -A` prints only the match, without the lines after it](oppo-android-13-grep-m1-drops-context-lines.md) · CPH2343

@@ -13,6 +13,8 @@ Chrome for Linux, and the Electron apps that build on it. Most of these faults l
 | [Programs started by an Electron app hold on to graphics memory](../linux/apps/electron-child-processes-keep-window-buffers.md) | YLE-W09 | In Electron: mark the buffers close-on-exec (not tried). **Workarounds for users:** quit those programs |
 | [Chrome 156 follows each switch between light and dark one step late](../linux/apps/chrome-156-light-dark-switch-one-step-late.md) | YLE-W09 | Not seen in Chrome 158. **Workarounds for users:** update, or restart Chrome after a switch |
 | [An X11 Chromium or Electron window is frozen and takes no input after it is shown again](../linux/x11-and-wayland/x11-electron-window-frozen-net-wm-state-hidden.md) | TB522FU | In the compositor: clear `_NET_WM_STATE_HIDDEN` for X11 windows too. **Workarounds for users:** focus another window, then go back |
+| [An Electron app under Xwayland keeps using the CPU while its window is hidden](../linux/x11-and-wayland/electron-x11-app-keeps-drawing-while-hidden.md) | YLE-W09, CPH2343 | In the compositor: report about 15 Hz to Xwayland while no window shows. **Workarounds for users:** start the app on Wayland |
+| ["Update available" in Claude Desktop seems to do nothing, or opens ChatGPT](../linux/apps/claude-desktop-update-available-opens-another-app.md) | YLE-W09 | In the compositor: bring the X11 program forward. **Workarounds for users:** update with apt, and install a web browser (neither tried) |
 
 ## Cause not known
 

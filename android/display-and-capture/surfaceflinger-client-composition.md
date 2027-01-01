@@ -76,10 +76,10 @@ both landscape orientations and in portrait.
 **SM-S731B: floating windows.** A floating Linux window was `CLIENT`, and so was a floating Settings
 window. A full-screen window under them stayed `DEVICE`.
 
-**SM-X610: one refused layer takes the rest with it.** In the captures the hardware showed only the
-two lowest layers directly. Native Firefox was at the bottom. Under maximized Chrome for Linux, xp put
-two background fills and strips 1 and 2 pixels wide. The first strip and everything above it went to
-the GPU. Removing the strips alone still left both fills below the content.
+**SM-X610: one refused layer takes the rest with it.** In the captures the hardware showed only the two lowest layers
+directly. Native Firefox was at the bottom. Under maximized Chrome for Linux, xp put two background fills and strips
+1 and 2 pixels wide, so the first strip and everything above it went to the GPU. Removing the strips alone wasn't
+enough, because both fills stayed below the content.
 
 With one opaque fill underneath, Chrome became `DEVICE`. xp let the fill show through gaps of up to
 4 pixels and put the layer that painted the 36 pixels below the page *above* Chrome in the stack.

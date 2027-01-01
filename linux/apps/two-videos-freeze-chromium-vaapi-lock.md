@@ -15,10 +15,10 @@ status: workaround-tested
   While `vaEndPicture` waits for one stream's frame, the other stream can't make its next VA-API call.
 - **Fix:** use the VA-API driver's own name. Return from `vaEndPicture` without waiting for the frame, and
   [wait when it is drawn](discord-live-stream-frames-out-of-order.md). This wasn't rechecked in Discord.
-- **In [Chrome 159 on the CPH2343](#playback-in-chrome-159-on-the-cph2343),** both H.264 videos kept playing slowly.
-  With both driver changes together, each video reached nearly 30 frames per second (fps) with 30 fps input
-  but fell well short of 60 fps with 60 fps input. The test didn't establish the cause of the slowdown
-  or which change helped.
+- **In [Chrome 159 on the CPH2343](#playback-in-chrome-159-on-the-cph2343),** two H.264 videos kept playing, but
+  slowly. With both driver changes together, each video reached nearly 30 frames per second (fps) with 30 fps input
+  but fell well short of 60 fps with 60 fps input. The test didn't establish the cause of the slowdown or which change
+  helped.
 
 ![Numbered frames with two live streams side by side, a balloon and a sailing boat at sunset. In the first row both stop after frame 2. In the second row both move on until the moon is out.](assets/two-streams-freeze.svg)
 
@@ -53,7 +53,8 @@ decoder itself keeps up.
 
 One FFmpeg process made Chromium's calls for all the 1080p60 streams. The test switched the lock
 on and off directly, independent of the driver's name.
-Ten seconds of video should take about ten seconds.
+Ten seconds of video should take about ten seconds. With the lock and the wait, two streams just about kept up
+and three fell well behind. Without the lock, two and four kept up. Without the wait, only two were tested.
 
 | Streams | One lock | Time in `vaEndPicture` | 10 s of video took |
 |---:|---|---:|---:|
@@ -70,7 +71,7 @@ each got about 30 fps and WebRTC then dropped its frames.
 
 Chrome played two H.264 videos together in a separate profile. The old driver borrowed Mesa's name.
 The new driver used its own name, so Chromium kept the lock. It also moved the wait out of
-`vaEndPicture`. The comparison cannot tell which change improved playback or what caused the low frame rate.
+`vaEndPicture`. The new driver showed about three to four times as many frames.
 
 | Source rate per video | Frames shown per video in 8 s, old driver | New driver |
 |---|---:|---:|

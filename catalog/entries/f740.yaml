@@ -1,0 +1,6 @@
+path: devices/oppo/oppo-android-13-grep-m1-drops-context-lines.md
+summary: "On the OPPO CPH2343, grep -m 1 -A prints only the match. Cut the output with head or use awk."
+topics: [android, adb]
+aliases: ["grep -m1", "context lines", "after context", "dexdump", "adb shell script"]
+evidence_date: "2026-12-29"
+gallery: none
